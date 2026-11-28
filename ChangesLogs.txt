@@ -2348,3 +2348,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Se retiró del texto de confirmación la afirmación de que el servidor repetiría la comprobación de referencias.
 - Commits: `d4335a178ca999540ccd4a591c8dd6a17233ef27`, `b26f990950a64771386bfbf07cc49185357edc0e`, `5077b5c59f3e7db861d81ad1bc2eb97367eacc9c`, `3c5dde5a3b0ab903c7106e7c0d65353513f4a816`.
 - Parseo V8 estático de ADMIN y UI PASS; no se ejecutaron pruebas de Drive, Spreadsheet ni navegador.
+
+
+
+### Ajuste final de confirmación — GP-IMAGE-LIBRARY-FAST-OPS-01 (2026-11-28)
+- Para registros confirmados por el escáner, la UI ya no muestra confirmación adicional individual ni masiva antes de eliminación definitiva; la autorización sigue limitada a la sesión Desarrollador y la evidencia del escáner.
+- Los registros que no cumplen esa evidencia mantienen confirmación y flujo previo.
+- Commit UI: `47f6296b23cccf4f3897515f66b081a3e781b72f`. Parseo V8 UI/ADMIN PASS. La comprobación final HTTP 404 de Drive se conserva.
