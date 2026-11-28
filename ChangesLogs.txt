@@ -2261,3 +2261,9 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - Code Review estático PASS; parseo V8 ui.js/offline.js PASS; harness efímero de snapshot/aislamiento/snapshot vacío PASS; purga de variantes exactas PASS; cache-first hit/miss y persistencia tras load PASS; siete sincronizaciones con await y CSS balanceado PASS.
 - Commits funcionales: `792699e7`, `9988bd3a`, `56168ed0`, `483c82b9`, `42762351`, `6b773cbc`, `1c844605`, `27390332`, `b4baa91c`, `b4206fb4`, `205b147d`, `4664f2fa`.
 - Sin status checks ni workflow runs asociados al último commit de código. No navegador real, migración IndexedDB en navegador, Drive/Spreadsheet reales ni deployment. Beta permanece cerrada; no se añadieron pruebas persistentes.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-CARD-SPACING-02
+- `style.css`: se agregó un margen inferior de 12px a la barra de acciones de cada tarjeta de Biblioteca en cuadrícula.
+- `style.css`: se anuló ese margen en vista lista para conservar la presentación horizontal.
+- La caché IndexedDB de Biblioteca no recibió modificaciones en esta actividad; sus rutas cache-first y sincronización local ya estaban implementadas.
