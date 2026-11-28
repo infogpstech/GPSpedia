@@ -1398,3 +1398,17 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - style.css actualizado: toolbar position relative/z-index 5/isolation/order 0/min-height 36px; preview position relative/z-index 0/order 1; imagen interna pointer-events none.
 - Se conserva el botón preview como superficie interactiva, sin cambios JS/HTML ni barra principal.
 - Commit CSS: c10e1456a07e0920c53c7d78619af60d0f3082b3. Validación estática pendiente de comprobación visual real en móvil/escritorio.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-CARD-SPACING-02 (2026-11-28)
+
+- Reanudación verificada en `GPSpedia2.2.5_work`, HEAD inicial observado `4d72370097fe7b7bb3a196a45812289c9a8856a7`. La comparación con `GPSpedia2.2.5` reportó `behind_by=0`; la rama base permanece sin escrituras. La respuesta de compare está limitada a 10,000 commits por el tamaño del historial, por lo que no se usa `ahead_by` como recuento total exacto.
+- Se leyeron `NORMAS_DESAROLLO.md`, `README.md`, `checkpoint.md`, `Tareas_Activas.md`, `Tareas_Beta.md`, `Auditoria.txt` y `ChangesLogs.txt`. `contexto_personal.md`, `Contexto de trabajo.md` y `Tareas.txt` no están disponibles en la rama de trabajo. `Tareas_Activas.md` es el registro operativo vigente. Beta permanece cerrada.
+- Hallazgo: la separación de los controles de cada tarjeta respecto de la miniatura dependía solo del gap general de 7px. El toolbar por tarjeta ya tenía z-index 5 y el preview z-index 0, pero no contaba con margen propio.
+- Cambio funcional único: `style.css` agrega `margin-bottom:12px` a `.replaced-image-card-toolbar` en cuadrícula y lo restablece a cero en `.replaced-images-list.view-list`. No se modificaron HTML, JavaScript ni servicios.
+- La caché de Biblioteca ya estaba implementada y se conservó intacta: snapshot IndexedDB v6 aislado por usuario, hidratación antes de ADMIN, cache-first en tarjetas/revisión/lightbox, sincronización esperada de siete mutaciones, limpieza del store y purga de miniaturas tras eliminación física confirmada. Retención registrada: miniaturas hasta 90 días/500 variantes LRU.
+- Code Review estático: PASS. El diff CSS se comparó con respaldo exacto y resultó ser únicamente el bloque agregado; llaves balanceadas; separación de cuadrícula presente; margen anulado en lista; orden y apilamiento de preview conservados. Verificación estática de rutas de caché PASS.
+- Pruebas de navegador real, migración IndexedDB en navegador, offline real, visual móvil/escritorio y operaciones reales Drive/Spreadsheet: NO EJECUTADAS. No se agregaron suites persistentes ni se hicieron despliegues o escrituras remotas.
+- Commit funcional: `9b53a485f896bcd288ec57af7d61778a7d795862`. Auditoría: `97c25c25ec36fc15d0b58134b93739c966b026fc`. ChangesLogs: `e1ac3cf789dcc5b729eb94fc19cab484a1d77bc7`. Tareas_Activas: `36e44152e7972d5f415afec2b0beb0752c94fbd2`.
+- Backups exactos creados en `__task_backups__/GP-IMAGE-LIBRARY-CARD-SPACING-02-20261128/` para style.css y los cuatro documentos de trazabilidad. Se retirarán después de esta revisión estática y se registrarán sus commits de eliminación.
+- Próximo paso: validar visualmente en navegador Android/escritorio y comprobar la persistencia real de IndexedDB cuando el propietario habilite ese entorno; mantener abierta la validación integrada.
