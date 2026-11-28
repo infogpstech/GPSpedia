@@ -1184,3 +1184,19 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 
 
 - Actualización final de coherencia del registro de tareas: `Tareas_Activas.md` commit `eff9ac4042c7dbdf1ef59efa7b0235fa4ba334f8`; se aclaró que el backend de consulta de carpetas no se modificó, mientras que `admin.js` solo proyecta metadatos de lectura para revisión.
+
+
+## Checkpoint — GP-AUTH-PROFILE-LIBRARY-UX-01 — Biblioteca y pausa (2026-11-28)
+- Repositorio: `infogpstech/GPSpedia`; rama de trabajo `GPSpedia2.2.5_work`; rama base protegida `GPSpedia2.2.5` sin escrituras. Base documentada previamente: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`.
+- Normativa/arquitectura: `NORMAS_DESAROLLO.md` y `README.md` leídos; `contexto_personal.md` no existe en la raíz. `checkpoint.md` anterior estaba desactualizado respecto a la tarea P0 más reciente; se contrastó con `Tareas_Activas.md` y `Auditoria.txt`.
+- Diagnóstico: modal esperaba loadFolders y CATALOG antes de leer ADMIN/Spreadsheet; mostraba botón de inicialización cuando el estado era not_initialized; cada acción individual reconsultaba CATALOG/ADMIN; la barra ya contenía botón iconográfico Spreadsheet, pero había un bloque de tarjeta vacío; Pausar ya tenía icono pero no un estado propio de selección/pausa.
+- Implementación: `JS/Frontend/ui.js` lee `getReplacedImages` primero; consulta CATALOG solo si la hoja está lista y no contiene filas válidas ni de revisión; inicia loadFolders sin bloquear la lectura; no muestra inicialización/migración al abrir; operaciones reversibles sin confirmación en consola; acciones locales actualizan estado sin refresco remoto adicional; operaciones irreversibles usan confirmación UI. Las operaciones masivas se mantienen secuenciales para respetar el bloqueo ADMIN.
+- Papelera: ADMIN sin cambios; `deleteReplacedImage` continúa usando `DriveApp.setTrashed(true)` y escribiendo estado en Spreadsheet; restauración y purga continúan actuando sobre el archivo físico. RBAC, referencias activas/no verificables, MIME, ubicación y compensación se mantienen.
+- Spreadsheet: botón iconográfico único en toolbar, aria-label «Spreadsheet»; sin acción por tarjeta; ADMIN ya suministraba `reconciliationUrl`.
+- Pausa: `fa-pause` visible en estado disabled; etiqueta se expande al hover/focus/aria-pressed/is-pausing.
+- Archivos funcionales/commits: ui.js `20837c305e7d01db68d5f95fe02215a2377637b8`; index.html `ab1e9abc253f284e16bc53b656a8fa20dc277006`; style.css `f4595b6ffaa213c4a69382330ea9f641295069e7`. `JS/Services/admin.js` no se modificó (blob `6343eeb9268371c0fc2b3ed5fa5ebb6bf9bc86c3`).
+- Registros: Auditoria.txt `90344a020ca17571d4409c0c632205ee095a3b65` (hallazgos) y `aeb54e9a7b8444fee620c7b6b8be9580a62a6738` (resultado); Tareas_Activas/ChangesLogs se actualizan en los commits documentales de esta sesión.
+- Backups exactos pre-edición verificados por blob SHA en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-01-20261128/RETRY-20261128/` para ui.js, index.html, style.css, Tareas_Activas.md, ChangesLogs.txt, checkpoint.md y Auditoria.txt.
+- Pruebas: parsing V8 ui.js PASS; llaves CSS balanceadas PASS; IDs HTML duplicados 0; simulación de hoja con filas consulta solo ADMIN PASS; hoja vacía fallback CATALOG y sincronización ADMIN PASS; hoja no inicializada no solicita inicialización ni consulta CATALOG PASS; operación masiva reversible no hace refresh adicional ni invoca confirmación PASS; Biblioteca sin `gpsepediaRequestDeveloperConsoleConfirmation` PASS.
+- No se ejecutó navegador real, no se mutó Drive/Spreadsheet, no se desplegó Apps Script ni se abrió Beta. Pendiente: validación visual en móvil/escritorio y prueba controlada de coherencia física Drive/Spreadsheet con cuenta autorizada.
+- Estado de tarea mayor: parcial; recuperación de contraseña y perfil técnico siguen pendientes y no se abordaron en esta intervención. Próximo paso: validación visual y controlada del subalcance Biblioteca; después retomar Auth/perfil según prioridad.
