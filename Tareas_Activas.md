@@ -2212,3 +2212,8 @@ Beta permanece cerrada. No añadir pruebas persistentes/workflows, no borrar dat
 - [ ] Corregir/validar filtro «Todas» y Papelera con datos representativos; revisar el filtro de carpeta como auxiliar de categoría.
 - [ ] Auditar eliminación rápida basada en evidencia scanner y validar referencias de forma segura; cambios ADMIN pendientes.
 - [ ] Tests de navegador, regresión y Beta; revisar CSS/JS y completar checkpoint.
+
+
+2026-11-28 | Continuación GP-IMAGE-LIBRARY-FILTER-DELETE-03
+- Commit b2530a02: filtro de inventario general excluye estados de papelera/eliminación pendiente; vista Papelera incorpora en_papelera y eliminacion_pendiente, separando los estados en las vistas.
+- Pruebas reales pendientes (Drive, UI/browser); no se declaró validación funcional.
