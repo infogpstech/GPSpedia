@@ -1391,3 +1391,10 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Diff neto desde HEAD inicial: style.css + Auditoria.txt + ChangesLogs.txt + Tareas_Activas.md + checkpoint.md. Único archivo funcional modificado: style.css. No hay cambios en ui.js/index.html/servicios.
 - Comprobación final: ninguna regla de Biblioteca permanece fuera del bloque canónico; llaves balanceadas; grid explícito, breakpoints 2/1 columnas, reset de margen de previews, UI/HTML intactos; cero backups temporales.
 - GitHub Actions no devolvió workflow runs asociados al HEAD final. No se ejecutó navegador real; validación visual continúa pendiente.
+
+
+### GP-IMAGE-LIBRARY-CARD-TOOLBAR-LAYER-01 — 2026-11-28
+- Incidencia reportada y confirmada en estructura: la barra por tarjeta (`.replaced-image-card-toolbar`) precede al preview en DOM, pero carecía de capa explícita frente a la miniatura.
+- style.css actualizado: toolbar position relative/z-index 5/isolation/order 0/min-height 36px; preview position relative/z-index 0/order 1; imagen interna pointer-events none.
+- Se conserva el botón preview como superficie interactiva, sin cambios JS/HTML ni barra principal.
+- Commit CSS: c10e1456a07e0920c53c7d78619af60d0f3082b3. Validación estática pendiente de comprobación visual real en móvil/escritorio.
