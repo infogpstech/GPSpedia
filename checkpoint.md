@@ -1544,3 +1544,14 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commits: backup `3ac13847172ade3cbe9429d8b7fe48ddd358dbfe`; funcional `3e02af1752b3c2178458a71c83c8ff7a23b96547`.
 - Verificación estática: parseo V8 PASS; condiciones de bypass y confirmación HTTP 404 verificadas. No se ejecutaron Apps Script, navegador, Drive ni Spreadsheet reales.
 - **Posición exacta:** etapa 2 ampliada — optimización del borrado directo de inventario confirmado — implementada. Siguiente paso: auditar UI/capacidades y habilitar la acción para `sin_uso_detectado`; después continuar optimización de búsquedas por ID y rangos Spreadsheet.
+
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-01 (UI/listado alineados, 2026-11-28)
+- ADMIN `handleGetReplacedImages()`: se corrigió `inventory_operation_id` para leer `ultima_operacion_inventario_id`. El escaneo global de referencias ahora es condicional: se omite cuando todos los registros operables corresponden a inventario confirmado por escáner en estados elegibles; se conserva si hay registros que necesitan la comprobación.
+- UI `getReplacedImageCapabilities_()`: reconoce procedencia `auditoria_drive`, contenido `inventario_sin_uso`, IDs de auditoría/operación y resultado persistido. Habilita papelera y eliminación definitiva directa para `sin_uso_detectado`; no habilita esa vía para otros tipos/estados. Se corrigieron textos de confirmación que afirmaban una comprobación global repetida.
+- Commits: UI `d4335a178ca999540ccd4a591c8dd6a17233ef27`, `b26f990950a64771386bfbf07cc49185357edc0e`; ADMIN `5077b5c59f3e7db861d81ad1bc2eb97367eacc9c`, `3c5dde5a3b0ab903c7106e7c0d65353513f4a816`.
+- Backups exactos conservados en `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/`; no eliminar hasta Code Review.
+- Revisión estática final: parseo V8 de `admin.js` y `ui.js` PASS; comprobadas condiciones del escáner, mapeo de ID de operación, bypass del escaneo global, estados admitidos y confirmación final HTTP 404.
+- **Limitación:** no se ejecutaron Apps Script, Drive, Spreadsheet ni navegador real. La experiencia visual y la operación integrada siguen pendientes.
+- **Posición exacta:** optimización de recuperación frontend, borrado directo de scanner-confirmed y UI/listado alineados completados estáticamente. Siguiente: auditoría de búsquedas por ID y lecturas/rangos Spreadsheet en mover/restaurar/papelera; después revisión integral y pruebas reales.
