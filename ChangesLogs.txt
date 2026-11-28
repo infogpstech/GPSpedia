@@ -2178,3 +2178,12 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - Revisión estática de ui.js, index.html y style.css completada; parsing V8 PASS, CSS balanceado, IDs únicos y simulaciones locales PASS.
 - Se retiraron todos los respaldos temporales creados para esta iteración en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-01-20261128/RETRY-20261128/` después de compararlos y revisar los diffs. Se conservaron respaldos anteriores ajenos a esta iteración.
 - Sin navegador real, pruebas Drive/Spreadsheet, despliegue Apps Script ni reapertura de Beta.
+
+
+2026-11-28 | GP-AUTH-PROFILE-LIBRARY-UX-02
+- AUTH: recuperación ahora diferencia cuenta inexistente, teléfono sin correo, código enviado, rate limit y fallo de entrega; se conserva OTP de 5 dígitos, vencimiento, máximo de intentos, token de un solo uso y cierre de sesiones. El envío exitoso es el único que habilita la etapa de código. Mensajes de error del backend se muestran en la interfaz.
+- Biblioteca: las miniaturas de tarjetas normales y de revisión cargan eager; la cuadrícula se fuerza por CSS con breakpoints escritorio/móvil; la apertura renderiza inmediatamente y consulta inventario sin esperar IndexedDB. Service Worker cache v92.
+- Perfil: título del documento cambiado a «Mi Perfil». Aviso por correo faltante, punto rojo y historial de aportaciones propias ya existían y fueron verificados. CATALOG conserva filtrado por actor autenticado, tipo cut/vehicle y estado accepted.
+- Pausa, Spreadsheet y papelera física verificados sin cambios adicionales: icono de pausa en disabled, Spreadsheet solo en toolbar, sin confirmación de consola para enviar a papelera; ADMIN conserva traslado/restauración/purga real de Drive y reconciliación Spreadsheet.
+- Validaciones estáticas V8 PASS para seis módulos JS; CSS balanceado; 294 IDs HTML sin duplicados; diff exacto contra backups PASS; harness de recuperación 6/6 PASS; proyección de aportes propios PASS.
+- No navegador real, no email real, no Drive/Spreadsheet remoto, no deployment Apps Script ni pruebas Beta.
