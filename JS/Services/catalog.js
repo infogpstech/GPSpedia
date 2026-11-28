@@ -1880,7 +1880,8 @@ function normalizeContributionVehicleImageId_(value) {
 function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, actorFullName, actorUsername) {
     const events = Array.isArray(sourceEvents) ? sourceEvents : [];
     const ownerId = String(actorId || "").trim();
-    const ownerNameKeys = new Set([actorFullName, actorUsername, ownerId]\n        .map(normalizeContributionCollaboratorName_).filter(Boolean));
+    const ownerNameKeys = new Set([actorFullName, actorUsername, ownerId]
+        .map(normalizeContributionCollaboratorName_).filter(Boolean));
     if (!ownerId) return [];
 
     const eventsById = new Map();
