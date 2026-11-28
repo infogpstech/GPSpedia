@@ -1930,3 +1930,35 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - CI no verificado: no hubo workflow runs/status checks asociados al commit funcional consultado. No se ejecutó navegador real ni se desplegó Apps Script; no se hicieron operaciones Drive/Sheets.
 - Los siete respaldos exactos fueron verificados por SHA y eliminados después del Code Review. Commits de limpieza: `5c820c08`, `399054c4`, `d447aa2e`, `0987a0d8`, `b236ce08`, `d55eb0b2`, `efdcf3cd`.
 - Pendiente exclusivamente: validación visual real en navegador Android/escritorio y comprobación de previews con una cuenta Drive autorizada.
+
+
+
+## Prioridad P0 — GP-AUTH-PROFILE-LIBRARY-UX-01 (2026-11-28)
+**Estado: AUDITORÍA COMPLETADA; HALLAZGOS REGISTRADOS; RESPALDOS CREADOS; IMPLEMENTACIÓN EN CURSO.**
+
+### Alcance
+- Corregir iconografía/etiqueta del botón Pausar en Auditoría de Cortes.
+- Mover «Abrir filas para reconciliación manual» al toolbar de Biblioteca como acción iconográfica «Spreadsheet».
+- Eliminar la confirmación redundante de consola para enviar imágenes a papelera; mantener autorización de servidor, comprobaciones de referencias y confirmación explícita para eliminación física irreversible. La papelera debe permitir restaurar o eliminar definitivamente archivos físicos de Drive y mantener el historial de Spreadsheet coherente.
+- Rediseñar recuperación de contraseña: un campo correo/teléfono; código numérico de 5 dígitos enviado al correo registrado; verificación independiente; formulario de nueva contraseña y confirmación; revocación de sesiones y regreso al login. Si la cuenta no tiene correo, orientar al contacto administrativo 33900758. Mantener respuestas públicas que no permitan enumerar cuentas.
+- Agregar punto de notificación cuando falta correo, aviso de registro dentro de Mi Perfil y renombrar el menú «Mi Perfil / Usuarios» a «Mi Perfil».
+- Para Técnico/Técnico exterior, agregar exclusivamente el historial de sus propios aportes aceptados de cortes/vehículos, filtrado por actor autenticado en CATALOG. No incluir likes, vistas, búsquedas, actividad global ni aportes de otros usuarios. La gestión de usuarios para roles autorizados se conserva.
+
+### Archivos funcionales previstos
+`index.html`, `JS/Frontend/ui.js`, `JS/Services/Auth.js`, `JS/Frontend/auth.js`, `JS/Frontend/main.js`, `JS/Frontend/api-config.js`, `JS/Services/catalog.js`, `HTML/users.html`.
+
+### Criterios de aceptación
+- Pausar presenta icono siempre y etiqueta coherente con el toolbar al expandirse/activarse.
+- Spreadsheet aparece solo en el toolbar y abre la reconciliación del Spreadsheet; no queda botón dentro de cada tarjeta.
+- Enviar a papelera no exige autorización desde consola. Drive físico pasa a papelera; restaurar lo saca de papelera; eliminar definitivamente borra el archivo físico y actualiza su registro. No se omiten RBAC, comprobación de referencias ni verificación de Drive.
+- Recuperación tiene tres etapas y código de 5 dígitos, máximo 5 intentos, expiración, rate limit, token temporal de un solo uso y cierre de sesiones previas. Email identifica por separado nombre completo y nombre de usuario.
+- Aviso de correo faltante visible en menú y perfil; correo registrado elimina el aviso.
+- Perfil técnico contiene solo sus aportes propios y no consulta datos de actividad/likes/vistas/búsquedas ni de otros usuarios.
+
+### Restricciones y validación
+- Auth.js es zona sensible; la solicitud explícita autoriza el cambio del flujo de recuperación, sin debilitar PBKDF2, rate limit, TTL, un solo uso ni revocación de sesiones.
+- No hay proveedor SMS implementado; números sin correo reciben indicación de contactar al administrador.
+- Mantener respuestas genéricas para no revelar si un correo/teléfono está registrado.
+- `Tareas.txt` no existe en la raíz; este registro se conserva en `Tareas_Activas.md`.
+- Auditoría inicial registrada en `Auditoria.txt` (commit `e10afa719190e9d171eb694ac75fda1348866396`).
+- Backups exactos creados en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-01-20261128/` para los 12 archivos que se editarán, incluidos los cuatro documentos de trazabilidad; no utilizar como archivos de trabajo.
