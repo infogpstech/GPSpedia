@@ -11984,8 +11984,25 @@ function handleGetReplacedImages(payload, logMessage) {
         const id = String(row[0] || "").trim();
         const rawIds = new Set([].concat(extractDriveFileIds(row[5]), extractDriveFileIds(row[7])));
         const rawDriveId = rawIds.size === 1 ? Array.from(rawIds)[0] : "";
-        const reviewEntry = { rowNumber: r + 1, id_reemplazo: id || "Sin ID", nombre_archivo: String(row[6] || "").slice(0, 180),
-            estado: String(row[10] || "Sin estado"), driveFileId: rawDriveId, reason: "" };
+        const reviewEntry = {
+            rowNumber: r + 1,
+            id_reemplazo: id || "Sin ID",
+            nombre_archivo: String(row[6] || "").slice(0, 180),
+            estado: String(row[10] || "Sin estado"),
+            driveFileId: rawDriveId,
+            tipo_contenido: row[2] || "",
+            campo: row[4] || "",
+            referencia_texto: row[9] || "",
+            tipo_mime: valueAt(row, "tipo_mime"),
+            ubicacion_original: valueAt(row, "ubicacion_original"),
+            ubicacion_actual: valueAt(row, "ubicacion_actual"),
+            fecha_deteccion: valueAt(row, "fecha_deteccion"),
+            fecha_modificacion_drive: valueAt(row, "fecha_modificacion_drive"),
+            drive_folder_id: valueAt(row, "drive_folder_id"),
+            formato_archivo: valueAt(row, "formato_archivo"),
+            tamano_bytes: Number(valueAt(row, "tamano_bytes") || 0),
+            reason: ""
+        };
         let type = "", status = "", driveId = "";
         try {
             if (!id) throw new Error("Fila con datos pero sin id_reemplazo.");
