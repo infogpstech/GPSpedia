@@ -2104,3 +2104,22 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 - Limpieza post-Code Review: eliminados los cinco respaldos temporales del directorio `__task_backups__/GP-IMAGE-LIBRARY-CARD-SPACING-02-20261128/`. Commits: `7d504e59`, `c5da7813`, `173fed10`, `310afb3d`, `294bfbff`.
 - No quedan respaldos temporales de esta actividad en el árbol de trabajo.
+
+
+## Prioridad P0 — GP-IMAGE-LIBRARY-DELETE-FLOW-01 (2026-11-28)
+**Estado: AUDITORÍA REGISTRADA; implementación en curso.**
+### Hallazgos
+- Dos acciones visibles: papelera masiva y eliminación física masiva; el menú contextual individual también ofrece eliminación definitiva.
+- CSS `.replaced-images-icon-button { display:inline-flex }` prevalece sobre el atributo HTML `hidden`, mostrando botones que JS oculta y que pueden quedar deshabilitados.
+- La capacidad frontend permite eliminación permanente desde `requiere_revision`, pero ADMIN exige que el archivo esté realmente en la papelera de Drive. Se debe enviar primero a papelera.
+- El flujo de eliminación y la caché local solo deben cambiar después de confirmación remota; conservar comprobación global de referencias, identidad y pertenencia a Cortes.
+
+### Plan
+- [ ] Retirar la eliminación permanente masiva de la barra; conservar envío masivo a papelera y eliminación individual contextual.
+- [ ] Hacer que CSS respete `[hidden]` para los botones compactos.
+- [ ] Alinear la capacidad frontend y el whitelist ADMIN para que la eliminación definitiva solo esté disponible en papelera o en eliminación pendiente.
+- [ ] Conservar confirmaciones, validaciones remotas, auditoría y sincronización local.
+- [ ] Comparar diffs con backups, revisión estática y actualización del checkpoint.
+
+**Archivos funcionales previstos:** `index.html`, `style.css`, `JS/Frontend/ui.js`, `JS/Services/admin.js`. No se prevé modificar `offline.js`, `api-config.js` ni servicios externos.
+**Restricciones:** Beta cerrada; no añadir suites persistentes ni ejecutar borrados reales en Drive/Spreadsheet. Validación integrada y scopes del deployment quedan pendientes si no hay entorno autorizado.
