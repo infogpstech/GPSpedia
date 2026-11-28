@@ -8454,6 +8454,7 @@ export async function openReplacedImagesModal(options = {}) {
     const bulkDeleteButton = document.getElementById("btn-replaced-bulk-delete");
     const emptyTrashButton = document.getElementById("btn-replaced-empty-trash");
     const spreadsheetButton = document.getElementById("btn-replaced-spreadsheet");
+    const trashViewButton = document.getElementById("btn-replaced-trash-view");
     const directoryFilter = document.getElementById("replaced-images-filter-folder");
     const filtersPanel = document.getElementById('replaced-images-filters');
     const filtersToggle = document.getElementById('btn-replaced-filters-toggle');
@@ -8675,6 +8676,7 @@ export async function openReplacedImagesModal(options = {}) {
     const getSelectedItems = () => visibleItems.filter(item => selectedIds.has(String(item.id_reemplazo || "")));
     const updateSelectionToolbar = () => {
         const selected = getSelectedItems();
+        const isTrashView = Boolean(statusFilter && statusFilter.value === "trash");
         const capabilities = selected.map(item => getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role));
         const allCanMove = selected.length > 0 && capabilities.every(item => item.canMove);
         const allCanTrash = selected.length > 0 && capabilities.every(item => item.canTrash);
@@ -8688,6 +8690,7 @@ export async function openReplacedImagesModal(options = {}) {
         if (clearVisibleButton) clearVisibleButton.disabled = !someVisibleSelected;
         if (bulkMoveButton) { bulkMoveButton.hidden = !allCanMove; bulkMoveButton.disabled = !folderSelect || !folderSelect.value; }
         if (bulkTrashButton) { bulkTrashButton.hidden = !allCanTrash; bulkTrashButton.disabled = false; }
+        if (emptyTrashButton) emptyTrashButton.hidden = !isTrashView;
         if (bulkRestoreButton) { bulkRestoreButton.hidden = !allCanRestore; bulkRestoreButton.disabled = false; }
         const allCanDelete = selected.length > 0 && capabilities.every(item => item.canPermanentlyDelete);
         if (bulkDeleteButton) { bulkDeleteButton.hidden = !allCanDelete; bulkDeleteButton.disabled = !allCanDelete; }
@@ -8771,6 +8774,12 @@ export async function openReplacedImagesModal(options = {}) {
         }
         const query = String(filterText || "").toLowerCase().trim();
         const statusMode = statusFilter ? statusFilter.value : "all";
+        if (trashViewButton) {
+            const trashActive = statusMode === "trash";
+            trashViewButton.setAttribute("aria-pressed", String(trashActive));
+            trashViewButton.setAttribute("aria-label", trashActive ? "Cerrar vista de papelera" : "Ver papelera");
+            trashViewButton.title = trashActive ? "Volver al inventario" : "Papelera";
+        }
         const categoryMode = categoryFilter ? categoryFilter.value : "all";
         const sectionMode = sectionFilter ? sectionFilter.value : "all";
         const folderMode = directoryFilter ? directoryFilter.value : "all";
@@ -9049,6 +9058,16 @@ export async function openReplacedImagesModal(options = {}) {
     if (filterInput) filterInput.oninput = () => { selectedIds.clear(); renderList(filterInput.value); };
     [statusFilter,categoryFilter,sectionFilter,directoryFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
     if (refreshBtn) refreshBtn.onclick = () => { loadData(); loadFolders(); };
+    if (trashViewButton) trashViewButton.onclick = () => {
+        const openingTrash = !statusFilter || statusFilter.value !== "trash";
+        if (statusFilter) statusFilter.value = openingTrash ? "trash" : "all";
+        if (filterInput) filterInput.value = "";
+        if (categoryFilter) categoryFilter.value = "all";
+        if (sectionFilter) sectionFilter.value = "all";
+        if (directoryFilter) directoryFilter.value = "all";
+        selectedIds.clear();
+        renderList("");
+    };
     if (listViewBtn) listViewBtn.onclick = () => setView('list');
     if (gridViewBtn) gridViewBtn.onclick = () => setView('grid');
     if (selectVisibleToggle && selectionMenu) selectVisibleToggle.onclick = () => { selectionMenu.hidden = !selectionMenu.hidden; selectVisibleToggle.setAttribute("aria-expanded", String(!selectionMenu.hidden)); };
