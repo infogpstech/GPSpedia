@@ -8550,16 +8550,21 @@ export async function openReplacedImagesModal(options = {}) {
             listContainer.innerHTML = '<div class="replaced-images-empty"><i class="fa-solid fa-spinner fa-spin"></i> Consultando inventario e historial en Spreadsheet...</div>';
         }
         try {
-            let imageInventoryCandidates=null,candidateSnapshotWarning="";
+            let imageInventoryCandidates=null,catalogCandidateRecords=[],candidateSnapshotWarning="";
             try{
                 const candidateSnapshot=await routeActionWithRetry("getContributionCandidates",{...getDeveloperSessionPayload(),limit:500,includeImageInventoryCandidates:true},{timeoutMs:30000,maxAttempts:2,retryDelayMs:400,shouldContinue:isCurrentRequest});
                 if(!candidateSnapshot||candidateSnapshot.status!=="success"||!Array.isArray(candidateSnapshot.imageInventoryCandidates))throw new Error(candidateSnapshot&&candidateSnapshot.message||"CATALOG no confirmó los candidatos de inventario.");
                 imageInventoryCandidates=candidateSnapshot.imageInventoryCandidates;
+                catalogCandidateRecords=Array.isArray(candidateSnapshot.candidates)?candidateSnapshot.candidates:[];
             }catch(catalogError){candidateSnapshotWarning="No se pudo actualizar el inventario de imágenes candidatas desde CATALOG: "+String(catalogError&&catalogError.message||catalogError);}
             if(!isCurrentRequest())return;
             const response=await routeActionWithRetry('getReplacedImages',{...getDeveloperSessionPayload(),...(imageInventoryCandidates?{imageInventoryCandidates}:{})},{timeoutMs:120000,maxAttempts:2,retryDelayMs:500,shouldContinue:isCurrentRequest});
             if(!isCurrentRequest())return;
-            cachedReplaced=response&&Array.isArray(response.data)?response.data:[];
+            const historyRecords=response&&Array.isArray(response.data)?response.data:[];
+            cachedReplaced=historyRecords.length?historyRecords:catalogCandidateRecords.filter(candidate=>candidate&&candidate.payload&&String(candidate.payload.image||"").trim()).map(candidate=>{
+                const imageReference=String(candidate.payload.image).trim();
+                return {id_reemplazo:"CATALOG:"+String(candidate.eventId||""),tipo_registro:"candidata_aporte",estado:"requiere_revision",origen_registro:"catalog_candidate",archivo_drive_id:imageReference,url_anterior:imageReference,url_visualizacion:imageReference,nombre_archivo:String(candidate.vehicleLabel||"Imagen candidata de aporte"),referencia_texto:String(candidate.vehicleLabel||""),campo:String(candidate.kind||""),tipo_mime:"image/*",formato_archivo:"Candidato",tamano_bytes:0,drive_folder_id:""};
+            });
             const currentIds = new Set(cachedReplaced.map(item => String(item.id_reemplazo || "")));
             selectedIds.forEach(id => { if (!currentIds.has(id)) selectedIds.delete(id); });
             cachedReview = response && Array.isArray(response.review) ? response.review : [];
@@ -8688,9 +8693,9 @@ export async function openReplacedImagesModal(options = {}) {
         if (replacedImagesLibraryCache_ && Date.now()-Number(replacedImagesLibraryCache_.timestamp||0)>REPLACED_IMAGES_CACHE_TTL_ && cachedReplaced.length) { const freshness=document.createElement('div'); freshness.className='replaced-images-cache-note'; freshness.textContent='Vista guardada temporalmente; los datos están desactualizados y se están verificando en segundo plano.'; listContainer.appendChild(freshness); }
         if (!schemaReady || referenceCheckStatus !== "verified") {
             const warning = document.createElement("div"); warning.className = "replaced-images-empty";
-            warning.textContent = schemaWarnings.length ? schemaWarnings.join(" ") : "No se pudo verificar el esquema o las referencias. Las acciones permanecen deshabilitadas.";
+            warning.textContent = schemaWarnings.length ? schemaWarnings.join(" ") : (cachedReplaced.some(item => item.origen_registro === "catalog_candidate") ? "El historial no está inicializado o no pudo verificarse. Se muestran candidatos disponibles de CATALOG en modo de consulta; las acciones permanecen deshabilitadas." : "No se pudo verificar el esquema o las referencias. Las acciones permanecen deshabilitadas.");
             listContainer.appendChild(warning);
-            if (schemaStatus === "migration_required" || schemaStatus === "not_initialized") {
+            if ((schemaStatus === "migration_required" || schemaStatus === "not_initialized") && cachedReplaced.length === 0) {
                 const migrateButton = document.createElement("button"); migrateButton.type = "button"; migrateButton.className = "btn btn-primary replaced-images-schema-migrate";
                 migrateButton.textContent = schemaStatus === "not_initialized" ? "Inicializar historial" : "Migrar esquema";
                 migrateButton.onclick = async () => {
