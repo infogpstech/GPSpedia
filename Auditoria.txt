@@ -2368,3 +2368,11 @@ H. **Code Review y cierre:** comparar todos los archivos contra backups exactos,
 
 ### Limitación de esta continuidad
 El HEAD remoto se verificó en la rama de trabajo, pero el entorno de esta sesión dispone de acceso GitHub API de lectura/escritura documental, sin un workspace/checkout de archivos funcionales que permita editar y ejecutar pruebas sobre los módulos completos. No se han editado ni probado archivos funcionales en esta iteración. Se registra el plan y estado; no se declara implementación.
+
+
+### Ejecución parcial verificada — 2026-11-28
+- Se implementó estado de clase `has-selection` en la toolbar al actualizar selección y CSS compacto/responsive en móvil.
+- Se añadió regla CSS para toolbar compacta, acciones en fila secundaria en móvil y botones táctiles de tamaño adecuado.
+- Se corrigió la interacción de filtro categoría: al cambiar categoría se restablecen filtros auxiliares carpeta y sección para evitar restricciones residuales.
+- Hallazgo persistente: eliminación definitiva aún usa validaciones globales en ADMIN; no se cambió ese comportamiento, pendiente de auditar evidencias del escáner y referencias seguras.
+- Pruebas: no se ejecutó navegador ni pruebas automatizadas; inspección de cambios y commits vía API solamente. La rama conserva cambios parciales, tarea no cerrada.
