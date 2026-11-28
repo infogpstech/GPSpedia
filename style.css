@@ -8273,3 +8273,8 @@ textarea.rich-text-source[hidden] { display:none !important; }
         padding: 6px 9px;
     }
 }
+
+/* Selection controls collapse their text until an active selection is made. */
+#replaced-images-modal .replaced-images-select-toggle span { display:none; }
+#replaced-images-modal .replaced-images-selection-toolbar.has-selection .replaced-images-select-toggle span { display:inline; }
+#replaced-images-modal .replaced-images-selection-toolbar.has-selection .replaced-images-selection-count { display:inline; }
