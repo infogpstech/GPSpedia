@@ -1098,6 +1098,13 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 ## Checkpoint adicional — GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02 (2026-11-28)
 - Último commit funcional actual antes de este registro: `49025a830a344b4d023559394c22cab34493acf2`; commit HTML de corrección de anidamiento `4718c87a673cdacec4d55d61e8295f3b8f3130a1`; último commit JS de reset de menú `49025a830a344b4d023559394c22cab34493acf2`.
 - Revisiones: sintaxis JS aislada PASS; CSS balance PASS; modal DOM div balance PASS; IDs nuevos únicos PASS; candidato fallback con esquema no verificado mantiene todas las acciones mutables/descarga bloqueadas PASS; `getImageUrl()` con file ID Drive válido genera miniatura esperada PASS.
-- Pages build/deployment del SHA `b47649af3208e16760d7d94fcf189d17f6aa4e79` SUCCESS. Run para SHA `49025a830a344b4d023559394c22cab34493acf2` en progreso en la última consulta. Base protegida continúa en `d9acc68d889985c2e2f42fe3a02e502efc86ead1`.
-- Backups exactos aún conservados bajo `Olds/Temp_Backups/GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02/`; no borrar hasta completar code review y validación requerida.
+- Pages build/deployment del SHA `b47649af3208e16760d7d94fcf189d17f6aa4e79` SUCCESS. Run `46149966569` para SHA `49025a830a344b4d023559394c22cab34493acf2` finalizó SUCCESS (build, report-build-status y deploy). Base protegida continúa en `d9acc68d889985c2e2f42fe3a02e502efc86ead1`.
+- Backups temporales verificados por blob SHA contra los tres originales y eliminados tras revisión estática; los blobs originales siguen disponibles en el historial Git.
 - Pendiente: verificar run más reciente; browser real en mobile/desktop; validar imágenes y taxonomía con datos Drive; revisar estados vacíos/caché/filtros; completar Code Review y limpieza de backups. No deploy Apps Script ni operaciones Drive/Sheets.
+
+## Estado tras limpieza y CI — 2026-11-28
+- Último commit de limpieza temporal antes de este checkpoint: `e6056ef6e2f2e13e0fa5caca944d6347d759a48a`.
+- Se verificó que cada respaldo temporal tenía el mismo blob SHA que el archivo fuente antes de eliminarlo; no queda carpeta temporal con respaldos en la rama.
+- Run Pages `46149966569` SUCCESS para SHA funcional `49025a830a344b4d023559394c22cab34493acf2`.
+- Rama base protegida continúa en `d9acc68d889985c2e2f42fe3a02e502efc86ead1`.
+- Implementación parcial registrada; pendiente browser real, datos reales de Drive, verificación de imágenes y pruebas responsive. No desplegar Apps Script ni ejecutar operaciones mutables de Drive/Sheets.
