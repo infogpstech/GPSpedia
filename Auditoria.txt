@@ -1854,3 +1854,11 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 - Clasificación: defecto funcional dentro del alcance; no afecta seguridad ni atribución, pero rompe la presentación consistente de contribuciones del mismo vehículo.
 - Decisión: corregir precargando los metadatos de eventos `vehicle` propios aceptados antes de proyectar cualquier evento. Los metadatos físicos de `Cortes` conservan prioridad; el ledger propio completa solo campos ausentes.
 - Por la norma de Code Review se reinicia el ciclo para el archivo `JS/Services/catalog.js`: reauditoría del bloque de proyección, nuevo respaldo exacto previo a la corrección, implementación, pruebas y comparación.
+
+
+### Resolución GP-PROFILE-CONTRIBUTIONS-02-R1
+- `JS/Services/catalog.js`: se precargan los metadatos de eventos `vehicle` propios aceptados antes de recorrer eventos de alimentación/apertura/corte; los datos físicos de Cortes conservan prioridad y el ledger completa metadatos faltantes. Así un evento de alimentación que preceda cronológicamente al evento de vehículo conserva miniatura y descripción.
+- La identidad de deduplicación se ajustó para que cada slot físico de colaborador mantenga su propio número, incluso si dos slots tienen el mismo tipo y ubicación; si el ledger contiene el mismo corte, se sustituye su etiqueta genérica por el slot físico correspondiente.
+- Repruebas tras reinicio: parsing completo de catalog.js PASS; harness de ledger+colaboradores PASS; evento feed antes de vehicle con metadata ledger-only PASS; dos slots físicos iguales conservados como Corte 1 y Corte 2 PASS; scripts HTML 2/2 PASS; validación UI/CSS/IDs PASS.
+- Backup de reintento: `__task_backups__/GP-PROFILE-CONTRIBUTIONS-02-R1-20261128/JS__Services__catalog.js.pre-edit.backup`; blob original `4b9cb9f4cb7878b68e90535e001a098d2e2a5299`.
+- Commits de corrección: `2654229b094464e7340b66c02cf7c8fd0ac174ff` y `e562366df1f35f49d89b360fb00d6a09102826dc`.
