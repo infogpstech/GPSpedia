@@ -2384,3 +2384,10 @@ El HEAD remoto se verificó en la rama de trabajo, pero el entorno de esta sesi�
 
 
 Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto del botón de selección cuando no hay selección y el commit b2530a02 para separar la vista del inventario de los estados de papelera/eliminación pendiente. El flujo de borrado ADMIN mantiene comprobaciones globales porque los registros actuales no demuestran de manera inequívoca una autorización de omisión de referencias a partir de evidencia persistente y verificable del escáner. No se han ejecutado pruebas con navegador ni Drive.
+
+
+### Continuación 2026-11-28 — GP-IMAGE-LIBRARY-FILTER-DELETE-03
+- Confirmado por lectura de código que `getReplacedImageCapabilities_` usa `referenceCheckStatus` global para habilitar/ocultar mover y borrar, lo que afecta incluso entradas del escáner sin uso.
+- `handleGetReplacedImages` ejecuta `collectActiveDriveReferences(false)` global; los handlers de borrado también repiten la verificación global.
+- Commit `5ed60b29ca1e4ac9c4872001f6b1c74dc52e4ec9` añade metadatos de procedencia de inventario (`resultado_inventario`, `inventory_operation_id`, `audit_id`) al payload ADMIN.
+- No se omiten protecciones de referencia: la validación de evidencia, Drive y seguridad equivalentes sigue pendiente. No se ejecutaron pruebas de navegador ni Drive reales; tarea parcialmente completada.
