@@ -4507,6 +4507,9 @@ function processPendingDriveAuditClears_(currentOwnerId = '') {
 }
 let adminPanelGeneration_ = 0;
 let replacedImagesModalGeneration_ = 0;
+// Caché en memoria de la biblioteca: conserva vistas entre aperturas sin bloquear la actualización de servidor.
+let replacedImagesLibraryCache_ = null;
+const REPLACED_IMAGES_CACHE_TTL_ = 5 * 60 * 1000;
 let auditDriveModalGeneration_ = 0;
 let replacedImagesLightboxKeyHandler_ = null;
 let privilegedModalTemplates_ = null;
@@ -8385,12 +8388,12 @@ export async function openReplacedImagesModal(options = {}) {
     const isCurrentRequest = () => generation === replacedImagesModalGeneration_ && isCurrentUiSessionContext_(requestContext);
     const modal = document.getElementById('replaced-images-modal');
     if (!modal || !isCurrentRequest()) return;
-    let cachedReplaced = [];
-    let cachedReview = [];
-    let schemaReady = false;
-    let schemaStatus = "not_initialized";
-    let referenceCheckStatus = "unavailable";
-    let schemaWarnings = [];
+    let cachedReplaced = Array.isArray(replacedImagesLibraryCache_?.data) ? replacedImagesLibraryCache_.data : [];
+    let cachedReview = Array.isArray(replacedImagesLibraryCache_?.review) ? replacedImagesLibraryCache_.review : [];
+    let schemaReady = replacedImagesLibraryCache_?.schemaStatus === "ready";
+    let schemaStatus = replacedImagesLibraryCache_?.schemaStatus || "not_initialized";
+    let referenceCheckStatus = replacedImagesLibraryCache_?.referenceCheckStatus || "unavailable";
+    let schemaWarnings = Array.isArray(replacedImagesLibraryCache_?.warnings) ? replacedImagesLibraryCache_.warnings : [];
     let folders = [];
     const selectedIds = new Set();
     let visibleItems = [];
@@ -8522,7 +8525,8 @@ export async function openReplacedImagesModal(options = {}) {
     };
 
     const loadData = async () => {
-        if (listContainer) {
+        // Si existe una instantánea local, conservarla visible mientras se refresca el servidor.
+        if (listContainer && !cachedReplaced.length) {
             listContainer.innerHTML = '<div class="replaced-images-empty"><i class="fa-solid fa-spinner fa-spin"></i> Consultando inventario e historial en Spreadsheet...</div>';
         }
         try {
@@ -8545,6 +8549,7 @@ export async function openReplacedImagesModal(options = {}) {
             referenceCheckStatus = String(response && response.referenceCheckStatus || "unavailable");
             schemaWarnings = response && Array.isArray(response.warnings) ? response.warnings : [];
             if(candidateSnapshotWarning)schemaWarnings=schemaWarnings.concat([candidateSnapshotWarning]);
+            replacedImagesLibraryCache_ = { data: cachedReplaced, review: cachedReview, schemaStatus, referenceCheckStatus, warnings: schemaWarnings, timestamp: Date.now() };
             renderList(filterInput ? filterInput.value : '');
         } catch (error) {
             if (!isCurrentRequest()) return;
@@ -8877,6 +8882,7 @@ export async function openReplacedImagesModal(options = {}) {
 
     if (lightbox) lightbox.style.display = 'none';
     await setView(currentView);
+    if (cachedReplaced.length) renderList(filterInput ? filterInput.value : '');
     await loadFolders();
     await loadData();
 }
