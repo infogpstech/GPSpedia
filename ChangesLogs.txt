@@ -2122,3 +2122,11 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 2026-11-28 | GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02 — respaldo y CI
 - Los respaldos temporales de `JS/Frontend/ui.js`, `index.html` y `style.css` se compararon por blob SHA con sus fuentes originales; coincidencia exacta en los tres archivos. Se eliminaron los temporales después de la revisión estática.
 - GitHub Pages run `46149966569` para SHA `49025a830a344b4d023559394c22cab34493acf2`: build, report-build-status y deploy SUCCESS. Sin suites JS/browser ni validación real de Drive.
+
+
+2026-11-28 | GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01
+- index.html, líneas 521–527: agrupación horizontal de los botones Normalizar imágenes, Organizar imágenes y Revisar papelera mediante .dev-action-row y role=group.
+- index.html, líneas 528–541: agrupación horizontal de Seleccionar imagen y Registrar logotipo; se conservan los IDs y el campo de marca/archivo.
+- style.css, líneas 4413, 6527 y 6913 (posiciones anteriores a la edición): eliminación de reglas responsive que imponían flex-direction:column y width:100% a las filas de acciones. Eliminación del media query vacío resultante.
+- style.css, desde línea 7750: nuevo bloque GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01 con filas horizontales flexibles, wrapping, gaps compactos y botones de icono de 40 px en escritorio/38 px en móvil; etiquetas expandidas al hover/focus.
+- No se modificó JS/Frontend/ui.js ni los botones de navegación entre pestañas.
