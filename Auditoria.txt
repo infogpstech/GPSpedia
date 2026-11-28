@@ -1817,3 +1817,32 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 - Funcionales: `JS/Services/catalog.js`, `HTML/users.html`.
 - Registros: `Auditoria.txt`, `ChangesLogs.txt`, `Tareas_Activas.md`, `checkpoint.md`.
 - Sin cambios previstos en `style.css`, AUTH, Drive, Spreadsheet (solo lectura) ni Apps Script remoto durante esta edición.
+
+
+2026-11-28 | GP-PROFILE-CONTRIBUTIONS-02 — implementación y validación
+
+### Cambios implementados
+- `JS/Services/catalog.js:1863-2047`: normalización exacta de nombres completos para atribución; validación de ID de miniatura; proyección combinada de ledger `AportesVehiculo` y columnas físicas de `Cortes`; columnas de colaborador 18/25/32 asociadas a los slots 1/2/3. Se mantiene la sesión validada y restricción de roles técnicos.
+- Ledger: se conservan aportes propios aceptados `cut`, `opening`, `feed` y `vehicle`; esto incluye alimentación y vehículo, sin aceptar likes, vistas, búsquedas, estados review/retracted ni eventos de otros actores. Se conserva la exclusión de eventos sustituidos/retractados.
+- Cortes: solo se atribuye cuando el nombre completo de la sesión coincide exactamente después de normalizar mayúsculas, acentos y espacios; no se aceptan coincidencias parciales.
+- Fuentes combinadas: deduplicación de corte por vehículo/tipo/ubicación; la atribución física prevalece para mostrar el número del slot. El perfil recibe solo ID de imagen, etiqueta breve y datos básicos del vehículo.
+- Vehículos existentes se describen con marca, modelo y año; vehículos aportados solo por ledger pueden utilizar los metadatos de su propio evento como fallback.
+- `HTML/users.html:120-153,357-363,558-624`: la tabla de cuatro columnas se sustituyó por tarjetas compactas en lista vertical, con miniatura pequeña del vehículo, etiqueta de aporte/corte y marca/modelo/año. Se retiraron detalle técnico y fecha. Las imágenes validan el ID antes de construir la URL, usan lazy loading y muestran icono de vehículo si no cargan. Renderizado mediante `textContent`.
+
+### Pruebas ejecutadas
+- Parsing V8 de bloque backend de atribución — PASS.
+- Parsing de scripts inline de `HTML/users.html` tras retirar import estático — 2/2 PASS.
+- Harness del proyector real con filas sintéticas: ledger alimentación, apertura y vehículo; colaborador en slots 1 y 2; normalización de acentos/mayúsculas; exclusión de coincidencia parcial; deduplicación ledger/Cortes; exclusión de otro actor, review, evento sustituido y like; campos mínimos; miniatura y descripción — 12/12 PASS.
+- Harness adicional de vehículo que existe solo en ledger: marca/modelo/años e ID de imagen recuperados del payload propio — PASS.
+- HTML: sección sin tabla, sin columnas detalle/fecha, lista compacta, sin IDs duplicados — PASS.
+- CSS inline: llaves balanceadas; reglas de lista y breakpoint móvil presentes — PASS.
+- Sin acceso a Spreadsheet real, sin sesión de usuario real y sin navegador visual; no se verificaron imágenes reales ni se desplegó Apps Script. No se modificaron datos remotos.
+
+### Backups pre-edición
+- Directorio `__task_backups__/GP-PROFILE-CONTRIBUTIONS-02-20261128/`.
+- `JS/Services/catalog.js`: blob original `5b57dd666e9c8bf80dcc5a32ceb9ecce21beb776`.
+- `HTML/users.html`: blob original `227f77c8ca7c38b452d58f71d6f56bdb06187495`.
+- `ChangesLogs.txt`: blob original `4a57bf0ff907f439176076d0f17e7de927329bfa`.
+- `Tareas_Activas.md`: blob original `ee1fe61e6f792394847937194864820c350f3f0d`.
+- `checkpoint.md`: blob original `4e6413a4539790e39250f2bda531f08a2a34f102`.
+- Los respaldos se retirarán solo después de la revisión final de código y diff.
