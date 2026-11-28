@@ -89,22 +89,20 @@
             <p id="password-recovery-status" class="password-recovery-status" role="status" aria-live="polite"></p>
             <form id="password-recovery-request-form">
                 <div class="form-group">
-                    <label for="password-recovery-username">Usuario</label>
-                    <input type="text" id="password-recovery-username" name="username" required maxlength="80" autocomplete="username">
+                    <label for="password-recovery-identifier">Correo electrónico o número de teléfono</label>
+                    <input type="text" id="password-recovery-identifier" name="identifier" required maxlength="254" autocomplete="username" inputmode="email">
                 </div>
-                <div class="form-group">
-                    <label for="password-recovery-email">Correo electrónico registrado</label>
-                    <input type="email" id="password-recovery-email" name="email" required maxlength="254" autocomplete="email">
-                </div>
-                <button type="submit" class="btn btn-primary btn-block">Enviar código</button>
+                <button type="submit" class="btn btn-primary btn-block">Continuar</button>
             </form>
-            <form id="password-recovery-complete-form" hidden>
-                <input type="hidden" id="password-recovery-complete-username" name="username">
-                <input type="hidden" id="password-recovery-complete-email" name="email">
+            <form id="password-recovery-verify-form" hidden>
+                <p>Se ha enviado un código de 5 dígitos a su correo electrónico registrado. Ingrese el código recibido para continuar.</p>
                 <div class="form-group">
                     <label for="password-recovery-code">Código de recuperación</label>
-                    <input type="text" id="password-recovery-code" name="code" required minlength="24" maxlength="24" pattern="[A-Fa-f0-9]{24}" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false">
+                    <input type="text" id="password-recovery-code" name="code" required minlength="5" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" autocomplete="one-time-code" spellcheck="false">
                 </div>
+                <button type="submit" class="btn btn-primary btn-block">Verificar código</button>
+            </form>
+            <form id="password-recovery-reset-form" hidden>
                 <div class="form-group">
                     <label for="password-recovery-new-password">Nueva contraseña</label>
                     <input type="password" id="password-recovery-new-password" name="newPassword" required minlength="8" maxlength="256" autocomplete="new-password">
