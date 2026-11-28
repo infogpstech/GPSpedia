@@ -2646,7 +2646,7 @@ function handleRequestPasswordRecovery(payload) {
             (identifier.kind === "phone" &&
                 normalizePasswordRecoveryPhone_(currentRow[COLS_USERS.Telefono - 1]) !== identifier.value)) return notFound;
         const email = String(currentRow[COLS_USERS.Correo_Electronico - 1] || "").trim().toLowerCase();
-        if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return {
                 status: "success",
                 deliveryState: "email_not_linked",
