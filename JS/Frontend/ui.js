@@ -8416,7 +8416,7 @@ function getReplacedImageCapabilities_(rep, schemaReady, referenceCheckStatus, r
         (candidateCancelled || (!isCandidate && (isUnused ? status === "sin_uso_detectado" : ["historica", "restablecida"].includes(status))));
     const canMarkInUse = !isCandidate && status === "requiere_revision" && schemaReady && referenceCheckStatus === "verified";
     const displayType = isCandidate ? "Candidato de aporte" : isUnused ? "Sin uso detectado" : "Reemplazada";
-    return { type, displayType, isUnused, isCandidate, status, referenceSafe, canManage, canMove: canManage, canTrash, canRestoreFromTrash, canPermanentlyDelete, canRecover, canDownload, canMarkInUse };
+    return { type, displayType, isUnused, isCandidate, scannerConfirmedUnused, status, referenceSafe, canManage, canMove: canManage, canTrash, canRestoreFromTrash, canPermanentlyDelete, canRecover, canDownload, canMarkInUse };
 }
 
 export async function openReplacedImagesModal(options = {}) {
@@ -9005,7 +9005,7 @@ export async function openReplacedImagesModal(options = {}) {
             }, true);
             if (capabilities.canPermanentlyDelete) addMenuAction("fa-trash-can", status === "eliminacion_pendiente" ? "Verificar eliminación" : "Eliminar definitivamente", "Eliminando...", async () => {
                 const warning = status === "eliminacion_pendiente" ? "¿Verificar y finalizar la eliminación definitiva de este archivo?" : "Esta acción es irreversible. ¿Eliminar definitivamente el archivo de Google Drive?";
-                if (typeof window.confirm === "function" && !window.confirm(warning)) return;
+                if (!capabilities.scannerConfirmedUnused && typeof window.confirm === "function" && !window.confirm(warning)) return;
                 const response = await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
                 void offline.removeThumbnail(rep.archivo_drive_id || rep.url_visualizacion || rep.url_anterior).catch(() => {});
@@ -9218,7 +9218,9 @@ export async function openReplacedImagesModal(options = {}) {
             const capabilities = getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
             return isTrashView ? capabilities.canPermanentlyDelete : capabilities.canTrash;
         });
-        const confirmation = isTrashView
+        const allScannerConfirmed = isTrashView && items.length > 0 && items.every(item =>
+            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).scannerConfirmedUnused);
+        const confirmation = isTrashView && !allScannerConfirmed
             ? "Esta acción es irreversible: eliminará definitivamente de Google Drive las " + items.length +
                 " imágenes seleccionadas y actualizará sus registros. ¿Continuar?"
             : "";
