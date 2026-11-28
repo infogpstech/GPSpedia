@@ -171,12 +171,21 @@ async function initializeApp() {
             setPasswordRecoveryStatus('Validando los datos y procesando la solicitud...', 'info');
             try {
                 const result = await auth.requestPasswordRecovery(identifier);
+                passwordRecoveryResetForm.hidden = true;
+                if (result.deliveryState === 'email_not_linked') {
+                    passwordRecoveryRequestForm.hidden = true;
+                    passwordRecoveryVerifyForm.hidden = true;
+                    passwordRecoveryBack.hidden = false;
+                    setPasswordRecoveryStatus(result.message, 'info');
+                    passwordRecoveryBack.focus();
+                    return;
+                }
+                if (result.deliveryState !== 'code_sent') {
+                    throw new Error(result.message || 'No se pudo confirmar el envío del código.');
+                }
                 passwordRecoveryRequestForm.hidden = true;
                 passwordRecoveryVerifyForm.hidden = false;
-                passwordRecoveryResetForm.hidden = true;
-                setPasswordRecoveryStatus(result.message ||
-                    'Si los datos corresponden a una cuenta con correo registrado, se enviará un código de 5 dígitos. Si no tiene correo vinculado, comuníquese con el administrador al 33900758.',
-                    'success');
+                setPasswordRecoveryStatus(result.message, 'success');
                 document.getElementById('password-recovery-code').focus();
             } catch (error) {
                 setPasswordRecoveryStatus(error && error.message || 'No se pudo procesar la solicitud. Inténtalo nuevamente.', 'error');
