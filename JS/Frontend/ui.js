@@ -8395,6 +8395,7 @@ export async function openReplacedImagesModal(options = {}) {
     let referenceCheckStatus = replacedImagesLibraryCache_?.referenceCheckStatus || "unavailable";
     let schemaWarnings = Array.isArray(replacedImagesLibraryCache_?.warnings) ? replacedImagesLibraryCache_.warnings : [];
     let folders = [];
+    let rootFolderId = "";
     const selectedIds = new Set();
     let visibleItems = [];
     let closeMenusHandler = null;
@@ -8411,6 +8412,7 @@ export async function openReplacedImagesModal(options = {}) {
         referenceCheckStatus = "unavailable";
         schemaWarnings = [];
         folders = [];
+        rootFolderId = "";
         selectedIds.clear();
         visibleItems = [];
         if (closeMenusHandler) document.removeEventListener("click", closeMenusHandler);
@@ -8438,7 +8440,10 @@ export async function openReplacedImagesModal(options = {}) {
     const newFolderInput = document.getElementById('replaced-images-new-folder-name');
     const createFolderBtn = document.getElementById('btn-create-replaced-images-folder');
     const folderStatus = document.getElementById('replaced-images-folder-status');
-    const selectAllCheckbox = document.getElementById("replaced-images-select-all");
+    const selectVisibleToggle = document.getElementById("replaced-images-select-toggle");
+    const selectionMenu = document.getElementById("replaced-images-selection-menu");
+    const selectVisibleButton = document.getElementById("replaced-images-select-visible");
+    const clearVisibleButton = document.getElementById("replaced-images-clear-visible");
     const selectionCount = document.getElementById("replaced-images-selection-count");
     const bulkMoveButton = document.getElementById("btn-replaced-bulk-move");
     const bulkRestoreButton = document.getElementById("btn-replaced-bulk-restore");
@@ -8508,6 +8513,17 @@ export async function openReplacedImagesModal(options = {}) {
             const response = await routeAction('getCortesImageFolders', getDeveloperSessionPayload());
             if (!isCurrentRequest()) return;
             folders = Array.isArray(response.folders) ? response.folders : [];
+            rootFolderId = String(response.rootFolderId || "");
+            const folderById = new Map(folders.map(folder => [String(folder.id), folder]));
+            if (categoryFilter) {
+                const previousCategory = categoryFilter.value;
+                categoryFilter.innerHTML = "";
+                const allOption = document.createElement("option"); allOption.value = "all"; allOption.textContent = "Todas"; categoryFilter.appendChild(allOption);
+                folders.filter(folder => String(folder.parentId || "") === rootFolderId).sort((a,b) => String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base" })).forEach(folder => {
+                    const option = document.createElement("option"); option.value = "drive-category:" + folder.id; option.textContent = folder.name || folder.path || "Categoría"; categoryFilter.appendChild(option);
+                });
+                categoryFilter.value = Array.from(categoryFilter.options).some(option => option.value === previousCategory) ? previousCategory : "all";
+            }
             const previousSelection = preferredFolderId || folderSelect.value;
             if (directoryFilter) { const priorDirectory = directoryFilter.value; directoryFilter.innerHTML = '<option value="all">Todas las carpetas</option>'; folders.forEach(folder => { const option=document.createElement("option"); option.value=folder.id; option.textContent=folder.path; directoryFilter.appendChild(option); }); directoryFilter.value=folders.some(folder=>folder.id===priorDirectory)?priorDirectory:"all"; }
             folderSelect.innerHTML = '';
@@ -8542,7 +8558,6 @@ export async function openReplacedImagesModal(options = {}) {
             const response=await routeActionWithRetry('getReplacedImages',{...getDeveloperSessionPayload(),...(imageInventoryCandidates?{imageInventoryCandidates}:{})},{timeoutMs:120000,maxAttempts:2,retryDelayMs:500,shouldContinue:isCurrentRequest});
             if(!isCurrentRequest())return;
             cachedReplaced=response&&Array.isArray(response.data)?response.data:[];
-            if(categoryFilter){const categoryValues=new Set();cachedReplaced.forEach(item=>[item.categoria,item.tipo_vehiculo].forEach(value=>{const normalized=String(value||"").trim().toLowerCase();if(normalized&& !["sedan","sedán","suv"].includes(normalized)&&!normalized.includes("logo")&&!normalized.includes("marca"))categoryValues.add(normalized);}));const known=new Set(Array.from(categoryFilter.options).map(option=>option.value));categoryValues.forEach(value=>{const key="meta:"+value;if(!known.has(key)){const option=document.createElement("option");option.value=key;option.textContent=value.replace(/\b\w/g,letter=>letter.toUpperCase());categoryFilter.appendChild(option);}}); }
             const currentIds = new Set(cachedReplaced.map(item => String(item.id_reemplazo || "")));
             selectedIds.forEach(id => { if (!currentIds.has(id)) selectedIds.delete(id); });
             cachedReview = response && Array.isArray(response.review) ? response.review : [];
@@ -8598,7 +8613,9 @@ export async function openReplacedImagesModal(options = {}) {
         const allVisibleSelected = visibleItems.length > 0 && visibleItems.every(item => selectedIds.has(String(item.id_reemplazo || "")));
         const someVisibleSelected = visibleItems.some(item => selectedIds.has(String(item.id_reemplazo || "")));
         if (selectionCount) selectionCount.textContent = selected.length + (selected.length === 1 ? " seleccionada" : " seleccionadas");
-        if (selectAllCheckbox) { selectAllCheckbox.checked = allVisibleSelected; selectAllCheckbox.indeterminate = someVisibleSelected && !allVisibleSelected; selectAllCheckbox.disabled = visibleItems.length === 0; }
+        if (selectVisibleToggle) { selectVisibleToggle.disabled = visibleItems.length === 0; selectVisibleToggle.setAttribute("aria-pressed", String(allVisibleSelected)); selectVisibleToggle.title = allVisibleSelected ? "Opciones de selección; todos los elementos visibles están seleccionados" : "Seleccionar elementos visibles"; }
+        if (selectVisibleButton) selectVisibleButton.disabled = visibleItems.length === 0 || allVisibleSelected;
+        if (clearVisibleButton) clearVisibleButton.disabled = !someVisibleSelected;
         if (bulkMoveButton) { bulkMoveButton.hidden = !allCanMove; bulkMoveButton.disabled = !folderSelect || !folderSelect.value; }
         if (bulkTrashButton) { bulkTrashButton.hidden = !allCanTrash; bulkTrashButton.disabled = false; }
         if (bulkRestoreButton) { bulkRestoreButton.hidden = !allCanRestore; bulkRestoreButton.disabled = false; }
@@ -8685,7 +8702,18 @@ export async function openReplacedImagesModal(options = {}) {
             const type = String(item.tipo_registro || (item.origen_registro === "auditoria_drive" ? "sin_uso_detectado" : "reemplazada")).toLowerCase();
             const status = String(item.estado||"").toLowerCase();
             const statusMatch = statusMode==="all" || (statusMode==="unused" && (type.includes("sin_uso")||status.includes("sin_uso"))) || (statusMode==="replaced" && type==="reemplazada" && !status.includes("papelera")) || (statusMode==="candidate" && type.includes("candidata")) || (statusMode==="unconfirmed" && (status.includes("requiere_revision")||status.includes("no_confirm")||status.includes("pendiente"))) || (statusMode==="trash" && status==="en_papelera");
-            const categoryMatch = categoryMode==="all" || (categoryMode.startsWith("meta:") ? searchable.some(value=>value.includes(categoryMode.slice(5))) : searchable.some(value=>categoryMode==="logo" ? (value.includes("logo")||value.includes("marca")) : categoryMode==="sedan" ? (value.includes("sedan")||value.includes("sedán")) : value.includes("suv")));
+            const categoryMatch = categoryMode === "all" || (categoryMode.startsWith("drive-category:") ? (() => {
+                const targetCategoryId = categoryMode.slice("drive-category:".length);
+                let currentFolderId = String(item.drive_folder_id || "").trim();
+                const visitedFolders = new Set();
+                while (currentFolderId && currentFolderId !== rootFolderId && !visitedFolders.has(currentFolderId)) {
+                    if (currentFolderId === targetCategoryId) return true;
+                    visitedFolders.add(currentFolderId);
+                    const parentFolder = folders.find(folder => String(folder.id) === currentFolderId);
+                    currentFolderId = parentFolder ? String(parentFolder.parentId || "") : "";
+                }
+                return false;
+            })() : searchable.some(value => categoryMode === "logo" ? (value.includes("logo") || value.includes("marca")) : categoryMode === "sedan" ? (value.includes("sedan") || value.includes("sedán")) : value.includes("suv")));
             const sectionMatch = sectionMode==="all" || searchable.some(value=>value.includes(sectionMode));
             const folderMatch = folderMode === "all" || String(item.drive_folder_id || "").trim() === folderMode;
             return statusMatch && categoryMatch && sectionMatch && folderMatch && (!query || searchable.some(value=>value.includes(query)));
@@ -8836,7 +8864,9 @@ export async function openReplacedImagesModal(options = {}) {
     if (refreshBtn) refreshBtn.onclick = () => { loadData(); loadFolders(); };
     if (listViewBtn) listViewBtn.onclick = () => setView('list');
     if (gridViewBtn) gridViewBtn.onclick = () => setView('grid');
-    if (selectAllCheckbox) selectAllCheckbox.onchange = () => { visibleItems.forEach(item => { const id = String(item.id_reemplazo || ""); if (selectAllCheckbox.checked) selectedIds.add(id); else selectedIds.delete(id); }); renderList(filterInput ? filterInput.value : ""); };
+    if (selectVisibleToggle && selectionMenu) selectVisibleToggle.onclick = () => { selectionMenu.hidden = !selectionMenu.hidden; selectVisibleToggle.setAttribute("aria-expanded", String(!selectionMenu.hidden)); };
+    if (selectVisibleButton) selectVisibleButton.onclick = () => { visibleItems.forEach(item => { const id = String(item.id_reemplazo || ""); if (id) selectedIds.add(id); }); if (selectionMenu) selectionMenu.hidden = true; if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false"); renderList(filterInput ? filterInput.value : ""); };
+    if (clearVisibleButton) clearVisibleButton.onclick = () => { visibleItems.forEach(item => selectedIds.delete(String(item.id_reemplazo || ""))); if (selectionMenu) selectionMenu.hidden = true; if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false"); renderList(filterInput ? filterInput.value : ""); };
     if (clearSelectionButton) clearSelectionButton.onclick = () => { selectedIds.clear(); renderList(filterInput ? filterInput.value : ""); };
     if (folderSelect) folderSelect.onchange = updateSelectionToolbar;
     if (bulkMoveButton) bulkMoveButton.onclick = () => { const items = getSelectedItems(); if (!folderSelect || !folderSelect.value) { logDeveloperOperation_("[IMÁGENES] Selecciona una carpeta destino.", "warning"); return; } const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada"; void runBulkOperation(bulkMoveButton, "Moviendo...", items, "¿Mover " + items.length + " imágenes a " + targetName + "? El servidor validará cada archivo por separado.", async item => { await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo, targetFolderId: folderSelect.value }); }); };
