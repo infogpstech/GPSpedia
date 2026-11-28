@@ -2080,3 +2080,8 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - JS/Frontend/ui.js: filtros combinables con búsqueda textual; se vacía selección al cambiar filtro para evitar acciones accidentales sobre elementos fuera de vista.
 - Se reutilizaron las acciones de biblioteca existentes (selección masiva, mover, restaurar, papelera) y su validación de capacidades.
 - Validación: inspección estática de anclas y transformaciones; pruebas de navegador/Drive real no ejecutadas. No se añadieron suites de pruebas, conforme al backlog de Beta cerrado.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 — ampliación de alcance y diagnóstico
+- Se documentó el requisito de cobertura de categorías, filtrado por carpetas/directorios, barra de herramientas expandible, eliminación física en Drive y depuración del historial, además del vaciado de papelera.
+- Auditoría estática identificó acciones individuales existentes de Drive y limitaciones del frontend y del flujo masivo. No se modificó código funcional en esta ampliación, no se ejecutaron acciones Drive y no se desplegó.
