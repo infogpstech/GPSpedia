@@ -2209,3 +2209,7 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - Filtro ledger permanece actorId exacto y status accepted; no utiliza actividad general.
 - Commits 2a6701f0 y 70a6c8f3.
 - No se añadieron fuentes tutoriales/PYS/notas; auditoría de persistencia queda pendiente. Sin validación runtime, navegador, Spreadsheet ni deployment.
+
+
+2026-11-28 | GP-MYPROFILE-OWN-CONTRIBUTIONS-IDENTITY-SCOPE-03-R1
+- Se corrigió el escape del normalizador regex para que retire sufijo OP y normalice diacríticos, puntuación y espacios. Commit 56f4bfa5. Inspección textual confirmada; no se ejecutó runtime.
