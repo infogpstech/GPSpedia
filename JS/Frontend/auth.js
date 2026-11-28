@@ -1072,7 +1072,11 @@ export function normalizeCatalogData(catalogData) {
 
 export async function requestPasswordRecovery(identifier) {
     const result = await routeAction("requestPasswordRecovery", { identifier });
-    if (!result || result.status !== "success") throw new Error("No se pudo procesar la solicitud de recuperación.");
+    if (!result || result.status !== "success") {
+        const error = new Error(result && result.message || "No se pudo procesar la solicitud de recuperación.");
+        if (result && result.code) error.code = result.code;
+        throw error;
+    }
     return result;
 }
 
