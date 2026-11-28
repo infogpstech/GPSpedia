@@ -519,9 +519,11 @@
 
                         <div class="dev-card dev-tools-card">
                             <div class="dev-heading-with-help"><strong><i class="fa-solid fa-images"></i> Organización de imágenes</strong><button type="button" class="gp-help-trigger" aria-label="Ayuda sobre acciones de imágenes" title="Ayuda" aria-controls="dev-help-image-actions" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button><span id="dev-help-image-actions" class="gp-help-popover dev-heading-help-popover" role="tooltip" hidden>Normalizar corrige nombres y retira duplicados. Organizar mueve imágenes principales a sus carpetas. Revisar papelera permite recuperar archivos eliminados.</span></div>
-                            <button id="btn-admin-normalize-images" class="btn btn-warning dev-action-full dev-panel-action" aria-label="Normalizar nombres y quitar duplicados" title="Normalizar imágenes"><i class="fa-solid fa-images"></i><span class="dev-action-label">Normalizar imágenes</span></button>
-                            <button id="btn-admin-organize-primary-images" class="btn btn-primary dev-action-full dev-panel-action" aria-label="Organizar imágenes principales de vehículos" title="Organizar imágenes"><i class="fa-solid fa-folder-tree"></i><span class="dev-action-label">Organizar imágenes</span></button>
-                            <button id="btn-admin-restore-trash" class="btn btn-warning dev-action-full dev-panel-action" style="display: none;" aria-label="Revisar y recuperar imágenes de la papelera" title="Revisar papelera"><i class="fa-solid fa-trash-arrow-up"></i><span class="dev-action-label">Revisar papelera</span></button>
+                            <div class="dev-action-row" role="group" aria-label="Acciones de organización de imágenes">
+                                <button id="btn-admin-normalize-images" class="btn btn-warning dev-action-full dev-panel-action" aria-label="Normalizar nombres y quitar duplicados" title="Normalizar imágenes"><i class="fa-solid fa-images"></i><span class="dev-action-label">Normalizar imágenes</span></button>
+                                <button id="btn-admin-organize-primary-images" class="btn btn-primary dev-action-full dev-panel-action" aria-label="Organizar imágenes principales de vehículos" title="Organizar imágenes"><i class="fa-solid fa-folder-tree"></i><span class="dev-action-label">Organizar imágenes</span></button>
+                                <button id="btn-admin-restore-trash" class="btn btn-warning dev-action-full dev-panel-action" style="display: none;" aria-label="Revisar y recuperar imágenes de la papelera" title="Revisar papelera"><i class="fa-solid fa-trash-arrow-up"></i><span class="dev-action-label">Revisar papelera</span></button>
+                            </div>
                         </div>
 
                         <div class="dev-card dev-tools-card">
@@ -529,10 +531,12 @@
                             <div class="dev-action-row">
                                 <input type="text" id="logo-brand-name-input" placeholder="Marca (ej. Toyota)" class="dev-input">
                                 <input type="file" id="logo-file-input" accept="image/png, image/svg+xml, image/webp" style="display: none;">
+                            </div>
+                            <div class="dev-action-row" role="group" aria-label="Acciones de logotipos">
                                 <button onclick="document.getElementById('logo-file-input').click()" class="btn btn-secondary dev-panel-action" aria-label="Seleccionar imagen" title="Seleccionar imagen"><i class="fa-solid fa-image" aria-hidden="true"></i><span class="dev-action-label">Seleccionar imagen</span></button>
+                                <button id="btn-admin-register-logo" class="btn btn-primary dev-action-full dev-panel-action" aria-label="Registrar logotipo" title="Registrar logotipo"><i class="fa-solid fa-upload"></i><span class="dev-action-label">Registrar logotipo</span></button>
                             </div>
                             <span id="selected-logo-file-name" class="dev-empty-state">Sin archivo. Formatos: PNG, SVG o WEBP</span>
-                            <button id="btn-admin-register-logo" class="btn btn-primary dev-action-full dev-panel-action" aria-label="Registrar logotipo" title="Registrar logotipo"><i class="fa-solid fa-upload"></i><span class="dev-action-label">Registrar logotipo</span></button>
                         </div>
 
 
