@@ -8928,7 +8928,7 @@ export async function openReplacedImagesModal(options = {}) {
             const previewButton = document.createElement("button"); previewButton.type = "button"; previewButton.className = currentView === "grid" ? "replaced-image-preview" : "replaced-image-list-thumb";
             previewButton.title = "Ver imagen ampliada"; previewButton.setAttribute("aria-label", "Ver " + (rep.nombre_archivo || "imagen") + " en tamaño ampliado");
             const image = document.createElement("img"); image.src = getImageUrl(rep.url_visualizacion || rep.url_anterior || rep.archivo_drive_id, currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL);
-            image.alt = rep.nombre_archivo || "Imagen de Drive"; image.loading = "lazy"; image.decoding = "async"; image.onerror = () => { image.onerror = null; image.src = "https://placehold.co/400x300/cccccc/333333?text=Vista+no+disponible"; };
+            image.alt = rep.nombre_archivo || "Imagen de Drive"; image.loading = "eager"; image.decoding = "async"; image.onerror = () => { image.onerror = null; image.src = "https://placehold.co/400x300/cccccc/333333?text=Vista+no+disponible"; };
             previewButton.appendChild(image); previewButton.onclick = () => openLightbox(rep); card.appendChild(previewButton);
             const info = document.createElement("div"); info.className = "replaced-image-info";
             const title = document.createElement("strong"); title.className = "replaced-image-name"; title.textContent = rep.nombre_archivo || (isCandidate ? "Imagen candidata de aporte" : isUnused ? "Imagen sin uso detectado" : (rep.referencia_texto || "Imagen reemplazada"));
@@ -8981,7 +8981,7 @@ export async function openReplacedImagesModal(options = {}) {
                     const image = document.createElement("img");
                     image.src = getImageUrl(driveFileId, currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL);
                     image.alt = fileName;
-                    image.loading = "lazy";
+                    image.loading = "eager";
                     image.decoding = "async";
                     image.onerror = () => {
                         image.onerror = null;
@@ -9181,8 +9181,10 @@ export async function openReplacedImagesModal(options = {}) {
     };
 
     if (lightbox) lightbox.style.display = 'none';
-    await setView(currentView);
-    if (cachedReplaced.length) renderList(filterInput ? filterInput.value : '');
+    if (listViewBtn) listViewBtn.setAttribute('aria-pressed', 'false');
+    if (gridViewBtn) gridViewBtn.setAttribute('aria-pressed', 'true');
+    // Renderizar la cuadrícula y consultar inventario inmediatamente; no esperar IndexedDB.
+    renderList(filterInput ? filterInput.value : '');
     void loadFolders();
     await loadData();
 }
