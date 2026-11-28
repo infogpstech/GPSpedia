@@ -1822,12 +1822,12 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 2026-11-28 | GP-PROFILE-CONTRIBUTIONS-02 — implementación y validación
 
 ### Cambios implementados
-- `JS/Services/catalog.js:1863-2047`: normalización exacta de nombres completos para atribución; validación de ID de miniatura; proyección combinada de ledger `AportesVehiculo` y columnas físicas de `Cortes`; columnas de colaborador 18/25/32 asociadas a los slots 1/2/3. Se mantiene la sesión validada y restricción de roles técnicos.
+- `JS/Services/catalog.js:1863-2078`: normalización exacta de nombres completos para atribución; validación de ID de miniatura; proyección combinada de ledger `AportesVehiculo` y columnas físicas de `Cortes`; columnas de colaborador 18/25/32 asociadas a los slots 1/2/3. Se mantiene la sesión validada y restricción de roles técnicos.
 - Ledger: se conservan aportes propios aceptados `cut`, `opening`, `feed` y `vehicle`; esto incluye alimentación y vehículo, sin aceptar likes, vistas, búsquedas, estados review/retracted ni eventos de otros actores. Se conserva la exclusión de eventos sustituidos/retractados.
 - Cortes: solo se atribuye cuando el nombre completo de la sesión coincide exactamente después de normalizar mayúsculas, acentos y espacios; no se aceptan coincidencias parciales.
 - Fuentes combinadas: deduplicación de corte por vehículo/tipo/ubicación; la atribución física prevalece para mostrar el número del slot. El perfil recibe solo ID de imagen, etiqueta breve y datos básicos del vehículo.
 - Vehículos existentes se describen con marca, modelo y año; vehículos aportados solo por ledger pueden utilizar los metadatos de su propio evento como fallback.
-- `HTML/users.html:120-153,357-363,558-624`: la tabla de cuatro columnas se sustituyó por tarjetas compactas en lista vertical, con miniatura pequeña del vehículo, etiqueta de aporte/corte y marca/modelo/año. Se retiraron detalle técnico y fecha. Las imágenes validan el ID antes de construir la URL, usan lazy loading y muestran icono de vehículo si no cargan. Renderizado mediante `textContent`.
+- `HTML/users.html:120-174,357-363,558-624`: la tabla de cuatro columnas se sustituyó por tarjetas compactas en lista vertical, con miniatura pequeña del vehículo, etiqueta de aporte/corte y marca/modelo/año. Se retiraron detalle técnico y fecha. Las imágenes validan el ID antes de construir la URL, usan lazy loading y muestran icono de vehículo si no cargan. Renderizado mediante `textContent`.
 
 ### Pruebas ejecutadas
 - Parsing V8 de bloque backend de atribución — PASS.
