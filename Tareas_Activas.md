@@ -2137,3 +2137,6 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 **Commits funcionales:** `3a43beaf`, `c68c546b`, `5c1671e2`, `bee7c605`.
 **Code Review estático:** aprobado. **Beta:** permanece cerrada; no se agregaron ni ejecutaron suites persistentes.
+
+
+- Limpieza post-Code Review: retirados los ocho respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-FLOW-01-20261128/`. Commits de eliminación: `d81c1a44`, `79b44af5`, `d00fb249`, `f62cf43d`, `1d146c09`, `7e6e8e7e`, `3b9d66ef`, `3aefec7c`. No quedan respaldos temporales de esta actividad.
