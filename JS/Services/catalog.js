@@ -56,7 +56,7 @@ function getCatalogSessionActor_(userId, sessionToken) {
     if(cached){
         try{
             const actor=JSON.parse(cached);
-            if(actor&&actor.userId===userId&&["desarrollador","jefe","supervisor","tecnico","tecnico_exterior"].includes(actor.role)){
+            if(actor&&actor.userId===userId&&actor.username&&["desarrollador","jefe","supervisor","tecnico","tecnico_exterior"].includes(actor.role)){
                 return actor;
             }
         }catch(error){}
@@ -1861,9 +1861,12 @@ function handleGetVehicleProjection_(payload = {}) {
 }
 
 function normalizeContributionCollaboratorName_(value) {
-    return String(value || "").normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/\s+/g, " ").trim().toLocaleLowerCase();
+    return String(value || "")
+        .replace(/\\s*\\[OP-[a-zA-Z0-9_-]+\\]/gi, "")
+        .normalize("NFD")
+        .replace(/[\\u0300-\\u036f]/g, "")
+        .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+        .replace(/\\s+/g, " ").trim().toLocaleLowerCase();
 }
 
 function normalizeContributionVehicleImageId_(value) {
