@@ -7969,6 +7969,12 @@ ${elapsedSec}s
                 log("[SISTEMA] Limpiando datos reconstruibles; las operaciones recuperables se conservarán.");
                 const indexedDbResult = await offline.clearRebuildableClientCache();
                 const indexedDbSucceeded = indexedDbResult && indexedDbResult.status === "success";
+                if (indexedDbSucceeded && Array.isArray(indexedDbResult.stores) &&
+                    indexedDbResult.stores.includes("replacedImagesLibrary")) {
+                    // Mantener alineada la caché en memoria cuando IndexedDB se limpia,
+                    // incluso si otra capa falla y la aplicación no llega a recargarse.
+                    replacedImagesLibraryCache_ = null;
+                }
                 if (indexedDbSucceeded) {
                     if (indexedDbResult.viewedItemsCleared) setState({ viewedItems: [] });
                     log("[EXITO] IndexedDB: almacenes reconstruibles limpiados (" + indexedDbResult.stores.join(", ") + "). La actividad estadística remota no se modifica; adminLocalState conservado.");
