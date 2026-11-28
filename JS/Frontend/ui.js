@@ -1355,7 +1355,7 @@ export async function setOptimizedImage(imgElement, fileId, size = IMG_SIZE_SMAL
     const cacheFirst = options && options.cacheFirst === true;
     const cachedBlobPromise = Promise.race([
         offline.getThumbnail(cleanId, normalizedSize),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), 800))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), 2000))
     ]).catch(() => null);
     const persistAfterLoad = () => {
         if (persistLoadedThumbnail || !cleanId || typeof cleanId !== 'string' ||
@@ -8969,6 +8969,7 @@ export async function openReplacedImagesModal(options = {}) {
                 if (typeof window.confirm === "function" && !window.confirm(warning + " El servidor volverá a comprobar que no existan referencias activas.")) return;
                 const response = await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
+                void offline.removeThumbnail(rep.archivo_drive_id || rep.url_visualizacion || rep.url_anterior).catch(() => {});
                 const cachedIndex = cachedReplaced.findIndex(item => String(item.id_reemplazo || "") === String(rep.id_reemplazo || ""));
                 if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
                 selectedIds.delete(String(rep.id_reemplazo || ""));
@@ -9187,6 +9188,7 @@ export async function openReplacedImagesModal(options = {}) {
             !window.confirm("Esta acción eliminará definitivamente " + items.length + " archivos físicos de Drive y actualizará sus registros. ¿Continuar?"))) return;
         void runBulkOperation(bulkDeleteButton, "Eliminando...", items, "", async item => {
             await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            void offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
             const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
             if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
         }, false);
@@ -9199,6 +9201,7 @@ export async function openReplacedImagesModal(options = {}) {
             !window.confirm("Esta acción es irreversible: eliminará físicamente " + items.length + " imágenes de Drive y actualizará sus registros. Los archivos protegidos o no verificables se conservarán. ¿Continuar?")) return;
         void runBulkOperation(emptyTrashButton, "Vaciando...", items, "", async item => {
             await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            void offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
             const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
             if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
         }, false);
