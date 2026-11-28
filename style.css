@@ -5741,6 +5741,29 @@ textarea.rich-text-source[hidden] { display:none !important; }
     clip-path: inset(0);
     opacity: 1;
 }
+/* La pausa conserva el icono en disabled y expande solo su etiqueta al seleccionarse. */
+#audit-drive-workspace .audit-drive-pause-action > i {
+    display: inline-block;
+    flex: 0 0 auto;
+    opacity: 1;
+}
+#audit-drive-workspace .audit-drive-pause-action:is(:hover, :focus-visible, [aria-pressed="true"], .is-pausing) {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 40px;
+    padding-inline: 11px;
+    gap: 7px;
+}
+#audit-drive-workspace .audit-drive-pause-action:is(:hover, :focus-visible, [aria-pressed="true"], .is-pausing) .audit-drive-action-label {
+    max-width: 260px;
+    margin-inline-start: 1px;
+    clip-path: inset(0);
+    opacity: 1;
+}
+#audit-drive-workspace .audit-drive-pause-action:disabled > i {
+    display: inline-block;
+    opacity: 1;
+}
 #audit-drive-workspace .audit-drive-toolbar-toggle[aria-expanded="true"] {
     color: var(--gp-color-accent,var(--accent-color,#1769aa));
     border-color: var(--gp-color-accent,var(--accent-color,#1769aa));
