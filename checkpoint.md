@@ -1532,3 +1532,15 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Revisión estática: reemplazos exactos y únicos; flujo conserva mutación ADMIN, controles backend y persistencia local. No se ejecutaron runtime/browser/Drive/Sheets.
 - **Posición exacta:** plan/auditoría inicial (fase 1) completados; primera parte de fase 2 implementada (restauración individual y lote). Siguiente paso: auditar y reducir consultas redundantes de búsquedas/lecturas del registro y el flujo de mover/papelera; posteriormente revisar, probar y retirar backup.
 - Rama `GPSpedia2.2.5_work`; no se modificó la rama base protegida.
+
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-01 (ajuste de eliminación rápida, 2026-11-28)
+- Rama: `GPSpedia2.2.5_work`; no se modificó `GPSpedia2.2.5`.
+- Aclaración de criterio: el único control de acceso al borrado es la cuenta Desarrollador validada por ADMIN; la confirmación de que una imagen está sin uso corresponde al escáner.
+- Implementado en `JS/Services/admin.js`, función `handlePermanentlyDeleteReplacedImage()`: registros confirmados por escáner pueden eliminarse directamente desde `sin_uso_detectado`, sin paso previo por papelera. Para esos registros se omiten prelecturas Drive de MIME/trashed/carpeta y `collectActiveDriveReferences()`.
+- La eliminación real sigue llamando Drive API y requiere HTTP 404 en lectura posterior antes de marcar el inventario como `eliminada`. Registros que no cumplen la evidencia del escáner mantienen verificaciones anteriores.
+- Backup exacto: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Services__admin.js.before-scanner-fast-delete.backup`.
+- Commits: backup `3ac13847172ade3cbe9429d8b7fe48ddd358dbfe`; funcional `3e02af1752b3c2178458a71c83c8ff7a23b96547`.
+- Verificación estática: parseo V8 PASS; condiciones de bypass y confirmación HTTP 404 verificadas. No se ejecutaron Apps Script, navegador, Drive ni Spreadsheet reales.
+- **Posición exacta:** etapa 2 ampliada — optimización del borrado directo de inventario confirmado — implementada. Siguiente paso: auditar UI/capacidades y habilitar la acción para `sin_uso_detectado`; después continuar optimización de búsquedas por ID y rangos Spreadsheet.
