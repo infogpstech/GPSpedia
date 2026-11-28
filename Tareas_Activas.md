@@ -1998,3 +1998,17 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Code Review estático concluido y respaldos temporales retirados; se conservaron los SHA originales en `Auditoria.txt` y `checkpoint.md`. No quedan respaldos temporales de esta iteración.
 - La implementación queda en la rama de trabajo y PR #128 continúa draft. No se fusionó ni se modificó la rama base.
 - Pendiente de entorno: validar workflow Pages del último head; navegador real en Android/escritorio; AUTH con cuenta/correo de prueba; prueba de perfil con cuenta técnica; verificar Drive/Spreadsheet real; desplegar Apps Script solo con autorización del propietario.
+
+
+## Actualización — GP-PROFILE-CONTRIBUTIONS-02 (2026-11-28)
+**Estado: IMPLEMENTACIÓN Y PRUEBAS AISLADAS COMPLETADAS; VALIDACIÓN INTEGRADA PENDIENTE.**
+
+- Se amplió la fuente del historial técnico sin eliminar el ledger `AportesVehiculo`: se muestran aportes propios aceptados de tipos cut, opening, feed y vehicle, incluyendo alimentación.
+- Se añadió la hoja física `Cortes` como fuente adicional de atribución: compara el nombre completo de la sesión autenticada con `colaboradorCorte1/2/3` (columnas 18, 25, 32) usando igualdad normalizada exacta; coincidencias parciales y otros usuarios quedan excluidos.
+- Las fuentes se combinan y los cortes coincidentes se deduplican por vehículo/tipo/ubicación. La respuesta no incluye likes, búsquedas, vistas ni detalles técnicos privados.
+- Mi Perfil cambia de tabla a tarjetas compactas: miniatura de vehículo, etiqueta «Corte N · tipo» o tipo de aporte y marca/modelo/año. Sin fecha, likes ni detalle del cable/corte.
+- Archivos funcionales: `JS/Services/catalog.js`, `HTML/users.html`.
+- Commits funcionales: catalog.js `1c5d76fb`, corrección regex `2b9a7bce`, fallback de vehículo ledger-only `11044c04`; users.html `888f9333`, texto descriptivo `996be4ee`.
+- Pruebas aisladas: backend parsing PASS; scripts inline 2/2 PASS; proyector 12/12 PASS; vehículo solo ledger PASS; HTML sin tabla ni detalle/fecha y sin IDs duplicados PASS; CSS balanceado y breakpoint móvil PASS.
+- Pendiente: prueba con Spreadsheet y sesión reales, verificación visual Android/escritorio, carga de miniaturas Drive reales, CI y despliegue coordinado de CATALOG solo con autorización. No se modificó Spreadsheet ni se desplegó Apps Script.
+- Backups exactos previos a edición en `__task_backups__/GP-PROFILE-CONTRIBUTIONS-02-20261128/`; retirar después de Code Review y comparación final. `Tareas.txt` no existe; este registro es el equivalente vigente.
