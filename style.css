@@ -7873,3 +7873,73 @@ textarea.rich-text-source[hidden] { display:none !important; }
         gap: 4px;
     }
 }
+
+
+
+/* GP-IMAGE-LIBRARY-UNUSED-CARDS-01 — tarjetas completas para registros no verificables. */
+#replaced-images-modal .replaced-images-review {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    align-content: start;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+#replaced-images-modal .replaced-images-review-heading {
+    grid-column: 1 / -1;
+    margin: 8px 0 2px;
+}
+#replaced-images-modal .replaced-image-review-card {
+    min-width: 0;
+    min-height: 238px;
+    height: auto;
+}
+#replaced-images-modal .replaced-image-review-card .replaced-image-info {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    gap: 6px;
+    overflow-wrap: anywhere;
+}
+#replaced-images-modal .replaced-image-review-preview:disabled {
+    cursor: default;
+    opacity: .72;
+}
+#replaced-images-modal .replaced-image-review-preview:not(:has(img)) {
+    color: var(--text-disabled);
+    font-size: 1.8rem;
+}
+#replaced-images-modal .replaced-images-review.view-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+#replaced-images-modal .replaced-images-review.view-list .replaced-image-review-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    min-height: 0;
+}
+#replaced-images-modal .replaced-images-review.view-list .replaced-image-review-card .replaced-image-info {
+    flex: 1 1 auto;
+    width: auto;
+}
+@media (max-width: 600px) {
+    #replaced-images-modal .replaced-images-review.view-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    #replaced-images-modal .replaced-image-review-card {
+        min-height: 220px;
+    }
+}
+@media (max-width: 380px) {
+    #replaced-images-modal .replaced-images-review.view-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
