@@ -289,6 +289,7 @@ body.dark-mode h1.app-title {
 
 /* --- ESTILOS DEL MENÚ HAMBURGUESA --- */
 #hamburger-btn {
+    position: relative;
     background: none;
     border: none;
     font-size: 24px;
@@ -304,6 +305,21 @@ body.dark-mode h1.app-title {
 }
 #hamburger-btn:hover {
     background-color: rgba(0, 0, 0, 0.05);
+}
+.profile-email-notice-hamburger-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--gp-color-surface, var(--card-bg, #fff));
+    border-radius: 50%;
+    background: #dc3545;
+    box-shadow: 0 0 0 1px rgba(220, 53, 69, .12);
+    pointer-events: none;
+}
+.profile-email-notice-hamburger-dot[hidden] {
+    display: none !important;
 }
 #side-menu {
     position: fixed;
