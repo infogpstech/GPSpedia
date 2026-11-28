@@ -8864,7 +8864,7 @@ export async function openReplacedImagesModal(options = {}) {
                 const preview = document.createElement("button");
                 preview.type = "button";
                 preview.className = (currentView === "grid" ? "replaced-image-preview" : "replaced-image-list-thumb") +
-                    " replaced-image-review-preview";
+                    " replaced-image-review-preview" + (driveFileId ? "" : " is-unavailable");
                 preview.title = driveFileId ? "Ver vista previa de " + fileName : "Vista previa no disponible: identidad de Drive no verificada";
                 preview.setAttribute("aria-label", preview.title);
                 preview.disabled = !driveFileId;
