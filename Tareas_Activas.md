@@ -2220,3 +2220,11 @@ Beta permanece cerrada. No añadir pruebas persistentes/workflows, no borrar dat
 
 
 Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto del botón de selección cuando no hay selección y el commit b2530a02 para separar la vista del inventario de los estados de papelera/eliminación pendiente. El flujo de borrado ADMIN mantiene comprobaciones globales porque los registros actuales no demuestran de manera inequívoca una autorización de omisión de referencias a partir de evidencia persistente y verificable del escáner. No se han ejecutado pruebas con navegador ni Drive.
+
+
+### Continuación 2026-11-28 — GP-IMAGE-LIBRARY-FILTER-DELETE-03
+- [x] Inspección adicional de lógica de capacidades UI y funciones ADMIN.
+- [x] Payload ADMIN incluye metadatos de auditoría/operación.
+- [ ] Validar evidencia scanner y aplicar optimización con protecciones equivalentes.
+- [ ] Pruebas estáticas/visuales/integradas, Code Review y cierre.
+- Tarea parcialmente ejecutada; no se afirma que el borrado rápido esté resuelto.
