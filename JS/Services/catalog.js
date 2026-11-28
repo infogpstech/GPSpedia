@@ -828,6 +828,9 @@ function doPostRequest_(e) {
       case 'getVehicleContributionCandidates':
         result = handleGetContributionCandidates_(payload);
         break;
+      case 'getMyContributionHistory':
+        result = handleGetMyContributionHistory_(payload);
+        break;
       default:
         throw new Error(`Acción desconocida: ${action}`);
     }
@@ -1855,6 +1858,89 @@ function handleGetVehicleProjection_(payload = {}) {
             : "El vehículo solicitado no existe en la proyección vigente de CATALOG.");
     }
     return { status: "success", vehicle: matches[0], source: "spreadsheet", readOnly: true };
+}
+
+function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId) {
+    const events = Array.isArray(sourceEvents) ? sourceEvents : [];
+    const ownerId = String(actorId || "").trim();
+    if (!ownerId) return [];
+    const resolvedEventIds = new Set();
+    const resolvedFieldCandidateIds = new Set();
+    events.forEach(event => {
+        if (!event || !String(event.actorId || "").trim() || !String(event.opId || "").startsWith("OP-ADMIN-")) return;
+        const targetId = String(event.supersedesEventId || "").trim();
+        if (targetId && ["accepted", "retracted"].includes(String(event.status || "").toLowerCase())) {
+            resolvedEventIds.add(targetId);
+        }
+        if (event.kind === "vehicle_update" && String(event.status || "").toLowerCase() === "retracted") {
+            const candidateId = String(event.payload && event.payload.resolvesCandidateEventId || "").trim();
+            if (candidateId) resolvedFieldCandidateIds.add(candidateId);
+        }
+    });
+    const vehicles = new Map();
+    (Array.isArray(vehicleRows) ? vehicleRows : []).forEach(row => {
+        if (!row || !row[COLS_CORTES.id - 1]) return;
+        const id = String(row[COLS_CORTES.id - 1]).trim();
+        const years = [row[COLS_CORTES.anoDesde - 1], row[COLS_CORTES.anoHasta - 1]]
+            .map(value => String(value || "").trim()).filter(Boolean);
+        const yearLabel = years.length === 2 && years[0] !== years[1] ? years[0] + "–" + years[1] : years[0] || "";
+        vehicles.set(id, {
+            label: [row[COLS_CORTES.marca - 1], row[COLS_CORTES.modelo - 1], yearLabel]
+                .map(value => String(value || "").trim()).filter(Boolean).join(" · ")
+        });
+    });
+    const cleanText = value => String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 220);
+    return events.filter(event => event && String(event.actorId || "").trim() === ownerId &&
+        String(event.status || "").toLowerCase() === "accepted" &&
+        ["cut", "opening", "feed", "vehicle", "vehicle_update"].includes(String(event.kind || "").toLowerCase()) &&
+        !resolvedEventIds.has(String(event.eventId || "")) &&
+        !resolvedFieldCandidateIds.has(String(event.eventId || "")))
+        .map(event => {
+            const kind = String(event.kind || "").toLowerCase();
+            const payload = event.payload && typeof event.payload === "object" ? event.payload : {};
+            const vehicleId = String(event.vehicleId || "").trim();
+            const vehicle = vehicles.get(vehicleId);
+            let label = "Vehículo aportado", detail = "";
+            if (kind === "cut") {
+                label = "Corte: " + (cleanText(payload.tipo) || "Corte");
+                detail = [payload.ubicacion, payload.color, payload.configRelay].map(cleanText).filter(Boolean).join(" · ");
+            } else if (kind === "opening") {
+                label = "Apertura";
+                detail = cleanText(payload.text);
+            } else if (kind === "feed") {
+                label = "Alimentación";
+                detail = cleanText(payload.text);
+            } else if (kind === "vehicle_update") {
+                label = "Actualización de vehículo";
+                detail = "Información del vehículo aportada";
+            }
+            return {
+                eventId: String(event.eventId || ""),
+                vehicleId,
+                vehicleLabel: vehicle && vehicle.label ? vehicle.label : "Vehículo " + vehicleId,
+                label,
+                detail,
+                createdAt: String(event.createdAt || "")
+            };
+        })
+        .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
+}
+
+function handleGetMyContributionHistory_(payload = {}) {
+    const userId = String(payload && payload.userId || "").trim();
+    const sessionToken = String(payload && payload.sessionToken || "").trim();
+    if (!userId || !sessionToken) throw new Error("Se requiere una sesión activa para consultar tus aportaciones.");
+    const actor = getCatalogSessionActor_(userId, sessionToken);
+    if (!["tecnico", "tecnico_exterior"].includes(actor.role)) {
+        throw new Error("El historial personal de aportaciones está disponible únicamente para usuarios técnicos.");
+    }
+    const spreadsheet = getSpreadsheet();
+    const events = readVehicleContributionEvents_(spreadsheet);
+    const cortesSheet = spreadsheet.getSheetByName(SHEET_NAMES.CORTES);
+    const vehicleRows = cortesSheet && cortesSheet.getLastRow() >= 2
+        ? cortesSheet.getDataRange().getValues().slice(1) : [];
+    const contributions = projectOwnContributionHistory_(events, vehicleRows, actor.userId);
+    return { status: "success", contributions, source: "AportesVehiculo", readOnly: true };
 }
 
 function handleGetContributionCandidates_(payload = {}) {
