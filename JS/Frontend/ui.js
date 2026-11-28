@@ -8775,6 +8775,7 @@ export async function openReplacedImagesModal(options = {}) {
         const someVisibleSelected = visibleItems.some(item => selectedIds.has(String(item.id_reemplazo || "")));
         if (selectionToolbar) selectionToolbar.hidden = selected.length === 0;
         if (selectionCount) selectionCount.textContent = selected.length + (selected.length === 1 ? " seleccionada" : " seleccionadas");
+        if (selectionToolbar) selectionToolbar.classList.toggle("has-selection", selected.length > 0);
         if (selectVisibleToggle) { selectVisibleToggle.disabled = visibleItems.length === 0; selectVisibleToggle.dataset.allVisibleSelected = String(allVisibleSelected); selectVisibleToggle.title = allVisibleSelected ? "Opciones de selección; todos los elementos visibles están seleccionados" : "Seleccionar elementos visibles"; }
         if (selectVisibleButton) selectVisibleButton.disabled = visibleItems.length === 0 || allVisibleSelected;
         if (clearVisibleButton) clearVisibleButton.disabled = !someVisibleSelected;
