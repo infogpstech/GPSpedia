@@ -2172,3 +2172,9 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - ADMIN conserva sus verificaciones y mutaciones físicas; no se modificó `JS/Services/admin.js`. La tarea mayor permanece en curso por pendientes de Auth/recuperación y perfil técnico.
 
 - Revisión final de caché: `JS/Frontend/ui.js` commit `cc37b61b5ae3032637b38d98aabdc1b4ca8d9f3e` corrige la referencia de la instantánea después de purgas; prueba de referencia estable/timestamp PASS.
+
+
+2026-11-28 | GP-AUTH-PROFILE-LIBRARY-UX-01 — Code Review/limpieza
+- Revisión estática de ui.js, index.html y style.css completada; parsing V8 PASS, CSS balanceado, IDs únicos y simulaciones locales PASS.
+- Se retiraron los 14 respaldos temporales creados en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-01-20261128/RETRY-20261128/` después de compararlos y revisar los diffs. Se conservaron respaldos anteriores ajenos a esta iteración.
+- Sin navegador real, pruebas Drive/Spreadsheet, despliegue Apps Script ni reapertura de Beta.
