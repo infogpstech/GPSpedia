@@ -1868,3 +1868,5 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - [ ] Validación visual real en navegador Android/escritorio.
 - [ ] Validación de mover/restaurar/purgar con Drive y Sheets reales en entorno autorizado.
 - No se ejecutaron Apps Script deployments, mutaciones Drive/Sheets ni pruebas externas. GitHub Actions no devolvió runs asociados al SHA final; CI no verificado.
+
+- [x] Verificar los seis respaldos por blob SHA y eliminarlos después del Code Review estático; blobs originales preservados en Git.
