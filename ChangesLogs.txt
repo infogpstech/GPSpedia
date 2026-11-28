@@ -2303,3 +2303,8 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 2026-11-28 | GP-IMAGE-LIBRARY-FILTER-DELETE-03 continuación
 - style.css (3918a30d): etiqueta del control de selección plegada cuando no está activo y visible durante selección.
 - Pendiente de pruebas visuales con navegador y datos reales; las validaciones globales de referencias para borrar se conservan.
+
+
+2026-11-28 | Continuación GP-IMAGE-LIBRARY-FILTER-DELETE-03
+- Commit b2530a02: filtro de inventario general excluye estados de papelera/eliminación pendiente; vista Papelera incorpora en_papelera y eliminacion_pendiente, separando los estados en las vistas.
+- Pruebas reales pendientes (Drive, UI/browser); no se declaró validación funcional.
