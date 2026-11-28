@@ -2132,3 +2132,12 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - No se modificó JS/Frontend/ui.js ni los botones de navegación entre pestañas.
 
 - Olds/Temp_Backups/GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01: eliminación de los seis respaldos temporales después de comparar cada blob SHA con el archivo original.
+
+
+2026-11-28 | GP-IMAGE-TRASH-VIEW-BUTTON-01 — acceso directo a papelera de Biblioteca
+- Archivo: JS/Frontend/ui.js. El binding de btn-admin-restore-trash deja de ejecutar restoreAllTrashedImages y abre openReplacedImagesModal({initialStatusFilter:"trash"}). La modal admite un filtro inicial validado, limpia búsqueda y filtros secundarios, y expande el panel de filtros al abrir desde este acceso.
+- Archivo: index.html. El botón del panel cambia su etiqueta y nombre accesible a «Ver papelera» y se elimina display:none para mantenerlo disponible sin depender de un error de carga de imágenes.
+- No se modificaron JS/Services/admin.js, handlers de Drive, contratos, permisos, referencias ni datos remotos.
+- Comparación exacta contra backups: ambos archivos coinciden con los reemplazos previstos; parsing V8 de ui.js PASS; IDs HTML duplicados: ninguno; capacidades de restauración/purga y bloqueos de seguridad: 5/5 PASS.
+- Commits funcionales: ui.js b713ecc000277a829b0577267a7d0ab3d0997ddc; index.html 5b18959d28f8f5246a57aea1c25b9e6ebeeaea00 y 9223b00d321be464af7be2d8c3963cadfe40aedc.
+- Validación visual en navegador y operaciones Drive/Sheets reales no ejecutadas. No deployment Apps Script. No hay workflow runs asociados al SHA final.
