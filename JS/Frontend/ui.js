@@ -9135,7 +9135,8 @@ export async function openReplacedImagesModal(options = {}) {
             !window.confirm("Esta acción es irreversible: eliminará físicamente " + items.length + " imágenes de Drive y actualizará sus registros. Los archivos protegidos o no verificables se conservarán. ¿Continuar?")) return;
         void runBulkOperation(emptyTrashButton, "Vaciando...", items, "", async item => {
             await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-            cachedReplaced = cachedReplaced.filter(record => String(record.id_reemplazo || "") !== String(item.id_reemplazo || ""));
+            const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
+            if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
         }, false);
     };
     if (bulkRestoreButton) bulkRestoreButton.onclick = () => {
