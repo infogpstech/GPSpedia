@@ -2236,3 +2236,11 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `HTML/users.html`: se incorporó el contador total de aportaciones propias y el botón accesible «Ver aportes por vehículo» para expandir/contraer la lista existente.
 - `HTML/users.html`: se añadió caché `sessionStorage` por usuario con TTL de 10 minutos, render inmediato de caché y revalidación de datos vencidos. Se conserva la caché válida ante fallos y se verifica la sesión antes de aplicar respuestas.
 - No se modificaron servicios, endpoints, `JS/Services`, Apps Script, Sheets, Drive ni deployments.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-GRID-CASCADE-01
+- style.css: se retiraron definiciones fragmentadas y duplicadas de la Biblioteca y se consolidaron en un único bloque «BIBLIOTECA DE IMÁGENES — ESTILOS UNIFICADOS».
+- El bloque centraliza el layout de modal, toolbar, filtros, selección, carpetas, grid/lista, tarjetas, previews, imágenes, sección de revisión, lightbox y breakpoints.
+- El contenedor de imágenes usa grid explícito con columnas adaptables; las tarjetas ocupan su celda, y las imágenes de preview no heredan márgenes del estilo global de imágenes de modales.
+- Se conserva la vista Lista y los estilos ajenos al módulo. No se modificaron HTML, JavaScript, servicios ni recursos remotos.
+- Revisión estática: reglas de Biblioteca fuera del bloque unificado eliminadas; diff de estilos ajenos comparado byte por byte contra backup transformado. No se ejecutó navegador real; validación visual pendiente.
