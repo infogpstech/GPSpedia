@@ -2225,3 +2225,6 @@ E. Verificación estática: comparación contra respaldos exactos, análisis de 
 - `c68c546bcaa9bba4ecf92ad21ffda952ca610b46` — respetar atributo hidden en botones compactos.
 - `5c1671e2478e54865f3fe35d06e691b994d87d38` — ajustar capacidades y retirar handler masivo.
 - `bee7c6057ea61da2c05e8689d612d693fe7a7e16` — alinear estados permitidos de eliminación en ADMIN.
+
+
+- Limpieza post-Code Review: retirados los ocho respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-FLOW-01-20261128/`. Commits de eliminación: `d81c1a44`, `79b44af5`, `d00fb249`, `f62cf43d`, `1d146c09`, `7e6e8e7e`, `3b9d66ef`, `3aefec7c`. No quedan respaldos temporales de esta actividad.
