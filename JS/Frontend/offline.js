@@ -7,6 +7,8 @@
 import { thumbnailCompressionQueue } from './thumbnailCompressionQueue.js';
 import { getAdminImageUploadPendingKey, getLegacyAdminImageUploadPendingKey, getQuarantinedAdminImageUploadPendingKey, createAdminImageUploadPendingSnapshot, isAdminImageUploadPendingOwnedBy } from './adminImageUploadIsolation.js';
 
+// ZONA SEGURA: IndexedDB (versiones, almacenes, persistencia y limpieza). Cualquier modificación requiere
+// autorización expresa, respaldo exacto, auditoría de dependencias y validación de regresiones según NORMAS_DESAROLLO.md.
 const DB_NAME = 'GPSpedia_DB';
 const DB_VERSION = 6; // Añade caché persistente aislada de la Biblioteca de imágenes.
 
