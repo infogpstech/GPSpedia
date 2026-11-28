@@ -1606,3 +1606,11 @@ Biblioteca de imágenes del panel Desarrollador: presentación de registros de i
 
 ### Respaldo documental previo
 Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas.md, ChangesLogs.txt y checkpoint.md se almacenaron en `Olds/Backups/GP-IMAGE-LIBRARY-UNUSED-CARDS-01-20261128/`; se verificará su SHA antes de la limpieza final.
+
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-UNUSED-CARDS-01 — ampliación de auditoría de metadatos
+- La inspección de `handleGetReplacedImages` confirmó que `reviewEntry` solo exponía `rowNumber`, `id_reemplazo`, `nombre_archivo`, `estado`, `driveFileId` y `reason` (admin.js 11985–11988). Aunque la hoja puede conservar MIME, tipo de contenido, campo, ubicación, formato, tamaño y fechas, esos valores no se incluían en la respuesta de revisión; por tanto, la UI no podía mostrarlos.
+- Ajuste de alcance seguro: añadir a `reviewEntry` únicamente una proyección de lectura de los campos existentes en la fila/encabezados, sin modificar celdas, validar menos estrictamente ni cambiar la clasificación de `review`. La UI mostrará esos metadatos disponibles y mantendrá la identidad no verificada claramente diferenciada.
+- Se creó respaldo exacto adicional de `JS/Services/admin.js` antes de editar: blob fuente `aa55ee46139cd427827e5a073586b6f043a6757c`, copia en `Olds/Backups/GP-IMAGE-LIBRARY-UNUSED-CARDS-01-20261128/JS__Services__admin.js.bak`, commit de respaldo `1b40016e19ed428ce9d50939f91d95216cbd1dee`.
+- No se cambiarán validaciones, estados, permisos, bloqueos ni acciones de ADMIN; no se desplegará Apps Script ni se consultará/modificará Drive/Spreadsheet real.
