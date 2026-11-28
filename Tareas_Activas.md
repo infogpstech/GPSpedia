@@ -2243,3 +2243,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [ ] Revisión por diff, pruebas estáticas/harness disponibles y revisión de riesgos.
 - [ ] Documentar, checkpoint y commit de implementación.
 - Estado de sesión: plan/auditoría registrados; implementación funcional nueva todavía no iniciada. Siguiente: respaldar y auditar a detalle funciones de sincronización de snapshot y mutaciones en ui.js.
+
+
+## GP-IMAGE-LIBRARY-FAST-OPS-01 (P0 — en curso)
+- [x] Diseño del plan y auditoría inicial de flujo/caché/sincronización/backend.
+- [x] Backup exacto de `JS/Frontend/ui.js` previo a edición.
+- [x] Primera optimización: quitar reload completo tras recuperación individual y lote de restauración histórica, usando snapshot local confirmado.
+- [ ] Auditar/optimizar búsqueda de registros/rangos Spreadsheet y otros flujos de mover/papelera/restauración.
+- [ ] Revisión y pruebas adicionales de funciones compartidas; pruebas navegador/Drive/Sheets real pendientes.
+- [ ] Completar documentación, checkpoint y revisión final de commits.
+- Estado: primera optimización implementada y revisión estática limitada PASS; no test runtime ejecutado.
