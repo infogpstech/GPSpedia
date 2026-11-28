@@ -2012,3 +2012,10 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Pruebas aisladas: backend parsing PASS; scripts inline 2/2 PASS; proyector 12/12 PASS; vehículo solo ledger PASS; HTML sin tabla ni detalle/fecha y sin IDs duplicados PASS; CSS balanceado y breakpoint móvil PASS.
 - Pendiente: prueba con Spreadsheet y sesión reales, verificación visual Android/escritorio, carga de miniaturas Drive reales, CI y despliegue coordinado de CATALOG solo con autorización. No se modificó Spreadsheet ni se desplegó Apps Script.
 - Backups exactos previos a edición en `__task_backups__/GP-PROFILE-CONTRIBUTIONS-02-20261128/`; retirar después de Code Review y comparación final. `Tareas.txt` no existe; este registro es el equivalente vigente.
+
+
+### Revisión R1 — GP-PROFILE-CONTRIBUTIONS-02
+- Code Review detectó que un evento feed anterior al evento vehicle podía usar fallback incompleto cuando el vehículo solo existía en ledger. Se reinició el ciclo para catalog.js, se generó respaldo exacto R1 y se corrigió precargando metadatos de eventos vehicle propios.
+- Se ajustó deduplicación para no colapsar dos slots físicos distintos con mismo tipo/ubicación; cada corte mantiene «Corte 1/2/3».
+- Repruebas R1: backend completo parse PASS; ledger + Cortes PASS; feed previo a vehicle obtiene metadata/miniatura ledger-only PASS; dos slots físicos iguales conservados PASS; UI scripts 2/2 PASS; lista compacta, no detalles/fechas, validación de imagen, CSS e IDs PASS.
+- Backup R1: `__task_backups__/GP-PROFILE-CONTRIBUTIONS-02-R1-20261128/JS__Services__catalog.js.pre-edit.backup`; blob `4b9cb9f4cb7878b68e90535e001a098d2e2a5299`. Retirar tras revisión final.
