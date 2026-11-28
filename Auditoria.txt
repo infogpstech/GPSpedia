@@ -2020,3 +2020,37 @@ Resultado: no se identifica regresión introducida por esta corrección puntual 
 - Auditoría del DOM: `.replaced-image-card-toolbar` se inserta antes de `.replaced-image-preview`; sin embargo, el CSS anterior no fijaba una capa explícita para la barra ni aislaba el contexto de apilamiento de la tarjeta. El preview contiene la imagen y podía competir visualmente con la zona de controles según estilos heredados/layout del navegador.
 - Corrección acotada en style.css: barra con position:relative, z-index:5, isolation:isolate, order:0 y altura mínima de 36px; preview con position:relative, z-index:0 y order:1; imagen interna con pointer-events:none para que la interacción siga perteneciendo al botón preview y no interfiera con controles vecinos.
 - No se modificó JS, HTML, barra principal, eventos ni acciones del servidor. Revisión estática de anclas CSS y balance de llaves completada; prueba visual real de navegador/dispositivo sigue pendiente.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-CACHE-01 — auditoría previa a implementación
+
+### Estado y alcance
+- Rama de trabajo: GPSpedia2.2.5_work. Rama base protegida: GPSpedia2.2.5; no se editará.
+- Se leyeron NORMAS_DESAROLLO.md, README.md, checkpoint.md, Tareas_Activas.md, Tareas_Beta.md y los registros Auditoria.txt/ChangesLogs.txt. `contexto_personal.md` y `Tareas.txt` no existen en la raíz; Tareas_Activas.md es el registro operativo vigente. Beta permanece cerrada y no se añadirán suites persistentes ni se reabrirá.
+- El checkpoint más reciente registra GP-IMAGE-LIBRARY-CARD-TOOLBAR-LAYER-01; esa corrección solo separó las capas de la barra de controles por tarjeta y preview. La nueva solicitud añade separación de la barra principal/selección respecto de la cuadrícula y persistencia local entre recargas.
+- Archivos funcionales auditados íntegramente: index.html, JS/Frontend/ui.js, JS/Frontend/offline.js, JS/Frontend/imageObjectUrlCache.js, style.css y service-worker.js. Se revisaron los puntos de entrada, caché, renderizado, mutaciones y limpieza de caché relacionados.
+
+### Hallazgos
+1. `index.html`: el modal contiene barra principal `.replaced-images-toolbar`, filtros, barra `.replaced-images-selection-toolbar`, barra de carpetas y `#replaced-images-list-container`. Las barras y la cuadrícula están en flujo DOM secuencial, pero el espaciado actual se limita a márgenes inferiores de 8px y no define una separación/capa explícita entre las barras de acción y las tarjetas.
+2. `style.css`: el bloque canónico de Biblioteca ya fija la capa de la barra de controles de cada tarjeta frente a su preview. No fija una capa/aislamiento de las barras principales y de selección respecto del contenedor scrolleable; se requiere un margen superior y separación visual acotados, preservando breakpoints y modo lista.
+3. `JS/Frontend/ui.js`: `replacedImagesLibraryCache_` es una variable en memoria con TTL de cinco minutos. `loadData` consulta `getReplacedImages` al abrir y actualiza solo la memoria; `syncLibraryCacheSnapshot` también actualiza solo memoria. La caché no sobrevive a recarga/cierre de pestaña y el fallo remoto reemplaza el mensaje aunque exista una vista previa persistida.
+4. `JS/Frontend/ui.js`: las tarjetas principales y las filas de revisión asignan `img.src=getImageUrl(...)` directamente; no llaman a `setOptimizedImage`, aunque ese helper ya integra lectura/persistencia de miniaturas en IndexedDB. El lightbox también carga directamente la URL remota.
+5. `JS/Frontend/offline.js`: IndexedDB `GPSpedia_DB` versión 5 dispone de `thumbnails` (Blob, TTL 30 días, límite LRU 200) y de `adminLocalState`; no hay un almacén específico para la instantánea de la Biblioteca. `clearRebuildableClientCache` elimina almacenes reconstruibles, pero no existe todavía un registro persistente de metadatos de esta Biblioteca.
+6. Seguridad/aislamiento: la caché de metadatos deberá estar separada por ID de usuario autenticado, nunca incluir tokens y no permitir que una sesión distinta hidrate datos previos. Las mutaciones locales solo se guardarán después de confirmación remota; la fuente autoritativa de permisos, referencias y eliminación seguirá siendo ADMIN/Drive/Spreadsheet.
+7. `service-worker.js`: estrategia de caché de recursos no equivale a persistencia de datos ni de blobs Drive; no sustituye IndexedDB. No se requiere modificarlo para esta tarea.
+
+### Plan autorizado
+- Añadir en IndexedDB un almacén dedicado y versionado para snapshots de Biblioteca, aislado por usuario, con lectura local inmediata y revalidación remota posterior; conservar snapshot local ante error de red y persistir snapshots válidos incluso cuando estén vacíos.
+- Sincronizar el snapshot local tras cada mutación confirmada (mover, papelera, restaurar, recuperar, marcar en uso y eliminación definitiva); no aplicar cambios locales si la acción remota falla.
+- Conectar las miniaturas de tarjetas, revisión y lightbox al helper de miniaturas IndexedDB en modo cache-first; conservar fallback y carga remota cuando no exista copia local. Ampliar retención/capacidad de miniaturas de forma acotada, con recuperación de cuota/LRU ya existente.
+- Corregir el espaciado y el orden de apilamiento de las barras de acciones y del contenedor de imágenes en escritorio y móvil, sin alterar handlers ni acciones.
+- Incluir el nuevo almacén en la limpieza explícita de cachés reconstruibles. No limpiar el snapshot en cierres normales de modal ni al cambiar de vista; el acceso posterior seguirá limitado por usuario.
+
+### Respaldos previos exactos
+- `JS/Frontend/ui.js`: blob `9349ecec3e532402d71c68b28ade0f664be109e6` → `__task_backups__/GP-IMAGE-LIBRARY-CACHE-01-20261128/JS__Frontend__ui.js.pre-edit.backup`.
+- `JS/Frontend/offline.js`: blob `d9f89a2c2b661f033db55a739c097b0c6cbad1f5` → `__task_backups__/GP-IMAGE-LIBRARY-CACHE-01-20261128/JS__Frontend__offline.js.pre-edit.backup`.
+- `style.css`: blob `edb778d19cc96289fb985dae85193470ca23c78f` → `__task_backups__/GP-IMAGE-LIBRARY-CACHE-01-20261128/style.css.pre-edit.backup`.
+- También se respaldaron Auditoria.txt, ChangesLogs.txt, Tareas_Activas.md y checkpoint.md antes de su actualización.
+
+### Restricciones de validación
+- No se ejecutarán escrituras reales de Drive/Spreadsheet, Apps Script ni deployments. Beta está cerrada. No se añadirán pruebas persistentes; la verificación será estática/efímera y no se afirmará inspección visual real sin navegador.
