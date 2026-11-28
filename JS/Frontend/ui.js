@@ -8620,7 +8620,7 @@ export async function openReplacedImagesModal(options = {}) {
         const allVisibleSelected = visibleItems.length > 0 && visibleItems.every(item => selectedIds.has(String(item.id_reemplazo || "")));
         const someVisibleSelected = visibleItems.some(item => selectedIds.has(String(item.id_reemplazo || "")));
         if (selectionCount) selectionCount.textContent = selected.length + (selected.length === 1 ? " seleccionada" : " seleccionadas");
-        if (selectVisibleToggle) { selectVisibleToggle.disabled = visibleItems.length === 0; selectVisibleToggle.setAttribute("aria-pressed", String(allVisibleSelected)); selectVisibleToggle.title = allVisibleSelected ? "Opciones de selección; todos los elementos visibles están seleccionados" : "Seleccionar elementos visibles"; }
+        if (selectVisibleToggle) { selectVisibleToggle.disabled = visibleItems.length === 0; selectVisibleToggle.dataset.allVisibleSelected = String(allVisibleSelected); selectVisibleToggle.title = allVisibleSelected ? "Opciones de selección; todos los elementos visibles están seleccionados" : "Seleccionar elementos visibles"; }
         if (selectVisibleButton) selectVisibleButton.disabled = visibleItems.length === 0 || allVisibleSelected;
         if (clearVisibleButton) clearVisibleButton.disabled = !someVisibleSelected;
         if (bulkMoveButton) { bulkMoveButton.hidden = !allCanMove; bulkMoveButton.disabled = !folderSelect || !folderSelect.value; }
