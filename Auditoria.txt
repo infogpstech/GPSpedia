@@ -2430,3 +2430,15 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commit funcional: `3e02af1752b3c2178458a71c83c8ff7a23b96547`; backup: `3ac13847172ade3cbe9429d8b7fe48ddd358dbfe`.
 - Revisión estática posterior: parseo V8 de `admin.js` PASS; se comprobó que el escaneo de referencias está condicionado a `!scannerConfirmedUnused`, que el estado `sin_uso_detectado` puede borrarse directamente y que se conserva la confirmación posterior HTTP 404. No se ejecutaron Apps Script, Drive, Spreadsheet ni navegador reales.
 - Próximo paso: revisar la disponibilidad de la acción en UI/capacidades para el estado `sin_uso_detectado`; después auditar búsquedas por ID y rangos de Spreadsheet de mover/restaurar/papelera.
+
+
+
+### Revisión UI/listado — GP-IMAGE-LIBRARY-FAST-OPS-01 (2026-11-28)
+- Se detectó que `getReplacedImages` repetía `collectActiveDriveReferences(false)` al abrir la Biblioteca y que el frontend exigía `referenceCheckStatus === "verified"` incluso para inventario sin uso confirmado.
+- Se corrigió el mapeo de `inventory_operation_id`: ahora se obtiene del encabezado real `ultima_operacion_inventario_id`. Antes el campo podía llegar vacío a UI y romper la identificación del registro confirmado.
+- `handleGetReplacedImages` omite el escaneo global cuando todos los registros operables son entradas de escáner confirmadas en estados compatibles. Si existen registros históricos/candidatos u otros que aún requieren referencia global, el escaneo se mantiene para esos flujos.
+- `getReplacedImageCapabilities_` reconoce el conjunto de metadatos del escáner y permite papelera/eliminación directa para estado `sin_uso_detectado` sin depender del resultado global. No habilita esa vía para estados incompatibles ni para otros tipos.
+- Se eliminaron mensajes UI que afirmaban que el servidor volvería a comprobar referencias para cada eliminación.
+- UI backup: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Frontend__ui.js.before-scanner-delete-capabilities.backup` (commit `264aafdbd6ea12b0d5943cde7fe063ca8f0b9f3b`). ADMIN backup adicional: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Services__admin.js.before-library-reference-scan-gate.backup` (commit `87056d50a4217ede08f7bdd44785f241aa6bc691`).
+- Commits funcionales adicionales: UI `d4335a178ca999540ccd4a591c8dd6a17233ef27`, ajuste UI `b26f990950a64771386bfbf07cc49185357edc0e`, ADMIN listado/mapeo `5077b5c59f3e7db861d81ad1bc2eb97367eacc9c`, ADMIN estados elegibles `3c5dde5a3b0ab903c7106e7c0d65353513f4a816`.
+- Revisión estática final: parseo V8 ADMIN y UI PASS; comprobadas condición de omisión del escaneo global, mapeo de operación, estados admitidos, acceso directo desde sin uso y verificación final HTTP 404. No se ejecutaron servicios reales ni pruebas visuales.
