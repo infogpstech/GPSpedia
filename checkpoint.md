@@ -1473,3 +1473,13 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Plan registrado en `Auditoria.txt` y `Tareas_Activas.md`. Exención estricta solo para registros con origen/tipo/estado del escáner y `resultado_inventario=confirmado`, IDs de auditoría/operación e identidad válidos. Reemplazadas/candidatas conservan protecciones.
 - No se han modificado archivos funcionales ni servicios desplegados. Siguiente paso inmediato: crear backups exactos y comenzar implementación en los cuatro archivos funcionales previstos.
 - Beta, Drive/Spreadsheet reales y despliegues quedan fuera de esta sesión por restricciones vigentes.
+
+
+## Continuidad — GP-IMAGE-LIBRARY-FILTER-DELETE-03 (2026-11-28, ampliación)
+- HEAD remoto comprobado: rama `GPSpedia2.2.5_work` en `26c45de5d13a6b647575441cc4668c1f7865f64a`; commit observado corresponde a preservación de backups. SHA consultados para archivos funcionales en ese momento: index.html `2ce1b09ffc05afba8e26c9e82e0f909c443509ce`, style.css `addf4fee151cc22f1b608c823b6d434c1d0c082e`, ui.js `cde3b573bb2ffa2d34325098228e3d4155cd7a09`, admin.js `50f1d0492d24dd3aad2751b48601fb5062735fec`.
+- Se consultaron normas, README, checkpoint, Tareas_Activas, auditoría y ChangesLogs. contexto_personal.md y Lista_Pruebas_Beta.txt no existen en la rama; la lista Beta permanece cerrada según registros previos.
+- La tarea anterior estaba en preparación/implementación tras el commit documental y backups exactos; no se verificó aún el contenido de los backups ni su comparación contra archivos completos en esta sesión.
+- Se amplía el alcance: barra de selección con acciones mover/borrar/restaurar/seleccionar todas, «Todas» y papelera, categoría tomada de carpetas hijas directas de Cortes con alcance descendiente y eliminación sin repetir escaneo global para registros inequívocamente confirmados por escáner.
+- Se actualizó Auditoria.txt, Tareas_Activas.md y ChangesLogs.txt para registrar alcance y limitación. No se alteraron módulos funcionales ni se realizaron pruebas.
+- Limitación: la conexión GitHub API permite consultar y actualizar archivos/documentos, pero no proporciona checkout/workspace para editar localmente, ejecutar harnesses sobre código completo, comparar respaldos ni browser testing. Implementación permanece pendiente; no se declara cierre.
+- Próximo paso: disponer de workspace Git funcional, recuperar y auditar backups/archivos completos, implementar los cambios y ejecutar pruebas/revisión antes de commits funcionales.
