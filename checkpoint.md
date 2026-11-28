@@ -1506,3 +1506,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commit `5ed60b29ca1e4ac9c4872001f6b1c74dc52e4ec9` en rama de trabajo: ADMIN devuelve metadatos de procedencia.
 - Se inspeccionaron capacidades UI, lectura y handlers de eliminación. Verificación global aún gobierna UI/operaciones; no se retiró sin evidencia segura validada.
 - FILTER-DELETE-03 no está completa: pruebas visuales/integradas, Code Review integral y validación remota pendientes.
+
+### Checkpoint — GP-IMAGE-LIBRARY-FILTER-DELETE-03 — 2026-11-28
+- Commit de implementación: 37d96cd1b9ee0cacfe9671e8cabd0477fa9844fa, rama `GPSpedia2.2.5_work`.
+- `JS/Services/admin.js`: en `handleDeleteReplacedImage()`, el barrido global `collectActiveDriveReferences()` se omite únicamente cuando el registro cumple el conjunto de evidencias del escáner: tipo y estado `sin_uso_detectado`, origen `auditoria_drive`, tipo de contenido `inventario_sin_uso`, campos `ultima_auditoria_id`, `ultima_operacion_inventario_id` y `resultado_inventario` presentes. Otros registros mantienen el barrido global.
+- Se conservan controles de identidad, MIME, carpeta, estado, revalidación del registro, traslado a Drive, rollback y actividad ADMIN.
+- Pruebas remotas de Drive, Spreadsheet y navegador no ejecutadas; no se afirma que la latencia medida ni la validación Beta estén completas.
+- Próximo paso: Code Review integral, comparación contra respaldo y pruebas de integración; luego continuar los pendientes restantes de toolbar/filtros si no están completados.
