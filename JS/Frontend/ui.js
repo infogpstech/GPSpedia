@@ -9190,16 +9190,19 @@ export async function openAuditDriveModal(options = {}) {
     const auditPauseButton = document.createElement('button');
     auditPauseButton.type = 'button';
     auditPauseButton.id = 'btn-audit-drive-pause';
-    auditPauseButton.textContent = 'Pausar';
+    auditPauseButton.className = 'btn btn-secondary audit-drive-action';
+    auditPauseButton.innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i><span class="audit-drive-action-label" aria-hidden="true">Pausar</span>';
+    auditPauseButton.setAttribute('aria-label', 'Pausar auditoría de Cortes');
     auditPauseButton.title = 'Pausar el recorrido después del lote actual y conservar el cursor';
     auditPauseButton.hidden = true;
-    auditPauseButton.className = resetScanButton ? resetScanButton.className : (startButton ? startButton.className : '');
     if (resetScanButton && resetScanButton.parentElement) resetScanButton.insertAdjacentElement('afterend', auditPauseButton);
     else if (startButton && startButton.parentElement) startButton.parentElement.appendChild(auditPauseButton);
     auditPauseButton.addEventListener('click', () => {
         if (!isCurrentRequest() || !auditRunActive || auditPauseRequested) return;
         auditPauseRequested = true;
-        auditPauseButton.textContent = 'Pausando…';
+        const label = auditPauseButton.querySelector('.audit-drive-action-label');
+        if (label) label.textContent = 'Pausando…';
+        auditPauseButton.setAttribute('aria-label', 'Pausando auditoría de Cortes');
         auditPauseButton.disabled = true;
         appendAuditConsole('Pausa solicitada. Se terminará de procesar el lote actual y se conservará el cursor.', 'warning');
     });
