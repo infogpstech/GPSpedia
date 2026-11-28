@@ -2140,3 +2140,21 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 - Limpieza post-Code Review: retirados los ocho respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-FLOW-01-20261128/`. Commits de eliminación: `d81c1a44`, `79b44af5`, `d00fb249`, `f62cf43d`, `1d146c09`, `7e6e8e7e`, `3b9d66ef`, `3aefec7c`. No quedan respaldos temporales de esta actividad.
+
+
+## GP-IMAGE-LIBRARY-DELETE-UX-02 — 2026-11-28
+**Prioridad P0 | Estado: IMPLEMENTADO; Code Review estático aprobado; validación visual/integrada pendiente.**
+- [x] Registrar aclaración: una sola acción contextual de eliminación para inventario y papelera.
+- [x] Ocultar barra de selección/acciones hasta que exista al menos una imagen seleccionada.
+- [x] En inventario normal, el botón envía únicamente los elementos seleccionados a papelera.
+- [x] En papelera, el mismo botón elimina definitivamente únicamente los elementos seleccionados; se eliminó el vaciado independiente de toda la papelera.
+- [x] Conservar restauración, mover, selección por tarjeta, selección múltiple y limpieza de selección.
+- [x] Mantener confirmación irreversible, verificaciones ADMIN y purga de miniaturas tras éxito remoto.
+- [x] Comparación exacta de backups, parseo JS y harness efímero 6/6 PASS.
+- [ ] Validación visual en Android y escritorio.
+- [ ] Prueba integrada autorizada con registros de prueba en Drive/Spreadsheet; verificar papelera, eliminación física y caché local. Beta cerrada; no ejecutar operaciones reales sobre datos de producción.
+
+**Archivos funcionales:** `index.html`, `style.css`, `JS/Frontend/ui.js`.
+**Code Review estático:** aprobado. **Backend ADMIN/API/Offline:** sin cambios.
+**Commits:** `8a9a06d5`, `24cdc364`, `5cafeae4`.
+**Nota:** el repositorio no contiene `Tareas.txt`; se mantiene la continuidad en `Tareas_Activas.md`.
