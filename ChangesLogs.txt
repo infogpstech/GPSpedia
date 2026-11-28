@@ -2213,3 +2213,10 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 
 2026-11-28 | GP-MYPROFILE-OWN-CONTRIBUTIONS-IDENTITY-SCOPE-03-R1
 - Se corrigió el escape del normalizador regex para que retire sufijo OP y normalice diacríticos, puntuación y espacios. Commit 56f4bfa5. Inspección textual confirmada; no se ejecutó runtime.
+
+
+## 2026-11-28 — GP-MYPROFILE-OWN-CONTRIBUTIONS-DEV-ISOLATION-04
+- Archivo: HTML/users.html.
+- Se oculta explícitamente el bloque de aportaciones al iniciar la presentación del perfil y se vuelve a mostrar únicamente si el rol normalizado es técnico o técnico exterior, conservando la carga de historial para esos roles.
+- No se modificó el bloque de gestión de usuarios ni su activación para Desarrollador/Jefe/Supervisor.
+- Pruebas de navegador y usuario real pendientes.
