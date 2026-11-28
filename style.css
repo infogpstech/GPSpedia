@@ -8218,3 +8218,13 @@ textarea.rich-text-source[hidden] { display:none !important; }
         padding-top: 8px;
     }
 }
+
+
+/* GP-IMAGE-LIBRARY-CARD-SPACING-02 — separación visible entre controles y miniatura. */
+#replaced-images-modal .replaced-image-card-toolbar {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+}
+#replaced-images-modal .replaced-images-list.view-list .replaced-image-card-toolbar {
+    margin-bottom: 0;
+}
