@@ -7523,6 +7523,9 @@ textarea.rich-text-source[hidden] { display:none !important; }
     width: 100%;
     min-width: 0;
 }
+#replaced-images-modal .replaced-images-selection-toolbar[hidden] {
+    display: none !important;
+}
 #replaced-images-modal .replaced-images-selection-toolbar {
     display: flex;
     align-items: center;
