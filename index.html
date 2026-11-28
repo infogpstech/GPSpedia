@@ -661,6 +661,11 @@
                     <button type="button" id="btn-replaced-view-list" class="btn btn-secondary" aria-label="Vista de lista" aria-pressed="false" title="Lista"><i class="fa-solid fa-list" aria-hidden="true"></i></button>
                 </div>
             </div>
+        <div class="replaced-images-filters" role="group" aria-label="Filtros de biblioteca">
+            <label>Estado <select id="replaced-images-filter-status" class="dev-input"><option value="all">Todos</option><option value="unused">Sin uso</option><option value="replaced">Reemplazadas</option><option value="candidate">Candidatas a aporte</option><option value="unconfirmed">No confirmadas / revisión</option><option value="trash">Papelera</option></select></label>
+            <label>Categoría <select id="replaced-images-filter-category" class="dev-input"><option value="all">Todas</option><option value="logo">Logos de marca</option><option value="sedan">Sedán</option><option value="suv">SUV</option></select></label>
+            <label>Sección <select id="replaced-images-filter-section" class="dev-input"><option value="all">Todas</option><option value="tutorial">Tutorial</option><option value="relay">Relay</option></select></label>
+        </div>
         </div>
         <div class="replaced-images-selection-toolbar" id="replaced-images-selection-toolbar" role="toolbar" aria-label="Acciones de selección">
             <label class="replaced-images-select-all"><input type="checkbox" id="replaced-images-select-all" aria-label="Seleccionar todas las imágenes visibles"><span>Seleccionar visibles</span></label>
