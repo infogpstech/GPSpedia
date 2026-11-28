@@ -9922,7 +9922,9 @@ export async function openAuditDriveModal(options = {}) {
         if (auditPauseButton) {
             auditPauseButton.hidden = !auditRunActive || !isDriveAuditRunning;
             auditPauseButton.disabled = !auditRunActive || auditPauseRequested || !isDriveAuditRunning;
-            auditPauseButton.textContent = auditPauseRequested ? 'Pausando…' : 'Pausar';
+            const pauseLabel = auditPauseButton.querySelector('.audit-drive-action-label');
+            if (pauseLabel) pauseLabel.textContent = auditPauseRequested ? 'Pausando…' : 'Pausar';
+            auditPauseButton.setAttribute('aria-label', auditPauseRequested ? 'Pausando auditoría de Cortes' : 'Pausar auditoría de Cortes');
         }
         if (resumeButton) {
             resumeButton.hidden = !hasResumableCursor;
