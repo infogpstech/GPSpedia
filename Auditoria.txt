@@ -1846,3 +1846,11 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 - `Tareas_Activas.md`: blob original `ee1fe61e6f792394847937194864820c350f3f0d`.
 - `checkpoint.md`: blob original `4e6413a4539790e39250f2bda531f08a2a34f102`.
 - Los respaldos se retirarán solo después de la revisión final de código y diff.
+
+
+2026-11-28 | GP-PROFILE-CONTRIBUTIONS-02-R1 — observación de Code Review y reinicio obligatorio
+
+- Observación: en la primera versión, los metadatos de vehículos que existen únicamente en el ledger se aplicaban al evento `vehicle` cuando se recorría la lista. Si un evento `feed/opening/cut` del mismo vehículo aparecía antes que el evento `vehicle`, podía mostrarse con fallback «Vehículo ID» y sin miniatura.
+- Clasificación: defecto funcional dentro del alcance; no afecta seguridad ni atribución, pero rompe la presentación consistente de contribuciones del mismo vehículo.
+- Decisión: corregir precargando los metadatos de eventos `vehicle` propios aceptados antes de proyectar cualquier evento. Los metadatos físicos de `Cortes` conservan prioridad; el ledger propio completa solo campos ausentes.
+- Por la norma de Code Review se reinicia el ciclo para el archivo `JS/Services/catalog.js`: reauditoría del bloque de proyección, nuevo respaldo exacto previo a la corrección, implementación, pruebas y comparación.
