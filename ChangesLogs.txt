@@ -2073,3 +2073,10 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 ## 2026-11-28 — GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 (registro de tarea)
 - Se registró en Tareas_Activas.md la solicitud de filtros de biblioteca por estado, categoría y sección, y de acciones de papelera/restauración para imágenes reemplazadas y candidatas a aporte.
 - Se añadió el diagnóstico inicial a Auditoria.txt. No se modificó código funcional ni se realizaron pruebas, mutaciones en Drive o despliegues.
+
+
+## 2026-11-28 — GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01
+- index.html: controles para filtrar biblioteca por estado, categoría y sección.
+- JS/Frontend/ui.js: filtros combinables con búsqueda textual; se vacía selección al cambiar filtro para evitar acciones accidentales sobre elementos fuera de vista.
+- Se reutilizaron las acciones de biblioteca existentes (selección masiva, mover, restaurar, papelera) y su validación de capacidades.
+- Validación: inspección estática de anclas y transformaciones; pruebas de navegador/Drive real no ejecutadas. No se añadieron suites de pruebas, conforme al backlog de Beta cerrado.
