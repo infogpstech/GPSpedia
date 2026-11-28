@@ -1435,3 +1435,6 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Commits funcionales: `3a43beafdd8076e042c1d837e6e26afe897d2fd7` (HTML), `c68c546bcaa9b9ba4ecf92ad21ffda952ca610b46` (CSS), `5c1671e2478e54865f3fe35d06e691b994d87d38` (UI), `bee7c6057ea61da2c05e8689d612d693fe7a7e16` (ADMIN).
 - Documentación: `Auditoria.txt`, `ChangesLogs.txt`, `Tareas_Activas.md` actualizados. Backups exactos previos conservados en `__task_backups__/GP-IMAGE-LIBRARY-DELETE-FLOW-01-20261128/` hasta finalizar la revisión; se eliminarán después.
 - Próximo paso: validación visual en móvil/escritorio y prueba integrada en entorno autorizado con imagen de prueba, verificando Drive 404, estado `eliminada`, sincronización de snapshot y purga de miniaturas. Si falla, capturar HTTP/status/error del ADMIN y revisar scopes OAuth del deployment.
+
+
+- Limpieza post-Code Review: retirados los ocho respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-FLOW-01-20261128/`. Commits de eliminación: `d81c1a44`, `79b44af5`, `d00fb249`, `f62cf43d`, `1d146c09`, `7e6e8e7e`, `3b9d66ef`, `3aefec7c`. No quedan respaldos temporales de esta actividad.
