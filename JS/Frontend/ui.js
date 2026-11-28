@@ -8636,8 +8636,21 @@ export async function openReplacedImagesModal(options = {}) {
         });
         if (restoreFocus && focusTarget) focusTarget.focus();
     };
-    closeMenusHandler = event => { const target = event.target; if (!(target instanceof Element) || !target.closest(".replaced-image-menu")) closeMenus(); };
-    closeMenusKeyHandler = event => { if (event.key === "Escape") closeMenus(true); };
+    closeMenusHandler = event => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest(".replaced-image-menu")) closeMenus();
+        if (selectionMenu && !(target instanceof Element && (selectionMenu.contains(target) || (selectVisibleToggle && selectVisibleToggle.contains(target))))) {
+            selectionMenu.hidden = true;
+            if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false");
+        }
+    };
+    closeMenusKeyHandler = event => {
+        if (event.key === "Escape") {
+            closeMenus(true);
+            if (selectionMenu) selectionMenu.hidden = true;
+            if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false");
+        }
+    };
     document.addEventListener("click", closeMenusHandler);
     document.addEventListener("keydown", closeMenusKeyHandler);
 
