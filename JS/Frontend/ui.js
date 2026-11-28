@@ -7958,11 +7958,13 @@ ${elapsedSec}s
         viewTrashButton.onclick = () => openReplacedImagesModal({ initialStatusFilter: "trash" });
     }
 
+    // ZONA SEGURA: limpieza de persistencia local. Cualquier cambio requiere autorización expresa,
+    // respaldo exacto, auditoría de dependencias y validación de regresiones según NORMAS_DESAROLLO.md.
     // Limpiar únicamente cachés reconstruibles del cliente; conservar operaciones recuperables.
     const clearCacheBtn = document.getElementById('btn-admin-clear-client-cache');
     if (clearCacheBtn) {
         clearCacheBtn.onclick = async () => {
-            if (!(await requestDeveloperConsoleConfirmation_("¿Deseas limpiar los datos locales reconstruibles?\n\nSe eliminarán catálogo, historial de búsqueda, vehículos vistos, miniaturas, validaciones, caché PyS y respuestas temporales de red de este dispositivo. Esta acción no elimina la actividad estadística ya registrada en el servidor. Se conservarán sesión, preferencias, borradores y operaciones pendientes o inciertas, copias de edición, auditorías administrativas y recursos esenciales para uso offline."))) return;
+            if (!(await requestDeveloperConsoleConfirmation_("¿Deseas limpiar los datos locales reconstruibles?\n\nSe eliminarán catálogo, historial de búsqueda, vehículos vistos, miniaturas, instantánea local de la Biblioteca de imágenes reemplazadas, validaciones, caché PyS y respuestas temporales de red de este dispositivo. Esta acción no elimina la actividad estadística ya registrada en el servidor. Se conservarán sesión, preferencias, borradores y operaciones pendientes o inciertas, copias de edición, auditorías administrativas y recursos esenciales para uso offline."))) return;
 
             clearCacheBtn.disabled = true;
             try {
