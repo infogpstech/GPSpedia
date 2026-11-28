@@ -8423,6 +8423,9 @@ export async function openReplacedImagesModal(options = {}) {
     const closeBtn = document.getElementById('close-replaced-images-modal');
     const listContainer = document.getElementById('replaced-images-list-container');
     const filterInput = document.getElementById('filter-replaced-images-input');
+    const statusFilter = document.getElementById('replaced-images-filter-status');
+    const categoryFilter = document.getElementById('replaced-images-filter-category');
+    const sectionFilter = document.getElementById('replaced-images-filter-section');
     const refreshBtn = document.getElementById('btn-refresh-replaced-images');
     const listViewBtn = document.getElementById('btn-replaced-view-list');
     const gridViewBtn = document.getElementById('btn-replaced-view-grid');
@@ -8658,7 +8661,18 @@ export async function openReplacedImagesModal(options = {}) {
             }
         }
         const query = String(filterText || "").toLowerCase().trim();
-        const filtered = cachedReplaced.filter(item => !query || [item.nombre_archivo, item.referencia_texto, item.campo, item.archivo_drive_id, item.drive_folder_id, item.formato_archivo, item.registro_id, item.ubicacion_actual, item.ubicacion_original, item.origen_registro, item.estado, item.estado_organizacion, item.error_organizacion, item.asociacion_candidatos_json].some(value => String(value || "").toLowerCase().includes(query)));
+        const statusMode = statusFilter ? statusFilter.value : "all";
+        const categoryMode = categoryFilter ? categoryFilter.value : "all";
+        const sectionMode = sectionFilter ? sectionFilter.value : "all";
+        const filtered = cachedReplaced.filter(item => {
+            const searchable = [item.nombre_archivo,item.referencia_texto,item.campo,item.archivo_drive_id,item.drive_folder_id,item.formato_archivo,item.registro_id,item.ubicacion_actual,item.ubicacion_original,item.origen_registro,item.estado,item.estado_organizacion,item.error_organizacion,item.asociacion_candidatos_json,item.categoria,item.tipo_vehiculo,item.seccion,item.modulo].map(value=>String(value||"").toLowerCase());
+            const type = String(item.tipo_registro || (item.origen_registro === "auditoria_drive" ? "sin_uso_detectado" : "reemplazada")).toLowerCase();
+            const status = String(item.estado||"").toLowerCase();
+            const statusMatch = statusMode==="all" || (statusMode==="unused" && (type.includes("sin_uso")||status.includes("sin_uso"))) || (statusMode==="replaced" && type==="reemplazada" && !status.includes("papelera")) || (statusMode==="candidate" && type.includes("candidata")) || (statusMode==="unconfirmed" && (status.includes("requiere_revision")||status.includes("no_confirm")||status.includes("pendiente"))) || (statusMode==="trash" && status==="en_papelera");
+            const categoryMatch = categoryMode==="all" || searchable.some(value=>categoryMode==="logo" ? (value.includes("logo")||value.includes("marca")) : categoryMode==="sedan" ? (value.includes("sedan")||value.includes("sedán")) : value.includes("suv"));
+            const sectionMatch = sectionMode==="all" || searchable.some(value=>value.includes(sectionMode));
+            return statusMatch && categoryMatch && sectionMatch && (!query || searchable.some(value=>value.includes(query)));
+        });
         visibleItems = filtered;
         const visibleIds = new Set(filtered.map(item => String(item.id_reemplazo || "")));
         selectedIds.forEach(id => { if (!visibleIds.has(id)) selectedIds.delete(id); });
