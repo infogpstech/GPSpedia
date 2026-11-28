@@ -2253,3 +2253,16 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [ ] Revisión y pruebas adicionales de funciones compartidas; pruebas navegador/Drive/Sheets real pendientes.
 - [ ] Completar documentación, checkpoint y revisión final de commits.
 - Estado: primera optimización implementada y revisión estática limitada PASS; no test runtime ejecutado.
+
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-01 — ajuste de eliminación rápida (2026-11-28)
+- [x] Alinear criterio: autorización de borrado = cuenta Desarrollador validada por ADMIN; verificación de uso = escáner.
+- [x] Permitir eliminación definitiva directa para registros inequívocos del inventario confirmado sin uso.
+- [x] Omitir para esos registros comprobaciones previas redundantes de MIME/papelera/carpeta Drive y escaneo global de referencias.
+- [x] Mantener confirmación de resultado de borrado en Drive (HTTP 404) antes de marcar `eliminada`.
+- [x] Guardar backup exacto y realizar parseo/revisión estática del handler.
+- [ ] Revisar UI/capacidades para que la acción esté disponible en `sin_uso_detectado`.
+- [ ] Optimizar búsqueda de registros por ID y lecturas Spreadsheet en mover/restaurar/papelera.
+- [ ] Revisión integral y pruebas reales en entorno autorizado; navegador/Drive/Sheets no ejecutados.
+- Commit funcional actual: `3e02af1752b3c2178458a71c83c8ff7a23b96547`.
