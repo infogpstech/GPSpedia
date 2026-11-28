@@ -1081,3 +1081,6 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Diagnóstico estático preliminar: render gate schema/reference puede reemplazar los elementos por un estado de inicialización; categorías dinámicas se derivan de metadata parcial; carpeta-filter y toolbar existentes. Hallazgos y plan en Auditoria.txt; nueva tarea en Tareas_Activas.md.
 - No se estableció HEAD exacto confiable ni se consiguió runtime local/clone; no parsing integral ni pruebas browser. No se editó código funcional ni se desplegaron servicios o mutaron Drive.
 - Siguiente: disponer de runtime local con acceso Git para auditoría completa, respaldos exactos, reparación y verificaciones. Esta tarea permanece abierta; no afirmar que imágenes, tarjetas o filtros están corregidos.
+
+
+- Reintento de acceso local para continuar ejecución: `git clone --depth 1 --branch GPSpedia2.2.5_work https://github.com/infogpstech/GPSpedia.git /tmp/GPSpedia` falló por DNS (`Could not resolve host: github.com`). No se realizaron cambios de código funcionales, pruebas locales ni browser; se conserva tarea abierta.
