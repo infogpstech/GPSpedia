@@ -1084,3 +1084,13 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 
 
 - Reintento de acceso local para continuar ejecución: `git clone --depth 1 --branch GPSpedia2.2.5_work https://github.com/infogpstech/GPSpedia.git /tmp/GPSpedia` falló por DNS (`Could not resolve host: github.com`). No se realizaron cambios de código funcionales, pruebas locales ni browser; se conserva tarea abierta.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02 implementación frontend (2026-11-28)
+- Rama de trabajo `GPSpedia2.2.5_work`; HEAD al iniciar documentación de checkpoint `b47649af3208e16760d7d94fcf189d17f6aa4e79`. HEAD protegido verificado `GPSpedia2.2.5` = `d9acc68d889985c2e2f42fe3a02e502efc86ead1`, sin cambios.
+- Commits de código: UI taxonomía/selección `cb3cb8a526758478f94cd2e65228d09b4e317411`; HTML toolbar `88317fca7fd40f6645ff36ca36aa898d7ed724a6`; CSS tarjetas/toolbar `b9d4a896f5851bd4799bcd04ebef48765b6dff27`; mapa de carpetas `2220abf54b77a5432ff1e672d82fc72dffd750f2`; fallback CATALOG `cf5c97e3d1858d35cca08ddaa8dcd4b85c4654a5`; accesibilidad menú `b47649af3208e16760d7d94fcf189d17f6aa4e79`.
+- Backups exactos pre-edición guardados en `Olds/Temp_Backups/GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02/`; blobs originales: ui.js `31a4cb480211b913fa205c9884988c26302b0a35`, index.html `7469795bdfb882eb0caf83bbdf57fc8ac14a7118`, style.css `4d6c6808e6be0147a08520d3f0aa08486d7ce376`. No borrar hasta completar revisión/validación según norma.
+- Implementado: categorías reales desde el primer nivel de Cortes; subcarpetas asociadas a categoría por parentId; fallback solo lectura de candidatos CATALOG con payload.image si historial no retorna registros; selección visible desplegable; papelera dentro de grupo; estilos para evitar cards comprimidas y organizar móvil.
+- Validaciones: comprobaciones estáticas de IDs/handlers y ausencia de referencias al checkbox anterior; Pages build run `46149417441` SUCCESS para SHA `b9d4a896f5851bd4799bcd04ebef48765b6dff27`. El commit posterior `b47649a` requiere su propio resultado de CI. No hay pruebas de navegador, parsing completo, ni validación con Drive real.
+- Limitación funcional conocida: sin hoja `Imagenes_Reemplazadas`, backend devuelve `data: []`; fallback muestra candidatos de CATALOG, no todo el inventario de Drive. Operaciones permanecen bloqueadas cuando esquema/referencias no están verificados.
+- No se desplegó Apps Script, no se modificó `JS/Services/admin.js`, y no se ejecutaron mutaciones de Drive/Sheets. Próximo: auditar/validar fallback y carga de imagen, verificar categorías con datos Drive, pruebas JS/browser responsive, revisar Code Review, retirar backups tras revisión y actualizar estado de tarea. No declarar finalizado.
