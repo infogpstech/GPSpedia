@@ -2085,3 +2085,10 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 2026-11-28 | GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 — ampliación de alcance y diagnóstico
 - Se documentó el requisito de cobertura de categorías, filtrado por carpetas/directorios, barra de herramientas expandible, eliminación física en Drive y depuración del historial, además del vaciado de papelera.
 - Auditoría estática identificó acciones individuales existentes de Drive y limitaciones del frontend y del flujo masivo. No se modificó código funcional en esta ampliación, no se ejecutaron acciones Drive y no se desplegó.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 — ampliación frontend
+- index.html: selector de carpetas y controles para purga definitiva seleccionada y vaciado de papelera.
+- JS/Frontend/ui.js: filtro por `drive_folder_id`, opciones de directorio de Drive, categorías dinámicas y purga individualizada sobre la selección/vista de papelera mediante el contrato existente de eliminación definitiva.
+- style.css: reglas responsive y transición de toolbar/filtros.
+- Validación estática de anclas; no prueba integrada ni operación física de Drive.
