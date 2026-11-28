@@ -2259,3 +2259,28 @@ E. Verificar diff exacto frente a backups, parseo JS, harness efímero para amba
 - No se debe borrar en lote toda la papelera implícitamente; solo IDs seleccionados.
 - No se ejecutarán borrados reales en Drive/Spreadsheet ni suites Beta persistentes (Beta cerrada). Prueba integrada y validación visual en móvil/escritorio quedan pendientes de entorno autorizado.
 - Ningún código fue modificado durante esta auditoría.
+
+
+### GP-IMAGE-LIBRARY-DELETE-UX-02 — implementación y Code Review estático (2026-11-28)
+
+#### Cambios
+- `index.html:670`: `#replaced-images-selection-toolbar` inicia con `hidden`; la selección inicial se realiza mediante el checkbox visible de cada tarjeta.
+- `index.html:676`: se unificó el botón en `#btn-replaced-bulk-action`; se eliminó `#btn-replaced-empty-trash`, que antes purgaba toda la papelera sin limitarse a los elementos seleccionados.
+- `style.css:7526`: regla explícita para `.replaced-images-selection-toolbar[hidden]` con `display:none !important`, evitando que el `display:flex` de la barra anule el atributo `hidden`.
+- `JS/Frontend/ui.js:8479,8765,9201`: la barra se muestra solo cuando hay al menos una imagen seleccionada; el mismo botón cambia icono, título y aria-label según la vista. En inventario normal opera `deleteReplacedImage` (enviar a papelera); en papelera opera `permanentlyDeleteReplacedImage` exclusivamente sobre la selección, con confirmación irreversible, purga de miniatura tras respuesta ADMIN exitosa y sincronización del snapshot mediante `runBulkOperation`.
+- Se conserva restaurar, mover (cuando aplica), selección individual/múltiple, seleccionar visibles, limpiar selección, filtros y menús contextuales individuales. La acción contextual por tarjeta sigue dependiendo de las capacidades ya alineadas con ADMIN en la tarea anterior.
+- No se modificaron backend ADMIN, ruteo API ni `offline.js`; no se modificó el comportamiento de caché salvo utilizar la purga existente tras éxito remoto.
+
+#### Code Review y pruebas
+- Comparación exacta con los tres respaldos: cada archivo funcional coincide exactamente con el contenido previo más las modificaciones descritas — PASS.
+- Parseo V8 de `JS/Frontend/ui.js` mediante compilación aislada — PASS.
+- Contrato de markup y CSS: barra inicia oculta, regla CSS respeta `hidden`, un solo ID de acción contextual, sin botón de vaciado — PASS.
+- Harness efímero de capacidades/rutas — 6/6 PASS: inventario normal → enviar a papelera; papelera → eliminar definitivamente; cero selección → oculto; selección no elegible → oculto; referencias no verificadas → oculto; requiere revisión en inventario → papelera.
+- Revisión de regresiones estática: selección por tarjeta sigue disponible; handlers de mover/restaurar siguen presentes; papelera y eliminación física usan endpoints separados; purga local ocurre después de confirmación remota — PASS.
+- No se ejecutaron suites Beta persistentes, pruebas visuales en navegador ni operaciones reales en Drive/Spreadsheet. Beta sigue cerrada por instrucción previa; la prueba integrada requiere entorno autorizado.
+- Code Review estático aprobado para el cambio de interfaz y flujo de selección.
+
+#### Commits funcionales
+- `8a9a06d541b5a2de9f0b91e8760afe664587a4f3` — HTML: barra oculta inicialmente, acción contextual única y retiro de vaciado independiente.
+- `24cdc36439ec0863a862c8457bbdafc5ee15a4df` — CSS: respetar atributo hidden en barra de selección.
+- `5cafeae40cd6dcd2ec4a63d9832a6d3e6c8c7858` — UI: acción única enrutada según vista y selección.
