@@ -2123,3 +2123,17 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 **Archivos funcionales previstos:** `index.html`, `style.css`, `JS/Frontend/ui.js`, `JS/Services/admin.js`. No se prevé modificar `offline.js`, `api-config.js` ni servicios externos.
 **Restricciones:** Beta cerrada; no añadir suites persistentes ni ejecutar borrados reales en Drive/Spreadsheet. Validación integrada y scopes del deployment quedan pendientes si no hay entorno autorizado.
+
+
+### Actualización — GP-IMAGE-LIBRARY-DELETE-FLOW-01 (2026-11-28)
+- [x] Auditoría de HTML, CSS, UI, ruteo API y handlers ADMIN; hallazgos registrados en Auditoria.txt.
+- [x] Retirar eliminación permanente masiva duplicada; conservar papelera masiva y eliminación definitiva contextual por tarjeta.
+- [x] Corregir CSS para que los botones con atributo hidden no se muestren.
+- [x] Alinear capacidades frontend y whitelist ADMIN: eliminación física solo desde papelera o eliminación pendiente.
+- [x] Comparación exacta de los cuatro archivos funcionales contra backups; parseo aislado JS y harness efímero de capacidades — PASS.
+- [ ] Validación visual en navegador móvil/escritorio.
+- [ ] Prueba integrada autorizada: enviar una imagen de prueba a papelera, eliminar definitivamente, confirmar ausencia en Drive y estado `eliminada` en Spreadsheet; verificar caché local y miniaturas.
+- [ ] Si falla la llamada real, revisar respuesta HTTP de Drive API y scopes/permisos OAuth del deployment. No relajar validaciones ni modificar recursos reales sin autorización.
+
+**Commits funcionales:** `3a43beaf`, `c68c546b`, `5c1671e2`, `bee7c605`.
+**Code Review estático:** aprobado. **Beta:** permanece cerrada; no se agregaron ni ejecutaron suites persistentes.
