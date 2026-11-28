@@ -1749,3 +1749,13 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - **Criterios de aceptación:** filtros precisos y combinables; estados vacíos y conteos coherentes; selección individual/masiva según permisos; papelera accesible; restauración sin duplicar ni alterar referencias; acciones y errores visibles; no permitir borrado definitivo de recursos protegidos.
 - **Archivos potencialmente involucrados:** JS/Frontend/ui.js, index.html, CSS de la biblioteca, JS/Services/admin.js y contratos/API asociados; determinar el alcance real durante la auditoría.
 - **Validación pendiente:** revisión de UI/UX, backend, permisos, Drive, referencias activas, restauración, regresiones y pruebas locales/integradas. No se afirma validación realizada.
+
+
+## Prioridad P1 — GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01
+
+**Estado: IMPLEMENTACIÓN FRONTEND INICIAL COMPLETADA; validación integrada pendiente.**
+
+- Biblioteca: filtros añadidos por estado (todos, sin uso, reemplazadas, candidatas, no confirmadas/revisión y papelera), categoría (logos/marca, sedán, SUV) y sección (Tutorial, Relay); filtros combinables con búsqueda textual.
+- Los filtros se aplican sobre los campos y metadatos disponibles de los registros. Categoría/sección usan coincidencia textual en atributos de registro, por lo que la cobertura depende de los metadatos reales y requiere validación de datos.
+- La biblioteca ya contenía selección visible, barra de selección, acciones de mover/restaurar/papelera y capacidades restringidas por referencias/estado; se reutilizó el flujo existente en vez de duplicar operaciones.
+- Pendiente: confirmar categorías/secciones en datos reales, evaluar exposición de papelera y recuperación con Drive real, revisar ciclo de vida del estado en filtros, pruebas estáticas/integradas, regresión y Code Review.
