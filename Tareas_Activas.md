@@ -2036,3 +2036,15 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 - [ ] Continuación GP-MYPROFILE-OWN-CONTRIBUTIONS: implementar/verificar aportes propios de tutoriales, PYS y notas importantes con fuente de autoría fiable; revisar Code Review y ejecutar pruebas antes de cierre. Review R2 del fix puntual solo verificó diff y análisis estático.
+
+
+## GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01 — resumen y caché frontend de aportes técnicos
+
+**Prioridad: P1 | Estado: EN IMPLEMENTACIÓN**
+
+- Mostrar en Mi Perfil técnico la cantidad total de aportes propios como resumen inicial.
+- Añadir un botón para abrir/cerrar el listado individual por vehículo, conservando las tarjetas y miniaturas existentes.
+- Mantener la respuesta de aportes en caché frontend por usuario durante la sesión para evitar descargar nuevamente toda la lista al volver a entrar; revalidar al vencer el TTL y actualizar la caché solo con respuestas válidas de la sesión activa.
+- No modificar servicios, endpoints, Apps Script, Sheets, Drive ni deployments.
+- Validar roles técnicos, aislamiento por usuario, caché vacía/corrupta/vencida, fallback de almacenamiento, cero aportes y respuesta tardía.
+- No ampliar fuentes de aportes a tutoriales/PYS/notas: esa auditoría permanece como pendiente separado.
