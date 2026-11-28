@@ -2025,3 +2025,8 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Comparación contra respaldos exactos completada; solo cambios esperados en catalog.js y users.html. Code Review estático PASS.
 - Los cinco respaldos iniciales y el respaldo R1 fueron eliminados después de la revisión; SHA originales y commits de eliminación documentados en Auditoria.txt/checkpoint.md.
 - Pendiente de entorno: validar con cuenta técnica y Spreadsheet reales, probar miniaturas Drive y presentación visual en Android/escritorio. No desplegar CATALOG sin autorización.
+
+
+## GP-MYPROFILE-OWN-CONTRIBUTIONS-DEV-ISOLATION-04 — 2026-11-28
+- Refuerzo de aislamiento de la sección de aportes del perfil técnico, manteniendo exclusiva la estructura del perfil desarrollador.
+- Continuación de auditoría de atribución para otras colecciones de aportes (tutoriales, notas/PYS) antes de integración; no utilizar actividad genérica.
