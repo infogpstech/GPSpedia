@@ -8536,6 +8536,7 @@ export async function openReplacedImagesModal(options = {}) {
             const response=await routeActionWithRetry('getReplacedImages',{...getDeveloperSessionPayload(),...(imageInventoryCandidates?{imageInventoryCandidates}:{})},{timeoutMs:120000,maxAttempts:2,retryDelayMs:500,shouldContinue:isCurrentRequest});
             if(!isCurrentRequest())return;
             cachedReplaced=response&&Array.isArray(response.data)?response.data:[];
+            if(categoryFilter){const categoryValues=new Set();cachedReplaced.forEach(item=>[item.categoria,item.tipo_vehiculo].forEach(value=>{const normalized=String(value||"").trim().toLowerCase();if(normalized&& !["sedan","sedán","suv"].includes(normalized)&&!normalized.includes("logo")&&!normalized.includes("marca"))categoryValues.add(normalized);}));const known=new Set(Array.from(categoryFilter.options).map(option=>option.value));categoryValues.forEach(value=>{const key="meta:"+value;if(!known.has(key)){const option=document.createElement("option");option.value=key;option.textContent=value.replace(/\b\w/g,letter=>letter.toUpperCase());categoryFilter.appendChild(option);}}); }
             const currentIds = new Set(cachedReplaced.map(item => String(item.id_reemplazo || "")));
             selectedIds.forEach(id => { if (!currentIds.has(id)) selectedIds.delete(id); });
             cachedReview = response && Array.isArray(response.review) ? response.review : [];
@@ -8676,7 +8677,7 @@ export async function openReplacedImagesModal(options = {}) {
             const type = String(item.tipo_registro || (item.origen_registro === "auditoria_drive" ? "sin_uso_detectado" : "reemplazada")).toLowerCase();
             const status = String(item.estado||"").toLowerCase();
             const statusMatch = statusMode==="all" || (statusMode==="unused" && (type.includes("sin_uso")||status.includes("sin_uso"))) || (statusMode==="replaced" && type==="reemplazada" && !status.includes("papelera")) || (statusMode==="candidate" && type.includes("candidata")) || (statusMode==="unconfirmed" && (status.includes("requiere_revision")||status.includes("no_confirm")||status.includes("pendiente"))) || (statusMode==="trash" && status==="en_papelera");
-            const categoryMatch = categoryMode==="all" || searchable.some(value=>categoryMode==="logo" ? (value.includes("logo")||value.includes("marca")) : categoryMode==="sedan" ? (value.includes("sedan")||value.includes("sedán")) : value.includes("suv"));
+            const categoryMatch = categoryMode==="all" || (categoryMode.startsWith("meta:") ? searchable.some(value=>value.includes(categoryMode.slice(5))) : searchable.some(value=>categoryMode==="logo" ? (value.includes("logo")||value.includes("marca")) : categoryMode==="sedan" ? (value.includes("sedan")||value.includes("sedán")) : value.includes("suv")));
             const sectionMatch = sectionMode==="all" || searchable.some(value=>value.includes(sectionMode));
             const folderMatch = folderMode === "all" || String(item.drive_folder_id || "").trim() === folderMode;
             return statusMatch && categoryMatch && sectionMatch && folderMatch && (!query || searchable.some(value=>value.includes(query)));
