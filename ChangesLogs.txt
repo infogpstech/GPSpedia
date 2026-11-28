@@ -2267,3 +2267,10 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `style.css`: se agregó un margen inferior de 12px a la barra de acciones de cada tarjeta de Biblioteca en cuadrícula.
 - `style.css`: se anuló ese margen en vista lista para conservar la presentación horizontal.
 - La caché IndexedDB de Biblioteca no recibió modificaciones en esta actividad; sus rutas cache-first y sincronización local ya estaban implementadas.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-DELETE-FLOW-01
+- `index.html`: eliminado el botón `btn-replaced-bulk-delete` de la barra de selección. Se conserva `btn-replaced-bulk-trash`.
+- `style.css`: añadida regla `#replaced-images-modal .replaced-images-icon-button[hidden]` con `display:none !important` para respetar el estado oculto.
+- `JS/Frontend/ui.js`: `canPermanentlyDelete` deja de incluir el estado `requiere_revision`; se retiraron la referencia, el cálculo de disponibilidad y el handler de eliminación permanente masiva.
+- `JS/Services/admin.js`: el handler `handlePermanentlyDeleteReplacedImage` restringe el estado de entrada a `en_papelera` y `eliminacion_pendiente`.
