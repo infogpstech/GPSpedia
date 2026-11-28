@@ -1472,3 +1472,31 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 - Limitación: no se ejecutó un navegador real ni capturas de viewport Android/escritorio en esta sesión; por tanto, el comportamiento visual final requiere confirmación en dispositivo/navegador. No se desplegó Apps Script ni se modificaron datos de Drive/Sheets.
 
 - Limpieza posterior al Code Review: los seis respaldos temporales fueron comparados por blob SHA con sus fuentes originales y eliminados; los blobs originales permanecen en el historial Git. Commits de limpieza: 1353e18bce873912660162d854b176e34adfcb2d, 0e4f7d00a315f75cfb2efe67817e29173899af00, 219e030c368e97242dd626f311f70ef5c37ecbd1, 673a67026f9b07b92e7cfcf73f44a73e928e3abf, 29d75c13495c4c72b489e2281cfd967895a363ed y 91bf89e8dfd9bbd921b9aaf6c20d10e7ee205f1a.
+
+
+## GP-IMAGE-TRASH-VIEW-BUTTON-01 — auditoría inicial (2026-11-28)
+
+### Alcance auditado
+- `JS/Services/admin.js`: handlers `handleDeleteReplacedImage`, `handleRestoreReplacedImageFromTrash`, `handlePermanentlyDeleteReplacedImage`, `handleGetReplacedImages` y despacho de acciones ADMIN.
+- `JS/Frontend/ui.js`: capacidades por estado/referencias, carga del historial, filtro Papelera, acciones individuales y masivas, botón de vaciado y binding del botón `btn-admin-restore-trash`.
+- `index.html`: selector de estado de Biblioteca y botón de panel «Revisar papelera».
+
+### Hallazgos
+1. `handleDeleteReplacedImage` no elimina únicamente la fila: valida registro/ID/MIME, verifica referencias activas y no interpretables, envía el archivo real a Drive mediante `file.setTrashed(true)`, confirma `isTrashed()` y cambia el historial a `en_papelera`, conservando el estado previo para restauración. Si falla la actualización, intenta compensar el movimiento y marcar revisión si no puede reconciliar.
+2. `handleRestoreReplacedImageFromTrash` valida que el registro y el estado previo sean compatibles, comprueba el archivo en Drive, ejecuta `setTrashed(false)`, verifica el resultado y restaura el estado histórico previo. No reasocia automáticamente el archivo a campos de Spreadsheet.
+3. `handlePermanentlyDeleteReplacedImage` exige estado de papelera/revisión, confirma en Drive API y DriveApp que el archivo esté en papelera, vuelve a validar referencias, registra `eliminacion_pendiente`, ejecuta DELETE, verifica HTTP 404 y marca el historial `eliminada`. Los casos protegidos/no verificables quedan bloqueados.
+4. `handleGetReplacedImages` devuelve los registros históricos incluidos los que están `en_papelera`; el frontend ya filtra ese estado. Las acciones masivas de papelera, restauración, purga y vaciado se ejecutan individualmente por ID y el backend repite las validaciones.
+5. Hallazgo funcional principal: el botón del panel `btn-admin-restore-trash`, cuyo texto es «Revisar papelera», está enlazado a `restoreAllTrashedImages`. Esa operación ejecuta recuperación general de imágenes detectadas en papelera, en lugar de mostrar al administrador la Biblioteca filtrada por `en_papelera`. El nombre/expectativa del control no coincide con su acción y no permite revisar individualmente los elementos antes de restaurar o purgar.
+6. La Biblioteca tiene un filtro `trash`, pero `openReplacedImagesModal()` no recibe un filtro inicial; para abrirla desde el panel se requiere agregar una opción local de apertura filtrada, sin cambiar el contrato del backend.
+7. El control «Vaciar papelera» de la Biblioteca ya limita la purga a registros `en_papelera` con capacidad `canPermanentlyDelete`; muestra confirmación, procesa por archivo y conserva los no elegibles/fallidos. No se debe reemplazar este flujo ni eliminar la validación por registro.
+8. Riesgo de regresión: conservar el botón de recuperación global como una operación automática podría restaurar recursos que el administrador no seleccionó. La corrección debe convertir ese botón en navegación a la Biblioteca con el filtro Papelera, preservando los handlers backend y las acciones individuales/masivas existentes.
+
+### Alcance de corrección
+- Cambiar el binding de `btn-admin-restore-trash` para abrir la Biblioteca con el filtro Papelera preseleccionado; no ejecutar `restoreAllTrashedImages` desde ese botón.
+- Permitir a `openReplacedImagesModal` recibir una opción `initialStatusFilter: "trash"`, expandir el panel de filtros y aplicar el filtro antes de renderizar/cargar.
+- Ajustar etiqueta accesible del botón a «Ver papelera» para reflejar su función.
+- No modificar Apps Script/backend, esquema de Sheets, operaciones Drive, permisos, referencias ni el flujo independiente de saneamiento global.
+
+### Limitaciones de validación
+- Auditoría estática remota basada en archivos de la rama de trabajo; no hay runtime local/navegador conectado en esta ejecución.
+- No se ejecutarán acciones mutables contra Drive/Sheets ni deployments de Apps Script. La validación real de mover/restaurar/purgar requiere entorno autorizado y queda separada.
