@@ -1957,10 +1957,19 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, acto
             const kind = String(event.kind || "").toLowerCase();
             const payload = event.payload && typeof event.payload === "object" ? event.payload : {};
             const vehicleId = String(event.vehicleId || "").trim();
-            const vehicle = vehicleById.get(vehicleId) || {
+            const physicalVehicle = vehicleById.get(vehicleId);
+            const payloadYears = [payload.anoDesde, payload.anoHasta].map(cleanText).filter(Boolean);
+            const payloadYearLabel = payloadYears.length === 2 && payloadYears[0] !== payloadYears[1]
+                ? payloadYears[0] + "–" + payloadYears[1] : payloadYears[0] || "";
+            const payloadVehicleLabel = [payload.marca, payload.modelo, payloadYearLabel]
+                .map(cleanText).filter(Boolean).join(" · ");
+            const vehicle = {
                 vehicleId,
-                vehicleLabel: "Vehículo " + vehicleId,
-                vehicleImageId: null
+                vehicleLabel: physicalVehicle && physicalVehicle.vehicleLabel !== "Vehículo " + vehicleId
+                    ? physicalVehicle.vehicleLabel : payloadVehicleLabel || "Vehículo " + vehicleId,
+                vehicleImageId: physicalVehicle && physicalVehicle.vehicleImageId
+                    ? physicalVehicle.vehicleImageId : kind === "vehicle"
+                        ? normalizeContributionVehicleImageId_(payload.imagenVehiculo) : null
             };
             let label = "Vehículo aportado", key = "event|" + String(event.eventId || "");
             if (kind === "cut") {
