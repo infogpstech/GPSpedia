@@ -11991,6 +11991,8 @@ function handleGetReplacedImages(payload, logMessage) {
             estado: String(row[10] || "Sin estado"),
             driveFileId: rawDriveId,
             tipo_contenido: row[2] || "",
+            origen_registro: valueAt(row, "origen_registro"),
+            tipo_registro: valueAt(row, "tipo_registro"),
             campo: row[4] || "",
             referencia_texto: row[9] || "",
             tipo_mime: valueAt(row, "tipo_mime"),
