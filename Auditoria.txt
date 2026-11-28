@@ -2228,3 +2228,34 @@ E. Verificación estática: comparación contra respaldos exactos, análisis de 
 
 
 - Limpieza post-Code Review: retirados los ocho respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-FLOW-01-20261128/`. Commits de eliminación: `d81c1a44`, `79b44af5`, `d00fb249`, `f62cf43d`, `1d146c09`, `7e6e8e7e`, `3b9d66ef`, `3aefec7c`. No quedan respaldos temporales de esta actividad.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-DELETE-UX-02 — auditoría de aclaración del propietario (solo diagnóstico)
+
+### Requerimiento confirmado
+Debe existir una sola acción de eliminación contextual en la barra de selección. En la Biblioteca normal (sin uso/reemplazadas) elimina lógicamente enviando los archivos seleccionados a papelera. En la vista Papelera, la misma acción elimina físicamente de Drive los elementos seleccionados. No debe existir un botón de vaciado independiente ni un botón que vuelva a enviar a papelera los elementos que ya están en papelera. La barra de acciones de selección completa debe permanecer oculta hasta seleccionar al menos una imagen.
+
+### Auditoría del estado actual tras GP-IMAGE-LIBRARY-DELETE-FLOW-01
+Archivos inspeccionados: `index.html` (modal y barra, líneas 668–684), `style.css` (reglas de icon buttons y selection toolbar, líneas 7460–7540), `JS/Frontend/ui.js` (referencias DOM, capacidades, `updateSelectionToolbar`, render de tarjetas, `runBulkOperation`, handlers de papelera/restauración/vaciado), `JS/Services/admin.js` (handlers de papelera y eliminación permanente), `JS/Frontend/offline.js` (purga de miniaturas y snapshot), `JS/Frontend/api-config.js` (acciones ADMIN). Normativa vigente `NORMAS_DESAROLLO.md` leída completa.
+
+### Hallazgos
+1. `#replaced-images-selection-toolbar` no tiene atributo `hidden` en HTML. CSS le asigna `display:flex`, por lo que la barra se muestra incluso con cero imágenes seleccionadas. Las tarjetas ya tienen checkbox individual permanente, que permite seleccionar una imagen sin depender de esta barra.
+2. En la vista normal, `btn-replaced-bulk-trash` se muestra si todos los seleccionados pueden enviarse a papelera. En la vista papelera, se oculta.
+3. En la vista papelera, `btn-replaced-empty-trash` se muestra sin depender de selección y ejecuta eliminación física de todos los elementos elegibles de la papelera. Es una segunda acción distinta y no respeta el patrón de eliminar únicamente los elementos seleccionados.
+4. La selección múltiple no dispone de un único botón que cambie la operación por vista. El handler de papelera y el handler de vaciado están separados; el handler de vaciado selecciona automáticamente todo el inventario en papelera.
+5. Los menús contextuales por tarjeta ya se adaptan mediante capacidades: en vista normal se ofrece «Enviar a papelera» y en papelera «Eliminar definitivamente»; el backend ADMIN exige estados de papelera/eliminación pendiente para borrado físico y conserva validaciones de referencias, identidad, Drive y verificación posterior.
+6. La función `runBulkOperation` ya confirma operaciones remotas una a una y sincroniza snapshot IndexedDB después de completar el lote; el borrado físico individual/múltiple purga miniatura solo después de respuesta ADMIN exitosa. Puede reutilizarse sin alterar backend ni caché.
+7. En vista papelera debe seguir disponible restaurar; en vista normal debe seguir disponible mover/restaurar según capacidades. Se debe preservar el selector por tarjeta, seleccionar visibles, limpiar selección, conteo, filtros, cambio de vista y barra de carpetas.
+
+### Plan de cambios limitado
+A. `index.html`: marcar la barra de selección `hidden` inicialmente; convertir `btn-replaced-bulk-trash` en el único botón contextual de eliminación (renombrar ID semánticamente a `btn-replaced-bulk-action`); retirar `btn-replaced-empty-trash`.
+B. `style.css`: añadir regla explícita `[hidden] { display:none !important }` para la barra de selección, ya que su regla base usa `display:flex`.
+C. `JS/Frontend/ui.js`: obtener referencia a la barra; mostrarla solo con selección; cambiar icono/título/aria-label de la acción única según la vista; en vista normal enviar seleccionados a papelera; en Papelera ejecutar `permanentlyDeleteReplacedImage` solo sobre seleccionados, purgar miniaturas y retirar registros del snapshot tras confirmación. Retirar la lógica de vaciado automático de toda la papelera y sus referencias. Mantener las capacidades y restricciones ya alineadas con ADMIN.
+D. No modificar `JS/Services/admin.js`, `api-config.js` ni `offline.js`: sus rutas actuales implementan los dos tipos de operación y protecciones requeridas.
+E. Verificar diff exacto frente a backups, parseo JS, harness efímero para ambas vistas, reglas HTML/CSS, conservación de restauración/selección y sincronización cache-first.
+
+### Riesgos / límites
+- La eliminación física es irreversible y se mantiene la confirmación explícita para el conjunto seleccionado; ADMIN vuelve a verificar referencias activas e identidad.
+- No se debe borrar en lote toda la papelera implícitamente; solo IDs seleccionados.
+- No se ejecutarán borrados reales en Drive/Spreadsheet ni suites Beta persistentes (Beta cerrada). Prueba integrada y validación visual en móvil/escritorio quedan pendientes de entorno autorizado.
+- Ningún código fue modificado durante esta auditoría.
