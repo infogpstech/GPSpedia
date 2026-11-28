@@ -22,6 +22,17 @@ let deferredPrompt;
 let searchBlurTimeout;
 let isBackGestureBlurring = false;
 
+function installProfileEmailNotice_() {
+    const render = currentState => {
+        const user = currentState && currentState.currentUser;
+        const missingEmail = Boolean(user && !String(user.Correo_Electronico || "").trim());
+        const dot = document.getElementById("profile-email-notice-dot");
+        if (dot) dot.hidden = !missingEmail;
+    };
+    state.subscribe(render);
+    render(state.getState());
+}
+
 function installCatalogStatusBanner_() {
     let banner = document.getElementById('catalog-status-banner');
     if (!banner) {
@@ -94,6 +105,7 @@ async function initializeApp() {
     window.ui = ui;
     window.navigation = navigation;
     installCatalogStatusBanner_();
+    installProfileEmailNotice_();
     const contactToolbar = document.getElementById('contact-message-toolbar');
     if (contactToolbar && contactToolbar.dataset.richMounted !== 'true') {
         contactToolbar.appendChild(createRichTextToolbar('contact-message', { mode: 'basic' }));
@@ -116,10 +128,12 @@ async function initializeApp() {
     const forgotPasswordLink = document.getElementById('forgot-password-link');
     const passwordRecoveryPanel = document.getElementById('password-recovery-panel');
     const passwordRecoveryRequestForm = document.getElementById('password-recovery-request-form');
-    const passwordRecoveryCompleteForm = document.getElementById('password-recovery-complete-form');
+    const passwordRecoveryVerifyForm = document.getElementById('password-recovery-verify-form');
+    const passwordRecoveryResetForm = document.getElementById('password-recovery-reset-form');
     const passwordRecoveryStatus = document.getElementById('password-recovery-status');
     const passwordRecoveryBack = document.getElementById('password-recovery-back');
     const loginForm = document.getElementById('login-form');
+    let passwordRecoveryResetToken = '';
 
     const setPasswordRecoveryStatus = (message, state = 'info') => {
         if (!passwordRecoveryStatus) return;
@@ -128,35 +142,38 @@ async function initializeApp() {
     };
 
     if (forgotPasswordLink && passwordRecoveryPanel && passwordRecoveryRequestForm &&
-        passwordRecoveryCompleteForm && passwordRecoveryBack && loginForm) {
+        passwordRecoveryVerifyForm && passwordRecoveryResetForm && passwordRecoveryBack && loginForm) {
         forgotPasswordLink.addEventListener('click', event => {
             event.preventDefault();
             loginForm.hidden = true;
             forgotPasswordLink.hidden = true;
             passwordRecoveryPanel.hidden = false;
-            const usernameInput = document.getElementById('password-recovery-username');
-            const loginUsername = document.getElementById('username');
-            if (usernameInput && loginUsername && !usernameInput.value) usernameInput.value = loginUsername.value;
-            setPasswordRecoveryStatus('', 'info');
+            passwordRecoveryResetToken = '';
+            passwordRecoveryRequestForm.reset();
+            passwordRecoveryVerifyForm.reset();
+            passwordRecoveryResetForm.reset();
             passwordRecoveryRequestForm.hidden = false;
-            passwordRecoveryCompleteForm.hidden = true;
+            passwordRecoveryVerifyForm.hidden = true;
+            passwordRecoveryResetForm.hidden = true;
             passwordRecoveryBack.hidden = false;
+            setPasswordRecoveryStatus('', 'info');
+            document.getElementById('password-recovery-identifier').focus();
         });
 
         passwordRecoveryRequestForm.addEventListener('submit', async event => {
             event.preventDefault();
             const submit = passwordRecoveryRequestForm.querySelector('button[type="submit"]');
-            const username = String(document.getElementById('password-recovery-username').value || '').trim();
-            const email = String(document.getElementById('password-recovery-email').value || '').trim();
+            const identifier = String(document.getElementById('password-recovery-identifier').value || '').trim();
             if (submit) submit.disabled = true;
-            setPasswordRecoveryStatus('Procesando la solicitud...', 'info');
+            setPasswordRecoveryStatus('Validando los datos y procesando la solicitud...', 'info');
             try {
-                const result = await auth.requestPasswordRecovery(username, email);
-                document.getElementById('password-recovery-complete-username').value = username;
-                document.getElementById('password-recovery-complete-email').value = email;
+                const result = await auth.requestPasswordRecovery(identifier);
                 passwordRecoveryRequestForm.hidden = true;
-                passwordRecoveryCompleteForm.hidden = false;
-                setPasswordRecoveryStatus(result.message || 'Si los datos corresponden a una cuenta activa, recibirás un código.', 'success');
+                passwordRecoveryVerifyForm.hidden = false;
+                passwordRecoveryResetForm.hidden = true;
+                setPasswordRecoveryStatus(result.message ||
+                    'Si los datos corresponden a una cuenta con correo registrado, se enviará un código de 5 dígitos. Si no tiene correo vinculado, comuníquese con el administrador al 33900758.',
+                    'success');
                 document.getElementById('password-recovery-code').focus();
             } catch (error) {
                 setPasswordRecoveryStatus(error && error.message || 'No se pudo procesar la solicitud. Inténtalo nuevamente.', 'error');
@@ -165,12 +182,35 @@ async function initializeApp() {
             }
         });
 
-        passwordRecoveryCompleteForm.addEventListener('submit', async event => {
+        passwordRecoveryVerifyForm.addEventListener('submit', async event => {
             event.preventDefault();
-            const submit = passwordRecoveryCompleteForm.querySelector('button[type="submit"]');
-            const username = document.getElementById('password-recovery-complete-username').value;
-            const email = document.getElementById('password-recovery-complete-email').value;
-            const code = document.getElementById('password-recovery-code').value;
+            const submit = passwordRecoveryVerifyForm.querySelector('button[type="submit"]');
+            const identifier = String(document.getElementById('password-recovery-identifier').value || '').trim();
+            const code = String(document.getElementById('password-recovery-code').value || '').trim();
+            if (!/^[0-9]{5}$/.test(code)) {
+                setPasswordRecoveryStatus('Ingresa el código numérico de 5 dígitos.', 'error');
+                return;
+            }
+            if (submit) submit.disabled = true;
+            setPasswordRecoveryStatus('Verificando el código...', 'info');
+            try {
+                const result = await auth.verifyPasswordRecoveryCode(identifier, code);
+                passwordRecoveryResetToken = String(result.resetToken || '');
+                if (!passwordRecoveryResetToken) throw new Error('No se recibió un permiso temporal válido para actualizar la contraseña.');
+                passwordRecoveryVerifyForm.hidden = true;
+                passwordRecoveryResetForm.hidden = false;
+                setPasswordRecoveryStatus('Código verificado. Ahora ingresa y confirma tu nueva contraseña.', 'success');
+                document.getElementById('password-recovery-new-password').focus();
+            } catch (error) {
+                setPasswordRecoveryStatus(error && error.message || 'El código no es válido o expiró. Solicita uno nuevo e inténtalo otra vez.', 'error');
+            } finally {
+                if (submit) submit.disabled = false;
+            }
+        });
+
+        passwordRecoveryResetForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const submit = passwordRecoveryResetForm.querySelector('button[type="submit"]');
             const newPassword = document.getElementById('password-recovery-new-password').value;
             const confirmation = document.getElementById('password-recovery-confirm-password').value;
             if (newPassword !== confirmation) {
@@ -181,27 +221,36 @@ async function initializeApp() {
                 setPasswordRecoveryStatus('La contraseña debe tener entre 8 y 256 caracteres.', 'error');
                 return;
             }
+            if (!passwordRecoveryResetToken) {
+                setPasswordRecoveryStatus('La verificación expiró. Solicita un nuevo código.', 'error');
+                return;
+            }
             if (submit) submit.disabled = true;
-            setPasswordRecoveryStatus('Verificando el código y actualizando la contraseña...', 'info');
+            setPasswordRecoveryStatus('Actualizando la contraseña y cerrando las sesiones anteriores...', 'info');
             try {
-                const result = await auth.completePasswordRecovery(username, email, code, newPassword);
-                passwordRecoveryCompleteForm.hidden = true;
+                const result = await auth.completePasswordRecovery(passwordRecoveryResetToken, newPassword);
+                passwordRecoveryResetToken = '';
+                passwordRecoveryResetForm.hidden = true;
+                passwordRecoveryVerifyForm.hidden = true;
                 passwordRecoveryRequestForm.hidden = true;
                 passwordRecoveryBack.hidden = false;
-                setPasswordRecoveryStatus(result.message || 'La contraseña se actualizó. Inicia sesión nuevamente.', 'success');
+                setPasswordRecoveryStatus(result.message || 'La contraseña se actualizó. Regresa al inicio de sesión para entrar con la nueva contraseña.', 'success');
                 passwordRecoveryBack.focus();
             } catch (error) {
-                setPasswordRecoveryStatus(error && error.message || 'No se pudo actualizar la contraseña. Verifica el código e inténtalo nuevamente.', 'error');
+                setPasswordRecoveryStatus(error && error.message || 'No se pudo actualizar la contraseña. Solicita un nuevo código e inténtalo nuevamente.', 'error');
             } finally {
                 if (submit) submit.disabled = false;
             }
         });
 
         passwordRecoveryBack.addEventListener('click', () => {
+            passwordRecoveryResetToken = '';
             passwordRecoveryRequestForm.reset();
-            passwordRecoveryCompleteForm.reset();
+            passwordRecoveryVerifyForm.reset();
+            passwordRecoveryResetForm.reset();
             passwordRecoveryRequestForm.hidden = false;
-            passwordRecoveryCompleteForm.hidden = true;
+            passwordRecoveryVerifyForm.hidden = true;
+            passwordRecoveryResetForm.hidden = true;
             passwordRecoveryPanel.hidden = true;
             loginForm.hidden = false;
             forgotPasswordLink.hidden = false;
