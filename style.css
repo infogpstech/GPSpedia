@@ -4409,8 +4409,6 @@ img.gp-image-loaded {
     max-width: 100%;
 }
 
-@media (max-width: 520px) {
-}
 
 
 /* BETA-025: los nombres y títulos se muestran completos; el layout se adapta. */
