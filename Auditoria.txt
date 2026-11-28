@@ -2154,3 +2154,14 @@ Plan de implementación: modificar únicamente la regla CSS de `.replaced-image-
 Respaldo exacto previo: `__task_backups__/GP-IMAGE-LIBRARY-CARD-SPACING-02-20261128/style.css.pre-edit.backup`, blob `45cd5fd2753646dadbefcf53f53474ae2c464a6a`. Respaldos documentales previos también creados en el mismo directorio.
 
 Validación prevista: comparación del CSS contra el respaldo; revisión de selectores grid/lista, balance de llaves y cascada; no se ejecutarán suites persistentes ni se afirmará validación visual de navegador porque Beta está cerrada y no hay navegador real disponible en esta sesión.
+
+
+### GP-IMAGE-LIBRARY-CARD-SPACING-02 — implementación y Code Review estático
+- `style.css`: se añadió una separación inferior de 12px a `.replaced-image-card-toolbar` para separar los controles de la miniatura en cuadrícula. En vista lista se restablece `margin-bottom:0` para conservar la barra lateral y no desplazar la miniatura.
+- Comparación contra el respaldo exacto: el archivo modificado es idéntico al original más el bloque CSS específico añadido al final; no se alteraron reglas anteriores.
+- Revisión estática: llaves balanceadas; toolbar conserva su orden/capa; preview conserva `z-index:0` y `order:1`; override de lista aparece después del margen de cuadrícula. PASS.
+- Revisión de caché sin cambios de código: snapshot IndexedDB se lee antes de la consulta ADMIN; se verificaron tres llamadas de Biblioteca con `cacheFirst:true`, siete sincronizaciones esperadas con `await syncLibraryCacheSnapshot()`, almacén por usuario en DB v6, inclusión en limpieza y purga de miniaturas mediante `offline.removeThumbnail()`. La función de caché permanece intacta.
+- Code Review estático: APROBADO para el cambio CSS limitado. Sin cambios en HTML, `ui.js`, `offline.js`, Service Worker, servicios, ADMIN, Drive o Spreadsheet.
+- Pruebas ejecutadas: comparación exacta contra backup, balance CSS, presencia/orden de reglas y comprobación estática de lectura/escritura/purga de caché — PASS.
+- No se ejecutó navegador real ni pruebas sobre IndexedDB/Drive/Spreadsheet reales. Beta permanece cerrada; la validación visual móvil/escritorio y la operación integrada siguen pendientes.
+- Commit funcional: `9b53a485f896bcd288ec57af7d61778a7d795862`.
