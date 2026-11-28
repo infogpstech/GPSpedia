@@ -1457,3 +1457,8 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Commits funcionales: `8a9a06d541b5a2de9f0b91e8760afe664587a4f3`, `24cdc36439ec0863a862c8457bbdafc5ee15a4df`, `5cafeae40cd6dcd2ec4a63d9832a6d3e6c8c7858`.
 - Backups exactos previos: `__task_backups__/GP-IMAGE-LIBRARY-DELETE-UX-02-20261128/` (7 archivos); conservar hasta concluir Code Review y luego retirar.
 - Próximo paso: validación visual Android/escritorio y prueba integrada con datos aislados en entorno autorizado.
+
+
+### Cierre de respaldos — GP-IMAGE-LIBRARY-DELETE-UX-02
+- Limpieza posterior a Code Review: eliminados los siete respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-UX-02-20261128/`. Commits de eliminación: `3711858f`, `dd1ff9f6`, `32c3c37f`, `416519ef`, `96e1f8f9`, `0a5e459f`, `d0d72f81`. No quedan temporales de esta tarea.
+- La tarea queda implementada y con Code Review estático aprobado. Pendientes únicamente validación visual móvil/escritorio y prueba integrada en entorno aislado autorizado.
