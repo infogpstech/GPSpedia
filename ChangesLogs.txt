@@ -2244,3 +2244,9 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - El contenedor de imágenes usa grid explícito con columnas adaptables; las tarjetas ocupan su celda, y las imágenes de preview no heredan márgenes del estilo global de imágenes de modales.
 - Se conserva la vista Lista y los estilos ajenos al módulo. No se modificaron HTML, JavaScript, servicios ni recursos remotos.
 - Revisión estática: reglas de Biblioteca fuera del bloque unificado eliminadas; diff de estilos ajenos comparado byte por byte contra backup transformado. No se ejecutó navegador real; validación visual pendiente.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-CARD-TOOLBAR-LAYER-01
+- style.css: se separó explícitamente la capa de controles de cada tarjeta de la capa de miniatura; la barra de selección/menú queda por encima y el preview debajo.
+- La imagen interna deja de interceptar eventos de puntero; el botón de vista previa conserva su comportamiento.
+- Sin cambios en HTML, JavaScript, barra principal, acciones o servicios. Validación estática; navegador real pendiente.
