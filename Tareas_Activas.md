@@ -1790,7 +1790,8 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - [x] Añadir reglas de altura mínima, dimensiones de preview y distribución de metadata para tarjetas grid en escritorio y móvil.
 - [x] Mover vaciar papelera al grupo de acciones y sustituir checkbox por menú «Seleccionar» con seleccionar/quitar selección visibles; selección limitada a los resultados filtrados.
 - [x] Construir categorías desde carpetas hijas directas de Cortes y resolver descendientes mediante parentId para que el filtro incluya subcarpetas; directorio continúa usando getCortesImageFolders.
-- [ ] Parsing/suites locales y browser responsive; runtime local no disponible. Revisión estática de cambios y comprobación de referencias/IDs completadas; respaldos conservados hasta validación final; checkpoint pendiente de esta ronda.
+- [x] Parsing sintáctico de `ui.js` mediante compilación V8 (imports/exports aislados), balance de llaves/comentarios CSS, balance de contenedores de la modal, unicidad de IDs y pruebas aisladas de URL/capacidades de candidatos.
+- [ ] Suites del repositorio y browser responsive; no hay runtime/browser local disponible. Code review estático sigue en curso; respaldos conservados hasta validación final.
 - [ ] No ejecutar Apps Script deployments, pruebas externas mutables ni operaciones físicas de Drive.
 - Limitación actual: no se dispone de runtime local ni navegador para ejecutar parsing integral, suites focales o comprobación visual real. No declarar la tarea completa hasta superar esas verificaciones.
 
@@ -1802,3 +1803,9 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Respaldos exactos previos a edición creados en `Olds/Temp_Backups/GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02/`.
 - CI asociado al SHA `b9d4a896f5851bd4799bcd04ebef48765b6dff27`: Pages build/deployment SUCCESS. No equivale a pruebas browser ni a despliegue de Apps Script.
 - Pendiente: parsing y pruebas de interacción responsive, revisar fallback con datos reales y completar code review. Sin operaciones mutables de Drive/Sheets ni deployment de Apps Script.
+
+### Revisión adicional de markup y seguridad — 2026-11-28
+- [x] Corregir cierre del DOM de la barra de selección: el botón de papelera quedó dentro de `.replaced-images-selection-actions` sin cerrar prematuramente el contenedor de la modal.
+- [x] Restablecer el menú «Seleccionar» al cerrar la Biblioteca.
+- [x] Prueba aislada de capacidades: candidato fallback sin esquema/referencias verificadas no permite mover, enviar a papelera, purgar, restaurar ni descargar.
+- [ ] Confirmar Pages build del SHA más reciente y ejecutar pruebas de navegador/datos reales cuando el entorno esté disponible.
