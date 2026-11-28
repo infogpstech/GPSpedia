@@ -1360,3 +1360,11 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 - Alcance y riesgos por auditar: estado/metadata de clasificación, selección por lote, referencias activas en vehículos/tutoriales/relay, permisos administrativos, eliminación reversible, restauración y manejo de fallos parciales.
 - Se identificó por búsqueda del repositorio un contrato/prueba de UX existente con selección, acciones por lote (mover/restaurar/papelera) y protecciones de candidatas; no se verificó su ejecución ni implementación completa en la rama de trabajo para esta solicitud.
 - Auditoría función por función, respaldo de fuentes y código aún pendientes. Este registro no representa aprobación ni validación de la implementación.
+
+
+## GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 — 2026-11-28, auditoría e implementación inicial
+- Auditoría inicial: la modal de Biblioteca ya tenía filtros de texto, selección de elementos, toolbar de acciones masivas (mover/restaurar/papelera), capacidades calculadas por tipo/estado y verificación de referencias activas. Se decidió adaptar esos flujos existentes.
+- Respaldos de Git previos a la modificación (blob SHA): index.html 17e34632759dee122573a73f69d736625d35ca31bd; ui.js 1e37befd92d5ba103a0cd4dde7ff41ae336ea1fd. El contenido original se conserva en los blobs Git de la rama.
+- Cambio: controles UI por estado, categoría y sección, aplicados combinados con búsqueda y a los registros disponibles. El filtro de papelera depende del estado en_papelera; la categoría y sección se detectan por coincidencia en metadatos/nombre/ubicación/campo.
+- Código: index.html y JS/Frontend/ui.js. Commits: b8b7fa35ed7fad7afaf4e0488813eff2c95c28bb, 2bedff46685cd1f1158ba7a346b58691608e2b15, c821bbdb97d98eef587e009e2b3d2d0111de3df7.
+- Riesgo/limitación: los campos de clasificación no están normalizados en un contrato de metadatos verificado; coincidencia textual puede producir falsos negativos/positivos. No se ejecutaron suites, browser ni mutaciones de Drive. Revisión y validación integradas pendientes.
