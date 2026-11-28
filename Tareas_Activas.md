@@ -1815,3 +1815,26 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - [x] Verificar que los tres archivos temporales coincidían exactamente con los blobs originales (`ui.js`, `index.html`, `style.css`) y eliminarlos tras la revisión estática.
 - [x] Confirmar Pages build/deployment run `46149966569` SUCCESS para el SHA funcional `49025a830a344b4d023559394c22cab34493acf2`.
 - [ ] Pendiente: validar en navegador real, especialmente carga de imágenes, filtros con estructura real de Drive y comportamiento en Android/mobile.
+
+
+## Nueva tarea — GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01
+**Prioridad: P1 | Estado: AUDITORÍA COMPLETADA; implementación iniciada.**
+
+**Objetivo:** reorganizar los botones de acción dentro de las cuatro secciones del panel de desarrollador (Diagnóstico, Base de datos, Imágenes y Drive, Sistema). No modificar los botones de navegación entre pestañas.
+
+**Problema auditado:** las acciones hermanas sin un contenedor común quedan apiladas por la disposición vertical de las tarjetas; además, hay reglas responsive antiguas que fuerzan filas de acciones a columna/ancho completo y producen una presentación inconsistente. Las acciones de «Organización de imágenes» son el ejemplo más visible.
+
+**Diseño objetivo:** botones compactos de icono, etiquetas accesibles por nombre/título y expansión de etiqueta al foco; agrupación horizontal con salto de línea solo cuando el ancho lo requiera; separación reducida y uniforme; mismo patrón en escritorio y móvil, tomando Auditoría y Biblioteca como referencia.
+
+- [x] Recuperar normas, rama de trabajo, checkpoint y estado de PR.
+- [x] Auditar index.html, style.css y bindings existentes de JS/Frontend/ui.js sin modificar lógica.
+- [x] Registrar hallazgos y diseño en Auditoria.txt.
+- [x] Crear y verificar respaldos exactos de index.html, style.css, Auditoria.txt, Tareas_Activas.md, ChangesLogs.txt y checkpoint.md.
+- [ ] Agrupar botones hermanos de Imágenes/Drive y Logotipos sin alterar IDs ni flujos.
+- [ ] Corregir cascada responsive para que todas las filas de acciones mantengan disposición horizontal con wrapping natural y gaps compactos.
+- [ ] Revisar botones individuales, ayudas, estados disabled, toolbars de Auditoría/Biblioteca y controles de navegación para evitar cambios colaterales.
+- [ ] Comparar cada archivo con su respaldo y revisar diff línea por línea.
+- [ ] Validación estática sin crear suites ni archivos de prueba (prohibidos por el cierre de Beta); validación visual de navegador queda pendiente si no existe entorno disponible.
+- [ ] Code Review, limpieza de respaldos después de review, ChangesLogs, checkpoint y commits.
+
+**Restricciones:** conservar handlers, IDs, permisos, accesibilidad y lógica de las acciones. No modificar Apps Script ni datos Drive/Sheets. No tocar la rama protegida GPSpedia2.2.5. No crear nuevas suites automatizadas ni archivos de prueba.
