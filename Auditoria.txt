@@ -1888,3 +1888,9 @@ Plan: (1) reauditar proyección Mi Perfil, actor validado, ledger, colaboradores
 Implementación parcial: JS/Services/catalog.js incorpora username al actor autenticado; no confiar en claims de cliente. Cache actor sin username se descarta. Normalización colaborador elimina sufijo [OP-...], diacríticos, normaliza caja, puntuación y espacios; comparación exacta contra ID, username y fullName derivados de actor validado. Ledger mantiene actorId exacto y accepted; endpoint sigue restringido a técnico/tecnico_exterior y respuesta mínima.
 Commits: 2a6701f0b9fede486cd9d41a9992d27504dccde7 y 70a6c8f3c704739d0c3cd7a4fa5bedd811cf7f70.
 No se han agregado tutoriales, notas o PYS: se requiere auditar su persistencia/identidad/estado, sin inferir aportes desde feed general o actividad. No se han ejecutado pruebas runtime, sesión real, Spreadsheet, navegador ni deployment. No suites nuevas.
+
+
+2026-11-28 | GP-MYPROFILE-OWN-CONTRIBUTIONS-IDENTITY-SCOPE-03-R1 — Code Review
+- Revisión del bloque normalizador detectó que una edición intermedia dejó escapes regex duplicados; el patrón no normalizaba como se esperaba.
+- Se corrigió el bloque normalizador con regex estándar en commit 56f4bfa5. Inspección textual del código fuente confirma expresiones con escape único y eliminación de sufijo OP, diacríticos, puntuación y espacios.
+- Esta inspección textual no equivale a ejecución de prueba runtime; quedan pendientes validaciones ejecutables y revisión integral.
