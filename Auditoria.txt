@@ -1869,3 +1869,13 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 - Code Review estático final: PASS tras corregir la precarga de metadatos ledger-only y la conservación de slots físicos repetidos.
 - Los seis respaldos temporales fueron eliminados después del Code Review. SHA originales preservados arriba.
 - Commits de eliminación: `49256b97f7d140efedf602a08a7ae7a850bd71be`, `829ceda610fd9087c76dcf973fcb92577c71ef63`, `5392f4a581182a203352fc6d2485e270100a4935`, `b7da9b8f91702225a165808ce0a3b1644173c356`, `cf49b55e96d8e95d4d26b7a389962710f6f349a4`, `b02c670156a277012ddb4eb4a4c75b78f60c9d7d`.
+
+
+2026-11-28 | GP-MYPROFILE-OWN-CONTRIBUTIONS-IDENTITY-SCOPE-03 — Auditoría inicial
+
+- Requisito: Mi Perfil debe mostrar exclusivamente aportes propios al catálogo, no actividad general (likes, búsquedas, vistas, reportes, historial de navegación u otras acciones), ni aportes de terceros.
+- Atribución: prioridad de identidad por ID de usuario cuando esté disponible; en registros históricos de Cortes (slots 1/2/3) el campo colaborador contiene texto/nombre completo, por lo que se requiere normalización tolerante a acentos, capitalización, espacios y variantes razonables, evitando coincidencias parciales ambiguas.
+- Se confirma en CATALOG que la sesión validada obtiene userId y username desde Users, pero el actor actualmente devuelve fullName sin username. El historial combina ledger AportesVehiculo (cut/opening/feed/vehicle) y Cortes físicos (colaborador en columnas 18/25/32); Cortes se filtra solo por nombre completo normalizado.
+- El lector del ledger valida esquema y tipos y los tipos personales admitidos actualmente son cut/opening/feed/vehicle. Se requiere auditar fuentes existentes de tutoriales, notas importantes y problemas/soluciones antes de ampliar el alcance; no se asumirá que se registran en AportesVehiculo ni se añadirá actividad genérica como sustituto.
+- Handler de perfil autentica la sesión en backend, restringe rol tecnico/tecnico_exterior y proyecta una respuesta reducida. Se preservará el aislamiento y no se expondrán payloads privados ni actividad.
+- No se modifica la rama protegida ni se despliega Apps Script. La implementación deberá limitarse a fuentes verificadas y respetar el procedimiento de respaldo, revisión y pruebas.
