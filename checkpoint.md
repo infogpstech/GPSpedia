@@ -1513,3 +1513,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Se conservan controles de identidad, MIME, carpeta, estado, revalidación del registro, traslado a Drive, rollback y actividad ADMIN.
 - Pruebas remotas de Drive, Spreadsheet y navegador no ejecutadas; no se afirma que la latencia medida ni la validación Beta estén completas.
 - Próximo paso: Code Review integral, comparación contra respaldo y pruebas de integración; luego continuar los pendientes restantes de toolbar/filtros si no están completados.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-01 (2026-11-28)
+- Repositorio: infogpstech/GPSpedia; rama de trabajo `GPSpedia2.2.5_work`; rama protegida base `GPSpedia2.2.5` no modificada.
+- Plan y auditoría inicial registrados antes de cambios funcionales en `Auditoria.txt`, `Tareas_Activas.md`.
+- Auditoría inicial del frontend: `JS/Frontend/ui.js` usa caché en memoria/IndexedDB por usuario; `openReplacedImagesModal` hidrata snapshot local, luego revalida mediante `getReplacedImages`; mutaciones individuales/lote sincronizan snapshot y renderizan de nuevo. Backend ADMIN consulta inventario y referencias, y revalida registro después de operación Drive.
+- Plan: (1) auditoría y backup de módulos; (2) actualizar snapshot local incremental tras operación confirmada evitando refresh completo; (3) optimizar búsqueda/lecturas Spreadsheet; (4) revisar mover/restaurar/papelera, manteniendo controles de seguridad; (5) batch, pruebas/revisión; (6) registro y commit.
+- **Estado exacto:** etapa 1 — plan y auditoría inicial — completada. Sin nuevos cambios funcionales. Próxima acción: backup exacto y auditoría detallada de funciones de sincronización snapshot/cache, mutaciones individuales y lote de `JS/Frontend/ui.js`.
+- Limitaciones: la API GitHub permite lectura/escritura de archivos, pero no workspace de checkout ni runtime Apps Script/browser; las pruebas reales de Drive/Sheets y navegador no están disponibles.
