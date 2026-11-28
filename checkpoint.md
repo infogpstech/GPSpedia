@@ -1155,3 +1155,15 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Próximo paso: completar validación visual en navegador/dispositivo y confirmar previews de archivos Drive con acceso autorizado. Mantener sin cambios la rama protegida.
 
 - Limpieza posterior al Code Review: seis respaldos temporales verificados por blob SHA y eliminados; commits 11806e85cd3b19956f802f306b02495216264db8, d1d9c56ca7f7be03e5096458808731bc15d16535, 046450b1d6d34d11531af5c5d92cfeb4e4268005, 0b1d73bb9d4f07578dffe8c0f4770f46b04c42e5, 4db30d694a9367b14a5a06ce9b426f8e9fbd032d y c96810db83ac1112bfd0be79cfc473b961ccb2b8. Los blobs originales siguen en el historial Git.
+
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-UNUSED-CARDS-01 — fase de auditoría (2026-11-28)
+- Repositorio: infogpstech/GPSpedia. Rama de trabajo: GPSpedia2.2.5_work. Rama protegida: GPSpedia2.2.5; no se realizaron escrituras sobre ella.
+- Tarea registrada en Tareas_Activas.md. Hallazgos y plan registrados en Auditoria.txt.
+- Hallazgo de renderizado: ADMIN envía registros no verificables en `review`; la UI actual los representa con un article simple sin miniatura ni metadatos completos. El constructor completo de tarjetas solo se aplica a `data`. El contenedor de revisión no tiene CSS dedicado y puede quedar confinado a una celda de la cuadrícula.
+- Hallazgo de carga: `loadFolders` usa `routeAction` directo, sin retry/timeout específico; ADMIN recorre recursivamente el árbol Drive. `loadData` sí usa `routeActionWithRetry`.
+- Plan: tarjetas completas informativas para revisión, sección a ancho completo y responsive, retry/timeout acotado para carpetas, pruebas locales efímeras, Code Review y actualización documental. Sin acciones en registros inválidos; sin mutaciones Drive/Sheets, Apps Script deployments ni suites nuevas.
+- Backups exactos creados en `Olds/Backups/GP-IMAGE-LIBRARY-UNUSED-CARDS-01-20261128/`: ui.js source blob `68d5345bda48b5136fda4dcd474cb815a0023f4f` (backup commit `6350c94ad3001bafb7b307989ec4aff1376a94fc`); style.css `92616de48a403f6ba492b20817a868398f344da6` (backup commit `8185b797e9fc73b38b457b8427bd41a5d889d235`); Auditoria.txt `6bd8b4b72b81cfd03e491faea0c09e6836ebe86e` (backup commit `da583a9ed5f1a5be69d1455a4dfb2c852c0df362`); Tareas_Activas.md `e26d99742f9b06283d914234097d14e2221d5fcb` (backup commit `e467b8b636a539df855be9cec1dff713d94116b5`); ChangesLogs.txt `da59bfc2b543e8e0bce1d5a07c7e17fe53ded03b` (backup commit `5825d7494f4bec26f15c0583348c58df3d6105c0`); checkpoint.md `c9456001537c806576f6d06c1ad8c4d710d75d4c` (backup commit `226dfec0309810707c32c22da3745901c3742ad7`).
+- Commits documentales: Auditoria.txt `9c53c069731a2477953d30e56069b1f0ba22cd5c`; Tareas_Activas.md `b4a6ae8002db4a350328537a1b86420601b17f43`. No se ha modificado código funcional todavía.
+- Siguiente fase: implementar únicamente `JS/Frontend/ui.js` y `style.css`, comparar con los respaldos y validar localmente.
