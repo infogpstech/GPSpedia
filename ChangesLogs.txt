@@ -2187,3 +2187,5 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - Pausa, Spreadsheet y papelera física verificados sin cambios adicionales: icono de pausa en disabled, Spreadsheet solo en toolbar, sin confirmación de consola para enviar a papelera; ADMIN conserva traslado/restauración/purga real de Drive y reconciliación Spreadsheet.
 - Validaciones estáticas V8 PASS para seis módulos JS; CSS balanceado; 294 IDs HTML sin duplicados; diff exacto contra backups PASS; harness de recuperación 6/6 PASS; proyección de aportes propios PASS.
 - No navegador real, no email real, no Drive/Spreadsheet remoto, no deployment Apps Script ni pruebas Beta.
+
+- Limpieza GP-AUTH-PROFILE-LIBRARY-UX-02: Code Review estático completado; eliminados los 12 backups temporales exactos. Commits de eliminación y SHA de respaldo preservados en Auditoria.txt/checkpoint.md. Sin cambios a rama protegida, sin merge y sin despliegue Apps Script.
