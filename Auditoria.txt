@@ -1500,3 +1500,14 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 ### Limitaciones de validación
 - Auditoría estática remota basada en archivos de la rama de trabajo; no hay runtime local/navegador conectado en esta ejecución.
 - No se ejecutarán acciones mutables contra Drive/Sheets ni deployments de Apps Script. La validación real de mover/restaurar/purgar requiere entorno autorizado y queda separada.
+
+
+### GP-IMAGE-TRASH-VIEW-BUTTON-01 — implementación y Code Review estático (2026-11-28)
+- `JS/Frontend/ui.js`: el botón `btn-admin-restore-trash` ahora abre `openReplacedImagesModal({initialStatusFilter:"trash"})`; se eliminó su llamada a `restoreAllTrashedImages`. La apertura con filtro inicial acepta únicamente valores conocidos, establece Papelera, limpia búsqueda/filtros secundarios y expande el panel de filtros antes de cargar y renderizar.
+- `index.html`: el control ahora se etiqueta «Ver papelera», con nombre accesible coherente, y permanece visible siempre; ya no depende de que falle la carga de una imagen para aparecer.
+- No se modificaron handlers ADMIN, contratos, servicios, permisos, lógica de referencias ni operaciones Drive/Sheets. El flujo global `restoreAllTrashedImages` no se eliminó del backend; únicamente dejó de ser la acción asociada al botón de consulta.
+- Parsing V8 del módulo completo `ui.js` PASS tras aislar imports/exports. Comparación exacta contra backups: el archivo coincide con el resultado esperado de dos reemplazos puntuales (binding del botón y configuración inicial del filtro); `index.html` coincide con los dos ajustes previstos de etiqueta/visibilidad. No hay cambios ajenos al alcance.
+- Pruebas aisladas de capacidades: restauración permitida para elemento válido en papelera; purga permitida con esquema/referencias verificados y cero referencias; purga bloqueada con referencias activas; purga bloqueada con referencias no verificadas; candidata no descartada bloqueada. Resultado 5/5 PASS.
+- Estructura HTML: un único `btn-admin-restore-trash`; IDs duplicados: ninguno. El filtro `trash` permanece presente. La etiqueta del botón y el binding abren el filtro Papelera.
+- Code Review estático: PASS, sin observaciones bloqueantes. GitHub Actions no devolvió runs asociados al commit final `9223b00d321be464af7be2d8c3963cadfe40aedc`; no se declara CI PASS.
+- No se ejecutaron navegador real, Android/escritorio, operaciones físicas de Drive/Sheets, Apps Script ni deployment. Esas validaciones permanecen pendientes por requerir entorno autorizado.
