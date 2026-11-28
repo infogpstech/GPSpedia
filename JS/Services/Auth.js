@@ -768,6 +768,9 @@ function doPostInternal_(e) {
             case 'requestPasswordRecovery':
                 response = handleRequestPasswordRecovery(request.payload);
                 break;
+            case 'verifyPasswordRecoveryCode':
+                response = handleVerifyPasswordRecoveryCode(request.payload);
+                break;
             case 'completePasswordRecovery':
                 response = handleCompletePasswordRecovery(request.payload);
                 break;
@@ -2402,141 +2405,351 @@ function clearUserSessionPointerUnderLock_(usersSheet, rowIndex) {
 
 // Recuperación autoservicio. CacheService conserva únicamente digests y estados temporales.
 function createPasswordRecoveryManager_(dependencies) {
-    const deps=dependencies||{},get=deps.get,put=deps.put,remove=deps.remove;
-    const now=typeof deps.now==="function"?deps.now:()=>Date.now(),hash=deps.hash,createCode=deps.createCode,createId=deps.createId;
-    const challengeTtlSeconds=Number(deps.challengeTtlSeconds)>0?Number(deps.challengeTtlSeconds):600;
-    const rateWindowSeconds=Number(deps.rateWindowSeconds)>0?Number(deps.rateWindowSeconds):3600;
-    const maxRequests=Number(deps.maxRequests)>0?Number(deps.maxRequests):3,maxAttempts=Number(deps.maxAttempts)>0?Number(deps.maxAttempts):5;
-    if(![get,put,remove,hash,createCode,createId].every(value=>typeof value==="function"))throw new Error("Dependencias incompletas para recuperación de contraseña.");
-    function normalize_(value){return String(value||"").trim().toLowerCase();}
-    function readJson_(key){const raw=get(key);if(!raw)return null;try{const value=JSON.parse(raw);return value&&typeof value==="object"&&!Array.isArray(value)?value:null;}catch(error){return null;}}
-    function writeJson_(key,value,ttl){const serialized=JSON.stringify(value);put(key,serialized,Math.max(1,Math.min(21600,Math.ceil(Number(ttl)||1))));if(get(key)!==serialized)throw new Error("No se pudo confirmar el almacenamiento temporal de recuperación.");}
-    function challengeKey_(id){return "GPSpedia_PASSWORD_RECOVERY_V1_"+hash("challenge:"+String(id||""));}
-    function rateKey_(kind,value){return "GPSpedia_PASSWORD_RECOVERY_RATE_V1_"+hash(kind+":"+normalize_(value));}
-    function reserveRequest(username,email,userId){
-        const current=Number(now()),identities=[["username",normalize_(username)],["email",normalize_(email)],["user",String(userId||"").trim()]].filter(item=>item[1]);
-        if(!Number.isFinite(current)||identities.length<2)return false;
-        const records=identities.map(([kind,value])=>{
-            const key=rateKey_(kind,value),previous=readJson_(key);
-            const valid=previous&&Number.isFinite(Number(previous.windowStartedAt))&&current>=Number(previous.windowStartedAt)&&current-Number(previous.windowStartedAt)<rateWindowSeconds*1000;
-            return {key,state:valid?{windowStartedAt:Number(previous.windowStartedAt),count:Math.max(0,Number(previous.count)||0)}:{windowStartedAt:current,count:0}};
+    const deps = dependencies || {};
+    const get = deps.get, put = deps.put, remove = deps.remove;
+    const now = typeof deps.now === "function" ? deps.now : () => Date.now();
+    const hash = deps.hash, createCode = deps.createCode, createId = deps.createId;
+    const challengeTtlSeconds = Number(deps.challengeTtlSeconds) > 0 ? Number(deps.challengeTtlSeconds) : 600;
+    const rateWindowSeconds = Number(deps.rateWindowSeconds) > 0 ? Number(deps.rateWindowSeconds) : 3600;
+    const maxRequests = Number(deps.maxRequests) > 0 ? Number(deps.maxRequests) : 3;
+    const maxAttempts = Number(deps.maxAttempts) > 0 ? Number(deps.maxAttempts) : 5;
+    if (![get, put, remove, hash, createCode, createId].every(value => typeof value === "function")) {
+        throw new Error("Dependencias incompletas para recuperación de contraseña.");
+    }
+    function normalize_(value) { return String(value || "").trim().toLowerCase(); }
+    function readJson_(key) {
+        const raw = get(key);
+        if (!raw) return null;
+        try {
+            const value = JSON.parse(raw);
+            return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+        } catch (error) { return null; }
+    }
+    function writeJson_(key, value, ttl) {
+        const serialized = JSON.stringify(value);
+        put(key, serialized, Math.max(1, Math.min(21600, Math.ceil(Number(ttl) || 1))));
+        if (get(key) !== serialized) throw new Error("No se pudo confirmar el almacenamiento temporal de recuperación.");
+    }
+    function challengeKey_(userId) {
+        return "GPSpedia_PASSWORD_RECOVERY_V2_" + hash("challenge:" + String(userId || ""));
+    }
+    function resetTokenKey_(token) {
+        return "GPSpedia_PASSWORD_RECOVERY_TOKEN_V2_" + hash("token:" + String(token || ""));
+    }
+    function rateKey_(value) {
+        return "GPSpedia_PASSWORD_RECOVERY_RATE_V2_" + hash("identifier:" + normalize_(value));
+    }
+    function userRateKey_(userId) {
+        return "GPSpedia_PASSWORD_RECOVERY_USER_RATE_V2_" + hash("user:" + String(userId || "").trim());
+    }
+    function reserveRequest(identifier, userId) {
+        const current = Number(now()), normalized = normalize_(identifier);
+        if (!Number.isFinite(current) || !normalized) return false;
+        const keys = [rateKey_(normalized)];
+        if (String(userId || "").trim()) keys.push(userRateKey_(userId));
+        const records = keys.map(key => {
+            const previous = readJson_(key);
+            const valid = previous && Number.isFinite(Number(previous.windowStartedAt)) &&
+                current >= Number(previous.windowStartedAt) &&
+                current - Number(previous.windowStartedAt) < rateWindowSeconds * 1000;
+            return {
+                key,
+                state: valid
+                    ? { windowStartedAt: Number(previous.windowStartedAt), count: Math.max(0, Number(previous.count) || 0) }
+                    : { windowStartedAt: current, count: 0 }
+            };
         });
-        if(records.some(item=>item.state.count>=maxRequests))return false;
-        records.forEach(item=>{item.state.count++;writeJson_(item.key,item.state,rateWindowSeconds);});
+        if (records.some(item => item.state.count >= maxRequests)) return false;
+        records.forEach(item => {
+            item.state.count++;
+            writeJson_(item.key, item.state, rateWindowSeconds);
+        });
         return true;
     }
-    function issue(userId,email){
-        const id=String(userId||"").trim(),normalizedEmail=normalize_(email);if(!id||!normalizedEmail)return null;
-        const code=String(createCode()||"").trim().toUpperCase();if(!/^[A-F0-9]{24}$/.test(code))throw new Error("No se pudo generar un código de recuperación válido.");
-        const challengeId=String(createId()||"").trim();if(!challengeId)throw new Error("No se pudo generar el identificador de recuperación.");
-        const current=Number(now()),challenge={id:challengeId,userId:id,emailDigest:hash("email:"+normalizedEmail),codeDigest:hash("code:"+code),attempts:0,status:"issued",createdAt:current,expiresAt:current+challengeTtlSeconds*1000};
-        writeJson_(challengeKey_(id),challenge,challengeTtlSeconds);return {code,challengeId,expiresAt:challenge.expiresAt};
+    function issue(userId, email) {
+        const id = String(userId || "").trim(), normalizedEmail = normalize_(email);
+        if (!id || !normalizedEmail) return null;
+        const code = String(createCode() || "").trim();
+        if (!/^[0-9]{5}$/.test(code)) throw new Error("No se pudo generar un código numérico de recuperación válido.");
+        const challengeId = String(createId() || "").trim();
+        if (!challengeId) throw new Error("No se pudo generar el identificador de recuperación.");
+        const current = Number(now());
+        const challenge = {
+            id: challengeId, userId: id, emailDigest: hash("email:" + normalizedEmail),
+            codeDigest: hash("code:" + code), attempts: 0, status: "issued",
+            createdAt: current, expiresAt: current + challengeTtlSeconds * 1000
+        };
+        writeJson_(challengeKey_(id), challenge, challengeTtlSeconds);
+        return { code, challengeId, expiresAt: challenge.expiresAt };
     }
-    function verify(userId,email,code){
-        const id=String(userId||"").trim(),normalizedEmail=normalize_(email),key=challengeKey_(id),challenge=readJson_(key),current=Number(now());
-        if(!challenge||challenge.userId!==id||challenge.status!=="issued"||!Number.isFinite(Number(challenge.expiresAt))||Number(challenge.expiresAt)<=current||
-            !constantTimeEquals(String(challenge.emailDigest||""),String(hash("email:"+normalizedEmail)))){
-            if(challenge&&Number(challenge.expiresAt)<=current)remove(key);return {valid:false};
+    function verify(userId, email, code) {
+        const id = String(userId || "").trim(), normalizedEmail = normalize_(email);
+        const key = challengeKey_(id), challenge = readJson_(key), current = Number(now());
+        if (!challenge || challenge.userId !== id || challenge.status !== "issued" ||
+            !Number.isFinite(Number(challenge.expiresAt)) || Number(challenge.expiresAt) <= current ||
+            !constantTimeEquals(String(challenge.emailDigest || ""), String(hash("email:" + normalizedEmail)))) {
+            if (challenge && Number(challenge.expiresAt) <= current) invalidate(id, challenge.id);
+            return { valid: false };
         }
-        const supplied=String(code||"").replace(/[\s-]/g,"").toUpperCase();
-        const matches=/^[A-F0-9]{24}$/.test(supplied)&&constantTimeEquals(String(challenge.codeDigest||""),String(hash("code:"+supplied)));
-        if(!matches){challenge.attempts=Math.max(0,Number(challenge.attempts)||0)+1;if(challenge.attempts>=maxAttempts)challenge.status="locked";
-            const remaining=Math.ceil((Number(challenge.expiresAt)-current)/1000);if(remaining>0)writeJson_(key,challenge,remaining);else remove(key);
-            return {valid:false,locked:challenge.status==="locked"};}
-        challenge.status="processing";challenge.processingAt=current;
-        const remaining=Math.ceil((Number(challenge.expiresAt)-current)/1000);if(remaining<=0){remove(key);return {valid:false};}
-        writeJson_(key,challenge,remaining);return {valid:true,challengeId:challenge.id};
+        const supplied = String(code || "").trim();
+        const matches = /^[0-9]{5}$/.test(supplied) &&
+            constantTimeEquals(String(challenge.codeDigest || ""), String(hash("code:" + supplied)));
+        if (!matches) {
+            challenge.attempts = Math.max(0, Number(challenge.attempts) || 0) + 1;
+            if (challenge.attempts >= maxAttempts) challenge.status = "locked";
+            const remaining = Math.ceil((Number(challenge.expiresAt) - current) / 1000);
+            if (remaining > 0) writeJson_(key, challenge, remaining);
+            else invalidate(id, challenge.id);
+            return { valid: false, locked: challenge.status === "locked" };
+        }
+        const resetToken = String(createId() || "").replace(/-/g, "").toLowerCase();
+        if (!/^[a-f0-9]{32,80}$/.test(resetToken)) throw new Error("No se pudo generar el permiso temporal de recuperación.");
+        const remaining = Math.ceil((Number(challenge.expiresAt) - current) / 1000);
+        if (remaining <= 0) { invalidate(id, challenge.id); return { valid: false }; }
+        challenge.status = "verified";
+        challenge.verifiedAt = current;
+        challenge.resetTokenDigest = hash("reset:" + resetToken);
+        challenge.resetTokenKey = resetTokenKey_(resetToken);
+        writeJson_(key, challenge, remaining);
+        writeJson_(challenge.resetTokenKey, { userId: id, challengeId: challenge.id }, remaining);
+        return { valid: true, resetToken };
     }
-    function finish(userId,challengeId){
-        const key=challengeKey_(userId),challenge=readJson_(key);
-        if(!challenge||challenge.id!==String(challengeId||"")||challenge.status!=="processing")return false;
-        remove(key);return !get(key);
+    function getResetTokenContext(resetToken) {
+        const token = String(resetToken || "").trim().toLowerCase();
+        if (!/^[a-f0-9]{32,80}$/.test(token)) return null;
+        const tokenKey = resetTokenKey_(token), reference = readJson_(tokenKey);
+        if (!reference || !reference.userId || !reference.challengeId) return null;
+        const challenge = readJson_(challengeKey_(reference.userId)), current = Number(now());
+        if (!challenge || challenge.id !== reference.challengeId || challenge.status !== "verified" ||
+            !Number.isFinite(Number(challenge.expiresAt)) || Number(challenge.expiresAt) <= current ||
+            !constantTimeEquals(String(challenge.resetTokenDigest || ""), String(hash("reset:" + token)))) {
+            return null;
+        }
+        return { userId: String(challenge.userId), challengeId: String(challenge.id), emailDigest: String(challenge.emailDigest || "") };
     }
-    function invalidate(userId,challengeId){
-        const key=challengeKey_(userId),challenge=readJson_(key);
-        if(!challenge||(challengeId&&challenge.id!==String(challengeId)))return false;
-        remove(key);return !get(key);
+    function matchesEmail(userId, email) {
+        const challenge = readJson_(challengeKey_(userId));
+        return Boolean(challenge && challenge.status === "verified" &&
+            constantTimeEquals(String(challenge.emailDigest || ""), String(hash("email:" + normalize_(email)))));
     }
-    return {reserveRequest,issue,verify,consume:finish,fail:finish,invalidate};
+    function consumeResetToken(resetToken) {
+        const context = getResetTokenContext(resetToken);
+        if (!context) return null;
+        const challenge = readJson_(challengeKey_(context.userId));
+        remove(challengeKey_(context.userId));
+        remove(resetTokenKey_(resetToken));
+        if (get(challengeKey_(context.userId)) || get(resetTokenKey_(resetToken))) return null;
+        return context;
+    }
+    function invalidate(userId, challengeId) {
+        const key = challengeKey_(userId), challenge = readJson_(key);
+        if (!challenge || (challengeId && challenge.id !== String(challengeId))) return false;
+        if (challenge.resetTokenKey) remove(challenge.resetTokenKey);
+        remove(key);
+        return !get(key);
+    }
+    return { reserveRequest, issue, verify, getResetTokenContext, matchesEmail, consumeResetToken, invalidate };
 }
 
-function getPasswordRecoveryManager_(){
-    const cache=CacheService.getScriptCache();
-    // El código aleatorio tiene 96 bits; solo se conserva su digest SHA-256 en CacheService.
-    // No se necesita una clave HMAC ni un secreto persistente de configuración.
-    const hash=value=>digestToHex(Utilities.computeDigest(
-        Utilities.DigestAlgorithm.SHA_256, String(value||""), Utilities.Charset.UTF_8));
-    return createPasswordRecoveryManager_({get:key=>cache.get(key),put:(key,value,ttl)=>cache.put(key,value,ttl),remove:key=>cache.remove(key),
-        now:()=>Date.now(),hash,createCode:()=>Utilities.getUuid().replace(/-/g,"").slice(0,24).toUpperCase(),createId:()=>Utilities.getUuid()});
+function getPasswordRecoveryManager_() {
+    const cache = CacheService.getScriptCache();
+    const hash = value => digestToHex(Utilities.computeDigest(
+        Utilities.DigestAlgorithm.SHA_256, String(value || ""), Utilities.Charset.UTF_8));
+    return createPasswordRecoveryManager_({
+        get: key => cache.get(key),
+        put: (key, value, ttl) => cache.put(key, value, ttl),
+        remove: key => cache.remove(key),
+        now: () => Date.now(),
+        hash,
+        createCode: () => String(parseInt(Utilities.getUuid().replace(/-/g, "").slice(0, 8), 16) % 100000).padStart(5, "0"),
+        createId: () => Utilities.getUuid()
+    });
 }
 
-function handleRequestPasswordRecovery(payload){
-    const generic={status:"success",message:"Si los datos corresponden a una cuenta activa y a su correo registrado, recibirás un código de recuperación."};
-    const username=String(payload&&payload.username||"").trim().toLowerCase(),email=String(payload&&payload.email||"").trim().toLowerCase();
-    if(!username||!email||username.length>80||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return generic;
-    const lock=LockService.getScriptLock();let acquired=false,manager=null,delivery=null,userId="";
-    try{
-        const ss=getAuthUsersSpreadsheet_(),usersSheet=ss.getSheetByName(SHEET_NAMES.USERS);if(!usersSheet)return generic;
-        const matches=usersSheet.getDataRange().getValues().slice(1).map((row,index)=>({row,rowIndex:index+2}))
-            .filter(item=>isActiveAuthUserRecord(item.row)&&String(item.row[COLS_USERS.Nombre_Usuario-1]||"").trim().toLowerCase()===username&&
-                String(item.row[COLS_USERS.Correo_Electronico-1]||"").trim().toLowerCase()===email);
-        if (!lock.tryLock(0)) throw new Error('AUTH está ocupado; la operación solicitada no esperó por otra ejecución. Intenta nuevamente.');acquired=true;manager=getPasswordRecoveryManager_();
-        userId=matches.length===1?normalizeUserId(matches[0].row[COLS_USERS.ID-1]):"";
-        if(!manager.reserveRequest(username,email,userId)||matches.length!==1||!userId)return generic;
-        const currentRow=usersSheet.getRange(matches[0].rowIndex,1,1,COLS_USERS.TermsAcceptance).getValues()[0];
-        if(!isActiveAuthUserRecord(currentRow)||normalizeUserId(currentRow[COLS_USERS.ID-1])!==userId||
-            String(currentRow[COLS_USERS.Nombre_Usuario-1]||"").trim().toLowerCase()!==username||
-            String(currentRow[COLS_USERS.Correo_Electronico-1]||"").trim().toLowerCase()!==email)return generic;
-        const issued=manager.issue(userId,email);if(issued)delivery={email,code:issued.code,challengeId:issued.challengeId,userId};
-    }catch(error){return generic;}finally{if(acquired)lock.releaseLock();}
-    if(delivery){
-        try{MailApp.sendEmail({to:delivery.email,subject:"Recuperación de contraseña de GPSpedia",
-            body:"Se solicitó recuperar la contraseña de tu cuenta de GPSpedia.\n\nCódigo de recuperación: "+delivery.code+
-                "\n\nEl código vence en 10 minutos y solo puede utilizarse una vez. Si no solicitaste este cambio, ignora este mensaje."});}
-        catch(error){
-            let cleanupAcquired=false;
-            try{if (!lock.tryLock(0)) throw new Error('AUTH está ocupado; la operación solicitada no esperó por otra ejecución. Intenta nuevamente.');cleanupAcquired=true;if(!manager)manager=getPasswordRecoveryManager_();manager.invalidate(delivery.userId,delivery.challengeId);}
-            catch(cleanupError){/* El TTL mantiene limitado el desafío no invalidado. */}
-            finally{if(cleanupAcquired)lock.releaseLock();}
+function normalizePasswordRecoveryPhone_(value) {
+    let digits = String(value || "").replace(/\D/g, "");
+    if (digits.length === 11 && digits.startsWith("504")) digits = digits.slice(3);
+    return digits;
+}
+
+function normalizePasswordRecoveryIdentifier_(value) {
+    const identifier = String(value || "").trim();
+    if (!identifier || identifier.length > 254) return null;
+    const email = identifier.toLowerCase();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { kind: "email", value: email };
+    const phone = normalizePasswordRecoveryPhone_(identifier);
+    if (phone.length >= 8 && phone.length <= 15) return { kind: "phone", value: phone };
+    return null;
+}
+
+function findPasswordRecoveryUserMatches_(usersSheet, identifier) {
+    if (!usersSheet || !identifier) return [];
+    return usersSheet.getDataRange().getValues().slice(1).map((row, index) => ({ row, rowIndex: index + 2 }))
+        .filter(item => {
+            if (!isActiveAuthUserRecord(item.row)) return false;
+            if (identifier.kind === "email") {
+                return String(item.row[COLS_USERS.Correo_Electronico - 1] || "").trim().toLowerCase() === identifier.value;
+            }
+            return normalizePasswordRecoveryPhone_(item.row[COLS_USERS.Telefono - 1]) === identifier.value;
+        });
+}
+
+function handleRequestPasswordRecovery(payload) {
+    const generic = {
+        status: "success",
+        message: "Si los datos corresponden a una cuenta activa con correo registrado, se enviará un código de 5 dígitos. Si la cuenta no tiene correo vinculado, comunícate con el administrador al 33900758."
+    };
+    const identifier = normalizePasswordRecoveryIdentifier_(payload && payload.identifier);
+    if (!identifier) return generic;
+    const lock = LockService.getScriptLock();
+    let acquired = false, manager = null, delivery = null;
+    try {
+        const ss = getAuthUsersSpreadsheet_(), usersSheet = ss.getSheetByName(SHEET_NAMES.USERS);
+        if (!usersSheet) return generic;
+        if (!lock.tryLock(0)) throw new Error("AUTH está ocupado; vuelve a intentarlo.");
+        acquired = true;
+        manager = getPasswordRecoveryManager_();
+        const matches = findPasswordRecoveryUserMatches_(usersSheet, identifier);
+        const userId = matches.length === 1 ? normalizeUserId(matches[0].row[COLS_USERS.ID - 1]) : "";
+        if (!manager.reserveRequest(identifier.value, userId) || matches.length !== 1 || !userId) return generic;
+        const currentRow = usersSheet.getRange(matches[0].rowIndex, 1, 1, COLS_USERS.TermsAcceptance).getValues()[0];
+        if (!isActiveAuthUserRecord(currentRow) || normalizeUserId(currentRow[COLS_USERS.ID - 1]) !== userId ||
+            (identifier.kind === "email" &&
+                String(currentRow[COLS_USERS.Correo_Electronico - 1] || "").trim().toLowerCase() !== identifier.value) ||
+            (identifier.kind === "phone" &&
+                normalizePasswordRecoveryPhone_(currentRow[COLS_USERS.Telefono - 1]) !== identifier.value)) return generic;
+        const email = String(currentRow[COLS_USERS.Correo_Electronico - 1] || "").trim().toLowerCase();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return generic;
+        const issued = manager.issue(userId, email);
+        if (issued) {
+            delivery = {
+                email, code: issued.code, challengeId: issued.challengeId, userId,
+                fullName: String(currentRow[COLS_USERS.Nombre_Completo - 1] || "").trim(),
+                username: String(currentRow[COLS_USERS.Nombre_Usuario - 1] || "").trim()
+            };
+        }
+    } catch (error) {
+        return generic;
+    } finally {
+        if (acquired) lock.releaseLock();
+    }
+    if (delivery) {
+        try {
+            const greeting = delivery.fullName || delivery.username || "usuario de GPSpedia";
+            MailApp.sendEmail({
+                to: delivery.email,
+                subject: "Código de recuperación de contraseña — GPSpedia",
+                body: "Hola " + greeting + ",\n\nRecibimos una solicitud para recuperar tu contraseña de GPSpedia.\n" +
+                    "Nombre de usuario: " + delivery.username + "\n\n" +
+                    "Tu código de verificación es: " + delivery.code + "\n\n" +
+                    "El código vence en 10 minutos y permite un solo uso. Si no solicitaste este cambio, ignora este mensaje.",
+                htmlBody: "<p>Hola <strong>" + escapeHtml_(greeting) + "</strong>,</p>" +
+                    "<p>Recibimos una solicitud para recuperar tu contraseña de GPSpedia.</p>" +
+                    "<p>Nombre de usuario: <strong>" + escapeHtml_(delivery.username) + "</strong></p>" +
+                    "<p>Tu código de verificación es:</p><p style=\"font-size:24px;font-weight:700;letter-spacing:5px\">" +
+                    delivery.code + "</p><p>El código vence en 10 minutos y permite un solo uso. Si no solicitaste este cambio, ignora este mensaje.</p>"
+            });
+        } catch (error) {
+            let cleanupAcquired = false;
+            try {
+                if (!lock.tryLock(0)) throw new Error("AUTH está ocupado; vuelve a intentarlo.");
+                cleanupAcquired = true;
+                if (!manager) manager = getPasswordRecoveryManager_();
+                manager.invalidate(delivery.userId, delivery.challengeId);
+            } catch (cleanupError) {
+                // El TTL limita el desafío que no pudo invalidarse.
+            } finally {
+                if (cleanupAcquired) lock.releaseLock();
+            }
         }
     }
     return generic;
 }
 
-function handleCompletePasswordRecovery(payload){
-    const invalid={status:"error",message:"El código no es válido o expiró, o los datos de recuperación no coinciden."};
-    const username=String(payload&&payload.username||"").trim().toLowerCase(),email=String(payload&&payload.email||"").trim().toLowerCase();
-    const code=String(payload&&payload.code||"").replace(/[\s-]/g,"").toUpperCase(),newPassword=normalizePassword(payload&&payload.newPassword);
-    if(!username||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^[A-F0-9]{24}$/.test(code))return invalid;
-    if(newPassword.length<8||newPassword.length>256)return {status:"error",message:"La contraseña nueva debe tener entre 8 y 256 caracteres."};
-    const lock=LockService.getScriptLock();let acquired=false,userId="",result=null;
-    try{
-        if (!lock.tryLock(0)) throw new Error('AUTH está ocupado; la operación solicitada no esperó por otra ejecución. Intenta nuevamente.');acquired=true;
-        const ss=getAuthUsersSpreadsheet_(),usersSheet=ss.getSheetByName(SHEET_NAMES.USERS),sessionsSheet=ss.getSheetByName(SHEET_NAMES.ACTIVE_SESSIONS);
-        if(!usersSheet||!sessionsSheet)throw new Error("No se encontraron las hojas Users y ActiveSessions.");
+function handleVerifyPasswordRecoveryCode(payload) {
+    const invalid = { status: "error", message: "El código no es válido o expiró. Solicita uno nuevo e inténtalo nuevamente." };
+    const identifier = normalizePasswordRecoveryIdentifier_(payload && payload.identifier);
+    const code = String(payload && payload.code || "").trim();
+    if (!identifier || !/^[0-9]{5}$/.test(code)) return invalid;
+    const lock = LockService.getScriptLock();
+    let acquired = false;
+    try {
+        if (!lock.tryLock(0)) throw new Error("AUTH está ocupado; vuelve a intentarlo.");
+        acquired = true;
+        const usersSheet = getAuthUsersSpreadsheet_().getSheetByName(SHEET_NAMES.USERS);
+        if (!usersSheet) return invalid;
+        const matches = findPasswordRecoveryUserMatches_(usersSheet, identifier);
+        if (matches.length !== 1) return invalid;
+        const row = usersSheet.getRange(matches[0].rowIndex, 1, 1, COLS_USERS.TermsAcceptance).getValues()[0];
+        if (!isActiveAuthUserRecord(row)) return invalid;
+        const userId = normalizeUserId(row[COLS_USERS.ID - 1]);
+        const email = String(row[COLS_USERS.Correo_Electronico - 1] || "").trim().toLowerCase();
+        if (!userId || !email) return invalid;
+        const manager = getPasswordRecoveryManager_();
+        const verification = manager.verify(userId, email, code);
+        if (!verification.valid) return invalid;
+        return { status: "success", message: "Código verificado correctamente.", resetToken: verification.resetToken };
+    } finally {
+        if (acquired) lock.releaseLock();
+    }
+}
+
+function handleCompletePasswordRecovery(payload) {
+    const invalid = { status: "error", message: "La verificación expiró o no es válida. Solicita un nuevo código." };
+    const resetToken = String(payload && payload.resetToken || "").trim().toLowerCase();
+    const newPassword = normalizePassword(payload && payload.newPassword);
+    if (!/^[a-f0-9]{32,80}$/.test(resetToken)) return invalid;
+    if (newPassword.length < 8 || newPassword.length > 256) {
+        return { status: "error", message: "La contraseña nueva debe tener entre 8 y 256 caracteres." };
+    }
+    const lock = LockService.getScriptLock();
+    let acquired = false, result = null, userId = "";
+    try {
+        if (!lock.tryLock(0)) throw new Error("AUTH está ocupado; vuelve a intentarlo.");
+        acquired = true;
+        const ss = getAuthUsersSpreadsheet_();
+        const usersSheet = ss.getSheetByName(SHEET_NAMES.USERS);
+        const sessionsSheet = ss.getSheetByName(SHEET_NAMES.ACTIVE_SESSIONS);
+        if (!usersSheet || !sessionsSheet) throw new Error("No se encontraron las hojas Users y ActiveSessions.");
         migrateLegacyRoleRevocationMarkersToSharedStateUnderLock_(ss, usersSheet);
-        const matches=usersSheet.getDataRange().getValues().slice(1).map((row,index)=>({row,rowIndex:index+2}))
-            .filter(item=>isActiveAuthUserRecord(item.row)&&String(item.row[COLS_USERS.Nombre_Usuario-1]||"").trim().toLowerCase()===username&&
-                String(item.row[COLS_USERS.Correo_Electronico-1]||"").trim().toLowerCase()===email);
-        if(matches.length!==1)return invalid;
-        userId=normalizeUserId(matches[0].row[COLS_USERS.ID-1]);if(!userId)return invalid;
-        const manager=getPasswordRecoveryManager_(),verification=manager.verify(userId,email,code);
-        if(!verification.valid)return invalid;
-        if(!manager.consume(userId,verification.challengeId))throw new Error("No se pudo consumir el código de recuperación. Solicita uno nuevo.");
-        const newHash=createPasswordHash(newPassword);
-        const revocation=revokeAllUserSessionsUnderLock_(sessionsSheet,userId,
+        const manager = getPasswordRecoveryManager_();
+        const context = manager.getResetTokenContext(resetToken);
+        if (!context) return invalid;
+        userId = normalizeUserId(context.userId);
+        const matches = usersSheet.getDataRange().getValues().slice(1)
+            .map((row, index) => ({ row, rowIndex: index + 2 }))
+            .filter(item => isActiveAuthUserRecord(item.row) && normalizeUserId(item.row[COLS_USERS.ID - 1]) === userId);
+        if (matches.length !== 1) return invalid;
+        const currentEmail = String(matches[0].row[COLS_USERS.Correo_Electronico - 1] || "").trim().toLowerCase();
+        if (!currentEmail || !manager.matchesEmail(userId, currentEmail)) return invalid;
+        const revocation = revokeAllUserSessionsUnderLock_(sessionsSheet, userId,
             tokens => revokeSharedUserSessionContexts_(userId, tokens));
-        if(revocation.pendingRows.length||revocation.pendingLoginRequests)throw new Error("No se pudo confirmar la revocación de todas las sesiones. Solicita un nuevo código e inténtalo nuevamente.");
-        writePasswordHashAndVerifyUnderLock_(usersSheet,matches[0].rowIndex,newHash);
-        const pointer=clearUserSessionPointerUnderLock_(usersSheet,matches[0].rowIndex),deletion=deleteRevokedSessionRowsUnderLock_(sessionsSheet,revocation.rows);
-        const cleanupPending=Boolean(pointer.pending||deletion.cleanupPending);
+        if (revocation.pendingRows.length || revocation.pendingLoginRequests) {
+            throw new Error("No se pudo confirmar la revocación de todas las sesiones. Solicita un nuevo código e inténtalo nuevamente.");
+        }
+        if (!manager.consumeResetToken(resetToken)) throw new Error("La verificación ya fue utilizada o expiró. Solicita un nuevo código.");
+        const newHash = createPasswordHash(newPassword);
+        writePasswordHashAndVerifyUnderLock_(usersSheet, matches[0].rowIndex, newHash);
+        const pointer = clearUserSessionPointerUnderLock_(usersSheet, matches[0].rowIndex);
+        const deletion = deleteRevokedSessionRowsUnderLock_(sessionsSheet, revocation.rows);
+        const cleanupPending = Boolean(pointer.pending || deletion.cleanupPending);
         SpreadsheetApp.flush();
-        result={status:"success",message:cleanupPending?
-            "La contraseña se actualizó y las sesiones fueron invalidadas. La limpieza de algunas referencias quedó pendiente.":
-            "La contraseña se actualizó correctamente. Todas las sesiones fueron cerradas; inicia sesión nuevamente.",cleanupPending};
-    }finally{if(acquired)lock.releaseLock();}
-    // Logs comparte ScriptLock con la purga; nunca solicitarlo mientras AUTH ya lo retiene.
-    try{logToSheet("INFO","User password recovered; all session tokens were invalidated.",{userId,revokedSessions:result.revokedSessions,cleanupPending:result.cleanupPending});}catch(logError){}
+        result = {
+            status: "success",
+            message: cleanupPending
+                ? "La contraseña se actualizó y las sesiones fueron invalidadas. La limpieza de algunas referencias quedó pendiente."
+                : "La contraseña se actualizó correctamente. Todas las sesiones fueron cerradas; inicia sesión nuevamente.",
+            cleanupPending,
+            revokedSessions: revocation.revokedSessions
+        };
+    } finally {
+        if (acquired) lock.releaseLock();
+    }
+    try {
+        logToSheet("INFO", "User password recovered; all session tokens were invalidated.", {
+            userId, revokedSessions: result.revokedSessions, cleanupPending: result.cleanupPending
+        });
+    } catch (logError) {}
     return result;
 }
 
