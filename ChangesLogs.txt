@@ -2113,3 +2113,8 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `style.css` (aprox. línea 7619 en adelante): reglas de altura mínima para tarjetas y preview, distribución de metadata y toolbar/menú responsive.
 - Respaldos exactos creados antes de la edición en `Olds/Temp_Backups/GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02/`.
 - Verificación estática de referencias e IDs; Pages build run `46149417441` para SHA `b9d4a896f5851bd4799bcd04ebef48765b6dff27` SUCCESS. No se ejecutaron suites JS/browser ni pruebas con imágenes reales. No se modificó Apps Script ni se realizaron operaciones Drive/Sheets.
+
+2026-11-28 | GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02 — revisión adicional
+- `index.html`: se corrigió el anidamiento de `.replaced-images-selection-actions`; el botón `btn-replaced-empty-trash` quedó dentro del grupo y el contenedor de Biblioteca conserva su estructura DOM.
+- `JS/Frontend/ui.js`: el menú de selección se reinicia al cerrar la modal.
+- Validaciones aisladas: sintaxis JavaScript V8, balance de llaves CSS, balance de `div` en la modal, IDs únicos, helper de URL Drive y capacidades de candidato en modo no verificado. PASS en estas comprobaciones estáticas/aisladas; pruebas browser y con Drive real pendientes.
