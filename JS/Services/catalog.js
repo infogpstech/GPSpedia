@@ -1909,7 +1909,7 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId) {
     const cleanText = value => String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 220);
     return events.filter(event => event && String(event.actorId || "").trim() === ownerId &&
         String(event.status || "").toLowerCase() === "accepted" &&
-        ["cut", "opening", "feed", "vehicle", "vehicle_update"].includes(String(event.kind || "").toLowerCase()) &&
+        ["cut", "vehicle"].includes(String(event.kind || "").toLowerCase()) &&
         !resolvedEventIds.has(String(event.eventId || "")) &&
         !resolvedFieldCandidateIds.has(String(event.eventId || "")))
         .map(event => {
