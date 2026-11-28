@@ -8440,6 +8440,9 @@ export async function openReplacedImagesModal(options = {}) {
     const bulkMoveButton = document.getElementById("btn-replaced-bulk-move");
     const bulkRestoreButton = document.getElementById("btn-replaced-bulk-restore");
     const bulkTrashButton = document.getElementById("btn-replaced-bulk-trash");
+    const bulkDeleteButton = document.getElementById("btn-replaced-bulk-delete");
+    const emptyTrashButton = document.getElementById("btn-replaced-empty-trash");
+    const directoryFilter = document.getElementById("replaced-images-filter-folder");
     const clearSelectionButton = document.getElementById("btn-replaced-clear-selection");
     const lightbox = document.getElementById('replaced-image-lightbox');
     const lightboxContent = document.getElementById('replaced-image-lightbox-content');
@@ -8501,6 +8504,7 @@ export async function openReplacedImagesModal(options = {}) {
             if (!isCurrentRequest()) return;
             folders = Array.isArray(response.folders) ? response.folders : [];
             const previousSelection = preferredFolderId || folderSelect.value;
+            if (directoryFilter) { const priorDirectory = directoryFilter.value; directoryFilter.innerHTML = '<option value="all">Todas las carpetas</option>'; folders.forEach(folder => { const option=document.createElement("option"); option.value=folder.id; option.textContent=folder.path; directoryFilter.appendChild(option); }); directoryFilter.value=folders.some(folder=>folder.id===priorDirectory)?priorDirectory:"all"; }
             folderSelect.innerHTML = '';
             folders.forEach((folder) => {
                 const option = document.createElement('option');
@@ -8590,6 +8594,8 @@ export async function openReplacedImagesModal(options = {}) {
         if (bulkMoveButton) { bulkMoveButton.hidden = !allCanMove; bulkMoveButton.disabled = !folderSelect || !folderSelect.value; }
         if (bulkTrashButton) { bulkTrashButton.hidden = !allCanTrash; bulkTrashButton.disabled = false; }
         if (bulkRestoreButton) { bulkRestoreButton.hidden = !allCanRestore; bulkRestoreButton.disabled = false; }
+        const allCanDelete = selected.length > 0 && capabilities.every(item => item.canPermanentlyDelete);
+        if (bulkDeleteButton) { bulkDeleteButton.hidden = !allCanDelete; bulkDeleteButton.disabled = !allCanDelete; }
         if (clearSelectionButton) clearSelectionButton.hidden = selected.length === 0;
     };
 
@@ -8664,6 +8670,7 @@ export async function openReplacedImagesModal(options = {}) {
         const statusMode = statusFilter ? statusFilter.value : "all";
         const categoryMode = categoryFilter ? categoryFilter.value : "all";
         const sectionMode = sectionFilter ? sectionFilter.value : "all";
+        const folderMode = directoryFilter ? directoryFilter.value : "all";
         const filtered = cachedReplaced.filter(item => {
             const searchable = [item.nombre_archivo,item.referencia_texto,item.campo,item.archivo_drive_id,item.drive_folder_id,item.formato_archivo,item.registro_id,item.ubicacion_actual,item.ubicacion_original,item.origen_registro,item.estado,item.estado_organizacion,item.error_organizacion,item.asociacion_candidatos_json,item.categoria,item.tipo_vehiculo,item.seccion,item.modulo].map(value=>String(value||"").toLowerCase());
             const type = String(item.tipo_registro || (item.origen_registro === "auditoria_drive" ? "sin_uso_detectado" : "reemplazada")).toLowerCase();
@@ -8671,7 +8678,8 @@ export async function openReplacedImagesModal(options = {}) {
             const statusMatch = statusMode==="all" || (statusMode==="unused" && (type.includes("sin_uso")||status.includes("sin_uso"))) || (statusMode==="replaced" && type==="reemplazada" && !status.includes("papelera")) || (statusMode==="candidate" && type.includes("candidata")) || (statusMode==="unconfirmed" && (status.includes("requiere_revision")||status.includes("no_confirm")||status.includes("pendiente"))) || (statusMode==="trash" && status==="en_papelera");
             const categoryMatch = categoryMode==="all" || searchable.some(value=>categoryMode==="logo" ? (value.includes("logo")||value.includes("marca")) : categoryMode==="sedan" ? (value.includes("sedan")||value.includes("sedán")) : value.includes("suv"));
             const sectionMatch = sectionMode==="all" || searchable.some(value=>value.includes(sectionMode));
-            return statusMatch && categoryMatch && sectionMatch && (!query || searchable.some(value=>value.includes(query)));
+            const folderMatch = folderMode === "all" || String(item.drive_folder_id || "").trim() === folderMode;
+            return statusMatch && categoryMatch && sectionMatch && folderMatch && (!query || searchable.some(value=>value.includes(query)));
         });
         visibleItems = filtered;
         const visibleIds = new Set(filtered.map(item => String(item.id_reemplazo || "")));
@@ -8813,7 +8821,7 @@ export async function openReplacedImagesModal(options = {}) {
         }
     };
     if (filterInput) filterInput.oninput = () => { selectedIds.clear(); renderList(filterInput.value); };
-    [statusFilter,categoryFilter,sectionFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
+    [statusFilter,categoryFilter,sectionFilter,directoryFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
     if (refreshBtn) refreshBtn.onclick = () => { loadData(); loadFolders(); };
     if (listViewBtn) listViewBtn.onclick = () => setView('list');
     if (gridViewBtn) gridViewBtn.onclick = () => setView('grid');
@@ -8822,6 +8830,8 @@ export async function openReplacedImagesModal(options = {}) {
     if (folderSelect) folderSelect.onchange = updateSelectionToolbar;
     if (bulkMoveButton) bulkMoveButton.onclick = () => { const items = getSelectedItems(); if (!folderSelect || !folderSelect.value) { logDeveloperOperation_("[IMÁGENES] Selecciona una carpeta destino.", "warning"); return; } const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada"; void runBulkOperation(bulkMoveButton, "Moviendo...", items, "¿Mover " + items.length + " imágenes a " + targetName + "? El servidor validará cada archivo por separado.", async item => { await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo, targetFolderId: folderSelect.value }); }); };
     if (bulkTrashButton) bulkTrashButton.onclick = () => { const items = getSelectedItems(); void runBulkOperation(bulkTrashButton, "Enviando...", items, "¿Enviar " + items.length + " imágenes a la papelera de Google Drive? Cada archivo se volverá a validar antes del movimiento.", async item => { await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo }); }); };
+    if (bulkDeleteButton) bulkDeleteButton.onclick = () => { const items=getSelectedItems(); const eligible=items.filter(item=>getReplacedImageCapabilities_(item,schemaReady,referenceCheckStatus,getUiSessionContext_()?.role).canPermanentlyDelete); void runBulkOperation(bulkDeleteButton,"Eliminando...",eligible,"Esta acción eliminará definitivamente "+eligible.length+" archivos de Drive y actualizará sus registros. ¿Continuar?",async item=>{await routeAction("permanentlyDeleteReplacedImage",{...getDeveloperSessionPayload(),id_reemplazo:item.id_reemplazo});}); };
+    if (emptyTrashButton) emptyTrashButton.onclick = () => { const items=cachedReplaced.filter(item=>String(item.estado||"")==="en_papelera"&&getReplacedImageCapabilities_(item,schemaReady,referenceCheckStatus,getUiSessionContext_()?.role).canPermanentlyDelete); if(!items.length){logDeveloperOperation_("[IMÁGENES] No hay imágenes en papelera aptas para purga.", "warning");return;} void runBulkOperation(emptyTrashButton,"Vaciando...",items,"Esta acción es irreversible: eliminará "+items.length+" imágenes aptas de Drive y actualizará sus registros. Los archivos protegidos o no verificables se conservarán.",async item=>{await routeAction("permanentlyDeleteReplacedImage",{...getDeveloperSessionPayload(),id_reemplazo:item.id_reemplazo});}); };
     if (bulkRestoreButton) bulkRestoreButton.onclick = () => {
         const items = getSelectedItems();
         const trashItems = items.filter(item => getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canRestoreFromTrash);
