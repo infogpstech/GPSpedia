@@ -1383,3 +1383,10 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 - JS/Frontend/ui.js: selector de carpetas basado en getCortesImageFolders; filtrado por `drive_folder_id`; purga masiva usa `permanentlyDeleteReplacedImage` por elemento y botón vaciar papelera filtra registros `en_papelera` que cumplen capacidades.
 - JS/Frontend/ui.js: categorías dinámicas adicionales a partir de `categoria` y `tipo_vehiculo` en registros.
 - style.css: estilos responsive para filtros. No se ejecutaron eliminaciones Drive; pruebas navegador/runtime y revisión aún pendientes.
+
+
+## GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 — auditoría UX/cache (2026-11-28)
+- Hallazgo: apertura de modal reiniciaba el estado local y loadData reemplazaba la lista con spinner antes de solicitar CATALOG/Spreadsheet, generando carga repetida. Se agregó caché de datos en memoria de módulo, presentación inicial inmediata y refresco en segundo plano; TTL de cinco minutos marca la vista cacheada como desactualizada sin omitir el refresh.
+- HTML: filtros plegables, control accesible, agrupación toolbar; CSS: tarjetas responsive, thumbnails uniformes, controles compactos y animación de expansión. JS: ordenación por ubicación/carpeta, metadata y nombre.
+- Seguridad: las operaciones siguen invocando los endpoints de servidor existentes por registro; la vista cacheada no reemplaza validaciones del backend. No se ejecutaron mutaciones de Drive.
+- Limitación de pruebas: se intentó clonar la rama para comprobaciones locales, pero el entorno no resolvió github.com. Los commits consultados no tienen runs de Actions asociados (wrapper disponible solo informa runs vinculados a PR). Parsing de archivo completo, prueba de navegador y runtime local no verificados; no declarar PASS.
