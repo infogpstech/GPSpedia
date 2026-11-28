@@ -2284,3 +2284,7 @@ E. Verificar diff exacto frente a backups, parseo JS, harness efímero para amba
 - `8a9a06d541b5a2de9f0b91e8760afe664587a4f3` — HTML: barra oculta inicialmente, acción contextual única y retiro de vaciado independiente.
 - `24cdc36439ec0863a862c8457bbdafc5ee15a4df` — CSS: respetar atributo hidden en barra de selección.
 - `5cafeae40cd6dcd2ec4a63d9832a6d3e6c8c7858` — UI: acción única enrutada según vista y selección.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-DELETE-UX-02 — cierre de respaldos
+- Limpieza posterior a Code Review: eliminados los siete respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-UX-02-20261128/`. Commits de eliminación: `3711858f`, `dd1ff9f6`, `32c3c37f`, `416519ef`, `96e1f8f9`, `0a5e459f`, `d0d72f81`. No quedan temporales de esta tarea.
