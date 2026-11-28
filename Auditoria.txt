@@ -2418,3 +2418,15 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Backup exacto previo: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Frontend__ui.js.backup`; contenido respaldado de 1,020,703 caracteres, fuente blob `099c322e1f58e38eec14043b1ba5c98bdfe4d6cd`.
 - Code Review estático del cambio: PASS, ambos reemplazos fueron únicos y exactos; la lista local se actualiza/persisten después de la operación remota confirmada y se evita el reload redundante. No se ejecutó test runtime ni navegador/Drive/Sheets.
 - Alcance limitado: esta iteración elimina solo dos refrescos redundantes del flujo de recuperación histórica; no reduce lecturas de backend ni optimiza aún la búsqueda por ID, mover/papelera o batches de peticiones.
+
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-01 — ajuste de criterio y eliminación directa para inventario confirmado (2026-11-28)
+- Aclaración del propietario: la única autorización de acceso para borrar es la cuenta Desarrollador validada por ADMIN. La comprobación de uso/referencias debe pertenecer al escáner, no repetirse desde Biblioteca/Drive cuando el inventario confirma que la imagen está sin uso.
+- Cambio en `JS/Services/admin.js`, `handlePermanentlyDeleteReplacedImage()`: se reconoce un registro como confirmado por el escáner cuando coinciden tipo `sin_uso_detectado`, origen `auditoria_drive`, contenido `inventario_sin_uso`, estado compatible y existen IDs de auditoría/operación y resultado persistidos.
+- Para esos registros, se habilita eliminación definitiva directa desde `sin_uso_detectado` y se omiten la lectura previa de metadatos Drive, comprobaciones redundantes MIME/papelera/carpeta, y `collectActiveDriveReferences()`. El registro permanece protegido por el acceso ADMIN Desarrollador y por la evidencia persistida del escáner.
+- Se conserva la llamada de eliminación de Drive y la lectura posterior que exige HTTP 404 antes de marcar el historial como `eliminada`; si Drive no confirma la ausencia, el registro queda pendiente de reconciliación. Registros no confirmados mantienen el flujo de verificaciones previo.
+- Backup exacto anterior a edición: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Services__admin.js.before-scanner-fast-delete.backup`.
+- Commit funcional: `3e02af1752b3c2178458a71c83c8ff7a23b96547`; backup: `3ac13847172ade3cbe9429d8b7fe48ddd358dbfe`.
+- Revisión estática posterior: parseo V8 de `admin.js` PASS; se comprobó que el escaneo de referencias está condicionado a `!scannerConfirmedUnused`, que el estado `sin_uso_detectado` puede borrarse directamente y que se conserva la confirmación posterior HTTP 404. No se ejecutaron Apps Script, Drive, Spreadsheet ni navegador reales.
+- Próximo paso: revisar la disponibilidad de la acción en UI/capacidades para el estado `sin_uso_detectado`; después auditar búsquedas por ID y rangos de Spreadsheet de mover/restaurar/papelera.
