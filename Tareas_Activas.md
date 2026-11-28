@@ -2033,3 +2033,6 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 - [ ] GP-MYPROFILE-OWN-CONTRIBUTIONS-FIX-05: revisar/integrar fuentes verificables de tutoriales, notas importantes y PYS, completar pruebas de runtime y navegador. Se corrigió la referencia `ownerName` no definida por `ownerNameKeys.size`; validación estática, sin runtime ni despliegue.
+
+
+- [ ] Continuación GP-MYPROFILE-OWN-CONTRIBUTIONS: implementar/verificar aportes propios de tutoriales, PYS y notas importantes con fuente de autoría fiable; revisar Code Review y ejecutar pruebas antes de cierre. Review R2 del fix puntual solo verificó diff y análisis estático.
