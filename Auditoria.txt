@@ -2376,3 +2376,8 @@ El HEAD remoto se verificó en la rama de trabajo, pero el entorno de esta sesi�
 - Se corrigió la interacción de filtro categoría: al cambiar categoría se restablecen filtros auxiliares carpeta y sección para evitar restricciones residuales.
 - Hallazgo persistente: eliminación definitiva aún usa validaciones globales en ADMIN; no se cambió ese comportamiento, pendiente de auditar evidencias del escáner y referencias seguras.
 - Pruebas: no se ejecutó navegador ni pruebas automatizadas; inspección de cambios y commits vía API solamente. La rama conserva cambios parciales, tarea no cerrada.
+
+
+2026-11-28 | Continuación GP-IMAGE-LIBRARY-FILTER-DELETE-03
+- Commit b2530a02: filtro de inventario general excluye estados de papelera/eliminación pendiente; vista Papelera incorpora en_papelera y eliminacion_pendiente, separando los estados en las vistas.
+- Pruebas reales pendientes (Drive, UI/browser); no se declaró validación funcional.
