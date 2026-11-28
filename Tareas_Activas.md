@@ -1849,3 +1849,19 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - No se ejecutó navegador visual; queda pendiente revisar visualmente en móvil y escritorio. No se desplegó Apps Script ni se modificaron datos Drive/Sheets.
 
 - [x] Confirmar eliminación de los seis respaldos temporales tras Code Review y completar registro final de commits/checkpoint.
+
+
+## Prioridad P1 — GP-IMAGE-TRASH-VIEW-BUTTON-01 (2026-11-28)
+**Estado: AUDITORÍA COMPLETADA; corrección frontend pendiente.**
+- Solicitud: el control «Ver papelera» debe mostrar los archivos enviados a la papelera de Google Drive, permitir restaurarlos y eliminarlos definitivamente; no debe ejecutar una restauración general automática.
+- Auditoría: los handlers ADMIN de envío a papelera, restauración y eliminación definitiva ya actúan sobre Drive y verifican el estado físico, con protección de referencias y reconciliación del historial. La Biblioteca ya contiene filtro Papelera, restauración individual/masiva, purga y vaciado selectivo por registro.
+- Hallazgo: `btn-admin-restore-trash` («Revisar papelera») actualmente llama a `restoreAllTrashedImages`; se cambiará para abrir `openReplacedImagesModal({initialStatusFilter:"trash"})`. La modal requiere admitir el filtro inicial y expandir sus filtros al abrir.
+- Archivos funcionales previstos: `JS/Frontend/ui.js`, `index.html`. No modificar `JS/Services/admin.js` ni servicios remotos salvo que la revisión posterior detecte un defecto adicional demostrado.
+- Respaldos exactos previos en `Olds/Backups/GP-IMAGE-TRASH-VIEW-BUTTON-01-20261128/`; blobs originales: ui.js `645b43b5747aa29e393cd2054112d9370bb62d83`, index.html `bb5ba1e5a5881f122681bbb59f1849fc9312a4b3`, Auditoria.txt `b6e57319341abd4e2c36b096e291c501e0aee245`, Tareas_Activas.md `fb599b29c713b49b6e069a9c78cc09b050ae98e0`, ChangesLogs.txt `bc9dee2b30efe790afc33cdfa1f58086cfcd838a`, checkpoint.md `f6d3816ddba5c7077d026ae9159c85f79dd881a8`.
+- [x] Auditar handlers Drive/Sheets, capacidades UI, filtros y botón del panel.
+- [x] Registrar hallazgos antes de implementar.
+- [x] Crear respaldos exactos antes de editar.
+- [ ] Corregir navegación al filtro Papelera y etiqueta accesible.
+- [ ] Parsing completo de ui.js, pruebas aisladas de apertura/filtro y comparación exacta contra respaldos.
+- [ ] Code Review y verificación de no regresión en los flujos de papelera/restauración/purga.
+- [ ] Validación visual real y validación Drive/Sheets autorizada; no ejecutar Apps Script deployments ni operaciones mutables en esta tarea.
