@@ -2317,3 +2317,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-28 | GP-IMAGE-LIBRARY-FILTER-DELETE-03
 - JS/Services/admin.js: `handleDeleteReplacedImage()` omite `collectActiveDriveReferences()` para registros sin uso confirmados por el escáner mediante tipo/estado/origen/identidad de inventario y campos de auditoría persistidos. Para los demás tipos de registro, se conserva el chequeo global. Commit 37d96cd1b9ee0cacfe9671e8cabd0477fa9844fa.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-01 — plan y auditoría inicial
+- Auditoria.txt: documentado flujo actual, riesgos y plan por etapas para reducir refrescos completos, lecturas redundantes y latencia de mutaciones.
+- Tareas_Activas.md: registrada tarea P0 y checklist de ejecución.
+- No se modificó código funcional en esta etapa.
