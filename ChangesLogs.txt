@@ -2220,3 +2220,8 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - Se oculta explícitamente el bloque de aportaciones al iniciar la presentación del perfil y se vuelve a mostrar únicamente si el rol normalizado es técnico o técnico exterior, conservando la carga de historial para esos roles.
 - No se modificó el bloque de gestión de usuarios ni su activación para Desarrollador/Jefe/Supervisor.
 - Pruebas de navegador y usuario real pendientes.
+
+
+2026-11-28 | GP-MYPROFILE-OWN-CONTRIBUTIONS-FIX-05
+- JS/Services/catalog.js: guard del bloque de atribución física de Cortes corregido de variable no definida `ownerName` a comprobación de conjunto `ownerNameKeys.size`.
+- Se conserva matching normalizado exacto y se evita alterar otras fuentes o roles.
