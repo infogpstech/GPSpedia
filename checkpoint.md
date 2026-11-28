@@ -1056,3 +1056,9 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Implementación inicial en index.html y JS/Frontend/ui.js: filtros de estado, categoría y sección en la biblioteca, combinados con búsqueda. Se reutilizó la barra/acciones preexistentes para selección, mover, restaurar y papelera.
 - Commits funcionales: b8b7fa35ed7fad7afaf4e0488813eff2c95c28bb, 2bedff46685cd1f1158ba7a346b58691608e2b15, c821bbdb97d98eef587e009e2b3d2d0111de3df7.
 - Estado: validación de clasificación con datos reales, papelera/restauración en Drive, regresión y code review pendientes. No se desplegó ni mutó Drive.
+
+
+## Continuidad — GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 (ampliación 2026-11-28)
+- Alcance ampliado: taxonomía de categorías completa; filtro de directorios y subcarpetas; barra unificada con expansión animada; eliminar imagen física en Drive y depurar registro; vaciado definitivo de papelera.
+- Auditoría estática confirma acciones individuales de traslado a papelera y eliminación física en JS/Services/admin.js, ambas con validación de referencias activas y estado Drive. No se identificó purga masiva ni filtro de directorios conectado en frontend.
+- Ampliación aún no implementada; no mutaciones Drive ni deployment. Antes de purga masiva: auditar integridad, IDs duplicados, referencias no verificables y errores parciales.
