@@ -2202,3 +2202,26 @@ E. Verificación estática: comparación contra respaldos exactos, análisis de 
 - `JS/Services/admin.js` es backend ADMIN y la eliminación física es una operación sensible/Zona Segura. La modificación queda limitada al estado permitido y mantiene intactas las validaciones de identidad, Drive, referencias y auditoría.
 - Si la eliminación sigue fallando para registros ya confirmados en papelera, será necesario el diagnóstico de ejecución ADMIN (código HTTP Drive API y mensaje de error) y comprobar scopes del deployment; no se debe relajar la seguridad ni borrar el registro local ante respuesta no confirmada.
 - Ninguna modificación funcional se ha realizado durante esta fase de auditoría.
+
+
+### GP-IMAGE-LIBRARY-DELETE-FLOW-01 — implementación y Code Review estático (2026-11-28)
+
+#### Cambios aplicados
+- `index.html`: retirado `#btn-replaced-bulk-delete`. Se conserva `#btn-replaced-bulk-trash` para enviar seleccionadas a papelera; la eliminación definitiva queda disponible únicamente en el menú contextual de cada tarjeta cuando el estado lo permite.
+- `style.css`: añadida regla `#replaced-images-modal .replaced-images-icon-button[hidden] { display:none !important; }`. Corrige el conflicto entre `display:inline-flex` y el atributo `hidden`, evitando que controles ocultos aparezcan visualmente como botones deshabilitados.
+- `JS/Frontend/ui.js`: `canPermanentlyDelete` ya no incluye `requiere_revision`; permite eliminación definitiva solo en `en_papelera` o `eliminacion_pendiente`, manteniendo esquema listo, referencias verificadas y cero referencias activas. Se retiraron la referencia DOM, el cálculo de estado y el handler del botón de eliminación masiva. Se conserva envío masivo a papelera, menú contextual individual, confirmación, sincronización IndexedDB y purga de miniaturas tras confirmación remota.
+- `JS/Services/admin.js`: el whitelist de `handlePermanentlyDeleteReplacedImage` ahora acepta solo `en_papelera` y `eliminacion_pendiente`, alineado con la comprobación posterior `trashed===true` de Drive API y `file.isTrashed()` de DriveApp. No se modificó la llamada REST, permisos OAuth, validación de identidad, escaneo global de referencias, ubicación Cortes ni verificación HTTP 404 posterior.
+
+#### Code Review / Safety & Side Effects
+- Comparación contra respaldos exactos: los cuatro archivos funcionales son exactamente el original más las modificaciones específicas descritas; no se detectaron cambios colaterales.
+- Parseo V8 mediante compilación aislada: `ui.js` PASS; `admin.js` PASS. HTML y CSS no son fuentes JavaScript y no se sometieron a ese parser.
+- Harness efímero de `getReplacedImageCapabilities_`: PASS para `requiere_revision` (papelera permitida, eliminación física bloqueada), `en_papelera` (eliminación permitida), `eliminacion_pendiente` (verificación/reintento permitido) y referencias no verificadas (eliminación bloqueada).
+- Comprobaciones estáticas: botón masivo definitivo y referencias JS retirados; envío masivo a papelera y acción contextual individual conservados; regla CSS respeta `hidden`; ADMIN mantiene escaneo de referencias y verificación de ausencia física — PASS.
+- No se ejecutaron suites persistentes, CI ni Beta (fase cerrada). No se realizaron eliminaciones reales ni escrituras en Drive/Spreadsheet. No hay manifiesto OAuth/deployment en la raíz del repositorio; scopes y permisos efectivos siguen sin poder comprobarse en esta sesión.
+- Resultado: Code Review estático aprobado para el alcance implementado. Validación visual e integrada con servicios reales pendiente.
+
+#### Commits funcionales
+- `3a43beafdd8076e042c1d837e6e26afe897d2fd7` — retirar botón de eliminación física masiva del HTML.
+- `c68c546bcaa9b9ba4ecf92ad21ffda952ca610b46` — respetar atributo hidden en botones compactos.
+- `5c1671e2478e54865f3fe35d06e691b994d87d38` — ajustar capacidades y retirar handler masivo.
+- `bee7c6057ea61da2c05e8689d612d693fe7a7e16` — alinear estados permitidos de eliminación en ADMIN.
