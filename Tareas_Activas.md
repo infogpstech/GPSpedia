@@ -1895,7 +1895,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 ## Prioridad P0 — GP-IMAGE-LIBRARY-UNUSED-CARDS-01 (2026-11-28)
-**Estado: AUDITORÍA Y PLAN REGISTRADOS; implementación en curso.**
+**Estado: IMPLEMENTACIÓN LOCAL Y CODE REVIEW COMPLETADOS; validación visual real pendiente.**
 
 **Síntomas:** los elementos del inventario «Sin uso detectado» aparecen como filas estrechas sin miniatura ni metadatos completos; la consulta de carpetas puede terminar con solicitud cancelada/timeout.
 
@@ -1913,10 +1913,20 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - [x] Auditar frontend, API, backend ADMIN y CSS sin modificar código funcional.
 - [x] Registrar causa y plan en Auditoria.txt.
 - [x] Crear backups exactos previos de archivos funcionales y documentación.
-- [ ] Implementar tarjetas completas para registros de revisión, con preview seguro y sin acciones.
-- [ ] Corregir el layout de la sección de revisión para grid/list y móvil/escritorio.
-- [ ] Aplicar timeout/reintentos a loadFolders con control de ciclo de vida.
-- [ ] Validar sintaxis, estructura, datos, accesibilidad y layout mediante pruebas locales efímeras.
-- [ ] Code Review, comparación exacta, ChangesLogs y checkpoint.
-- [ ] Eliminar backups temporales tras Code Review satisfactorio.
+- [x] Implementar tarjetas completas para registros de revisión, con preview seguro y sin acciones.
+- [x] Corregir el layout de la sección de revisión para grid/list y móvil/escritorio.
+- [x] Aplicar timeout/reintentos a loadFolders con control de ciclo de vida.
+- [x] Validar sintaxis, estructura, datos, accesibilidad y layout mediante pruebas locales efímeras.
+- [x] Code Review, comparación exacta, ChangesLogs y checkpoint.
+- [x] Verificar backups por SHA y eliminarlos tras Code Review satisfactorio.
 - [ ] Validación visual real Android/escritorio y consulta real Drive pendientes si no se dispone de navegador/sesión autorizados.
+
+
+**Implementación y commits funcionales:**
+- `JS/Frontend/ui.js`: commits `3d70fc00f105d6fd39d37336705df2ebc9e8b356`, `4d911a833d2141609edbb41ca86aecdbb57fe9ae`, `3b7b347058835dbe30f3c737bf2d08a4182c578b`, `9800efe2bc009a6ec297b4587a94fc72529d318b`, `ee04f45a95997e8577a58def1495051dba3157c7`, `8d69ee4e4d2a389e7959d9aa2d339f9ef3031214`.
+- `style.css`: commits `d0538166f7741d244bc97c9edc2dd0acd5993c07`, `1a0adb5957ca007fef48ec2038a3a62e6d2767ff`, `4771488e17b12846ffe627d9c9098bd61626d3b7`.
+- `JS/Services/admin.js`: commits `6b4d9244bb1708bac09b38328f6df925bd8a1b59`, `9978dcc7fac8e2778529916028e86c0a225116ce`.
+- Parsing V8 ui/admin/api-config PASS; simulación de tarjetas grid/list y de retry/cancelación PASS; diff exacto contra respaldos PASS; no se añadieron suites.
+- CI no verificado: no hubo workflow runs/status checks asociados al commit funcional consultado. No se ejecutó navegador real ni se desplegó Apps Script; no se hicieron operaciones Drive/Sheets.
+- Los siete respaldos exactos fueron verificados por SHA y eliminados después del Code Review. Commits de limpieza: `5c820c08`, `399054c4`, `d447aa2e`, `0987a0d8`, `b236ce08`, `d55eb0b2`, `efdcf3cd`.
+- Pendiente exclusivamente: validación visual real en navegador Android/escritorio y comprobación de previews con una cuenta Drive autorizada.
