@@ -2024,7 +2024,7 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, acto
 
     // Fuente 2: columnas físicas Colaborador 1/2/3 de la hoja Cortes.
     // La igualdad normalizada es exacta: no se aceptan coincidencias parciales.
-    if (ownerName) {
+    if (ownerNameKeys.size) {
         (Array.isArray(vehicleRows) ? vehicleRows : []).forEach(row => {
             if (!row || !row[COLS_CORTES.id - 1]) return;
             const vehicleId = String(row[COLS_CORTES.id - 1]).trim();
