@@ -2013,3 +2013,10 @@ Resultado: no se identifica regresión introducida por esta corrección puntual 
 - Diff neto desde HEAD inicial: style.css + Auditoria.txt + ChangesLogs.txt + Tareas_Activas.md + checkpoint.md. Único archivo funcional modificado: style.css. No hay cambios en ui.js/index.html/servicios.
 - Comprobación final: ninguna regla de Biblioteca permanece fuera del bloque canónico; llaves balanceadas; grid explícito, breakpoints 2/1 columnas, reset de margen de previews, UI/HTML intactos; cero backups temporales.
 - GitHub Actions no devolvió workflow runs asociados al HEAD final. No se ejecutó navegador real; validación visual continúa pendiente.
+
+
+## GP-IMAGE-LIBRARY-CARD-TOOLBAR-LAYER-01 — 2026-11-28
+- Reporte confirmado tras validar el grid: las miniaturas se superponen visualmente a la barra de controles de cada tarjeta (selector y menú de acciones), no a la barra principal de la Biblioteca.
+- Auditoría del DOM: `.replaced-image-card-toolbar` se inserta antes de `.replaced-image-preview`; sin embargo, el CSS anterior no fijaba una capa explícita para la barra ni aislaba el contexto de apilamiento de la tarjeta. El preview contiene la imagen y podía competir visualmente con la zona de controles según estilos heredados/layout del navegador.
+- Corrección acotada en style.css: barra con position:relative, z-index:5, isolation:isolate, order:0 y altura mínima de 36px; preview con position:relative, z-index:0 y order:1; imagen interna con pointer-events:none para que la interacción siga perteneciendo al botón preview y no interfiera con controles vecinos.
+- No se modificó JS, HTML, barra principal, eventos ni acciones del servidor. Revisión estática de anclas CSS y balance de llaves completada; prueba visual real de navegador/dispositivo sigue pendiente.
