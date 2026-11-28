@@ -1368,3 +1368,11 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 - Cambio: controles UI por estado, categoría y sección, aplicados combinados con búsqueda y a los registros disponibles. El filtro de papelera depende del estado en_papelera; la categoría y sección se detectan por coincidencia en metadatos/nombre/ubicación/campo.
 - Código: index.html y JS/Frontend/ui.js. Commits: b8b7fa35ed7fad7afaf4e0488813eff2c95c28bb, 2bedff46685cd1f1158ba7a346b58691608e2b15, c821bbdb97d98eef587e009e2b3d2d0111de3df7.
 - Riesgo/limitación: los campos de clasificación no están normalizados en un contrato de metadatos verificado; coincidencia textual puede producir falsos negativos/positivos. No se ejecutaron suites, browser ni mutaciones de Drive. Revisión y validación integradas pendientes.
+
+
+## GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 — ampliación solicitada (2026-11-28)
+- Requisito ampliado: filtros de categoría completos, filtro por carpeta/directorio y subcarpetas; barra unificada con expansión animada; envío individual/masivo a papelera; eliminación física de Drive y registro; restauración y vaciado de papelera.
+- Hallazgo estático: UI index.html mantiene opciones de categoría Logo/marca, Sedán y SUV y secciones Tutorial/Relay; JS/Frontend/ui.js aplica coincidencia textual sobre metadata, por lo que no constituye taxonomía completa. Las carpetas se consultan por getCortesImageFolders para mover, pero no están conectadas como filtro de directorio.
+- JS/Services/admin.js: handleDeleteReplacedImage valida referencias activas, archivo físico y ubicación dentro de Cortes, envía a Drive trash y actualiza estado. handlePermanentlyDeleteReplacedImage exige estado en_papelera/eliminacion_pendiente/requiere_revision, valida referencias, ubicación y archivo, elimina vía Drive API y confirma ausencia para marcar eliminada. Estos contratos son individuales por id_reemplazo; no se identificó vaciado masivo.
+- Riesgo crítico: deduplicación por fileId, referencias no verificables y resultados parciales deben impedir purga. No realizar borrados remotos durante esta auditoría.
+- Diagnóstico; no constituye implementación, ejecución remota ni aprobación.
