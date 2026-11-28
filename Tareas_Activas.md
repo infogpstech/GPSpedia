@@ -2057,3 +2057,10 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Plan: respaldar archivos, consolidar reglas específicas de biblioteca en un único bloque canónico al final de style.css, eliminar definiciones fragmentadas redundantes sin tocar estilos ajenos, fijar grid explícito con columnas adaptables, tarjetas con grid-column:auto/ancho íntegro y preview/img sin márgenes, preservar modo lista y responsive; validar balance, cascada, DOM y diff exacto.
 - Archivos funcionales previstos: style.css solamente. No modificar index.html, ui.js, servicios, API, Drive, Sheets ni Apps Script.
 - Validación de navegador real queda pendiente si no se dispone de runtime visual.
+
+## GP-IMAGE-LIBRARY-CARD-TOOLBAR-LAYER-01 — 2026-11-28
+**Prioridad: P0 | Estado: CORRECCIÓN CSS IMPLEMENTADA; validación visual real pendiente.**
+- Evitar que las miniaturas de la Biblioteca cubran la barra de acciones propia de cada tarjeta (selección y menú contextual).
+- Mantener intacta la barra principal de la Biblioteca y todas las acciones/eventos.
+- CSS: apilamiento explícito toolbar z-index 5 / preview z-index 0, orden de flujo y pointer-events desactivados únicamente en la imagen interna.
+- Validar visualmente en escritorio y móvil; confirmar menú, selección y apertura de vista ampliada.
