@@ -7914,6 +7914,28 @@ textarea.rich-text-source[hidden] { display:none !important; }
 }
 
 
+
+
+/* GP-AUTH-PROFILE-LIBRARY-UX-02 — cuadrícula explícita de Biblioteca. */
+#replaced-images-modal #replaced-images-list-container.view-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)) !important;
+    align-content: start;
+    align-items: stretch;
+    gap: 12px;
+}
+@media (max-width: 600px) {
+    #replaced-images-modal #replaced-images-list-container.view-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px;
+    }
+}
+@media (max-width: 380px) {
+    #replaced-images-modal #replaced-images-list-container.view-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
 /* GP-IMAGE-LIBRARY-UNUSED-CARDS-01 — tarjetas completas para registros no verificables. */
 #replaced-images-modal .replaced-images-review {
     grid-column: 1 / -1;
