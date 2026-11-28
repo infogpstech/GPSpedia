@@ -117,20 +117,62 @@
             border-radius: 6px;
             background: var(--gp-color-info-bg);
         }
-        .technician-contributions-table th,
-        .technician-contributions-table td {
-            white-space: normal;
-            overflow-wrap: anywhere;
-            vertical-align: top;
+        .technician-contributions-list {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+            margin-top: 16px;
         }
-        .technician-contributions-table th:nth-child(1),
-        .technician-contributions-table td:nth-child(1) { width: 28%; }
-        .technician-contributions-table th:nth-child(2),
-        .technician-contributions-table td:nth-child(2) { width: 20%; }
-        .technician-contributions-table th:nth-child(3),
-        .technician-contributions-table td:nth-child(3) { width: 32%; }
-        .technician-contributions-table th:nth-child(4),
-        .technician-contributions-table td:nth-child(4) { width: 20%; }
+        .technician-contribution-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+            padding: 10px 12px;
+            border: 1px solid var(--gp-color-border);
+            border-radius: 10px;
+            background: var(--gp-color-surface);
+        }
+        .technician-contribution-thumb {
+            display: flex;
+            flex: 0 0 76px;
+            align-items: center;
+            justify-content: center;
+            width: 76px;
+            height: 58px;
+            overflow: hidden;
+            border-radius: 7px;
+            background: var(--gp-color-page);
+            color: var(--gp-color-text-muted);
+        }
+        .technician-contribution-thumb img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .technician-contribution-thumb i { font-size: 1.5rem; }
+        .technician-contribution-copy { min-width: 0; }
+        .technician-contribution-label {
+            margin: 0 0 4px;
+            color: var(--gp-color-text);
+            font-size: 0.98rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+        .technician-contribution-vehicle {
+            margin: 0;
+            color: var(--gp-color-text-muted);
+            font-size: 0.88rem;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+        @media (max-width: 480px) {
+            .technician-contribution-card { gap: 10px; padding: 9px; }
+            .technician-contribution-thumb { flex-basis: 64px; width: 64px; height: 52px; }
+            .technician-contribution-label { font-size: 0.92rem; }
+            .technician-contribution-vehicle { font-size: 0.82rem; }
+        }
         .user-table th {
             background-color: var(--gp-color-page);
         }
@@ -314,14 +356,9 @@
 
         <section id="technician-contributions-section" class="profile-section" hidden aria-labelledby="technician-contributions-title">
             <h2 id="technician-contributions-title">Mis aportaciones</h2>
-            <p>Historial de los cortes y vehículos aportados desde esta cuenta.</p>
+            <p>Vehículos y cortes en los que has colaborado.</p>
             <p id="technician-contributions-status" role="status" aria-live="polite">Consultando aportaciones...</p>
-            <div class="table-scroll-container">
-                <table class="user-table technician-contributions-table" aria-label="Mis cortes y vehículos aportados">
-                    <thead><tr><th>Vehículo</th><th>Aporte</th><th>Detalle</th><th>Fecha</th></tr></thead>
-                    <tbody id="technician-contributions-list"></tbody>
-                </table>
-            </div>
+            <div id="technician-contributions-list" class="technician-contributions-list" role="list" aria-label="Mis aportaciones"></div>
         </section>
 
         <div id="user-management-section" class="user-management-section" style="display: none;">
@@ -520,34 +557,66 @@ function displayProfile() {
 
 async function loadTechnicianContributionHistory() {
     const status = document.getElementById('technician-contributions-status');
-    const body = document.getElementById('technician-contributions-list');
-    if (!status || !body || !currentUser) return;
+    const list = document.getElementById('technician-contributions-list');
+    if (!status || !list || !currentUser) return;
     const session = {
         userId: String(currentUser.ID || currentUser.id || ''),
         sessionToken: String(currentUser.SessionToken || '')
     };
     if (!session.userId || !session.sessionToken) return;
     status.textContent = 'Consultando tus aportaciones...';
-    body.replaceChildren();
+    list.replaceChildren();
     try {
         const result = await postToAction('getMyContributionHistory', session);
         const stillCurrent = currentUser &&
             String(currentUser.ID || currentUser.id || '') === session.userId &&
             String(currentUser.SessionToken || '') === session.sessionToken;
         if (!stillCurrent || !result || result.status !== 'success' || !Array.isArray(result.contributions)) return;
+
         result.contributions.forEach(entry => {
-            const row = document.createElement('tr');
-            [entry.vehicleLabel, entry.label, entry.detail, entry.createdAt
-                ? new Date(entry.createdAt).toLocaleDateString('es-HN') : '—'].forEach(value => {
-                const cell = document.createElement('td');
-                cell.textContent = String(value || '—');
-                row.appendChild(cell);
-            });
-            body.appendChild(row);
+            const card = document.createElement('article');
+            card.className = 'technician-contribution-card';
+            card.setAttribute('role', 'listitem');
+
+            const thumbnail = document.createElement('div');
+            thumbnail.className = 'technician-contribution-thumb';
+            thumbnail.setAttribute('aria-hidden', 'true');
+            const imageId = String(entry.vehicleImageId || '').trim();
+            if (/^[A-Za-z0-9_-]{20,}$/.test(imageId)) {
+                const image = document.createElement('img');
+                image.src = 'https://lh3.googleusercontent.com/d/' + imageId;
+                image.alt = '';
+                image.loading = 'lazy';
+                image.decoding = 'async';
+                image.addEventListener('error', () => {
+                    image.remove();
+                    const fallback = document.createElement('i');
+                    fallback.className = 'fa-solid fa-car-side';
+                    thumbnail.appendChild(fallback);
+                }, { once: true });
+                thumbnail.appendChild(image);
+            } else {
+                const fallback = document.createElement('i');
+                fallback.className = 'fa-solid fa-car-side';
+                thumbnail.appendChild(fallback);
+            }
+
+            const copy = document.createElement('div');
+            copy.className = 'technician-contribution-copy';
+            const label = document.createElement('p');
+            label.className = 'technician-contribution-label';
+            label.textContent = String(entry.label || 'Aportación');
+            const vehicle = document.createElement('p');
+            vehicle.className = 'technician-contribution-vehicle';
+            vehicle.textContent = String(entry.vehicleLabel || 'Vehículo');
+            copy.append(label, vehicle);
+            card.append(thumbnail, copy);
+            list.appendChild(card);
         });
+
         status.textContent = result.contributions.length
-            ? 'Aportes registrados por esta cuenta: ' + result.contributions.length
-            : 'Todavía no hay cortes o vehículos aportados desde esta cuenta.';
+            ? 'Aportaciones registradas: ' + result.contributions.length
+            : 'Todavía no hay aportaciones asociadas a tu nombre.';
     } catch (error) {
         status.textContent = 'No se pudieron consultar tus aportaciones. ' + String(error && error.message || '');
     }
