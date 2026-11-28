@@ -1497,3 +1497,6 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 2026-11-28 | Continuación GP-IMAGE-LIBRARY-FILTER-DELETE-03
 - Commit b2530a02: filtro de inventario general excluye estados de papelera/eliminación pendiente; vista Papelera incorpora en_papelera y eliminacion_pendiente, separando los estados en las vistas.
 - Pruebas reales pendientes (Drive, UI/browser); no se declaró validación funcional.
+
+
+Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto del botón de selección cuando no hay selección y el commit b2530a02 para separar la vista del inventario de los estados de papelera/eliminación pendiente. El flujo de borrado ADMIN mantiene comprobaciones globales porque los registros actuales no demuestran de manera inequívoca una autorización de omisión de referencias a partir de evidencia persistente y verificable del escáner. No se han ejecutado pruebas con navegador ni Drive.
