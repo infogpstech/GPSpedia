@@ -283,9 +283,25 @@
                 <button id="edit-name-btn" class="btn btn-warning btn-sm">Editar información</button>
             </div>
             <p><strong>Correo Electrónico:</strong> <span id="profile-email"></span></p>
+            <p id="profile-email-warning" class="profile-email-warning" role="status" hidden>
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                Registra un correo electrónico en tu cuenta para poder recuperar tu contraseña.
+            </p>
             <p><strong>Rol:</strong> <span id="profile-role"></span></p>
             <button id="change-password-btn" class="btn btn-primary">Cambiar Contraseña</button>
         </div>
+
+        <section id="technician-contributions-section" class="profile-section" hidden aria-labelledby="technician-contributions-title">
+            <h2 id="technician-contributions-title">Mis aportaciones</h2>
+            <p>Historial de los cortes y vehículos aportados desde esta cuenta.</p>
+            <p id="technician-contributions-status" role="status" aria-live="polite">Consultando aportaciones...</p>
+            <div class="table-scroll-container">
+                <table class="user-table" aria-label="Mis cortes y vehículos aportados">
+                    <thead><tr><th>Vehículo</th><th>Aporte</th><th>Detalle</th><th>Fecha</th></tr></thead>
+                    <tbody id="technician-contributions-list"></tbody>
+                </table>
+            </div>
+        </section>
 
         <div id="user-management-section" class="user-management-section" style="display: none;">
             <h2>Gestión de Usuarios</h2>
@@ -458,6 +474,12 @@ document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
 
     const userRole = normalizeUserRoleName(currentUser.Privilegios);
+    const normalizedRole = String(currentUser.Privilegios || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    if (['tecnico', 'tecnico_exterior'].includes(normalizedRole)) {
+        const contributionsSection = document.getElementById('technician-contributions-section');
+        if (contributionsSection) contributionsSection.hidden = false;
+        loadTechnicianContributionHistory();
+    }
     if (['Desarrollador', 'Jefe', 'Supervisor'].includes(userRole)) {
         document.getElementById('user-management-section').style.display = 'block';
         fetchUsers();
@@ -467,8 +489,46 @@ document.addEventListener('DOMContentLoaded', () => {
 function displayProfile() {
     document.getElementById('profile-username').textContent = currentUser.Nombre_Usuario;
     document.getElementById('profile-fullname').textContent = currentUser.Nombre_Completo || '';
-    document.getElementById('profile-email').textContent = currentUser.Correo_Electronico || 'No registrado';
+    const email = String(currentUser.Correo_Electronico || '').trim();
+    document.getElementById('profile-email').textContent = email || 'No registrado';
+    const emailWarning = document.getElementById('profile-email-warning');
+    if (emailWarning) emailWarning.hidden = Boolean(email);
     document.getElementById('profile-role').textContent = normalizeUserRoleName(currentUser.Privilegios);
+}
+
+async function loadTechnicianContributionHistory() {
+    const status = document.getElementById('technician-contributions-status');
+    const body = document.getElementById('technician-contributions-list');
+    if (!status || !body || !currentUser) return;
+    const session = {
+        userId: String(currentUser.ID || currentUser.id || ''),
+        sessionToken: String(currentUser.SessionToken || '')
+    };
+    if (!session.userId || !session.sessionToken) return;
+    status.textContent = 'Consultando tus aportaciones...';
+    body.replaceChildren();
+    try {
+        const result = await postToAction('getMyContributionHistory', session);
+        const stillCurrent = currentUser &&
+            String(currentUser.ID || currentUser.id || '') === session.userId &&
+            String(currentUser.SessionToken || '') === session.sessionToken;
+        if (!stillCurrent || !result || result.status !== 'success' || !Array.isArray(result.contributions)) return;
+        result.contributions.forEach(entry => {
+            const row = document.createElement('tr');
+            [entry.vehicleLabel, entry.label, entry.detail, entry.createdAt
+                ? new Date(entry.createdAt).toLocaleDateString('es-HN') : '—'].forEach(value => {
+                const cell = document.createElement('td');
+                cell.textContent = String(value || '—');
+                row.appendChild(cell);
+            });
+            body.appendChild(row);
+        });
+        status.textContent = result.contributions.length
+            ? 'Aportes registrados por esta cuenta: ' + result.contributions.length
+            : 'Todavía no hay cortes o vehículos aportados desde esta cuenta.';
+    } catch (error) {
+        status.textContent = 'No se pudieron consultar tus aportaciones. ' + String(error && error.message || '');
+    }
 }
 
 async function postToAction(action, payload = {}) {
