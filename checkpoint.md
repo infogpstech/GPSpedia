@@ -1206,3 +1206,42 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Code Review estático finalizado. Se retiraron todos los respaldos temporales creados específicamente para esta iteración en `RETRY-20261128`; los respaldos preexistentes de la tarea anterior se conservaron. No quedan respaldos temporales de esta iteración.
 
 - Commits finales de trazabilidad/limpieza: Auditoria.txt `607d0e562492f5b0b08294ef2f980a84adad9e8b`; ChangesLogs.txt `4dc066901ff331068025732c152e26b93bdf68b5`; Tareas_Activas.md `96f8a0fd6bc0a0835d1196db01802580e18965f0`. Commits de retirada de respaldos finales: `46a0f15c8c6b71978e8e323879cb692185e979e7`, `58be51258df62b0ada7404481a1402aa241e2a5f`, `2fa4c9edf0f4510b4a6178c674a809adbfe15b77`, `496ad0a248204f6674588a0824861fcfca1321e0`, `dd11151f8cc6cf933008567faeab03592d970489`, `625749749d2cd8e07582f6f0d036d2655e7b8f61`, `b68454da9f39aeb69b64e9214b585c4bec1396a7`, `4b5c114958a8a2259c6bf9755a6dac6132921cd8`, `826559df20a13d4be474d7630cffd34afad3a2d8`, `d05767ccdda21ae7a28104c785dfe68e5711343b`, `f3f09db2e3e84035df5000954d1ccef566ba9e97`. Los respaldos temporales de esta iteración fueron eliminados; no se alteraron respaldos preexistentes ajenos a esta tarea.
+
+
+## Checkpoint — GP-AUTH-PROFILE-LIBRARY-UX-02 (2026-11-28)
+
+### Estado Git
+- Repositorio `infogpstech/GPSpedia`; rama de trabajo `GPSpedia2.2.5_work`; rama protegida `GPSpedia2.2.5` sin escrituras. PR #128 permanece draft contra la rama protegida.
+- Head antes de este checkpoint: `a99a674abc5b84941c21be9844eaf39ab7f1272c`. Compare previo: `behind_by=0`; base/merge-base documentado: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`.
+- `NORMAS_DESAROLLO.md`, `README.md`, `checkpoint.md`, `Tareas_Activas.md` y `Auditoria.txt` revisados. `contexto_personal.md` no existe en la raíz de la rama.
+
+### Implementación de esta continuidad
+1. **Biblioteca:** `JS/Frontend/ui.js` carga eager las imágenes de las tarjetas principales y de revisión; al abrir, fija la cuadrícula, renderiza antes de la consulta remota y no espera a guardar la vista inicial en IndexedDB. La consulta del inventario y de carpetas comienza automáticamente. `style.css` fuerza grid con auto-fill en escritorio, dos columnas hasta 600 px y una columna hasta 380 px. `service-worker.js` pasa de cache v91 a v92.
+2. **AUTH:** `JS/Services/Auth.js` diferencia identificador inválido, cuenta no encontrada, teléfono asociado sin correo, código enviado, rate limit y fallo de entrega. Solo habilita verificación si MailApp confirma el envío; si el envío falla intenta invalidar el desafío. `JS/Frontend/auth.js` propaga código/mensaje y `main.js` presenta los estados correspondientes. `index.html` aclara la etapa del código. Se conserva OTP de cinco dígitos, TTL 10 minutos, cinco intentos, rate limit, digest, token de un solo uso, revocación de sesiones y saludo por nombre completo separado del usuario.
+3. **Decisión de seguridad:** por petición expresa vigente del propietario, se informa cuando no existe una cuenta vinculada, sustituyendo el criterio anterior de respuesta genérica anti-enumeración. Esto expone la existencia de cuentas; se mantiene rate limit por identificador/usuario para limitar abuso. El teléfono sin correo recibe el contacto administrativo 33900758. No hay proveedor SMS.
+4. **Perfil:** `HTML/users.html` title actualizado a «Mi Perfil - GPSpedia». El enlace «Mi Perfil», los puntos rojos de hamburguesa/enlace cuando falta correo y el aviso de registro ya existían. El historial técnico ya existía: CATALOG valida sesión y rol técnico, filtra por actor autenticado y solo incluye aportes aceptados cut/vehicle; no incluye likes, vistas, búsquedas ni aportes ajenos.
+5. **Funciones anteriores revalidadas:** Pausar mantiene icono en disabled y expande solo su etiqueta al seleccionarse; Spreadsheet aparece una sola vez en el toolbar; la Biblioteca no llama a confirmación de consola; ADMIN conserva traslado a papelera, restauración física y eliminación definitiva vía Drive API con verificación del archivo y reconciliación de Spreadsheet.
+
+### Commits funcionales
+- `JS/Frontend/ui.js`: `cc3a2e641f3c2fb780b7b7694168059184460265`.
+- `style.css`: `00a36dd37ce7e5d3e8e65aa1aac5d968299774ef`.
+- `service-worker.js`: `66ce1466183f708066c0e38e188a3abc1908507b`.
+- `HTML/users.html`: `13107ea6582eab000db2fa7f5eb64d20a7a064ac`.
+- `JS/Services/Auth.js`: `74e1ee41c75a9304927007279d10ca2ef48094f4`, `ce629c9c806ba1d8ee5e13c14f13527642289f63`, `21a1f9bcaf2e4aea588169d794f9a5caae790c65`, `f2c4178d547e344619037c189006f9eef21d52ee`.
+- `JS/Frontend/auth.js`: `102fd3ce0b751649621b6be230edcc6355644a88`.
+- `JS/Frontend/main.js`: `51d0f4ee0111e86c622f6112c63e1ac24145cee5`.
+- `index.html`: `d6dd0b45d1606b15bff26a20bdd9c1917f794f3f`.
+- `Auditoria.txt`: `da0694183d1cdf3d83d50c90b16e151c3ed5ac3e`; `ChangesLogs.txt`: `a1a5d283f30fba0650a6e7920cd689ca70d97357`; `Tareas_Activas.md`: `a99a674abc5b84941c21be9844eaf39ab7f1272c`.
+
+### Pruebas y límites
+- Parsing V8 tras retirar import/export: Auth.js, auth.js, main.js, ui.js, catalog.js y service-worker.js — PASS.
+- CSS balanceado; selector grid y breakpoints — PASS. HTML index: 294 IDs, cero duplicados.
+- Diff exacto contra backups pre-edición: cambios limitados a los bloques descritos — PASS.
+- Harness aislado del handler real: cuenta inexistente, teléfono sin correo, código enviado con saludo/nombre de usuario/código de cinco dígitos, rate limit, fallo de correo con invalidación y entrada inválida — 6/6 PASS.
+- Proyección real `projectOwnContributionHistory_()` con datos sintéticos: devuelve solo dos aportes del actor técnico; excluye otros actores y tipos no permitidos — PASS.
+- Sin navegador real ni dispositivo Android/escritorio; sin envío real de correo; sin pruebas con cuentas reales; sin operaciones Drive/Spreadsheet; sin despliegue Apps Script; sin suites Beta.
+- Estado CI al registrar este checkpoint: head `a99a674...` sin check-runs publicados. La ejecución Pages previa `46165226477` para commit `cc3a2e64...` quedó cancelada al recibir commits posteriores; comprobar la ejecución disparada por este checkpoint antes de cerrar.
+
+### Backups y siguiente paso
+- Backups exactos pre-edición de 12 archivos conservados en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-02-20261128/`. Code Review estático completado; retirar estos backups temporales después de comprobar el diff final y actualizar el checkpoint de limpieza.
+- Siguiente paso: comprobar el workflow Pages del último head; eliminar los 12 backups temporales una vez verificados; actualizar este checkpoint con el commit de limpieza; luego realizar validación visual en navegador móvil/escritorio y prueba coordinada con cuenta de prueba AUTH/Drive/Spreadsheet. No desplegar Apps Script ni abrir Beta sin autorización explícita.
