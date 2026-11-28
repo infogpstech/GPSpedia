@@ -8526,6 +8526,7 @@ export async function openReplacedImagesModal(options = {}) {
 
     const loadFolders = async (preferredFolderId = '') => {
         if (!folderSelect) return;
+        if (folderStatus) folderStatus.textContent = "Consultando carpetas de Drive...";
         try {
             const response = await routeActionWithRetry('getCortesImageFolders', getDeveloperSessionPayload(), { timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 750, shouldContinue: isCurrentRequest });
             if (!isCurrentRequest()) return;
@@ -8555,7 +8556,7 @@ export async function openReplacedImagesModal(options = {}) {
             if (folderStatus) folderStatus.textContent = folders.length + ' carpetas disponibles dentro de Cortes.';
         } catch (error) {
             if (!isCurrentRequest()) return;
-            if (folderStatus) folderStatus.textContent = 'No se pudieron consultar las carpetas: ' + error.message;
+            if (folderStatus) folderStatus.textContent = 'No se pudieron consultar las carpetas tras 2 intentos. El inventario de imágenes se carga por separado: ' + (error && error.message ? error.message : String(error));
         }
     };
 
