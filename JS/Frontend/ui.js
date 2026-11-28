@@ -8653,6 +8653,7 @@ export async function openReplacedImagesModal(options = {}) {
     const renderList = (filterText = "") => {
         if (!isCurrentRequest() || !listContainer) return;
         listContainer.innerHTML = ""; listContainer.className = "replaced-images-list view-" + currentView;
+        if (replacedImagesLibraryCache_ && Date.now()-Number(replacedImagesLibraryCache_.timestamp||0)>REPLACED_IMAGES_CACHE_TTL_ && cachedReplaced.length) { const freshness=document.createElement('div'); freshness.className='replaced-images-cache-note'; freshness.textContent='Vista guardada temporalmente; los datos están desactualizados y se están verificando en segundo plano.'; listContainer.appendChild(freshness); }
         if (!schemaReady || referenceCheckStatus !== "verified") {
             const warning = document.createElement("div"); warning.className = "replaced-images-empty";
             warning.textContent = schemaWarnings.length ? schemaWarnings.join(" ") : "No se pudo verificar el esquema o las referencias. Las acciones permanecen deshabilitadas.";
