@@ -2092,3 +2092,10 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - JS/Frontend/ui.js: filtro por `drive_folder_id`, opciones de directorio de Drive, categorías dinámicas y purga individualizada sobre la selección/vista de papelera mediante el contrato existente de eliminación definitiva.
 - style.css: reglas responsive y transición de toolbar/filtros.
 - Validación estática de anclas; no prueba integrada ni operación física de Drive.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 — responsive/cache/orden
+- index.html: toolbar de iconos agrupados y filtros plegables con etiquetas accesibles; reorganización de filtros.
+- JS/Frontend/ui.js: caché de biblioteca/revisión/estado en memoria de módulo, render inmediato de datos previamente obtenidos, refresh remoto de fondo y aviso de caché antigua; filtros plegables y orden por ubicación, categoría/metadata y nombre.
+- style.css: controles compactos, tarjetas grid responsive, thumbnails 4:3 y expansión de filtros.
+- Validación pendiente: el runtime local no pudo clonar GitHub (DNS/red); no parsing/browser test, no Drive mutations, no deployment.
