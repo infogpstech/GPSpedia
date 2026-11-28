@@ -1062,3 +1062,9 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Alcance ampliado: taxonomía de categorías completa; filtro de directorios y subcarpetas; barra unificada con expansión animada; eliminar imagen física en Drive y depurar registro; vaciado definitivo de papelera.
 - Auditoría estática confirma acciones individuales de traslado a papelera y eliminación física en JS/Services/admin.js, ambas con validación de referencias activas y estado Drive. No se identificó purga masiva ni filtro de directorios conectado en frontend.
 - Ampliación aún no implementada; no mutaciones Drive ni deployment. Antes de purga masiva: auditar integridad, IDs duplicados, referencias no verificables y errores parciales.
+
+
+## Continuidad — biblioteca de imágenes (2026-11-28, ampliación)
+- Commits de ampliación: index.html `667bad83`; JS/Frontend/ui.js `a55e7317` y `9a92ab09`; style.css `33f50737`.
+- Añadido filtrado por carpeta Drive y categorías dinámicas desde metadata; botón de purga definitiva de selección y vaciado de papelera que ejecuta las operaciones individuales existentes, con sus validaciones de referencia y estado.
+- Sin pruebas de runtime/browser ni mutaciones de Drive; revisión de sintaxis, layout y seguridad de purga aún pendiente. Mantener rama de trabajo, no desplegar.
