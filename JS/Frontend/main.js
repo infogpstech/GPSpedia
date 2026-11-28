@@ -25,7 +25,8 @@ let isBackGestureBlurring = false;
 function installProfileEmailNotice_() {
     const render = currentState => {
         const user = currentState && currentState.currentUser;
-        const missingEmail = Boolean(user && !String(user.Correo_Electronico || "").trim());
+        const email = String(user && user.Correo_Electronico || "").trim();
+        const missingEmail = Boolean(user && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
         const dot = document.getElementById("profile-email-notice-dot");
         if (dot) dot.hidden = !missingEmail;
     };
