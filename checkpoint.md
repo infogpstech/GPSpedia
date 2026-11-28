@@ -1361,3 +1361,11 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Siguiente paso: retirar backup temporal tras esta revisión, actualizar checkpoint con SHA final y solicitar validación visual en móvil/escritorio.
 
 - Limpieza: backup temporal eliminado después del Code Review; commit `cf9dc03427d4d9829a66a253dd3e1e5b7dfc4a0e`. No quedan archivos temporales de esta tarea.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-GRID-CASCADE-01 (2026-11-28)
+- Inicio en GPSpedia2.2.5_work HEAD 5d859ad5352bdccaec564cad5e4099a86ed525c0; base GPSpedia2.2.5 permanece en d9acc68d889985c2e2f42fe3a02e502efc86ead1.
+- Normas y README leídos; contexto_personal.md y Tareas.txt no están en la raíz. Se recuperaron registros de tareas y auditoría anteriores.
+- Auditoría completa de markup, render UI, cascada style.css, hojas CSS posteriores y Service Worker registrada en Auditoria.txt. Diagnóstico: múltiples bloques/overrides repetidos y previews con margen genérico heredado; sin navegador no se afirma causa computada definitiva.
+- Tarea P0 añadida a Tareas_Activas.md. No se ha modificado código funcional.
+- Próximo paso: generar backups exactos y consolidar únicamente reglas CSS de la Biblioteca en un bloque canónico.
