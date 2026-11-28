@@ -8689,6 +8689,7 @@ export async function openReplacedImagesModal(options = {}) {
             const folderMatch = folderMode === "all" || String(item.drive_folder_id || "").trim() === folderMode;
             return statusMatch && categoryMatch && sectionMatch && folderMatch && (!query || searchable.some(value=>value.includes(query)));
         });
+        filtered.sort((left,right)=>String(left.ubicacion_actual||left.ubicacion_original||left.drive_folder_id||'').localeCompare(String(right.ubicacion_actual||right.ubicacion_original||right.drive_folder_id||''), 'es') || String(left.categoria||left.tipo_vehiculo||'').localeCompare(String(right.categoria||right.tipo_vehiculo||''),'es') || String(left.nombre_archivo||left.referencia_texto||'').localeCompare(String(right.nombre_archivo||right.referencia_texto||''),'es',{numeric:true,sensitivity:'base'}));
         visibleItems = filtered;
         const visibleIds = new Set(filtered.map(item => String(item.id_reemplazo || "")));
         selectedIds.forEach(id => { if (!visibleIds.has(id)) selectedIds.delete(id); });
