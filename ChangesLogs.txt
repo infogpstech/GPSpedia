@@ -2189,3 +2189,11 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - No navegador real, no email real, no Drive/Spreadsheet remoto, no deployment Apps Script ni pruebas Beta.
 
 - Limpieza GP-AUTH-PROFILE-LIBRARY-UX-02: Code Review estático completado; eliminados los 12 backups temporales exactos. Commits de eliminación y SHA de respaldo preservados en Auditoria.txt/checkpoint.md. Sin cambios a rama protegida, sin merge y sin despliegue Apps Script.
+
+
+2026-11-28 | GP-PROFILE-CONTRIBUTIONS-02
+- `JS/Services/catalog.js` (líneas 1863-2047): se añadieron normalización exacta del nombre completo y validación de ID de imagen; `projectOwnContributionHistory_()` combina ledger personal y columnas colaborador de Cortes (18, 25, 32), incluye eventos propios aceptados de corte/apertura/alimentación/vehículo, deduplica cortes y devuelve únicamente etiqueta, vehículo y fileId de miniatura.
+- `JS/Services/catalog.js` (líneas 2031-2047): el handler pasa el nombre completo obtenido de la sesión validada y declara ambas fuentes en la respuesta.
+- `HTML/users.html` (líneas 120-153): se añadieron estilos de tarjetas horizontales compactas, miniatura, texto y breakpoint móvil.
+- `HTML/users.html` (líneas 357-363): se reemplazó la tabla por un contenedor de lista de aportaciones.
+- `HTML/users.html` (líneas 558-624): el renderizado crea tarjetas seguras con textContent, miniatura lazy y fallback de icono; se omiten detalles y fechas.
