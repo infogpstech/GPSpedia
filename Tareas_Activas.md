@@ -1903,7 +1903,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 **Consulta de carpetas:** `loadFolders` usa `routeAction` sin política de reintentos/timeout específica, a diferencia de `loadData`, que usa `routeActionWithRetry`. ADMIN enumera recursivamente el árbol de Drive. Se aplicará timeout amplio, reintentos acotados y cancelación lógica mediante `isCurrentRequest`; no se modificará el backend ni se harán lecturas remotas durante esta fase.
 
-**Archivos funcionales previstos:** `JS/Frontend/ui.js` y `style.css`. No se prevé modificar `JS/Services/admin.js`, `api-config.js`, `index.html`, servicios Apps Script ni datos remotos.
+**Archivos funcionales previstos:** `JS/Frontend/ui.js`, `style.css` y `JS/Services/admin.js` (solo proyección de metadatos ya existentes hacia la respuesta de revisión; sin escrituras ni cambios de validación). No se prevé modificar `JS/Services/admin.js`, `api-config.js`, `index.html`, servicios Apps Script ni datos remotos.
 
 **Plan:** (1) convertir las filas de revisión en tarjetas completas con miniatura/fallback, metadatos disponibles y motivo; (2) hacer que la sección ocupe todo el ancho y adopte grid/list responsive; (3) robustecer la consulta de carpetas con retry/timeout; (4) comparar contra backups; (5) ejecutar validaciones locales efímeras y Code Review; (6) actualizar ChangesLogs/checkpoint y limpiar backups tras revisión.
 
