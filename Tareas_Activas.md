@@ -2040,7 +2040,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 ## GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01 — resumen y caché frontend de aportes técnicos
 
-**Prioridad: P1 | Estado: EN IMPLEMENTACIÓN**
+**Prioridad: P1 | Estado: IMPLEMENTACIÓN FRONTEND COMPLETADA; validación visual real pendiente.**
 
 - Mostrar en Mi Perfil técnico la cantidad total de aportes propios como resumen inicial.
 - Añadir un botón para abrir/cerrar el listado individual por vehículo, conservando las tarjetas y miniaturas existentes.
