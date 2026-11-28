@@ -1382,3 +1382,5 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Sin cambios a index.html, ui.js, servicios, API, Drive, Sheets, Apps Script, service-worker.js ni hojas CSS posteriores. Rama base intacta.
 - Commit funcional CSS: 331083e8b6d22e94939b599cb7fab2160d195b7b. Validación visual real Android/escritorio y previews Drive pendientes por falta de navegador runtime.
 - Siguiente paso: eliminar backups temporales tras la revisión y verificar HEAD final.
+
+- Limpieza post-review: se eliminaron los cinco backups documentales/funcionales y el backup intermedio R1. Commits de eliminación: 3dc754f1c6209fa693db34ea7dd3e7e8fc413d2c, 0a1f69e058f3e4c7b5d7866dbe3d7795ce57ce07, eeeb39c017835883a583b700f5bd00655ab92c10, 5f8499e552a3d753992b56e6be76e438c717aa23, 5f67f74e4a06361e2243f960e310fc93009c9e0f y 85d4b220f94f80a02c875668df8cd63a6422c1e1. No quedan respaldos temporales de la tarea.
