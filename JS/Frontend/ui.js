@@ -8476,6 +8476,7 @@ export async function openReplacedImagesModal(options = {}) {
     const newFolderInput = document.getElementById('replaced-images-new-folder-name');
     const createFolderBtn = document.getElementById('btn-create-replaced-images-folder');
     const folderStatus = document.getElementById('replaced-images-folder-status');
+    const selectionToolbar = document.getElementById("replaced-images-selection-toolbar");
     const selectVisibleToggle = document.getElementById("replaced-images-select-toggle");
     const selectionMenu = document.getElementById("replaced-images-selection-menu");
     const selectVisibleButton = document.getElementById("replaced-images-select-visible");
@@ -8483,8 +8484,7 @@ export async function openReplacedImagesModal(options = {}) {
     const selectionCount = document.getElementById("replaced-images-selection-count");
     const bulkMoveButton = document.getElementById("btn-replaced-bulk-move");
     const bulkRestoreButton = document.getElementById("btn-replaced-bulk-restore");
-    const bulkTrashButton = document.getElementById("btn-replaced-bulk-trash");
-    const emptyTrashButton = document.getElementById("btn-replaced-empty-trash");
+    const bulkActionButton = document.getElementById("btn-replaced-bulk-action");
     const spreadsheetButton = document.getElementById("btn-replaced-spreadsheet");
     const trashViewButton = document.getElementById("btn-replaced-trash-view");
     const directoryFilter = document.getElementById("replaced-images-filter-folder");
@@ -8767,18 +8767,25 @@ export async function openReplacedImagesModal(options = {}) {
         const isTrashView = Boolean(statusFilter && statusFilter.value === "trash");
         const capabilities = selected.map(item => getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role));
         const allCanMove = selected.length > 0 && capabilities.every(item => item.canMove);
-        const allCanTrash = selected.length > 0 && capabilities.every(item => item.canTrash);
+        const allCanDelete = selected.length > 0 && capabilities.every(item =>
+            isTrashView ? item.canPermanentlyDelete : item.canTrash);
         const allCanRestore = selected.length > 0 &&
             capabilities.every(item => item.canRestoreFromTrash || item.canRecover);
         const allVisibleSelected = visibleItems.length > 0 && visibleItems.every(item => selectedIds.has(String(item.id_reemplazo || "")));
         const someVisibleSelected = visibleItems.some(item => selectedIds.has(String(item.id_reemplazo || "")));
+        if (selectionToolbar) selectionToolbar.hidden = selected.length === 0;
         if (selectionCount) selectionCount.textContent = selected.length + (selected.length === 1 ? " seleccionada" : " seleccionadas");
         if (selectVisibleToggle) { selectVisibleToggle.disabled = visibleItems.length === 0; selectVisibleToggle.dataset.allVisibleSelected = String(allVisibleSelected); selectVisibleToggle.title = allVisibleSelected ? "Opciones de selección; todos los elementos visibles están seleccionados" : "Seleccionar elementos visibles"; }
         if (selectVisibleButton) selectVisibleButton.disabled = visibleItems.length === 0 || allVisibleSelected;
         if (clearVisibleButton) clearVisibleButton.disabled = !someVisibleSelected;
         if (bulkMoveButton) { bulkMoveButton.hidden = !allCanMove; bulkMoveButton.disabled = !folderSelect || !folderSelect.value; }
-        if (bulkTrashButton) { bulkTrashButton.hidden = !allCanTrash; bulkTrashButton.disabled = false; }
-        if (emptyTrashButton) emptyTrashButton.hidden = !isTrashView;
+        if (bulkActionButton) {
+            bulkActionButton.hidden = !allCanDelete;
+            bulkActionButton.disabled = !allCanDelete;
+            bulkActionButton.title = isTrashView ? "Eliminar definitivamente" : "Enviar a papelera";
+            bulkActionButton.setAttribute("aria-label", isTrashView ? "Eliminar definitivamente seleccionadas" : "Enviar seleccionadas a papelera");
+            bulkActionButton.innerHTML = '<i class="fa-solid ' + (isTrashView ? 'fa-trash-can' : 'fa-trash') + '" aria-hidden="true"></i>';
+        }
         if (bulkRestoreButton) { bulkRestoreButton.hidden = !allCanRestore; bulkRestoreButton.disabled = false; }
         if (clearSelectionButton) clearSelectionButton.hidden = selected.length === 0;
     };
@@ -9191,27 +9198,28 @@ export async function openReplacedImagesModal(options = {}) {
             item.ubicacion_actual = folder && folder.path ? folder.path : targetName;
         }, false);
     };
-    if (bulkTrashButton) bulkTrashButton.onclick = () => {
-        const items = getSelectedItems().filter(item =>
-            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canTrash);
-        void runBulkOperation(bulkTrashButton, "Enviando...", items, "", async item => {
-            const previousStatus = String(item.estado || (item.tipo_registro === "sin_uso_detectado" ? "sin_uso_detectado" : "historica"));
-            await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-            item.estado_previo_papelera = previousStatus;
-            item.estado = "en_papelera";
-        }, false);
-    };
-    if (emptyTrashButton) emptyTrashButton.onclick = () => {
-        const items = cachedReplaced.filter(item => String(item.estado || "") === "en_papelera" &&
-            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canPermanentlyDelete);
-        if (!items.length) { logDeveloperOperation_("[IMÁGENES] No hay imágenes en papelera aptas para purga.", "warning"); return; }
-        if (typeof window.confirm === "function" &&
-            !window.confirm("Esta acción es irreversible: eliminará físicamente " + items.length + " imágenes de Drive y actualizará sus registros. Los archivos protegidos o no verificables se conservarán. ¿Continuar?")) return;
-        void runBulkOperation(emptyTrashButton, "Vaciando...", items, "", async item => {
-            await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-            void offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
-            const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
-            if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
+    if (bulkActionButton) bulkActionButton.onclick = () => {
+        const isTrashView = Boolean(statusFilter && statusFilter.value === "trash");
+        const items = getSelectedItems().filter(item => {
+            const capabilities = getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
+            return isTrashView ? capabilities.canPermanentlyDelete : capabilities.canTrash;
+        });
+        const confirmation = isTrashView
+            ? "Esta acción es irreversible: eliminará definitivamente de Google Drive las " + items.length +
+                " imágenes seleccionadas y actualizará sus registros. El servidor volverá a verificar que no existan referencias activas. ¿Continuar?"
+            : "";
+        void runBulkOperation(bulkActionButton, isTrashView ? "Eliminando..." : "Enviando...", items, confirmation, async item => {
+            if (isTrashView) {
+                await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+                await offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
+                const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
+                if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
+            } else {
+                const previousStatus = String(item.estado || (item.tipo_registro === "sin_uso_detectado" ? "sin_uso_detectado" : "historica"));
+                await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+                item.estado_previo_papelera = previousStatus;
+                item.estado = "en_papelera";
+            }
         }, false);
     };
     if (bulkRestoreButton) bulkRestoreButton.onclick = () => {
