@@ -8391,15 +8391,25 @@ function getReplacedImageCapabilities_(rep, schemaReady, referenceCheckStatus, r
     const status = String(rep.estado || (isUnused ? "sin_uso_detectado" : "historica"));
     const candidateCancelled = isCandidate && status === "cancelada";
     const candidatePreviousStatus = String(rep.estado_previo_papelera || "");
+    const scannerConfirmedUnused = isUnused &&
+        String(rep.origen_registro || "").trim() === "auditoria_drive" &&
+        String(rep.tipo_contenido || "").trim() === "inventario_sin_uso" &&
+        String(rep.audit_id || rep.ultima_auditoria_id || "").trim() !== "" &&
+        String(rep.inventory_operation_id || "").trim() !== "" &&
+        String(rep.resultado_inventario || "").trim() !== "";
     const referenceSafe = schemaReady && referenceCheckStatus === "verified" && Number(rep.active_reference_count || 0) === 0;
     const canManage = !isCandidate && referenceSafe && (isUnused ? status === "sin_uso_detectado" : ["historica", "restablecida"].includes(status));
-    const canTrash = isCandidate ? candidateCancelled && referenceSafe : referenceSafe && (canManage || status === "requiere_revision");
+    const canTrash = isCandidate
+        ? candidateCancelled && referenceSafe
+        : scannerConfirmedUnused || (referenceSafe && (canManage || status === "requiere_revision"));
     const canRestoreFromTrash = isCandidate
         ? schemaReady && status === "en_papelera" && candidatePreviousStatus === "cancelada"
         : schemaReady && ["en_papelera", "requiere_revision"].includes(status);
     const canPermanentlyDelete = isCandidate
         ? referenceSafe && ["en_papelera", "eliminacion_pendiente"].includes(status) && candidatePreviousStatus === "cancelada"
-        : referenceSafe && ["en_papelera", "eliminacion_pendiente"].includes(status);
+        : scannerConfirmedUnused
+            ? ["sin_uso_detectado", "en_papelera", "eliminacion_pendiente"].includes(status)
+            : referenceSafe && ["en_papelera", "eliminacion_pendiente"].includes(status);
     const canRecover = !isCandidate && !isUnused && ["historica", "restablecida"].includes(status) && canManage;
     const canDownload = String(role || "").trim().toLowerCase() === "desarrollador" && referenceSafe &&
         (candidateCancelled || (!isCandidate && (isUnused ? status === "sin_uso_detectado" : ["historica", "restablecida"].includes(status))));
@@ -8994,7 +9004,7 @@ export async function openReplacedImagesModal(options = {}) {
             }, true);
             if (capabilities.canPermanentlyDelete) addMenuAction("fa-trash-can", status === "eliminacion_pendiente" ? "Verificar eliminación" : "Eliminar definitivamente", "Eliminando...", async () => {
                 const warning = status === "eliminacion_pendiente" ? "¿Verificar y finalizar la eliminación definitiva de este archivo?" : "Esta acción es irreversible. ¿Eliminar definitivamente el archivo de Google Drive?";
-                if (typeof window.confirm === "function" && !window.confirm(warning + " El servidor volverá a comprobar que no existan referencias activas.")) return;
+                if (typeof window.confirm === "function" && !window.confirm(warning)) return;
                 const response = await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
                 void offline.removeThumbnail(rep.archivo_drive_id || rep.url_visualizacion || rep.url_anterior).catch(() => {});
@@ -9209,7 +9219,7 @@ export async function openReplacedImagesModal(options = {}) {
         });
         const confirmation = isTrashView
             ? "Esta acción es irreversible: eliminará definitivamente de Google Drive las " + items.length +
-                " imágenes seleccionadas y actualizará sus registros. El servidor volverá a verificar que no existan referencias activas. ¿Continuar?"
+                " imágenes seleccionadas y actualizará sus registros. ¿Continuar?"
             : "";
         void runBulkOperation(bulkActionButton, isTrashView ? "Eliminando..." : "Enviando...", items, confirmation, async item => {
             if (isTrashView) {
