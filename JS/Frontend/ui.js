@@ -8901,6 +8901,21 @@ export async function openReplacedImagesModal(options = {}) {
                 const typeLabel = document.createElement("span");
                 typeLabel.className = "replaced-image-type " + (isUnusedReview ? "is-unused" : "is-replaced");
                 typeLabel.textContent = isUnusedReview ? "Sin uso detectado · Revisión" : "Requiere revisión";
+                const details = document.createElement("span");
+                details.className = "replaced-image-details";
+                const sizeBytes = Number(item.tamano_bytes) || 0;
+                const location = item.ubicacion_actual || item.ubicacion_original || "No disponible";
+                const metadataParts = [
+                    String(item.tipo_mime || item.tipo_contenido || "Imagen"),
+                    "Formato: " + (item.formato_archivo || "No disponible"),
+                    "Tamaño: " + (sizeBytes > 0 ? sizeBytes + " bytes" : "No disponible"),
+                    item.campo ? "Campo: " + item.campo : "",
+                    item.referencia_texto ? "Referencia: " + item.referencia_texto : "",
+                    "Ubicación: " + location,
+                    item.fecha_deteccion ? "Detectada: " + item.fecha_deteccion : "",
+                    item.fecha_modificacion_drive ? "Modificada: " + item.fecha_modificacion_drive : ""
+                ].filter(Boolean);
+                details.textContent = metadataParts.join(" · ");
                 const identifier = document.createElement("span");
                 identifier.className = "replaced-image-details";
                 identifier.textContent = "Registro: " + (item.id_reemplazo || "Sin ID") +
@@ -8909,7 +8924,7 @@ export async function openReplacedImagesModal(options = {}) {
                 const reason = document.createElement("span");
                 reason.className = "replaced-image-status";
                 reason.textContent = "Motivo de revisión: " + (item.reason || "Registro no verificable.");
-                info.append(title, typeLabel, identifier, reason);
+                info.append(title, typeLabel, details, identifier, reason);
                 if (item.reconciliationUrl) {
                     const reconcileButton = document.createElement("button");
                     reconcileButton.type = "button";
