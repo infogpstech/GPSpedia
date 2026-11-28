@@ -2149,3 +2149,5 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `JS/Frontend/ui.js:8493`: la Biblioteca abre siempre en vista Cuadrícula, evitando restaurar el modo Lista compacto guardado en IndexedDB al iniciar una nueva apertura. Los controles manuales Lista/Cuadrícula y el guardado de la preferencia durante la sesión permanecen disponibles.
 - `style.css:3966-4005, 4051+`: se asigna altura de viewport a la modal; la lista flex ocupa el espacio restante, obtiene scroll vertical independiente y deja de depender de max-height fijo. Se establecen alturas mínimas para tarjetas, previews e imágenes, con ajustes para viewport móvil.
 - No se modificaron backend, offline.js, IndexedDB, API, Drive, Sheets ni permisos.
+
+- GP-IMAGE-LIBRARY-CARDS-EXPANDED-03: los seis respaldos temporales fueron verificados por blob SHA contra los originales y eliminados después del Code Review estático; los blobs originales permanecen en el historial Git.
