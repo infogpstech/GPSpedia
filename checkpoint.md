@@ -1181,3 +1181,6 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - **Backups:** siete respaldos exactos verificados por blob SHA y eliminados después del Code Review. Commits de limpieza: `5c820c08ab942abe1e7308b3afa6193e16a74516`, `399054c4612d5e10b35a1355a912e3e7474cb7b3`, `d447aa2efb4d3705af4c28b3b8e099e0e9a242d3`, `0987a0d8727b52da1f81e0f5e49692c3f5639afc`, `b236ce086a391c5dfd9ee6142a59f187a69db5f7`, `d55eb0b2f27c151f3cdbd0bdeef20c4e0f15ffe4`, `efdcf3cd415ac9738ac4ebcf87ced82208a500dd`.
 - **CI/entorno:** no se encontraron workflow runs ni status checks asociados al último commit funcional consultado. No se ejecutó navegador real Android/escritorio, no se consultó Drive real, no se desplegó Apps Script ni se mutaron datos externos. La fase Beta sigue cerrada y no se crearon suites ni archivos de prueba.
 - **Estado:** implementación y revisión estática local completadas. Pendiente validación visual real en navegador/dispositivo y confirmación de previews con la cuenta Drive autorizada.
+
+
+- Actualización final de coherencia del registro de tareas: `Tareas_Activas.md` commit `eff9ac4042c7dbdf1ef59efa7b0235fa4ba334f8`; se aclaró que el backend de consulta de carpetas no se modificó, mientras que `admin.js` solo proyecta metadatos de lectura para revisión.
