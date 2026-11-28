@@ -1331,3 +1331,10 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Hallazgo estático: `ownerName` no estaba declarado en `projectOwnContributionHistory_`; la condición de atribución física provocaba fallo de ejecución.
 - Corrección fuente: comprobación `ownerNameKeys.size`. Backup previo guardado en `__task_backups__/GP-MYPROFILE-OWN-CONTRIBUTIONS-FIX-05-20261128/`.
 - Validación: revisión estática del cambio; no hay runner de Actions/dispatch accesible en las herramientas disponibles y no se ejecutó test de runtime. Investigación/integración de tutoriales, notas y PYS sigue abierta.
+
+
+## 2026-11-28 — Code Review R2
+- Comparación catalog.js vs backup de FIX-05: un cambio de línea, guard de colaboradores físicos usando ownerNameKeys.size; ningún cambio incidental en el archivo.
+- Revisión estática no detecta regresión en la condición corregida. No es prueba funcional/runtime.
+- Tarea integral incompleta: tutoriales/PYS/notas importantes aún requieren fuente verificable, diseño de proyección y pruebas. No atribuir notas importantes sin autoría individual demostrable.
+- No hay checkpoint de cierre ni commit final de cierre; conservar estado abierto.
