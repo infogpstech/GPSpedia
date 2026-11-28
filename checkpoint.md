@@ -1316,3 +1316,12 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Code Review detectó escapes regex duplicados en una edición intermedia. Se corrigieron expresiones en `normalizeContributionCollaboratorName_` (commit `56f4bfa5`). Inspección textual confirma patrón con escapes estándar; no se ejecutó runtime.
 - Se registró observación en Auditoria.txt y ChangesLogs.txt. No se generó backup R1 adicional por limitación de recuperación del ref del commit intermedio; el respaldo pre-edición principal del task permanece en el directorio de respaldo creado antes de la implementación.
 - Validación pendiente: sintaxis/runtime Apps Script, fixtures efímeros, datos reales y Code Review integral. No suites nuevas ni despliegue.
+
+
+## Checkpoint 2026-11-28 — GP-MYPROFILE-OWN-CONTRIBUTIONS-DEV-ISOLATION-04
+- Rama: GPSpedia2.2.5_work.
+- Cambio users.html: sección de aportaciones oculta defensivamente para roles no técnicos; habilitada únicamente para tecnico/tecnico_exterior.
+- Perfil desarrollador y listado/gestión de usuarios no alterados.
+- Backup exacto previo: __task_backups__/GP-MYPROFILE-OWN-CONTRIBUTIONS-DEV-ISOLATION-04-20261128/HTML_users.html.
+- Comparación conceptual confirmada: sustitución del bloque de activación por ocultación previa y guard por rol; resto del archivo preservado mediante reemplazo exacto.
+- Runtime/browser real no disponible en este proceso. Pendiente continuar auditoría de otras fuentes de aportes, validación local y revisión.
