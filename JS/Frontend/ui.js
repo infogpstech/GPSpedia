@@ -8999,7 +8999,13 @@ export async function openReplacedImagesModal(options = {}) {
     if (clearSelectionButton) clearSelectionButton.onclick = () => { selectedIds.clear(); renderList(filterInput ? filterInput.value : ""); };
     if (folderSelect) folderSelect.onchange = updateSelectionToolbar;
     if (bulkMoveButton) bulkMoveButton.onclick = () => { const items = getSelectedItems(); if (!folderSelect || !folderSelect.value) { logDeveloperOperation_("[IMÁGENES] Selecciona una carpeta destino.", "warning"); return; } const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada"; void runBulkOperation(bulkMoveButton, "Moviendo...", items, "¿Mover " + items.length + " imágenes a " + targetName + "? El servidor validará cada archivo por separado.", async item => { await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo, targetFolderId: folderSelect.value }); }); };
-    if (bulkTrashButton) bulkTrashButton.onclick = () => { const items = getSelectedItems(); void runBulkOperation(bulkTrashButton, "Enviando...", items, "", async item => { await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo }); }); };
+    if (bulkTrashButton) bulkTrashButton.onclick = () => {
+        const items = getSelectedItems().filter(item =>
+            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canTrash);
+        void runBulkOperation(bulkTrashButton, "Enviando...", items, "", async item => {
+            await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+        });
+    };
     if (bulkDeleteButton) bulkDeleteButton.onclick = () => { const items=getSelectedItems(); const eligible=items.filter(item=>getReplacedImageCapabilities_(item,schemaReady,referenceCheckStatus,getUiSessionContext_()?.role).canPermanentlyDelete); void runBulkOperation(bulkDeleteButton,"Eliminando...",eligible,"Esta acción eliminará definitivamente "+eligible.length+" archivos de Drive y actualizará sus registros. ¿Continuar?",async item=>{await routeAction("permanentlyDeleteReplacedImage",{...getDeveloperSessionPayload(),id_reemplazo:item.id_reemplazo});}); };
     if (emptyTrashButton) emptyTrashButton.onclick = () => { const items=cachedReplaced.filter(item=>String(item.estado||"")==="en_papelera"&&getReplacedImageCapabilities_(item,schemaReady,referenceCheckStatus,getUiSessionContext_()?.role).canPermanentlyDelete); if(!items.length){logDeveloperOperation_("[IMÁGENES] No hay imágenes en papelera aptas para purga.", "warning");return;} void runBulkOperation(emptyTrashButton,"Vaciando...",items,"Esta acción es irreversible: eliminará "+items.length+" imágenes aptas de Drive y actualizará sus registros. Los archivos protegidos o no verificables se conservarán.",async item=>{await routeAction("permanentlyDeleteReplacedImage",{...getDeveloperSessionPayload(),id_reemplazo:item.id_reemplazo});}); };
     if (bulkRestoreButton) bulkRestoreButton.onclick = () => {
@@ -9009,7 +9015,11 @@ export async function openReplacedImagesModal(options = {}) {
         const confirmation = historicalItems.length
             ? '¿Restaurar ' + historicalItems.length + ' imágenes históricas en sus campos? Las imágenes actualmente activas pasarán al historial.'
             : '';
-        void runBulkOperation(bulkRestoreButton, "Restaurando...", items, confirmation, async item => {
+        const eligible = items.filter(item => {
+            const capabilities = getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
+            return capabilities.canRestoreFromTrash || capabilities.canRecover;
+        });
+        void runBulkOperation(bulkRestoreButton, "Restaurando...", eligible, confirmation, async item => {
             const capabilities = getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
             const action = capabilities.canRestoreFromTrash ? "restoreReplacedImageFromTrash" : "recoverReplacedImage";
             await routeAction(action, { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
