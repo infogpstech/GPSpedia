@@ -2151,3 +2151,13 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - No se modificaron backend, offline.js, IndexedDB, API, Drive, Sheets ni permisos.
 
 - GP-IMAGE-LIBRARY-CARDS-EXPANDED-03: los seis respaldos temporales fueron verificados por blob SHA contra los originales y eliminados después del Code Review estático; los blobs originales permanecen en el historial Git.
+
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-UNUSED-CARDS-01
+- `JS/Frontend/ui.js:8527–8560`: la consulta de carpetas usa `routeActionWithRetry` con timeout de 120000 ms, dos intentos, pausa de 750 ms y verificación del ciclo de vida de la modal; el estado informa que el inventario se carga de forma independiente si falla la consulta.
+- `JS/Frontend/ui.js:8852–8942`: los registros `cachedReview` se muestran como tarjetas con miniatura cuando existe `driveFileId`, fallback deshabilitado cuando no se verifica identidad, clasificación de «Sin uso detectado», metadatos disponibles, fila/ID y motivo de revisión. Se conserva la opción de abrir la reconciliación manual.
+- `JS/Services/admin.js:11987–12005`: `reviewEntry` incluye una proyección de solo lectura de tipo/origen, MIME, campo, referencia, ubicación, fecha de detección/modificación, formato y tamaño existentes en la fila. No se cambian las validaciones ni se escriben datos.
+- `style.css:7878–7945`: la sección de revisión abarca todas las columnas, usa tarjetas grid/list, adapta dos columnas en móvil y una columna en pantallas de hasta 380 px.
+- Validación local estática/efímera: parsing V8 de ui.js, admin.js y api-config.js PASS; balance CSS PASS; diff contra respaldos limitado a los cambios previstos; simulación de tarjeta con/sin Drive ID, metadatos, motivo y vista Lista PASS; retry tras AbortError y cancelación al cerrar modal PASS.
+- No se añadieron suites ni archivos de prueba. No se ejecutó navegador real, no se consultó ni modificó Drive/Spreadsheet y no se desplegó Apps Script. No hubo workflow runs/status checks asociados al commit funcional consultado.
