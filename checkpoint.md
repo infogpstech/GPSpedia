@@ -1522,3 +1522,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Plan: (1) auditoría y backup de módulos; (2) actualizar snapshot local incremental tras operación confirmada evitando refresh completo; (3) optimizar búsqueda/lecturas Spreadsheet; (4) revisar mover/restaurar/papelera, manteniendo controles de seguridad; (5) batch, pruebas/revisión; (6) registro y commit.
 - **Estado exacto:** etapa 1 — plan y auditoría inicial — completada. Sin nuevos cambios funcionales. Próxima acción: backup exacto y auditoría detallada de funciones de sincronización snapshot/cache, mutaciones individuales y lote de `JS/Frontend/ui.js`.
 - Limitaciones: la API GitHub permite lectura/escritura de archivos, pero no workspace de checkout ni runtime Apps Script/browser; las pruebas reales de Drive/Sheets y navegador no están disponibles.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-01 (continuación, 2026-11-28)
+- Etapa completada: primera optimización funcional acotada en `JS/Frontend/ui.js`.
+- Commit de código: `083fba96acd286a8ddc9cca0bbe57b0c699c672f`.
+- Cambios: eliminación de `loadData()` redundante tras recuperación individual histórica y desactivación de refresh completo al completar lote de recuperación histórica; persistencia y render de snapshot local permanecen.
+- Backup exacto de `ui.js` conservado en `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Frontend__ui.js.backup` (pre-edición, 1,020,703 caracteres). Mantener hasta completar Code Review; no eliminar todavía.
+- Revisión estática: reemplazos exactos y únicos; flujo conserva mutación ADMIN, controles backend y persistencia local. No se ejecutaron runtime/browser/Drive/Sheets.
+- **Posición exacta:** plan/auditoría inicial (fase 1) completados; primera parte de fase 2 implementada (restauración individual y lote). Siguiente paso: auditar y reducir consultas redundantes de búsquedas/lecturas del registro y el flujo de mover/papelera; posteriormente revisar, probar y retirar backup.
+- Rama `GPSpedia2.2.5_work`; no se modificó la rama base protegida.
