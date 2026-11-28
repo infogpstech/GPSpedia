@@ -8813,6 +8813,7 @@ export async function openReplacedImagesModal(options = {}) {
         }
     };
     if (filterInput) filterInput.oninput = () => { selectedIds.clear(); renderList(filterInput.value); };
+    [statusFilter,categoryFilter,sectionFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
     if (refreshBtn) refreshBtn.onclick = () => { loadData(); loadFolders(); };
     if (listViewBtn) listViewBtn.onclick = () => setView('list');
     if (gridViewBtn) gridViewBtn.onclick = () => setView('grid');
