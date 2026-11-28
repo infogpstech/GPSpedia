@@ -1614,3 +1614,26 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 - Ajuste de alcance seguro: añadir a `reviewEntry` únicamente una proyección de lectura de los campos existentes en la fila/encabezados, sin modificar celdas, validar menos estrictamente ni cambiar la clasificación de `review`. La UI mostrará esos metadatos disponibles y mantendrá la identidad no verificada claramente diferenciada.
 - Se creó respaldo exacto adicional de `JS/Services/admin.js` antes de editar: blob fuente `aa55ee46139cd427827e5a073586b6f043a6757c`, copia en `Olds/Backups/GP-IMAGE-LIBRARY-UNUSED-CARDS-01-20261128/JS__Services__admin.js.bak`, commit de respaldo `1b40016e19ed428ce9d50939f91d95216cbd1dee`.
 - No se cambiarán validaciones, estados, permisos, bloqueos ni acciones de ADMIN; no se desplegará Apps Script ni se consultará/modificará Drive/Spreadsheet real.
+
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-UNUSED-CARDS-01 — implementación y Code Review
+
+### Implementación
+- `JS/Frontend/ui.js`: `loadFolders` usa `routeActionWithRetry` (120000 ms, máximo dos intentos, 750 ms entre intentos y `shouldContinue` ligado a `isCurrentRequest`). El estado de error indica que el inventario se carga de forma independiente. La sección `cachedReview` crea tarjetas grid/list con preview Drive cuando existe identidad, fallback deshabilitado cuando no, clasificación usando estado/tipo/origen, metadatos disponibles, ID/fila y motivo.
+- `JS/Services/admin.js`: `reviewEntry` proyecta campos existentes de la fila y encabezados hacia la respuesta de revisión: tipo/origen, MIME, campo, referencia, ubicación, fechas, formato y tamaño. No cambia el flujo que envía registros inválidos a `review`, ni modifica celdas, estados, permisos o validaciones.
+- `style.css`: la sección de revisión abarca todo el ancho de la cuadrícula, presenta tarjetas en columnas responsive y conserva una vista Lista con miniatura compacta.
+
+### Pruebas locales efímeras
+- Parsing V8 de módulos `JS/Frontend/ui.js`, `JS/Services/admin.js` y `JS/Frontend/api-config.js`: PASS.
+- Simulación de render: tarjeta de revisión con Drive ID crea imagen y abre lightbox con identidad normalizada; tarjeta sin ID presenta icono y preview deshabilitado; los metadatos (MIME, formato, tamaño, campo, ubicación, fecha), ID/fila y motivo se muestran; vista Lista usa miniatura compacta: PASS.
+- Simulación de `routeActionWithRetry`: primer intento abortado seguido de respuesta correcta en segundo intento; `shouldContinue=false` detiene reintentos al cerrar la modal: PASS.
+- CSS: llaves balanceadas, sección a ancho completo, dos columnas en móvil y una columna hasta 380 px: PASS.
+- Comparación exacta contra backups: `ui.js` contiene solo los cambios de la tarea; `admin.js` solo la proyección de metadatos; `style.css` solo el bloque CSS añadido. Backups originales recuperados por SHA coincidente: PASS.
+- Code Review estático: sin cambios en handlers destructivos, permisos, clasificación/validación ADMIN ni datos remotos. Las tarjetas de revisión no reciben acciones de mover/restaurar/papelera/eliminar.
+
+### Resultado y limitaciones
+- La causa del renderizado quedó identificada en la ruta de revisión, separada del constructor de tarjetas de registros válidos. La corrección de fuente está implementada y las validaciones estáticas/efímeras anteriores aprobaron.
+- No hubo workflow runs ni status checks asociados al último commit funcional consultado; CI no verificado.
+- No se ejecutó navegador visual real Android/escritorio ni se validaron imágenes contra Drive real. No se desplegó Apps Script y no se consultó ni modificó Drive/Spreadsheet.
+- Los respaldos temporales permanecen hasta completar el checkpoint final; se eliminarán después de confirmar su integridad y el Code Review.
