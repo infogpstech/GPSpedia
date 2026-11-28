@@ -12448,9 +12448,23 @@ function handleDeleteReplacedImage(payload,logMessage,developerContext){
         rowIndex=verified.record.rowIndex;
         if(verified.alreadyTrashed)return {status:"success",message:"La imagen ya estaba en papelera.",unchanged:true};
         const file=verified.file,sourcePath=verified.sourcePath;
-        const references=collectActiveDriveReferences(),active=references.references.get(driveId)||[];
-        if(active.length)throw new Error("Operación bloqueada: la imagen mantiene referencias activas en una o más hojas del Spreadsheet.");
-        if(references.unverifiableReferenceCount>0)throw new Error("Operación bloqueada: existen referencias de Drive no interpretables en el Spreadsheet.");
+        // El escáner es la fuente de validación de referencias para registros inequívocos
+        // de inventario sin uso. Evitar repetir su barrido global en la operación de papelera.
+        const originIndex=headers.indexOf("origen_registro");
+        const contentType=String(row[2]||"").trim();
+        const auditIndex=headers.indexOf("ultima_auditoria_id");
+        const operationIndex=headers.indexOf("ultima_operacion_inventario_id");
+        const resultIndex=headers.indexOf("resultado_inventario");
+        const scannerConfirmedUnused=type==="sin_uso_detectado"&&status==="sin_uso_detectado"&&
+            originIndex>=0&&String(row[originIndex]||"").trim()==="auditoria_drive"&&contentType==="inventario_sin_uso"&&
+            auditIndex>=0&&String(row[auditIndex]||"").trim()!==""&&
+            operationIndex>=0&&String(row[operationIndex]||"").trim()!==""&&
+            resultIndex>=0&&String(row[resultIndex]||"").trim()!=="";
+        if(!scannerConfirmedUnused){
+            const references=collectActiveDriveReferences(),active=references.references.get(driveId)||[];
+            if(active.length)throw new Error("Operación bloqueada: la imagen mantiene referencias activas en una o más hojas del Spreadsheet.");
+            if(references.unverifiableReferenceCount>0)throw new Error("Operación bloqueada: existen referencias de Drive no interpretables en el Spreadsheet.");
+        }
         setReplacedImageTrashPreviousStatusVerified_(sheetRep,rowIndex,headers,status);
         try{
             file.setTrashed(true);
