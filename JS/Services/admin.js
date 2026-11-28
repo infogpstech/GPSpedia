@@ -11969,6 +11969,7 @@ function handleGetReplacedImages(payload, logMessage) {
     const isScannerConfirmedUnusedRow = row => {
         try {
             return getReplacedImageRecordType(row, headers) === "sin_uso_detectado" &&
+                ["sin_uso_detectado", "en_papelera", "eliminacion_pendiente"].includes(String(row[10] || "sin_uso_detectado").trim()) &&
                 String(valueAt(row, "origen_registro") || "").trim() === "auditoria_drive" &&
                 String(row[2] || "").trim() === "inventario_sin_uso" &&
                 String(valueAt(row, "ultima_auditoria_id") || "").trim() !== "" &&
