@@ -1973,3 +1973,5 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Commits: ui.js `20837c305e7d01db68d5f95fe02215a2377637b8`; index.html `ab1e9abc253f284e16bc53b656a8fa20dc277006`; style.css `f4595b6ffaa213c4a69382330ea9f641295069e7`; Auditoria.txt `aeb54e9a7b8444fee620c7b6b8be9580a62a6738` (reauditoría `90344a020ca17571d4409c0c632205ee095a3b65`).
 - Entorno: sin despliegue Apps Script, sin escrituras reales en Drive/Spreadsheet, sin navegador real y sin apertura de Beta. Pendiente validación visual móvil/escritorio y operación controlada con cuenta autorizada.
 - Próximo paso del subalcance: validar la modal en navegador y confirmar con Drive/Spreadsheet que los estados en hoja y archivo físico coinciden; luego continuar el flujo Auth/perfil según la prioridad vigente del registro.
+
+- Ajuste final post-revisión: eliminaciones individuales/masivas usan mutación in-place del array y sincronizan la instantánea global; prueba de coherencia de caché PASS. Commit adicional ui.js `cc37b61b5ae3032637b38d98aabdc1b4ca8d9f3e`.
