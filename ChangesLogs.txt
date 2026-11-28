@@ -2130,3 +2130,5 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - style.css, líneas 4413, 6527 y 6913 (posiciones anteriores a la edición): eliminación de reglas responsive que imponían flex-direction:column y width:100% a las filas de acciones. Eliminación del media query vacío resultante.
 - style.css, desde línea 7750: nuevo bloque GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01 con filas horizontales flexibles, wrapping, gaps compactos y botones de icono de 40 px en escritorio/38 px en móvil; etiquetas expandidas al hover/focus.
 - No se modificó JS/Frontend/ui.js ni los botones de navegación entre pestañas.
+
+- Olds/Temp_Backups/GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01: eliminación de los seis respaldos temporales después de comparar cada blob SHA con el archivo original.
