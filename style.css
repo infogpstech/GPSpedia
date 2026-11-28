@@ -7910,7 +7910,7 @@ textarea.rich-text-source[hidden] { display:none !important; }
     cursor: default;
     opacity: .72;
 }
-#replaced-images-modal .replaced-image-review-preview:not(:has(img)) {
+#replaced-images-modal .replaced-image-review-preview.is-unavailable {
     color: var(--text-disabled);
     font-size: 1.8rem;
 }
