@@ -1376,3 +1376,10 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 - JS/Services/admin.js: handleDeleteReplacedImage valida referencias activas, archivo físico y ubicación dentro de Cortes, envía a Drive trash y actualiza estado. handlePermanentlyDeleteReplacedImage exige estado en_papelera/eliminacion_pendiente/requiere_revision, valida referencias, ubicación y archivo, elimina vía Drive API y confirma ausencia para marcar eliminada. Estos contratos son individuales por id_reemplazo; no se identificó vaciado masivo.
 - Riesgo crítico: deduplicación por fileId, referencias no verificables y resultados parciales deben impedir purga. No realizar borrados remotos durante esta auditoría.
 - Diagnóstico; no constituye implementación, ejecución remota ni aprobación.
+
+
+## GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 — ampliación implementación parcial
+- index.html: selector de directorios, acciones de purga seleccionada y vaciado de papelera.
+- JS/Frontend/ui.js: selector de carpetas basado en getCortesImageFolders; filtrado por `drive_folder_id`; purga masiva usa `permanentlyDeleteReplacedImage` por elemento y botón vaciar papelera filtra registros `en_papelera` que cumplen capacidades.
+- JS/Frontend/ui.js: categorías dinámicas adicionales a partir de `categoria` y `tipo_vehiculo` en registros.
+- style.css: estilos responsive para filtros. No se ejecutaron eliminaciones Drive; pruebas navegador/runtime y revisión aún pendientes.
