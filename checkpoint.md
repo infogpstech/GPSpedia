@@ -1369,3 +1369,7 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Auditoría completa de markup, render UI, cascada style.css, hojas CSS posteriores y Service Worker registrada en Auditoria.txt. Diagnóstico: múltiples bloques/overrides repetidos y previews con margen genérico heredado; sin navegador no se afirma causa computada definitiva.
 - Tarea P0 añadida a Tareas_Activas.md. No se ha modificado código funcional.
 - Próximo paso: generar backups exactos y consolidar únicamente reglas CSS de la Biblioteca en un bloque canónico.
+
+### Revisión R1 — GP-IMAGE-LIBRARY-GRID-CASCADE-01
+- Code Review detectó que la primera transformación CSS había alterado espacios/formato de reglas ajenas al alcance. No se aprueba ese diff.
+- Repetir edición desde backup original con transformador que preserve bytes de todas las reglas no relacionadas. Próximo paso: backup del estado intermedio y corrección quirúrgica.
