@@ -1543,3 +1543,27 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 - Parsing V8 del módulo JS, balance CSS, verificación de referencias a funciones de vista, diff exacto contra backups, verificación de selectors scoped y pruebas de layout estáticas para desktop/móvil.
 - No hay navegador real/Playwright conectado a esta ejecución; la apariencia final en Android/escritorio debe marcarse como pendiente si no puede ejecutarse.
 - No desplegar Apps Script ni ejecutar operaciones mutables de Drive/Sheets.
+
+
+### GP-IMAGE-LIBRARY-CARDS-EXPANDED-03 — implementación y revisión estática (2026-11-28)
+
+#### Corrección aplicada
+- `JS/Frontend/ui.js:8493`: `openReplacedImagesModal` inicia siempre en `grid` y elimina la lectura de la vista guardada como modo inicial. Se conserva `setView`, los botones Lista/Cuadrícula y `offline.saveReplacedImagesView`; la elección Lista continúa disponible durante la sesión, pero una nueva apertura vuelve a la cuadrícula expandida.
+- `style.css:3966-4005`: el contenido de la modal adopta una altura limitada al viewport y flex vertical; el contenedor de tarjetas ocupa el espacio restante con `flex:1 1 0`, `min-height`, `max-height:none` y scroll propio. Tarjetas, preview e imagen tienen dimensiones mínimas no comprimibles.
+- `style.css:4051+`: ajuste móvil de altura dinámica y mínimos de lista/tarjetas/preview para mantener contenido visible y scroll independiente.
+- No se modificaron `offline.js`, contratos, datos, backend, Drive, Sheets, permisos, ni el esquema de IndexedDB.
+
+#### Code Review / pruebas
+- Parsing V8 del módulo completo `ui.js` (imports/exports aislados): PASS.
+- Balance de llaves CSS: PASS.
+- Comparación contra respaldos: `ui.js` y `style.css` coinciden exactamente con los cambios reconstruidos; no se detectaron modificaciones ajenas.
+- Pruebas estáticas de apertura siempre en cuadrícula, controles manuales de lista/cuadrícula, persistencia de elección manual, renderizado de imagen/metadatos, scroll flex de la lista y alturas mínimas responsive: PASS.
+- IDs de `index.html` únicos: PASS.
+- Revisión del renderizador: cada tarjeta añade explícitamente preview con `img` y bloque de información; no existe una clase/atributo de colapso en la construcción de tarjeta.
+- Code Review estático sin observaciones bloqueantes.
+- No hay workflow runs asociados al commit CSS consultado; CI no verificado. No se declara validación visual/browser.
+
+#### Limitaciones
+- La causa de presentación se identificó en la persistencia del modo compacto Lista en IndexedDB, sumada a una lista flex sin espacio asignado explícitamente dentro de una modal con overflow oculto. Se corrigen ambos puntos sin borrar IndexedDB.
+- No se dispone de navegador real en esta ejecución. La verificación final en Android/escritorio queda pendiente de inspección visual; tampoco se probaron imágenes con datos reales ni permisos de Drive.
+- No se desplegó Apps Script ni se ejecutaron operaciones mutables de Drive/Sheets.
