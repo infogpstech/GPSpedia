@@ -2127,3 +2127,30 @@ Resultado: no se identifica regresión introducida por esta corrección puntual 
 ### Estado al cierre de implementación
 - Implementación y Code Review estático completados en la rama de trabajo. Pendiente: comprobación visual en móvil/escritorio, migración IndexedDB v5→v6 en navegador real y validación funcional con sesión/servicios reales.
 - Los respaldos temporales de esta tarea se conservarán hasta finalizar el registro de continuidad y luego se retirarán del árbol de trabajo; no se reescribirá el historial Git.
+
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-CARD-SPACING-02 — auditoría inicial
+
+Alcance solicitado: corregir la separación entre la barra de acciones de cada tarjeta de la Biblioteca y su miniatura; verificar la persistencia local de imágenes y la sincronización de las acciones sobre la instantánea local.
+
+Archivos auditados:
+- `index.html`: el modal `#replaced-images-modal` contiene la barra principal, filtros, barra de selección, barra de carpetas, estado y `#replaced-images-list-container` como elementos hermanos dentro de `.replaced-images-modal-content`. Cada tarjeta se construye en `JS/Frontend/ui.js` con `.replaced-image-card-toolbar` antes de `.replaced-image-preview`.
+- `style.css`: la tarjeta usa layout flex vertical y separación general de 7px; la barra de tarjeta tiene `position:relative`, `z-index:5`, `order:0`, mientras que la miniatura tiene `position:relative`, `z-index:0`, `order:1`. No existe un margen dedicado entre esos dos elementos en vista cuadrícula. El toolbar principal ya dispone de separación respecto de la lista; no se debe confundir con la barra de acciones por tarjeta.
+- `JS/Frontend/ui.js`: la construcción de tarjeta mantiene el orden barra → preview → información; el preview es un botón y la imagen interna tiene `pointer-events:none`. No se encontró motivo para alterar el DOM ni sus handlers.
+- `JS/Frontend/offline.js`: IndexedDB versión 6 contiene `replacedImagesLibrary`, snapshot aislado por usuario, con lectura/escritura y limpieza explícita. La persistencia de miniaturas y purga por ID ya están implementadas.
+
+Hallazgos:
+1. El espaciado genérico de 7px no garantiza una separación visual suficiente entre controles y miniatura en tarjetas compactas. La corrección se limitará a un margen inferior explícito de la barra por tarjeta en cuadrícula, conservando la disposición vertical en cuadrícula y horizontal en lista.
+2. El apilamiento actual de barra/preview está definido, pero se reforzará la separación en flujo normal sin alterar los eventos, el menú contextual, selección ni apertura del lightbox.
+3. La caché solicitada ya cuenta con lectura de snapshot IndexedDB al entrar, carga cache-first para tarjetas/revisión/lightbox y sincronización tras mover, enviar a papelera, restaurar, recuperar, marcar en uso y eliminar. La eliminación física purga las variantes de miniatura. Estas rutas son Zona Segura y no se modificarán sin un defecto reproducible adicional.
+4. La caché local es solo de lectura hasta revalidar ADMIN; no habilita operaciones privilegiadas. Se conserva el aislamiento por usuario y no se almacenan tokens.
+5. `contexto_personal.md` no existe en la raíz de `GPSpedia2.2.5_work`; `Tareas.txt` tampoco existe y `Tareas_Activas.md` es el registro operativo. `Tareas_Beta.md` indica que Beta está cerrada y prohíbe agregar suites/fixtures persistentes.
+
+Dependencias y regresiones a preservar: toolbar principal, toolbar de selección, barra de carpetas, filtros, grid/lista, menú contextual de cada tarjeta, checkbox, lightbox, snapshots por usuario, fallback remoto y restricciones de autorización ADMIN.
+
+Plan de implementación: modificar únicamente la regla CSS de `.replaced-image-card-toolbar` para introducir separación vertical visible en cuadrícula; anular ese margen en vista lista para no desplazar su miniatura lateral. No cambiar `ui.js`, `offline.js`, HTML, Service Worker ni servicios.
+
+Respaldo exacto previo: `__task_backups__/GP-IMAGE-LIBRARY-CARD-SPACING-02-20261128/style.css.pre-edit.backup`, blob `45cd5fd2753646dadbefcf53f53474ae2c464a6a`. Respaldos documentales previos también creados en el mismo directorio.
+
+Validación prevista: comparación del CSS contra el respaldo; revisión de selectores grid/lista, balance de llaves y cascada; no se ejecutarán suites persistentes ni se afirmará validación visual de navegador porque Beta está cerrada y no hay navegador real disponible en esta sesión.
