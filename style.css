@@ -7467,6 +7467,9 @@ textarea.rich-text-source[hidden] { display:none !important; }
     gap: 6px;
     min-width: 0;
 }
+#replaced-images-modal .replaced-images-icon-button[hidden] {
+    display: none !important;
+}
 #replaced-images-modal .replaced-images-icon-button,
 #replaced-images-modal .replaced-images-view-switch .btn {
     display: inline-flex;
