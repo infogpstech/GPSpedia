@@ -1962,3 +1962,14 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - `Tareas.txt` no existe en la raíz; este registro se conserva en `Tareas_Activas.md`.
 - Auditoría inicial registrada en `Auditoria.txt` (commit `e10afa719190e9d171eb694ac75fda1348866396`).
 - Backups exactos creados en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-01-20261128/` para los 12 archivos que se editarán, incluidos los cuatro documentos de trazabilidad; no utilizar como archivos de trabajo.
+
+
+## Actualización — GP-AUTH-PROFILE-LIBRARY-UX-01 (2026-11-28)
+- Estado: **EN CURSO — subalcance Biblioteca de imágenes y pausa implementado; recuperación de contraseña y perfil técnico permanecen pendientes**. No se amplió el trabajo a Auth/perfil porque no forman parte de los errores reiterados en la instrucción actual.
+- Completado: lectura directa de `Imagenes_Reemplazadas` al abrir Biblioteca; CATALOG queda como fallback solo si la hoja está lista pero vacía; carga de carpetas no bloquea inventario; se retiró la solicitud repetida de inicialización; acciones reversibles ya no piden respuesta por consola; actualización local de tarjetas evita recargas innecesarias; Spreadsheet queda como acción iconográfica única del toolbar; Pausar mantiene `fa-pause` y expande etiqueta al seleccionarse.
+- Papelera verificada: enviar a papelera mueve archivo físico de Drive y actualiza Spreadsheet; restaurar recupera archivo físico; purga seleccionada y vaciado global eliminan archivos físicos y actualizan registro. Se conservan RBAC, referencias activas/no verificables y confirmación de interfaz para purga irreversible.
+- Validación local/efímera: V8 parsing ui.js PASS; CSS balanceado PASS; IDs HTML duplicados 0; simulaciones de carga hoja con datos, fallback CATALOG y hoja no inicializada PASS; simulación de acción masiva sin refresh/confirmación PASS; comprobación de que el flujo Biblioteca no llama a `gpsepediaRequestDeveloperConsoleConfirmation` PASS.
+- Archivos funcionales: `JS/Frontend/ui.js`, `index.html`, `style.css`. `JS/Services/admin.js` sin cambios.
+- Commits: ui.js `20837c305e7d01db68d5f95fe02215a2377637b8`; index.html `ab1e9abc253f284e16bc53b656a8fa20dc277006`; style.css `f4595b6ffaa213c4a69382330ea9f641295069e7`; Auditoria.txt `aeb54e9a7b8444fee620c7b6b8be9580a62a6738` (reauditoría `90344a020ca17571d4409c0c632205ee095a3b65`).
+- Entorno: sin despliegue Apps Script, sin escrituras reales en Drive/Spreadsheet, sin navegador real y sin apertura de Beta. Pendiente validación visual móvil/escritorio y operación controlada con cuenta autorizada.
+- Próximo paso del subalcance: validar la modal en navegador y confirmar con Drive/Spreadsheet que los estados en hoja y archivo físico coinciden; luego continuar el flujo Auth/perfil según la prioridad vigente del registro.
