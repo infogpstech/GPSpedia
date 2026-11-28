@@ -7932,11 +7932,10 @@ ${elapsedSec}s
             await runAction('organizePrimaryVehicleImages', { reset: !continueSaved });
         };
     }
-    document.getElementById('btn-admin-restore-trash').onclick = async () => {
-        if (await requestDeveloperConsoleConfirmation_("¿Deseas INICIAR el saneamiento y recuperación exhaustiva de imágenes en la papelera?\n\nEsta operación analizará todas las hojas del Spreadsheet, identificará enlaces rotos de Drive y restaurará de la papelera cualquier imagen eliminada. Puede tomar unos minutos.")) {
-            await runAction('restoreAllTrashedImages');
-        }
-    };
+    const viewTrashButton = document.getElementById('btn-admin-restore-trash');
+    if (viewTrashButton) {
+        viewTrashButton.onclick = () => openReplacedImagesModal({ initialStatusFilter: "trash" });
+    }
 
     // Limpiar únicamente cachés reconstruibles del cliente; conservar operaciones recuperables.
     const clearCacheBtn = document.getElementById('btn-admin-clear-client-cache');
@@ -8457,6 +8456,20 @@ export async function openReplacedImagesModal(options = {}) {
     const directoryFilter = document.getElementById("replaced-images-filter-folder");
     const filtersPanel = document.getElementById('replaced-images-filters');
     const filtersToggle = document.getElementById('btn-replaced-filters-toggle');
+    const initialStatusFilter = ["all", "unused", "replaced", "candidate", "unconfirmed", "trash"].includes(String(options.initialStatusFilter || ""))
+        ? String(options.initialStatusFilter) : "";
+    if (initialStatusFilter) {
+        if (statusFilter) statusFilter.value = initialStatusFilter;
+        if (filterInput) filterInput.value = "";
+        if (categoryFilter) categoryFilter.value = "all";
+        if (sectionFilter) sectionFilter.value = "all";
+        if (directoryFilter) directoryFilter.value = "all";
+        if (filtersPanel) filtersPanel.hidden = false;
+        if (filtersToggle) {
+            filtersToggle.setAttribute("aria-expanded", "true");
+            filtersToggle.setAttribute("aria-label", "Ocultar filtros");
+        }
+    }
     const clearSelectionButton = document.getElementById("btn-replaced-clear-selection");
     const lightbox = document.getElementById('replaced-image-lightbox');
     const lightboxContent = document.getElementById('replaced-image-lightbox-content');
