@@ -2409,3 +2409,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Primera prioridad funcional prevista: estudiar y modificar sincronización de snapshot después de una mutación confirmada, de modo que se aplique una actualización incremental de la entrada y no una consulta/reconstrucción completa si la arquitectura lo permite. Esta optimización no está implementada aún.
 - Revisión preliminar: `ui.js` contiene una Zona Segura declarada alrededor de la caché de Biblioteca; la modificación de caché exige respaldo, autorización y pruebas de regresión conforme a normas. Se procederá con audit y backup, y cambio acotado.
 - Limitación de ejecución actual: acceso remoto GitHub API; no checkout local, Apps Script runtime, Drive real ni navegador disponible. No se afirmará prueba integrada.
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-01 — Primera optimización funcional y revisión (2026-11-28)
+- `JS/Frontend/ui.js`: en la acción individual `recoverReplacedImage` se retiró la llamada adicional a `loadData()` que se ejecutaba después de eliminar el elemento recuperado del snapshot local, guardar la caché y renderizar. La respuesta confirmada ya actualiza el estado local, y el reload completo repetía consulta ADMIN y reconstrucción.
+- `JS/Frontend/ui.js`: en lote de restauración se desactivó el parámetro `refreshAfter` que activaba recarga completa cuando había restauraciones históricas; las mutaciones ya se reflejan en el array local y se persisten al final del lote. La operación individual del backend conserva validación y revalidación.
+- Se conserva la comprobación de permisos/estado de acción, operación remota ADMIN, persistencia de caché y render de lista. No se alteran validaciones Drive ni estados de backend.
+- Backup exacto previo: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Frontend__ui.js.backup`; contenido respaldado de 1,020,703 caracteres, fuente blob `099c322e1f58e38eec14043b1ba5c98bdfe4d6cd`.
+- Code Review estático del cambio: PASS, ambos reemplazos fueron únicos y exactos; la lista local se actualiza/persisten después de la operación remota confirmada y se evita el reload redundante. No se ejecutó test runtime ni navegador/Drive/Sheets.
+- Alcance limitado: esta iteración elimina solo dos refrescos redundantes del flujo de recuperación histórica; no reduce lecturas de backend ni optimiza aún la búsqueda por ID, mover/papelera o batches de peticiones.
