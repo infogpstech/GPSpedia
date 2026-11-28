@@ -1929,6 +1929,34 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, acto
         });
     });
 
+    // Precargar metadata de vehículos aportados por esta cuenta antes de
+    // recorrer otros eventos del mismo vehículo (feed, apertura o cortes).
+    events.forEach(event => {
+        if (!event || String(event.actorId || "").trim() !== ownerId ||
+            String(event.status || "").toLowerCase() !== "accepted" ||
+            String(event.kind || "").toLowerCase() !== "vehicle" ||
+            resolvedEventIds.has(String(event.eventId || "")) ||
+            resolvedFieldCandidateIds.has(String(event.eventId || ""))) return;
+        const vehicleId = String(event.vehicleId || "").trim();
+        if (!vehicleId) return;
+        const payload = event.payload && typeof event.payload === "object" ? event.payload : {};
+        const current = vehicleById.get(vehicleId) || {
+            vehicleId, vehicleLabel: "Vehículo " + vehicleId, vehicleImageId: null
+        };
+        const years = [payload.anoDesde, payload.anoHasta].map(cleanText).filter(Boolean);
+        const yearLabel = years.length === 2 && years[0] !== years[1]
+            ? years[0] + "–" + years[1] : years[0] || "";
+        const payloadLabel = [payload.marca, payload.modelo, yearLabel]
+            .map(cleanText).filter(Boolean).join(" · ");
+        if (payloadLabel && current.vehicleLabel === "Vehículo " + vehicleId) {
+            current.vehicleLabel = payloadLabel;
+        }
+        if (!current.vehicleImageId) {
+            current.vehicleImageId = normalizeContributionVehicleImageId_(payload.imagenVehiculo);
+        }
+        vehicleById.set(vehicleId, current);
+    });
+
     const contributionsByKey = new Map();
     const addContribution = (key, contribution) => {
         if (!key || !contribution || !contribution.vehicleId) return;
