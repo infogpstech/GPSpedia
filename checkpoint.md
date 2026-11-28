@@ -1418,3 +1418,20 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Limpieza post-Code Review: eliminados los cinco respaldos temporales del directorio `__task_backups__/GP-IMAGE-LIBRARY-CARD-SPACING-02-20261128/`. Commits: `7d504e59`, `c5da7813`, `173fed10`, `310afb3d`, `294bfbff`.
 - Los cinco archivos de respaldo fueron verificados y eliminados después del Code Review estático. No quedan temporales de esta actividad.
 - La tarea sigue abierta únicamente para validación visual e integrada en navegador real; no se declara completada esa parte.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-DELETE-FLOW-01 (2026-11-28)
+
+- Se retomó el repositorio `infogpstech/GPSpedia` en `GPSpedia2.2.5_work`; comparación con la base protegida `GPSpedia2.2.5` indica `behind_by=0`. No se escribieron cambios en la base protegida.
+- `NORMAS_DESAROLLO.md` y `README.md` leídos; `checkpoint.md`, `Tareas_Activas.md`, `Tareas_Beta.md`, `Auditoria.txt` y `ChangesLogs.txt` revisados. No existe `contexto_personal.md`, `Tareas.txt` ni `appsscript.json` en la raíz. `Tareas_Activas.md` se usa como registro operativo equivalente. Beta cerrada por instrucción del propietario.
+- Auditoría inicial registrada antes de editar. Hallazgos: CSS de botones compactos anulaba `hidden`; la barra mostraba una eliminación permanente masiva duplicada; frontend permitía eliminación permanente desde `requiere_revision` aunque ADMIN exigía que Drive confirmara el archivo en papelera.
+- Cambios funcionales:
+  - `index.html`: retirado el botón de eliminación permanente masiva.
+  - `style.css`: regla `[hidden]` con `display:none !important` para `.replaced-images-icon-button`.
+  - `JS/Frontend/ui.js`: capacidad de eliminación permanente limitada a `en_papelera` y `eliminacion_pendiente`; retiradas referencia/estado/handler masivo. Se conserva el menú contextual individual y el envío masivo a papelera.
+  - `JS/Services/admin.js`: whitelist ADMIN alineado a `en_papelera` y `eliminacion_pendiente`; se mantienen verificaciones Drive, identidad, referencias globales, ubicación y ausencia física posterior.
+- Code Review estático: aprobado. Comparación exacta contra los respaldos confirma que los cuatro archivos son únicamente las modificaciones previstas. Parseo aislado con V8 de `ui.js` y `admin.js`: PASS. Harness efímero de capacidades por estado/referencias: PASS. Reglas HTML/CSS verificadas estáticamente.
+- No se ejecutaron suites persistentes ni pruebas Beta. No se realizaron eliminaciones reales ni escrituras en Drive/Spreadsheet. Validación visual y funcional integrada queda pendiente; el repositorio no contiene manifiesto OAuth/deployment para verificar scopes reales.
+- Commits funcionales: `3a43beafdd8076e042c1d837e6e26afe897d2fd7` (HTML), `c68c546bcaa9b9ba4ecf92ad21ffda952ca610b46` (CSS), `5c1671e2478e54865f3fe35d06e691b994d87d38` (UI), `bee7c6057ea61da2c05e8689d612d693fe7a7e16` (ADMIN).
+- Documentación: `Auditoria.txt`, `ChangesLogs.txt`, `Tareas_Activas.md` actualizados. Backups exactos previos conservados en `__task_backups__/GP-IMAGE-LIBRARY-DELETE-FLOW-01-20261128/` hasta finalizar la revisión; se eliminarán después.
+- Próximo paso: validación visual en móvil/escritorio y prueba integrada en entorno autorizado con imagen de prueba, verificando Drive 404, estado `eliminada`, sincronización de snapshot y purga de miniaturas. Si falla, capturar HTTP/status/error del ADMIN y revisar scopes OAuth del deployment.
