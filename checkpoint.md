@@ -1108,3 +1108,14 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Run Pages `46149966569` SUCCESS para SHA funcional `49025a830a344b4d023559394c22cab34493acf2`.
 - Rama base protegida continúa en `d9acc68d889985c2e2f42fe3a02e502efc86ead1`.
 - Implementación parcial registrada; pendiente browser real, datos reales de Drive, verificación de imágenes y pruebas responsive. No desplegar Apps Script ni ejecutar operaciones mutables de Drive/Sheets.
+
+
+## Checkpoint — GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01 (2026-11-28)
+- Rama de trabajo GPSpedia2.2.5_work. HEAD funcional tras los cambios de interfaz: dcdea092579d617b022ae9f8d9edd4ab21f7f07f. Rama protegida GPSpedia2.2.5: d9acc68d889985c2e2f42fe3a02e502efc86ead1 (sin modificaciones).
+- PR existente #128 continúa en estado draft, base GPSpedia2.2.5, head GPSpedia2.2.5_work.
+- Commits de código: index.html 622e0f856f39b45852b241916fc8223d2d223db4; style.css a7aeb699b1244d3ff80be4b21e0ab96b81a1b9cf (maquetación), 7740413da97f3a5438f9ebb3a8ba30a18159cbac (retirada de reglas verticales), dcdea092579d617b022ae9f8d9edd4ab21f7f07f (limpieza media query vacío).
+- Cambios: acciones de Organización de imágenes y Logotipos de fabricante agrupadas en filas horizontales accesibles; reglas de acciones responsive ahora conservan flex-direction:row, flex-wrap:wrap, gap compacto, botones 40 px desktop/38 px móvil y etiquetas al hover/focus. Los botones de navegación de pestañas, lógica JavaScript, IDs, permisos y handlers no cambiaron.
+- Respaldos exactos pre-edición creados y verificados para index.html, style.css, Auditoria.txt, Tareas_Activas.md, ChangesLogs.txt y checkpoint.md en Olds/Temp_Backups/GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01/. Se mantienen hasta terminar esta actualización documental y confirmar el Code Review; eliminar después.
+- Verificaciones estáticas: index.html solo difiere en las dos tarjetas previstas; style.css solo difiere en tres reglas móviles verticales retiradas, el media query vacío resultante y el bloque nuevo; 85 IDs de botones y 292 IDs HTML conservados, sin duplicados; balance de div en panel y balance CSS correctos; JS/ui.js sin cambios. Code Review manual sin observaciones bloqueantes.
+- GitHub Pages run 46151554184 para dcdea092579d617b022ae9f8d9edd4ab21f7f07f SUCCESS.
+- Limitación pendiente: no se ejecutó navegador visual ni comprobación en Android/escritorio; requiere validación visual en dispositivo. No se crearon nuevas suites/archivos de prueba por la regla de cierre de Beta. No deployment Apps Script ni operaciones de Drive/Sheets.
