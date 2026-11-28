@@ -1359,3 +1359,5 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - No se modificaron servicios/paquetes, `JS/Services`, endpoints, Apps Script, Sheets, Drive ni deployments. Sin workflow runs para el HEAD; navegador real, Android, cuenta real y CATALOG remoto no ejecutados.
 - Commits de código: `15c0f8796846c5a12698dae0b8e3924d11835b92`, `7d7d08d8f51af3ba357d27e2db8132a20edad2d9`, `4e488c926b3d96b6399175c432ea53e91c9b7638`. Registros de Auditoria/ChangesLogs/Tareas actualizados en commits posteriores.
 - Siguiente paso: retirar backup temporal tras esta revisión, actualizar checkpoint con SHA final y solicitar validación visual en móvil/escritorio.
+
+- Limpieza: backup temporal eliminado después del Code Review; commit `cf9dc03427d4d9829a66a253dd3e1e5b7dfc4a0e`. No quedan archivos temporales de esta tarea.
