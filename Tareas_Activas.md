@@ -2158,3 +2158,6 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 **Code Review estático:** aprobado. **Backend ADMIN/API/Offline:** sin cambios.
 **Commits:** `8a9a06d5`, `24cdc364`, `5cafeae4`.
 **Nota:** el repositorio no contiene `Tareas.txt`; se mantiene la continuidad en `Tareas_Activas.md`.
+
+
+- Limpieza posterior a Code Review: eliminados los siete respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-UX-02-20261128/`. Commits de eliminación: `3711858f`, `dd1ff9f6`, `32c3c37f`, `416519ef`, `96e1f8f9`, `0a5e459f`, `d0d72f81`. No quedan temporales de esta tarea.
