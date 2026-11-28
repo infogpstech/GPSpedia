@@ -2197,3 +2197,5 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `HTML/users.html` (líneas 120-153): se añadieron estilos de tarjetas horizontales compactas, miniatura, texto y breakpoint móvil.
 - `HTML/users.html` (líneas 357-363): se reemplazó la tabla por un contenedor de lista de aportaciones.
 - `HTML/users.html` (líneas 558-624): el renderizado crea tarjetas seguras con textContent, miniatura lazy y fallback de icono; se omiten detalles y fechas.
+
+- Revisión R1 en `JS/Services/catalog.js`: precarga de metadatos de eventos vehicle propios antes de proyectar feed/opening/cut, conservando metadatos físicos de Cortes como prioridad; deduplicación ajustada para preservar cada slot físico de colaborador aunque se repitan tipo y ubicación. Commits `2654229b` y `e562366d`.
