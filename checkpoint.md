@@ -1283,3 +1283,11 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 ### Backups y siguiente paso
 - Backups exactos de cinco archivos creados en `__task_backups__/GP-PROFILE-CONTRIBUTIONS-02-20261128/`; blobs originales documentados en `Auditoria.txt`.
 - Siguiente paso: Code Review/diff contra backups; corregir cualquier observación repitiendo el flujo normativo; después retirar backups y actualizar este checkpoint. Finalmente validar con cuenta técnica y Spreadsheet real, verificar miniaturas en Android/escritorio y comprobar CI. No desplegar CATALOG sin autorización.
+
+
+### Revisión R1 — Code Review y pruebas ampliadas
+- Code Review encontró una condición de orden en eventos de vehículos disponibles solo en ledger: un feed anterior al evento vehicle no heredaba su miniatura/metadatos. Se reinició el ciclo normativo, se guardó respaldo exacto R1 y se precargan ahora metadatos de eventos vehicle propios aceptados antes de proyectar todos los aportes.
+- La deduplicación ahora conserva slots físicos separados aunque coincidan tipo y ubicación, y reemplaza el ledger genérico con la etiqueta física cuando se trata del mismo corte.
+- Commits R1: `2654229b094464e7340b66c02cf7c8fd0ac174ff`, `e562366df1f35f49d89b360fb00d6a09102826dc`.
+- Repruebas: parsing backend completo PASS; eventos ledger feed/opening/vehicle y cortes colaboradores PASS; exclusión de actores ajenos/estados no aceptados/likes PASS; deduplicación ledger-Cortes PASS; feed antes de vehicle con metadata e imagen ledger-only PASS; slots duplicados del mismo tipo preservados como Corte 1 y Corte 2 PASS; scripts HTML 2/2 PASS; CSS balanceado, lista compacta, sin detalle/fecha, ID de imagen validado y sin IDs duplicados PASS.
+- Backup R1 exacto: `__task_backups__/GP-PROFILE-CONTRIBUTIONS-02-R1-20261128/JS__Services__catalog.js.pre-edit.backup`, blob `4b9cb9f4cb7878b68e90535e001a098d2e2a5299`. Mantener hasta concluir Code Review y diff final.
