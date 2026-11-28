@@ -1425,3 +1425,36 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 - Los tres respaldos temporales se recuperaron antes de eliminarlos y sus blob SHA coincidieron exactamente con los blobs originales de los archivos fuente: `ui.js` `31a4cb480211b913fa205c9884988c26302b0a35`, `index.html` `7469795bdfb882eb0caf83bbdf57fc8ac14a7118`, `style.css` `4d6c6808e6be0147a08520d3f0aa08486d7ce376`. Tras la revisión estática, los tres archivos temporales fueron eliminados mediante commits de limpieza; los objetos originales permanecen en el historial Git.
 - Pages build/deployment run `46149966569` para SHA `49025a830a344b4d023559394c22cab34493acf2`: `build`, `report-build-status` y `deploy` SUCCESS.
 - El resultado valida la construcción y publicación de GitHub Pages, no el comportamiento interactivo de la Biblioteca. No hubo suites de JavaScript ni pruebas de navegador asociadas al SHA. Validación visual real y datos Drive permanecen pendientes.
+
+
+## GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01 — auditoría inicial de botones internos del panel (2026-11-28)
+
+### Alcance auditado
+- index.html: estructura de las cuatro secciones internas (dev-panel-diagnostics, dev-panel-database, dev-panel-images, dev-panel-system), grupos de acciones, botones individuales, barra de auditoría y controles de Inventario/Biblioteca.
+- style.css: estilos base de .dev-tools-card, .dev-action-row, .dev-action-full, .dev-panel-action, reglas responsive heredadas y estilos propios de Auditoría/Biblioteca.
+- JS/Frontend/ui.js: comprobación de referencias de IDs de botones y presencia de bindings/listeners existentes. No se propone modificar lógica JavaScript.
+
+### Hallazgos
+1. .dev-tools-card usa display:flex; flex-direction:column; gap:10px. Esto hace que varios botones que son hijos directos de una misma tarjeta aparezcan uno debajo del otro, aunque sean acciones hermanas de la misma función.
+2. En index.html líneas aproximadas 522–524, las tres acciones de «Organización de imágenes» (btn-admin-normalize-images, btn-admin-organize-primary-images, btn-admin-restore-trash) son botones consecutivos directos de la tarjeta y no comparten un contenedor horizontal .dev-action-row. Este es un caso concreto de apilamiento vertical.
+3. En «Logotipos de fabricante», seleccionar imagen y registrar logotipo están separados por el nombre del archivo y no se presentan como un grupo de acciones uniforme.
+4. Existen reglas responsive heredadas que fuerzan flex-direction:column y width:100% en .dev-action-row dentro de media queries de 520/760 px (aprox. líneas 4413–4421, 6527–6534 y 6913–6920). Otras reglas posteriores, más específicas, vuelven a definir filas horizontales para ciertos controles .dev-panel-action; la cascada resulta inconsistente según el tipo de botón y el contenedor.
+5. El diseño compacto de icono de 42 px con etiqueta expandida al recibir foco ya existe para .dev-panel-action (aprox. líneas 7335–7395). Debe conservarse y aplicarse consistentemente; no se debe sustituir por botones de texto grandes ni modificar los controles de navegación entre pestañas.
+6. Las barras de Auditoría y Biblioteca ya cuentan con agrupación horizontal, espaciado reducido, controles de icono y etiquetas accesibles mediante aria-label/title. Se tomarán como referencia visual.
+7. En el inventario HTML se localizaron 29 clases .dev-panel-action, 9 contenedores .dev-action-row y 12 usos de .dev-action-full. Los IDs de botones examinados siguen presentes en ui.js; la tarea no requiere cambiar sus handlers, permisos ni estados disabled.
+8. Riesgo de regresión: cambiar globalmente todos los .dev-tools-card a fila afectaría inputs, textos, controles de mantenimiento y bloques de estado. La corrección deberá limitarse a agrupaciones de botones, preservando formularios, inputs, ayudas, estados, botones de encabezado y toolbars propios de Auditoría/Biblioteca.
+9. No se encontró necesidad de editar JS/Frontend/ui.js ni los botones de navegación. La tarea se limita a index.html y style.css.
+
+### Diseño propuesto
+- Mantener el patrón de acción compacto: botón cuadrado con icono, nombre disponible en aria-label/title y etiqueta visible al enfocar/tocar.
+- Agrupar acciones hermanas en contenedores horizontales con flex-wrap:wrap, alineación centrada, gap compacto y ancho automático; permitir salto a una nueva fila solo cuando el ancho disponible no permita mantenerlas juntas.
+- En móvil, evitar botones de ancho completo y filas con dirección forzada a columna; conservar objetivos táctiles cercanos a 38–42 px, sin separar innecesariamente las acciones.
+- En escritorio, alinear las mismas acciones en filas compactas sin estirar botones ni ocupar todo el ancho de la tarjeta.
+- Reagrupar únicamente los botones hermanos identificados en HTML, sin mover IDs ni alterar inputs, texto de estado, lógica de eventos o jerarquía funcional.
+- Mantener intactas las barras internas de Auditoría y Biblioteca y los controles de navegación entre pestañas.
+
+### Verificación prevista
+- Comparar los archivos contra los respaldos exactos.
+- Revisar estructura de contenedores e IDs; comprobar que no cambian IDs ni cantidad de botones.
+- Validar sintaxis/estructura estática de HTML y balance CSS; verificar la cascada de reglas en anchos desktop, 760 px y 520 px.
+- No crear suites ni archivos de prueba automatizada: Tareas_Activas.md establece que la fase Beta está cerrada y prohíbe nuevas suites/archivos de prueba. No hay navegador visual local disponible en esta ejecución; registrar esa limitación sin afirmar pruebas de viewport reales.
