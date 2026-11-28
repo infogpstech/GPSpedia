@@ -8562,39 +8562,85 @@ export async function openReplacedImagesModal(options = {}) {
     };
 
     const loadData = async () => {
-        // Si existe una instantánea local, conservarla visible mientras se refresca el servidor.
         if (listContainer && !cachedReplaced.length) {
-            listContainer.innerHTML = '<div class="replaced-images-empty"><i class="fa-solid fa-spinner fa-spin"></i> Consultando inventario e historial en Spreadsheet...</div>';
+            listContainer.innerHTML = '<div class="replaced-images-empty"><i class="fa-solid fa-spinner fa-spin"></i> Consultando «Imagenes_Reemplazadas»...</div>';
         }
         try {
-            let imageInventoryCandidates=null,catalogCandidateRecords=[],candidateSnapshotWarning="";
-            try{
-                const candidateSnapshot=await routeActionWithRetry("getContributionCandidates",{...getDeveloperSessionPayload(),limit:500,includeImageInventoryCandidates:true},{timeoutMs:30000,maxAttempts:2,retryDelayMs:400,shouldContinue:isCurrentRequest});
-                if(!candidateSnapshot||candidateSnapshot.status!=="success"||!Array.isArray(candidateSnapshot.imageInventoryCandidates))throw new Error(candidateSnapshot&&candidateSnapshot.message||"CATALOG no confirmó los candidatos de inventario.");
-                imageInventoryCandidates=candidateSnapshot.imageInventoryCandidates;
-                catalogCandidateRecords=Array.isArray(candidateSnapshot.candidates)?candidateSnapshot.candidates:[];
-            }catch(catalogError){candidateSnapshotWarning="No se pudo actualizar el inventario de imágenes candidatas desde CATALOG: "+String(catalogError&&catalogError.message||catalogError);}
-            if(!isCurrentRequest())return;
-            const response=await routeActionWithRetry('getReplacedImages',{...getDeveloperSessionPayload(),...(imageInventoryCandidates?{imageInventoryCandidates}:{})},{timeoutMs:120000,maxAttempts:2,retryDelayMs:500,shouldContinue:isCurrentRequest});
-            if(!isCurrentRequest())return;
-            const historyRecords=response&&Array.isArray(response.data)?response.data:[];
-            cachedReplaced=historyRecords.length?historyRecords:catalogCandidateRecords.filter(candidate=>candidate&&candidate.payload&&String(candidate.payload.image||"").trim()).map(candidate=>{
-                const imageReference=String(candidate.payload.image).trim();
-                return {id_reemplazo:"CATALOG:"+String(candidate.eventId||""),tipo_registro:"candidata_aporte",estado:"requiere_revision",origen_registro:"catalog_candidate",archivo_drive_id:imageReference,url_anterior:imageReference,url_visualizacion:imageReference,nombre_archivo:String(candidate.vehicleLabel||"Imagen candidata de aporte"),referencia_texto:String(candidate.vehicleLabel||""),campo:String(candidate.kind||""),tipo_mime:"image/*",formato_archivo:"Candidato",tamano_bytes:0,drive_folder_id:""};
+            let response = await routeActionWithRetry('getReplacedImages', getDeveloperSessionPayload(), {
+                timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest
             });
+            if (!isCurrentRequest()) return;
+
+            let catalogCandidateRecords = [];
+            let candidateSnapshotWarning = "";
+            let historyRecords = response && Array.isArray(response.data) ? response.data : [];
+            let reviewRecords = response && Array.isArray(response.review) ? response.review : [];
+
+            // CATALOG no debe bloquear la lectura primaria de Spreadsheet ni consultarse
+            // en cada apertura cuando la hoja ya contiene registros.
+            if (!historyRecords.length && !reviewRecords.length && String(response && response.schemaStatus || "") === "ready") {
+                try {
+                    const candidateSnapshot = await routeActionWithRetry("getContributionCandidates", {
+                        ...getDeveloperSessionPayload(), limit: 500, includeImageInventoryCandidates: true
+                    }, { timeoutMs: 30000, maxAttempts: 2, retryDelayMs: 400, shouldContinue: isCurrentRequest });
+                    if (!candidateSnapshot || candidateSnapshot.status !== "success" ||
+                        !Array.isArray(candidateSnapshot.imageInventoryCandidates)) {
+                        throw new Error(candidateSnapshot && candidateSnapshot.message || "CATALOG no confirmó los candidatos de inventario.");
+                    }
+                    catalogCandidateRecords = Array.isArray(candidateSnapshot.candidates) ? candidateSnapshot.candidates : [];
+                    if (candidateSnapshot.imageInventoryCandidates.length) {
+                        response = await routeActionWithRetry("getReplacedImages", {
+                            ...getDeveloperSessionPayload(),
+                            imageInventoryCandidates: candidateSnapshot.imageInventoryCandidates
+                        }, { timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest });
+                        if (!isCurrentRequest()) return;
+                    }
+                } catch (catalogError) {
+                    candidateSnapshotWarning = "No se pudo actualizar el inventario de imágenes candidatas desde CATALOG: " +
+                        String(catalogError && catalogError.message || catalogError);
+                }
+            }
+
+            if (!isCurrentRequest()) return;
+            historyRecords = response && Array.isArray(response.data) ? response.data : [];
+            reviewRecords = response && Array.isArray(response.review) ? response.review : [];
+            cachedReplaced = historyRecords.length ? historyRecords : catalogCandidateRecords
+                .filter(candidate => candidate && candidate.payload && String(candidate.payload.image || "").trim())
+                .map(candidate => {
+                    const imageReference = String(candidate.payload.image).trim();
+                    return {
+                        id_reemplazo: "CATALOG:" + String(candidate.eventId || ""),
+                        tipo_registro: "candidata_aporte",
+                        estado: "requiere_revision",
+                        origen_registro: "catalog_candidate",
+                        archivo_drive_id: imageReference,
+                        url_anterior: imageReference,
+                        url_visualizacion: imageReference,
+                        nombre_archivo: String(candidate.vehicleLabel || "Imagen candidata de aporte"),
+                        referencia_texto: String(candidate.vehicleLabel || ""),
+                        campo: String(candidate.kind || ""),
+                        tipo_mime: "image/*",
+                        formato_archivo: "Candidato",
+                        tamano_bytes: 0,
+                        drive_folder_id: ""
+                    };
+                });
             const currentIds = new Set(cachedReplaced.map(item => String(item.id_reemplazo || "")));
             selectedIds.forEach(id => { if (!currentIds.has(id)) selectedIds.delete(id); });
-            cachedReview = response && Array.isArray(response.review) ? response.review : [];
+            cachedReview = reviewRecords;
             schemaStatus = String(response && response.schemaStatus || "not_initialized");
             schemaReady = schemaStatus === "ready";
             referenceCheckStatus = String(response && response.referenceCheckStatus || "unavailable");
             schemaWarnings = response && Array.isArray(response.warnings) ? response.warnings : [];
-            if(candidateSnapshotWarning)schemaWarnings=schemaWarnings.concat([candidateSnapshotWarning]);
-            replacedImagesLibraryCache_ = { data: cachedReplaced, review: cachedReview, schemaStatus, referenceCheckStatus, warnings: schemaWarnings, timestamp: Date.now() };
-            renderList(filterInput ? filterInput.value : '');
+            if (candidateSnapshotWarning) schemaWarnings = schemaWarnings.concat([candidateSnapshotWarning]);
+            replacedImagesLibraryCache_ = {
+                data: cachedReplaced, review: cachedReview, schemaStatus,
+                referenceCheckStatus, warnings: schemaWarnings, timestamp: Date.now()
+            };
+            renderList(filterInput ? filterInput.value : "");
         } catch (error) {
             if (!isCurrentRequest()) return;
-            if (listContainer) listContainer.textContent = 'Error al cargar el inventario e historial: ' + error.message;
+            if (listContainer) listContainer.textContent = "Error al cargar el inventario e historial: " + error.message;
         }
     };
 
@@ -8676,10 +8722,9 @@ export async function openReplacedImagesModal(options = {}) {
     document.addEventListener("click", closeMenusHandler);
     document.addEventListener("keydown", closeMenusKeyHandler);
 
-    const runBulkOperation = async (button, busyLabel, items, confirmation, operation) => {
+    const runBulkOperation = async (button, busyLabel, items, confirmation, operation, refreshAfter = true) => {
         if (!items.length || !isCurrentRequest()) return;
-        if (confirmation && (!window.gpsepediaRequestDeveloperConsoleConfirmation ||
-            !(await window.gpsepediaRequestDeveloperConsoleConfirmation(confirmation)))) return;
+        if (confirmation && typeof window.confirm === "function" && !window.confirm(confirmation)) return;
         const original = button.innerHTML, failures = []; let succeeded = 0;
         button.disabled = true;
         button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>' + busyLabel + '</span>';
@@ -8693,7 +8738,8 @@ export async function openReplacedImagesModal(options = {}) {
             }
             if (!isCurrentRequest()) return;
             selectedIds.clear(); failures.forEach(item => selectedIds.add(item.id));
-            await loadData();
+            if (refreshAfter) await loadData();
+            else renderList(filterInput ? filterInput.value : "");
             if (!isCurrentRequest()) return;
             if (failures.length) {
                 failures.forEach(item => logDeveloperOperation_("[IMÁGENES] " + item.name + ": " + item.message, "error"));
@@ -8711,25 +8757,17 @@ export async function openReplacedImagesModal(options = {}) {
         listContainer.innerHTML = ""; listContainer.className = "replaced-images-list view-" + currentView;
         if (replacedImagesLibraryCache_ && Date.now()-Number(replacedImagesLibraryCache_.timestamp||0)>REPLACED_IMAGES_CACHE_TTL_ && cachedReplaced.length) { const freshness=document.createElement('div'); freshness.className='replaced-images-cache-note'; freshness.textContent='Vista guardada temporalmente; los datos están desactualizados y se están verificando en segundo plano.'; listContainer.appendChild(freshness); }
         if (!schemaReady || referenceCheckStatus !== "verified") {
-            const warning = document.createElement("div"); warning.className = "replaced-images-empty";
-            warning.textContent = schemaWarnings.length ? schemaWarnings.join(" ") : (cachedReplaced.some(item => item.origen_registro === "catalog_candidate") ? "El historial no está inicializado o no pudo verificarse. Se muestran candidatos disponibles de CATALOG en modo de consulta; las acciones permanecen deshabilitadas." : "No se pudo verificar el esquema o las referencias. Las acciones permanecen deshabilitadas.");
+            const warning = document.createElement("div");
+            warning.className = "replaced-images-empty";
+            warning.textContent = schemaWarnings.length ? schemaWarnings.join(" ") :
+                (schemaStatus === "not_initialized"
+                    ? "No se encontró la hoja «Imagenes_Reemplazadas» en el Spreadsheet configurado. La Biblioteca no solicitará ni ejecutará una inicialización automática."
+                    : schemaStatus === "migration_required"
+                        ? "La hoja «Imagenes_Reemplazadas» existe, pero su esquema requiere revisión. Los registros disponibles se muestran en modo consulta; no se modificará la hoja al abrir la Biblioteca."
+                        : cachedReplaced.some(item => item.origen_registro === "catalog_candidate")
+                            ? "Se muestran candidatos de CATALOG en modo de consulta; las acciones permanecen deshabilitadas."
+                            : "No se pudo verificar el esquema o las referencias. Las acciones permanecen deshabilitadas.");
             listContainer.appendChild(warning);
-            if ((schemaStatus === "migration_required" || schemaStatus === "not_initialized") && cachedReplaced.length === 0) {
-                const migrateButton = document.createElement("button"); migrateButton.type = "button"; migrateButton.className = "btn btn-primary replaced-images-schema-migrate";
-                migrateButton.textContent = schemaStatus === "not_initialized" ? "Inicializar historial" : "Migrar esquema";
-                migrateButton.onclick = async () => {
-                    if (!isCurrentRequest()) return; migrateButton.disabled = true; migrateButton.textContent = "Verificando esquema...";
-                    try {
-                        await routeAction("migrateReplacedImagesSchema", getDeveloperSessionPayload());
-                        if (!isCurrentRequest()) return;
-                        logDeveloperOperation_("[IMÁGENES] Esquema del historial verificado.", "success");
-                        await loadData();
-                    } catch (error) {
-                        if (isCurrentRequest()) logDeveloperOperation_("[IMÁGENES] " + (error.message || String(error)), "error");
-                    }
-                    finally { if (migrateButton.isConnected && isCurrentRequest()) { migrateButton.disabled = false; migrateButton.textContent = schemaStatus === "not_initialized" ? "Inicializar historial" : "Migrar esquema"; } }
-                }; listContainer.appendChild(migrateButton);
-            }
         }
         const query = String(filterText || "").toLowerCase().trim();
         const statusMode = statusFilter ? statusFilter.value : "all";
@@ -8806,34 +8844,57 @@ export async function openReplacedImagesModal(options = {}) {
             });
             if (capabilities.canMove) addMenuAction("fa-folder-open", "Mover", "Moviendo...", async () => {
                 if (!folderSelect || !folderSelect.value) { logDeveloperOperation_("[IMÁGENES] Selecciona una carpeta destino.", "warning"); return; }
+                const targetFolderId = folderSelect.value;
                 const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada";
-                if (!window.gpsepediaRequestDeveloperConsoleConfirmation || !(await window.gpsepediaRequestDeveloperConsoleConfirmation("¿Mover \"" + (rep.nombre_archivo || "esta imagen") + "\" a \"" + targetName + "\"?"))) return;
-                const response = await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo, targetFolderId: folderSelect.value }); if (!isCurrentRequest()) return; logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen movida correctamente."), "success"); await loadData();
+                const response = await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo, targetFolderId });
+                if (!isCurrentRequest()) return;
+                rep.drive_folder_id = targetFolderId;
+                const folder = folderById.get(String(targetFolderId));
+                rep.ubicacion_actual = folder && folder.path ? folder.path : targetName;
+                logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen movida correctamente."), "success");
+                renderList(filterInput ? filterInput.value : "");
             });
             if (capabilities.canRecover) addMenuAction("fa-clock-rotate-left", "Restaurar al campo", "Restaurando...", async () => {
-                if (!window.gpsepediaRequestDeveloperConsoleConfirmation || !(await window.gpsepediaRequestDeveloperConsoleConfirmation("¿Restaurar esta imagen al campo " + (rep.campo || "registrado") + "? La imagen actualmente activa pasará al historial."))) return;
-                const response = await routeAction("recoverReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo }); if (!isCurrentRequest()) return; logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen histórica restablecida."), "success"); await loadData();
+                const response = await routeAction("recoverReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
+                if (!isCurrentRequest()) return;
+                logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen histórica restablecida."), "success");
+                await loadData();
             });
             if (capabilities.canRestoreFromTrash) addMenuAction("fa-trash-arrow-up", "Restaurar de papelera", "Restaurando...", async () => {
+                const previousStatus = String(rep.estado_previo_papelera || (isUnused ? "sin_uso_detectado" : "historica"));
                 const response = await routeAction("restoreReplacedImageFromTrash", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
+                rep.estado = previousStatus;
+                rep.estado_previo_papelera = "";
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Archivo restaurado desde papelera."), "success");
-                await loadData();
+                renderList(filterInput ? filterInput.value : "");
             });
             if (capabilities.canTrash) addMenuAction("fa-trash", "Enviar a papelera", "Enviando...", async () => {
+                const previousStatus = String(rep.estado || (isUnused ? "sin_uso_detectado" : "historica"));
                 const response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
+                rep.estado_previo_papelera = previousStatus;
+                rep.estado = "en_papelera";
+                selectedIds.delete(String(rep.id_reemplazo || ""));
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a papelera."), "success");
-                await loadData();
+                renderList(filterInput ? filterInput.value : "");
             }, true);
             if (capabilities.canPermanentlyDelete) addMenuAction("fa-trash-can", status === "eliminacion_pendiente" ? "Verificar eliminación" : "Eliminar definitivamente", "Eliminando...", async () => {
                 const warning = status === "eliminacion_pendiente" ? "¿Verificar y finalizar la eliminación definitiva de este archivo?" : "Esta acción es irreversible. ¿Eliminar definitivamente el archivo de Google Drive?";
-                if (!window.gpsepediaRequestDeveloperConsoleConfirmation || !(await window.gpsepediaRequestDeveloperConsoleConfirmation(warning + " El servidor volverá a comprobar que no existan referencias activas."))) return;
-                const response = await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo }); if (!isCurrentRequest()) return; logDeveloperOperation_("[IMÁGENES] " + (response.message || "Eliminación definitiva verificada."), "success"); await loadData();
+                if (typeof window.confirm === "function" && !window.confirm(warning + " El servidor volverá a comprobar que no existan referencias activas.")) return;
+                const response = await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
+                if (!isCurrentRequest()) return;
+                cachedReplaced = cachedReplaced.filter(item => String(item.id_reemplazo || "") !== String(rep.id_reemplazo || ""));
+                selectedIds.delete(String(rep.id_reemplazo || ""));
+                logDeveloperOperation_("[IMÁGENES] " + (response.message || "Eliminación definitiva verificada."), "success");
+                renderList(filterInput ? filterInput.value : "");
             }, true);
             if (capabilities.canMarkInUse) addMenuAction("fa-shield-halved", "Marcar en uso", "Protegiendo...", async () => {
-                if (!window.gpsepediaRequestDeveloperConsoleConfirmation || !(await window.gpsepediaRequestDeveloperConsoleConfirmation("¿Marcar esta imagen como en uso? Quedará protegida frente a la organización automática y las acciones de eliminación."))) return;
-                const response = await routeAction("markReplacedImageInUse", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo }); if (!isCurrentRequest()) return; logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen marcada en uso."), "success"); await loadData();
+                const response = await routeAction("markReplacedImageInUse", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
+                if (!isCurrentRequest()) return;
+                rep.estado = "en_uso";
+                logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen marcada en uso."), "success");
+                renderList(filterInput ? filterInput.value : "");
             });
             menuButton.disabled = menuPanel.childElementCount === 0; if (menuButton.disabled) menuButton.title = "Sin acciones disponibles"; card.appendChild(cardToolbar);
             const previewButton = document.createElement("button"); previewButton.type = "button"; previewButton.className = currentView === "grid" ? "replaced-image-preview" : "replaced-image-list-thumb";
@@ -8947,9 +9008,6 @@ export async function openReplacedImagesModal(options = {}) {
                 reason.className = "replaced-image-status";
                 reason.textContent = "Motivo de revisión: " + (item.reason || "Registro no verificable.");
                 info.append(title, typeLabel, details, identifier, reason);
-                if (item.reconciliationUrl) {
-
-                }
                 row.append(preview, info);
                 reviewSection.appendChild(row);
             });
@@ -8998,32 +9056,68 @@ export async function openReplacedImagesModal(options = {}) {
     if (clearVisibleButton) clearVisibleButton.onclick = () => { visibleItems.forEach(item => selectedIds.delete(String(item.id_reemplazo || ""))); if (selectionMenu) selectionMenu.hidden = true; if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false"); renderList(filterInput ? filterInput.value : ""); };
     if (clearSelectionButton) clearSelectionButton.onclick = () => { selectedIds.clear(); renderList(filterInput ? filterInput.value : ""); };
     if (folderSelect) folderSelect.onchange = updateSelectionToolbar;
-    if (bulkMoveButton) bulkMoveButton.onclick = () => { const items = getSelectedItems(); if (!folderSelect || !folderSelect.value) { logDeveloperOperation_("[IMÁGENES] Selecciona una carpeta destino.", "warning"); return; } const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada"; void runBulkOperation(bulkMoveButton, "Moviendo...", items, "¿Mover " + items.length + " imágenes a " + targetName + "? El servidor validará cada archivo por separado.", async item => { await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo, targetFolderId: folderSelect.value }); }); };
+    if (bulkMoveButton) bulkMoveButton.onclick = () => {
+        const items = getSelectedItems();
+        if (!folderSelect || !folderSelect.value) { logDeveloperOperation_("[IMÁGENES] Selecciona una carpeta destino.", "warning"); return; }
+        const targetFolderId = folderSelect.value;
+        const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada";
+        void runBulkOperation(bulkMoveButton, "Moviendo...", items, "", async item => {
+            await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo, targetFolderId });
+            item.drive_folder_id = targetFolderId;
+            const folder = folderById.get(String(targetFolderId));
+            item.ubicacion_actual = folder && folder.path ? folder.path : targetName;
+        }, false);
+    };
     if (bulkTrashButton) bulkTrashButton.onclick = () => {
         const items = getSelectedItems().filter(item =>
             getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canTrash);
         void runBulkOperation(bulkTrashButton, "Enviando...", items, "", async item => {
+            const previousStatus = String(item.estado || (item.tipo_registro === "sin_uso_detectado" ? "sin_uso_detectado" : "historica"));
             await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-        });
+            item.estado_previo_papelera = previousStatus;
+            item.estado = "en_papelera";
+        }, false);
     };
-    if (bulkDeleteButton) bulkDeleteButton.onclick = () => { const items=getSelectedItems(); const eligible=items.filter(item=>getReplacedImageCapabilities_(item,schemaReady,referenceCheckStatus,getUiSessionContext_()?.role).canPermanentlyDelete); void runBulkOperation(bulkDeleteButton,"Eliminando...",eligible,"Esta acción eliminará definitivamente "+eligible.length+" archivos de Drive y actualizará sus registros. ¿Continuar?",async item=>{await routeAction("permanentlyDeleteReplacedImage",{...getDeveloperSessionPayload(),id_reemplazo:item.id_reemplazo});}); };
-    if (emptyTrashButton) emptyTrashButton.onclick = () => { const items=cachedReplaced.filter(item=>String(item.estado||"")==="en_papelera"&&getReplacedImageCapabilities_(item,schemaReady,referenceCheckStatus,getUiSessionContext_()?.role).canPermanentlyDelete); if(!items.length){logDeveloperOperation_("[IMÁGENES] No hay imágenes en papelera aptas para purga.", "warning");return;} void runBulkOperation(emptyTrashButton,"Vaciando...",items,"Esta acción es irreversible: eliminará "+items.length+" imágenes aptas de Drive y actualizará sus registros. Los archivos protegidos o no verificables se conservarán.",async item=>{await routeAction("permanentlyDeleteReplacedImage",{...getDeveloperSessionPayload(),id_reemplazo:item.id_reemplazo});}); };
+    if (bulkDeleteButton) bulkDeleteButton.onclick = () => {
+        const items = getSelectedItems().filter(item =>
+            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canPermanentlyDelete);
+        if (!items.length || (typeof window.confirm === "function" &&
+            !window.confirm("Esta acción eliminará definitivamente " + items.length + " archivos físicos de Drive y actualizará sus registros. ¿Continuar?"))) return;
+        void runBulkOperation(bulkDeleteButton, "Eliminando...", items, "", async item => {
+            await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            cachedReplaced = cachedReplaced.filter(record => String(record.id_reemplazo || "") !== String(item.id_reemplazo || ""));
+        }, false);
+    };
+    if (emptyTrashButton) emptyTrashButton.onclick = () => {
+        const items = cachedReplaced.filter(item => String(item.estado || "") === "en_papelera" &&
+            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canPermanentlyDelete);
+        if (!items.length) { logDeveloperOperation_("[IMÁGENES] No hay imágenes en papelera aptas para purga.", "warning"); return; }
+        if (typeof window.confirm === "function" &&
+            !window.confirm("Esta acción es irreversible: eliminará físicamente " + items.length + " imágenes de Drive y actualizará sus registros. Los archivos protegidos o no verificables se conservarán. ¿Continuar?")) return;
+        void runBulkOperation(emptyTrashButton, "Vaciando...", items, "", async item => {
+            await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            cachedReplaced = cachedReplaced.filter(record => String(record.id_reemplazo || "") !== String(item.id_reemplazo || ""));
+        }, false);
+    };
     if (bulkRestoreButton) bulkRestoreButton.onclick = () => {
         const items = getSelectedItems();
-        const trashItems = items.filter(item => getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canRestoreFromTrash);
-        const historicalItems = items.filter(item => getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canRecover);
-        const confirmation = historicalItems.length
-            ? '¿Restaurar ' + historicalItems.length + ' imágenes históricas en sus campos? Las imágenes actualmente activas pasarán al historial.'
-            : '';
+        const historicalItems = items.filter(item =>
+            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canRecover);
         const eligible = items.filter(item => {
             const capabilities = getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
             return capabilities.canRestoreFromTrash || capabilities.canRecover;
         });
-        void runBulkOperation(bulkRestoreButton, "Restaurando...", eligible, confirmation, async item => {
+        void runBulkOperation(bulkRestoreButton, "Restaurando...", eligible, "", async item => {
             const capabilities = getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
-            const action = capabilities.canRestoreFromTrash ? "restoreReplacedImageFromTrash" : "recoverReplacedImage";
-            await routeAction(action, { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-        });
+            if (capabilities.canRestoreFromTrash) {
+                const previousStatus = String(item.estado_previo_papelera || (capabilities.isUnused ? "sin_uso_detectado" : "historica"));
+                await routeAction("restoreReplacedImageFromTrash", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+                item.estado = previousStatus;
+                item.estado_previo_papelera = "";
+            } else {
+                await routeAction("recoverReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            }
+        }, historicalItems.length > 0);
     };
 
     if (createFolderBtn) createFolderBtn.onclick = async () => {
@@ -9049,7 +9143,7 @@ export async function openReplacedImagesModal(options = {}) {
     if (lightbox) lightbox.style.display = 'none';
     await setView(currentView);
     if (cachedReplaced.length) renderList(filterInput ? filterInput.value : '');
-    await loadFolders();
+    void loadFolders();
     await loadData();
 }
 
@@ -9192,9 +9286,10 @@ export async function openAuditDriveModal(options = {}) {
     const auditPauseButton = document.createElement('button');
     auditPauseButton.type = 'button';
     auditPauseButton.id = 'btn-audit-drive-pause';
-    auditPauseButton.className = 'btn btn-secondary audit-drive-action';
+    auditPauseButton.className = 'btn btn-secondary audit-drive-action audit-drive-pause-action';
     auditPauseButton.innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i><span class="audit-drive-action-label" aria-hidden="true">Pausar</span>';
     auditPauseButton.setAttribute('aria-label', 'Pausar auditoría de Cortes');
+    auditPauseButton.setAttribute('aria-pressed', 'false');
     auditPauseButton.title = 'Pausar el recorrido después del lote actual y conservar el cursor';
     auditPauseButton.hidden = true;
     if (resetScanButton && resetScanButton.parentElement) resetScanButton.insertAdjacentElement('afterend', auditPauseButton);
@@ -9202,6 +9297,8 @@ export async function openAuditDriveModal(options = {}) {
     auditPauseButton.addEventListener('click', () => {
         if (!isCurrentRequest() || !auditRunActive || auditPauseRequested) return;
         auditPauseRequested = true;
+        auditPauseButton.classList.add('is-pausing');
+        auditPauseButton.setAttribute('aria-pressed', 'true');
         const label = auditPauseButton.querySelector('.audit-drive-action-label');
         if (label) label.textContent = 'Pausando…';
         auditPauseButton.setAttribute('aria-label', 'Pausando auditoría de Cortes');
@@ -9926,6 +10023,8 @@ export async function openAuditDriveModal(options = {}) {
             auditPauseButton.disabled = !auditRunActive || auditPauseRequested || !isDriveAuditRunning;
             const pauseLabel = auditPauseButton.querySelector('.audit-drive-action-label');
             if (pauseLabel) pauseLabel.textContent = auditPauseRequested ? 'Pausando…' : 'Pausar';
+            auditPauseButton.classList.toggle('is-pausing', auditPauseRequested);
+            auditPauseButton.setAttribute('aria-pressed', String(auditPauseRequested));
             auditPauseButton.setAttribute('aria-label', auditPauseRequested ? 'Pausando auditoría de Cortes' : 'Pausar auditoría de Cortes');
         }
         if (resumeButton) {
