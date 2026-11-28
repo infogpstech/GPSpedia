@@ -8399,7 +8399,7 @@ function getReplacedImageCapabilities_(rep, schemaReady, referenceCheckStatus, r
         : schemaReady && ["en_papelera", "requiere_revision"].includes(status);
     const canPermanentlyDelete = isCandidate
         ? referenceSafe && ["en_papelera", "eliminacion_pendiente"].includes(status) && candidatePreviousStatus === "cancelada"
-        : referenceSafe && ["en_papelera", "eliminacion_pendiente", "requiere_revision"].includes(status);
+        : referenceSafe && ["en_papelera", "eliminacion_pendiente"].includes(status);
     const canRecover = !isCandidate && !isUnused && ["historica", "restablecida"].includes(status) && canManage;
     const canDownload = String(role || "").trim().toLowerCase() === "desarrollador" && referenceSafe &&
         (candidateCancelled || (!isCandidate && (isUnused ? status === "sin_uso_detectado" : ["historica", "restablecida"].includes(status))));
@@ -8484,7 +8484,6 @@ export async function openReplacedImagesModal(options = {}) {
     const bulkMoveButton = document.getElementById("btn-replaced-bulk-move");
     const bulkRestoreButton = document.getElementById("btn-replaced-bulk-restore");
     const bulkTrashButton = document.getElementById("btn-replaced-bulk-trash");
-    const bulkDeleteButton = document.getElementById("btn-replaced-bulk-delete");
     const emptyTrashButton = document.getElementById("btn-replaced-empty-trash");
     const spreadsheetButton = document.getElementById("btn-replaced-spreadsheet");
     const trashViewButton = document.getElementById("btn-replaced-trash-view");
@@ -8781,8 +8780,6 @@ export async function openReplacedImagesModal(options = {}) {
         if (bulkTrashButton) { bulkTrashButton.hidden = !allCanTrash; bulkTrashButton.disabled = false; }
         if (emptyTrashButton) emptyTrashButton.hidden = !isTrashView;
         if (bulkRestoreButton) { bulkRestoreButton.hidden = !allCanRestore; bulkRestoreButton.disabled = false; }
-        const allCanDelete = selected.length > 0 && capabilities.every(item => item.canPermanentlyDelete);
-        if (bulkDeleteButton) { bulkDeleteButton.hidden = !allCanDelete; bulkDeleteButton.disabled = !allCanDelete; }
         if (clearSelectionButton) clearSelectionButton.hidden = selected.length === 0;
     };
 
@@ -9202,18 +9199,6 @@ export async function openReplacedImagesModal(options = {}) {
             await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
             item.estado_previo_papelera = previousStatus;
             item.estado = "en_papelera";
-        }, false);
-    };
-    if (bulkDeleteButton) bulkDeleteButton.onclick = () => {
-        const items = getSelectedItems().filter(item =>
-            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canPermanentlyDelete);
-        if (!items.length || (typeof window.confirm === "function" &&
-            !window.confirm("Esta acción eliminará definitivamente " + items.length + " archivos físicos de Drive y actualizará sus registros. ¿Continuar?"))) return;
-        void runBulkOperation(bulkDeleteButton, "Eliminando...", items, "", async item => {
-            await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-            void offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
-            const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
-            if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
         }, false);
     };
     if (emptyTrashButton) emptyTrashButton.onclick = () => {
