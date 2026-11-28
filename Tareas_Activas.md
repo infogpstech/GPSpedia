@@ -2266,3 +2266,16 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [ ] Optimizar búsqueda de registros por ID y lecturas Spreadsheet en mover/restaurar/papelera.
 - [ ] Revisión integral y pruebas reales en entorno autorizado; navegador/Drive/Sheets no ejecutados.
 - Commit funcional actual: `3e02af1752b3c2178458a71c83c8ff7a23b96547`.
+
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-01 — alineación de listado e interfaz con escáner
+- [x] Corregir mapeo de ID de operación del escáner al payload UI.
+- [x] Omitir escaneo global de referencias al abrir Biblioteca cuando todos los registros operables son inventario confirmado del escáner.
+- [x] Mantener escaneo global si hay registros históricos/candidatos u otros que aún lo requieren.
+- [x] Habilitar acciones directas para registros confirmados y en estado compatible; restringir por metadatos y estado.
+- [x] Retirar mensajes UI que describían verificaciones de referencias que ya no se repiten en este flujo.
+- [x] Parseo V8 estático ADMIN/UI PASS y comprobaciones estáticas de las condiciones.
+- [ ] Prueba visual Android/escritorio y prueba integrada autorizada con Drive/Spreadsheet.
+- [ ] Continuar optimización de búsqueda por ID y lecturas Spreadsheet para mover/restaurar/papelera.
+- Commits funcionales más recientes: `3c5dde5a3b0ab903c7106e7c0d65353513f4a816` (ADMIN), `b26f990950a64771386bfbf07cc49185357edc0e` (UI).
