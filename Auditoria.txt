@@ -2391,3 +2391,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `handleGetReplacedImages` ejecuta `collectActiveDriveReferences(false)` global; los handlers de borrado también repiten la verificación global.
 - Commit `5ed60b29ca1e4ac9c4872001f6b1c74dc52e4ec9` añade metadatos de procedencia de inventario (`resultado_inventario`, `inventory_operation_id`, `audit_id`) al payload ADMIN.
 - No se omiten protecciones de referencia: la validación de evidencia, Drive y seguridad equivalentes sigue pendiente. No se ejecutaron pruebas de navegador ni Drive reales; tarea parcialmente completada.
+
+### Ejecución — GP-IMAGE-LIBRARY-FILTER-DELETE-03 — 2026-11-28
+- Auditoría puntual: `handleDeleteReplacedImage()` realizaba `collectActiveDriveReferences()` tras comprobar identidad, MIME y carpeta del archivo, y tras revalidar el registro bajo el flujo de trabajo ADMIN. Este barrido global redundante se repetía para imágenes de inventario sin uso ya confirmadas por el escáner.
+- Cambio: se omite ese barrido global únicamente para registros con tipo `sin_uso_detectado`, estado `sin_uso_detectado`, origen `auditoria_drive`, contenido `inventario_sin_uso`, y con IDs de auditoría/operación y resultado de inventario presentes. Los demás registros conservan la verificación global.
+- Se mantienen autenticación/roles de ADMIN, lock, comprobación de identidad, revalidación de fila, validación MIME/carpeta Drive, confirmación del traslado, rollback y registro de actividad.
+- Commit: 37d96cd1b9ee0cacfe9671e8cabd0477fa9844fa. Pruebas Drive y navegador no ejecutadas desde esta sesión.
