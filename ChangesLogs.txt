@@ -2230,3 +2230,9 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 2026-11-28 | Code Review R2
 - Archivo JS/Services/catalog.js: diferencia contra backup confirmada, un único cambio de guard `ownerName` a `ownerNameKeys.size`; cambio limitado y relacionado.
 - No se identificaron diferencias adicionales ni efectos colaterales mediante comparación textual. No se realizó prueba de runtime.
+
+
+2026-11-28 | GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01
+- `HTML/users.html`: se incorporó el contador total de aportaciones propias y el botón accesible «Ver aportes por vehículo» para expandir/contraer la lista existente.
+- `HTML/users.html`: se añadió caché `sessionStorage` por usuario con TTL de 10 minutos, render inmediato de caché y revalidación de datos vencidos. Se conserva la caché válida ante fallos y se verifica la sesión antes de aplicar respuestas.
+- No se modificaron servicios, endpoints, `JS/Services`, Apps Script, Sheets, Drive ni deployments.
