@@ -1777,3 +1777,19 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Toolbar compacta por iconos, panel de filtros plegable, botones con etiquetas accesibles/title y filtros de carpeta; tarjetas responsive con imágenes de proporción uniforme y orden por carpeta/metadatos/nombre.
 - Caché en memoria de datos/revisión/estado de esquema para mostrar la última biblioteca de inmediato y refrescar en segundo plano. La caché dura en memoria de la sesión; no se ha implementado caché persistente de blobs ni Service Worker específico.
 - Implementación en curso; validación local de parsing, navegador y regresiones pendiente por limitación de acceso al runtime local y ausencia de ejecución remota de pruebas.
+
+
+## Prioridad P1 — GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02 (2026-11-28)
+**Estado: auditoría correctiva preliminar documentada; ejecución bloqueada por falta de entorno local para edición/verificación integral.**
+- [x] Recuperar contexto/checkpoint y confirmar que la tarea afecta a la implementación existente en rama de trabajo.
+- [x] Auditar estáticamente modal, render gate de schema/reference, carga de datos, filtro dinámico de categorías, HTML de toolbar y caché.
+- [x] Registrar diagnóstico y plan correctivo en Auditoria.txt.
+- [ ] Confirmar HEAD exacto de rama, base protegida y CI asociada mediante acceso Git local/API confiable.
+- [ ] Auditoría completa línea por línea del render de cards, CSS de imágenes/tarjetas/list/grid/mobile, acciones y flujo de categorías/folders; respaldo exacto antes de cada edición.
+- [ ] Reparar render de imágenes y presentación de registros existentes independientemente del botón de inicialización, preservando compuertas de autorización y mutaciones.
+- [ ] Corregir colapso de tarjetas y visibilidad de imagen/metadata en mobile y desktop.
+- [ ] Unificar toolbar: papelera dentro de grupo, botón Seleccionar con select-all visible filtrado, conteo/indeterminado, clearing selection en cambio de filtros.
+- [ ] Taxonomía completa desde la estructura real de Drive: Cortes > categoría > subcarpeta; filtro por categoría y directorio sin depender de metadata parcial.
+- [ ] Parsing/suites locales, browser responsive, diff contra backups, revisión funcional y Code Review; retirar backups tras revisión; commit y checkpoint.
+- [ ] No ejecutar Apps Script deployments, pruebas externas mutables ni operaciones físicas de Drive.
+- Bloqueo actual: este entorno no proporciona clone/local runtime operativo para validar archivos JavaScript/CSS/HTML completos, ni browser tests; no se debe declarar la corrección concluida sin superar esas verificaciones.
