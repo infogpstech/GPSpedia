@@ -2228,3 +2228,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [ ] Validar evidencia scanner y aplicar optimización con protecciones equivalentes.
 - [ ] Pruebas estáticas/visuales/integradas, Code Review y cierre.
 - Tarea parcialmente ejecutada; no se afirma que el borrado rápido esté resuelto.
+
+### GP-IMAGE-LIBRARY-FILTER-DELETE-03 — avance 2026-11-28
+- [x] Optimización ADMIN: evitar consulta redundante de referencias globales en envío a papelera de imágenes sin uso inequívocamente confirmadas por inventario del escáner.
+- [ ] Pruebas reales con Drive/Spreadsheet y UI, Code Review integral, verificación de latencia y validación Beta.
+- No se declaran pruebas de integración realizadas.
