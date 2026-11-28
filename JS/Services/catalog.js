@@ -48,7 +48,7 @@ function loadCatalogSessionActor_(userId, sessionToken) {
     const createdAt=parseCatalogSessionDate_(matches[0][3]),lastActivityAt=parseCatalogSessionDate_(matches[0][5])||createdAt,now=new Date();
     if(!createdAt||!lastActivityAt||now.getTime()>=addCatalogCalendarMonthsUTC_(createdAt,3).getTime()||
         now.getTime()>=addCatalogCalendarMonthsUTC_(lastActivityAt,1).getTime())throw new Error("La sesión expiró; inicia sesión nuevamente.");
-    return {userId,role,fullName:String(user[6]||""),epoch:1};
+    return {userId,role,username,fullName:String(user[6]||""),epoch:1};
 }
 function getCatalogSessionActor_(userId, sessionToken) {
     const cache=CacheService.getScriptCache(),key=catalogSessionActorCacheKey_(userId,sessionToken);
@@ -1874,10 +1874,10 @@ function normalizeContributionVehicleImageId_(value) {
     return /^[A-Za-z0-9_-]{20,}$/.test(id) ? id : null;
 }
 
-function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, actorFullName) {
+function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, actorFullName, actorUsername) {
     const events = Array.isArray(sourceEvents) ? sourceEvents : [];
     const ownerId = String(actorId || "").trim();
-    const ownerName = normalizeContributionCollaboratorName_(actorFullName);
+    const ownerNameKeys = new Set([actorFullName, actorUsername, ownerId]\n        .map(normalizeContributionCollaboratorName_).filter(Boolean));
     if (!ownerId) return [];
 
     const eventsById = new Map();
@@ -2033,7 +2033,7 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, acto
                 const collaboratorColumn = COLS_CORTES["colaboradorCorte" + slot];
                 const collaborator = normalizeContributionCollaboratorName_(row[collaboratorColumn - 1]);
                 const type = cleanText(row[COLS_CORTES["tipoCorte" + slot] - 1]);
-                if (!type || collaborator !== ownerName) return;
+                if (!type || !ownerNameKeys.has(collaborator)) return;
                 const location = cleanText(row[COLS_CORTES["ubicacionCorte" + slot] - 1]);
                 const baseKey = cutIdentity(vehicleId, type, location);
                 // Si el ledger ya describe este mismo corte, sustituir su entrada
@@ -2072,7 +2072,7 @@ function handleGetMyContributionHistory_(payload = {}) {
     const cortesSheet = spreadsheet.getSheetByName(SHEET_NAMES.CORTES);
     const vehicleRows = cortesSheet && cortesSheet.getLastRow() >= 2
         ? cortesSheet.getDataRange().getValues().slice(1) : [];
-    const contributions = projectOwnContributionHistory_(events, vehicleRows, actor.userId, actor.fullName);
+    const contributions = projectOwnContributionHistory_(events, vehicleRows, actor.userId, actor.fullName, actor.username);
     return { status: "success", contributions, source: "AportesVehiculo+Cortes", readOnly: true };
 }
 
