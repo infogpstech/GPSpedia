@@ -1771,3 +1771,9 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 ### Implementación en curso — ampliación biblioteca (2026-11-28)
 - Frontend: filtro de directorios alimentado por la lista de carpetas de Drive; purga masiva para selección apta y botón de vaciado que procesa registros en papelera con la operación existente y validación por archivo; categorías adicionales desde metadata `categoria`/`tipo_vehiculo`.
 - index.html, JS/Frontend/ui.js y style.css modificados. Validación de ejecución y revisión integral pendiente; purga no ejecutada contra Drive.
+
+
+### Continuidad — Biblioteca, UX móvil y caché local (2026-11-28)
+- Toolbar compacta por iconos, panel de filtros plegable, botones con etiquetas accesibles/title y filtros de carpeta; tarjetas responsive con imágenes de proporción uniforme y orden por carpeta/metadatos/nombre.
+- Caché en memoria de datos/revisión/estado de esquema para mostrar la última biblioteca de inmediato y refrescar en segundo plano. La caché dura en memoria de la sesión; no se ha implementado caché persistente de blobs ni Service Worker específico.
+- Implementación en curso; validación local de parsing, navegador y regresiones pendiente por limitación de acceso al runtime local y ausencia de ejecución remota de pruebas.
