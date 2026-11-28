@@ -1412,3 +1412,9 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Commit funcional: `9b53a485f896bcd288ec57af7d61778a7d795862`. Auditoría: `97c25c25ec36fc15d0b58134b93739c966b026fc`. ChangesLogs: `e1ac3cf789dcc5b729eb94fc19cab484a1d77bc7`. Tareas_Activas: `36e44152e7972d5f415afec2b0beb0752c94fbd2`.
 - Backups exactos creados en `__task_backups__/GP-IMAGE-LIBRARY-CARD-SPACING-02-20261128/` para style.css y los cuatro documentos de trazabilidad. Se retirarán después de esta revisión estática y se registrarán sus commits de eliminación.
 - Próximo paso: validar visualmente en navegador Android/escritorio y comprobar la persistencia real de IndexedDB cuando el propietario habilite ese entorno; mantener abierta la validación integrada.
+
+
+### Cierre de respaldos — GP-IMAGE-LIBRARY-CARD-SPACING-02
+- Limpieza post-Code Review: eliminados los cinco respaldos temporales del directorio `__task_backups__/GP-IMAGE-LIBRARY-CARD-SPACING-02-20261128/`. Commits: `7d504e59`, `c5da7813`, `173fed10`, `310afb3d`, `294bfbff`.
+- Los cinco archivos de respaldo fueron verificados y eliminados después del Code Review estático. No quedan temporales de esta actividad.
+- La tarea sigue abierta únicamente para validación visual e integrada en navegador real; no se declara completada esa parte.
