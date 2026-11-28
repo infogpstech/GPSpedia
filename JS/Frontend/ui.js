@@ -1275,6 +1275,8 @@ const IMAGE_FALLBACK_DATA_URL = 'data:image/svg+xml;charset=UTF-8,' + encodeURIC
     '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#eef0f2"/><path d="M150 170l35-38 28 29 22-23 40 48H125z" fill="#c2c8ce"/><circle cx="175" cy="100" r="17" fill="#c2c8ce"/><text x="200" y="225" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#68717a">Imagen no disponible</text></svg>'
 );
 
+// ZONA SEGURA: carga/cache-first de imágenes y ObjectURL. Cualquier cambio requiere autorización,
+// respaldo exacto, auditoría de dependencias y pruebas de regresión según NORMAS_DESAROLLO.md.
 export async function setOptimizedImage(imgElement, fileId, size = IMG_SIZE_SMALL, options = {}) {
     const requestToken = thumbnailObjectUrls.begin(imgElement);
     const previousHandlers = imgElement.__gpImageHandlers;
@@ -4520,6 +4522,8 @@ function processPendingDriveAuditClears_(currentOwnerId = '') {
 }
 let adminPanelGeneration_ = 0;
 let replacedImagesModalGeneration_ = 0;
+// ZONA SEGURA: caché de Biblioteca. Mantener el aislamiento por usuario y la revalidación de permisos con ADMIN.
+// Toda modificación requiere autorización, respaldo y validación de regresiones según NORMAS_DESAROLLO.md.
 // Caché en memoria rápida; la instantánea duradera se mantiene en IndexedDB por usuario.
 let replacedImagesLibraryCache_ = null;
 const REPLACED_IMAGES_CACHE_TTL_ = 5 * 60 * 1000;
