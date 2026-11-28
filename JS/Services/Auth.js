@@ -2403,7 +2403,8 @@ function clearUserSessionPointerUnderLock_(usersSheet, rowIndex) {
 }
 
 
-// Recuperación autoservicio. CacheService conserva únicamente digests y estados temporales.
+// ZONA SEGURA: recuperación de credenciales. Modificar solo con autorización expresa y siguiendo NORMAS_DESAROLLO.md.
+// CacheService conserva únicamente digests y estados temporales.
 function createPasswordRecoveryManager_(dependencies) {
     const deps = dependencies || {};
     const get = deps.get, put = deps.put, remove = deps.remove;
@@ -2537,7 +2538,6 @@ function createPasswordRecoveryManager_(dependencies) {
     function consumeResetToken(resetToken) {
         const context = getResetTokenContext(resetToken);
         if (!context) return null;
-        const challenge = readJson_(challengeKey_(context.userId));
         remove(challengeKey_(context.userId));
         remove(resetTokenKey_(resetToken));
         if (get(challengeKey_(context.userId)) || get(resetTokenKey_(resetToken))) return null;
