@@ -1780,16 +1780,25 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 ## Prioridad P1 — GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02 (2026-11-28)
-**Estado: auditoría correctiva preliminar documentada; ejecución bloqueada por falta de entorno local para edición/verificación integral.**
+**Estado: IMPLEMENTACIÓN FRONTEND PARCIAL; revisión estática realizada y validación de navegador pendiente.**
 - [x] Recuperar contexto/checkpoint y confirmar que la tarea afecta a la implementación existente en rama de trabajo.
 - [x] Auditar estáticamente modal, render gate de schema/reference, carga de datos, filtro dinámico de categorías, HTML de toolbar y caché.
 - [x] Registrar diagnóstico y plan correctivo en Auditoria.txt.
-- [ ] Confirmar HEAD exacto de rama, base protegida y CI asociada mediante acceso Git local/API confiable.
-- [ ] Auditoría completa línea por línea del render de cards, CSS de imágenes/tarjetas/list/grid/mobile, acciones y flujo de categorías/folders; respaldo exacto antes de cada edición.
-- [ ] Reparar render de imágenes y presentación de registros existentes independientemente del botón de inicialización, preservando compuertas de autorización y mutaciones.
-- [ ] Corregir colapso de tarjetas y visibilidad de imagen/metadata en mobile y desktop.
-- [ ] Unificar toolbar: papelera dentro de grupo, botón Seleccionar con select-all visible filtrado, conteo/indeterminado, clearing selection en cambio de filtros.
-- [ ] Taxonomía completa desde la estructura real de Drive: Cortes > categoría > subcarpeta; filtro por categoría y directorio sin depender de metadata parcial.
-- [ ] Parsing/suites locales, browser responsive, diff contra backups, revisión funcional y Code Review; retirar backups tras revisión; commit y checkpoint.
+- [x] Confirmar HEAD de trabajo y base protegida por GitHub API; rama base permanece intacta. Pages build del SHA de implementación final SUCCESS.
+- [x] Revisar estáticamente el render, carga de datos, capacidades, carpetas, controles HTML y reglas CSS implicadas; crear respaldos exactos de ui.js, index.html y style.css antes de editar.
+- [x] Añadir fallback de solo lectura desde candidatos de CATALOG cuando el historial no devuelve registros; ocultar el botón de inicialización repetitivo si ya hay candidatos visibles. Las acciones continúan bloqueadas sin esquema/referencias verificadas.
+- [x] Añadir reglas de altura mínima, dimensiones de preview y distribución de metadata para tarjetas grid en escritorio y móvil.
+- [x] Mover vaciar papelera al grupo de acciones y sustituir checkbox por menú «Seleccionar» con seleccionar/quitar selección visibles; selección limitada a los resultados filtrados.
+- [x] Construir categorías desde carpetas hijas directas de Cortes y resolver descendientes mediante parentId para que el filtro incluya subcarpetas; directorio continúa usando getCortesImageFolders.
+- [ ] Parsing/suites locales y browser responsive; runtime local no disponible. Revisión estática de cambios y comprobación de referencias/IDs completadas; respaldos conservados hasta validación final; checkpoint pendiente de esta ronda.
 - [ ] No ejecutar Apps Script deployments, pruebas externas mutables ni operaciones físicas de Drive.
-- Bloqueo actual: este entorno no proporciona clone/local runtime operativo para validar archivos JavaScript/CSS/HTML completos, ni browser tests; no se debe declarar la corrección concluida sin superar esas verificaciones.
+- Limitación actual: no se dispone de runtime local ni navegador para ejecutar parsing integral, suites focales o comprobación visual real. No declarar la tarea completa hasta superar esas verificaciones.
+
+
+### Implementación frontend — 2026-11-28
+- `JS/Frontend/ui.js`: fallback de candidatos de CATALOG de solo lectura si el historial no entrega registros; taxonomía de categorías desde el primer nivel de `Cortes`; selección visible con menú desplegable y cierre por clic externo/Escape.
+- `index.html`: control «Seleccionar» y opciones visibles; botón de vaciado de papelera integrado en la barra de acciones.
+- `style.css`: altura mínima de cards, preview y metadata; toolbar y menú de selección responsive.
+- Respaldos exactos previos a edición creados en `Olds/Temp_Backups/GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02/`.
+- CI asociado al SHA `b9d4a896f5851bd4799bcd04ebef48765b6dff27`: Pages build/deployment SUCCESS. No equivale a pruebas browser ni a despliegue de Apps Script.
+- Pendiente: parsing y pruebas de interacción responsive, revisar fallback con datos reales y completar code review. Sin operaciones mutables de Drive/Sheets ni deployment de Apps Script.
