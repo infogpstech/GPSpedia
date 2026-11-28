@@ -1298,3 +1298,15 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Eliminados los seis respaldos temporales tras revisión. Blobs originales: catalog.js inicial `5b57dd666e9c8bf80dcc5a32ceb9ecce21beb776`; users.html `227f77c8ca7c38b452d58f71d6f56bdb06187495`; ChangesLogs `4a57bf0ff907f439176076d0f17e7de927329bfa`; Tareas_Activas `ee1fe61e6f792394847937194864820c350f3f0d`; checkpoint `4e6413a4539790e39250f2bda531f08a2a34f102`; catalog.js R1 `4b9cb9f4cb7878b68e90535e001a098d2e2a5299`.
 - Commits de eliminación: `49256b97f7d140efedf602a08a7ae7a850bd71be`, `829ceda610fd9087c76dcf973fcb92577c71ef63`, `5392f4a581182a203352fc6d2485e270100a4935`, `b7da9b8f91702225a165808ce0a3b1644173c356`, `cf49b55e96d8e95d4d26b7a389962710f6f349a4`, `b02c670156a277012ddb4eb4a4c75b78f60c9d7d`.
 - Siguiente paso: comprobar CI del head final; luego validar con sesión técnica y Spreadsheet reales y revisar imágenes en Android/escritorio. Sin despliegue CATALOG.
+
+
+## Checkpoint — GP-MYPROFILE-OWN-CONTRIBUTIONS-IDENTITY-SCOPE-03 (2026-11-28)
+
+- Rama: GPSpedia2.2.5_work. GPSpedia2.2.5 protegida, sin cambios.
+- Auditoría y plan registrados en Auditoria.txt; ChangesLogs.txt documenta cambios realizados.
+- catalog.js: actor autenticado ahora retorna username junto userId/fullName; caché antigua sin username es descartada. Normalizador de colaborador retira [OP-...], diacríticos, puntuación/espacios y caja; matching exacto contra alias (userId, username, fullName) autenticados. No fuzzy matching. Ledger continúa actorId exacto/status accepted.
+- Commits `2a6701f0b9fede486cd9d41a9992d27504dccde7` y `70a6c8f3c704739d0c3cd7a4fa5bedd811cf7f70`.
+- Alcance confirmado de la proyección actual: cut, opening, feed y vehicle del ledger y cortes físicos. No actividad general.
+- Tutoriales, notas importantes y PYS (problemas/soluciones): no integrados aún; falta auditar fuentes, actor, estados y persistencia específica. No convertir actividad/likes en aportes.
+- No se ejecutaron runtime tests, navegador, sesión/Spreadsheet real, ni Apps Script deployment. Tareas_Activas prohíbe suites nuevas tras cierre Beta; no se añadieron.
+- Continuación: auditoría específica de fuentes Tutoriales/PYS/notas; verificar fuentes de atribución y estado validado; implementar solo registros de autoría confiable; pruebas efímeras/locales sin suites persistentes, revisión estática y comparación contra backups; Code Review y cierre.
