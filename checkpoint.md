@@ -1338,3 +1338,13 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Revisión estática no detecta regresión en la condición corregida. No es prueba funcional/runtime.
 - Tarea integral incompleta: tutoriales/PYS/notas importantes aún requieren fuente verificable, diseño de proyección y pruebas. No atribuir notas importantes sin autoría individual demostrable.
 - No hay checkpoint de cierre ni commit final de cierre; conservar estado abierto.
+
+
+## Checkpoint — GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01 (2026-11-28)
+
+- Inicio verificado en rama GPSpedia2.2.5_work, HEAD inicial 02f941f95dc8d8f2d48b5240ddc287960e8d6cb2. Base GPSpedia2.2.5 en d9acc68d889985c2e2f42fe3a02e502efc86ead1, sin escrituras.
+- Auditoría y plan registrados en Auditoria.txt; tarea agregada a Tareas_Activas.md.
+- Diagnóstico: HTML/users.html solicita y vuelve a descargar el historial al entrar; muestra tarjetas directamente sin resumen ni botón de lista.
+- Alcance: frontend exclusivamente. No tocar JS/Services ni servicios de paquete.
+- Backup exacto de HTML/users.html: __task_backups__/GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01-20261128/HTML_users.html; commit de respaldo 23ccab0b3fe0d69f3d2f378ed2f6bb318e91acdf.
+- Implementación y pruebas aún no ejecutadas al momento de este checkpoint. Próximo paso: implementar resumen, desplegable y caché sessionStorage aislada por userId con TTL y revalidación.
