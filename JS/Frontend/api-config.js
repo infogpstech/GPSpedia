@@ -7,11 +7,11 @@
 // 1. CONFIGURACIÓN
 export const API_ENDPOINTS = Object.freeze({
     AUTH: "https://script.google.com/macros/s/AKfycbwdmZCYmfq6ODjpOt_Ebjf_z6MZg5vsl1rD_sTEe45YiYX9WE8LXIa8cO9vSa5jwWruTQ/exec",
-    CATALOG: "https://script.google.com/macros/s/AKfycbzv5Np8pvP8pAh2KFp2lrn9gMsY6ZQq166ziupnI2cTwFZiavTczJF9UnsiUxsteOeP/exec",
+    CATALOG: "https://script.google.com/macros/s/AKfycbxPy0LbJ0a9Rwv16x56jvm0NJwih6__2NvpeAS6Mnu_Fzz24u1GtJWKfS2OXvoE6y_e/exec",
     WRITE: "https://script.google.com/macros/s/AKfycbxvGRxwrVLoviuHGCa5IdSmG_qSuP7a_WddJ3b5GZqUwbDjWzDayRgwVKrmFPkkohKYow/exec",
     FEEDBACK: "https://script.google.com/macros/s/AKfycbyV3Ug6bQyb1ph_h-9bfMxTDfadqgLbDy1qTllqBkMpZzK1RR7OGdjKVuVKhbKLeU1siA/exec",
     UTILITIES: "https://script.google.com/macros/s/AKfycbz4o70pO45BHIFKCWyM3i3JtfVrYPUVzEEsCwdnn4GzFntcypt9R_7ottZ_yXgLUL5V/exec",
-    ADMIN: "https://script.google.com/macros/s/AKfycbz5ugoMqSza_Iqtii_0Z6wKvYK_SjAj9hyRk1lOGoGJOrNAC6x9v89iRiscVCdUg1Dk6g/exec"
+    ADMIN: "https://script.google.com/macros/s/AKfycbyZygIaR98t0E0KwOQlSQpb-Jc9y0keKCplzw1-ApAnEyLtOzmwm1Nq-uQ5FEAVTT_GXg/exec"
 });
 
 const API_ENDPOINT_PATTERN_ = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
