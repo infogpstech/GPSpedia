@@ -1766,3 +1766,8 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Diagnóstico: el frontend actual solo ofrece categorías Logo, Sedán y SUV y se filtra por metadata textual en cachedReplaced. La carga de carpetas existente es para mover archivos, no un filtro de directorio. Las acciones de eliminación definitiva y traslado a papelera son individuales desde menú contextual; no se encontró acción de vaciado masivo.
 - Requiere auditoría ampliada del API/Drive, clasificación y metadatos de carpetas, manejo de IDs duplicados y registros relacionados antes de implementar acciones irreversibles. No habilitar purga masiva hasta confirmar estrategia transaccional, reintentos y reconciliación.
 - Estado: alcance ampliado; implementación de la ampliación y validación pendientes. No se ejecutaron mutaciones Drive ni deployment.
+
+
+### Implementación en curso — ampliación biblioteca (2026-11-28)
+- Frontend: filtro de directorios alimentado por la lista de carpetas de Drive; purga masiva para selección apta y botón de vaciado que procesa registros en papelera con la operación existente y validación por archivo; categorías adicionales desde metadata `categoria`/`tipo_vehiculo`.
+- index.html, JS/Frontend/ui.js y style.css modificados. Validación de ejecución y revisión integral pendiente; purga no ejecutada contra Drive.
