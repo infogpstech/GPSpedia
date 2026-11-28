@@ -9168,7 +9168,9 @@ export async function openReplacedImagesModal(options = {}) {
     };
     if (filtersPanel && filtersToggle) { filtersPanel.hidden = true; filtersToggle.setAttribute('aria-expanded','false'); filtersToggle.onclick = () => { const expanded = filtersPanel.hidden; filtersPanel.hidden = !expanded; filtersToggle.setAttribute('aria-expanded',String(expanded)); filtersToggle.setAttribute('aria-label',expanded?'Ocultar filtros':'Mostrar filtros'); if(expanded) (statusFilter||categoryFilter)?.focus(); }; }
     if (filterInput) filterInput.oninput = () => { selectedIds.clear(); renderList(filterInput.value); };
-    [statusFilter,categoryFilter,sectionFilter,directoryFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
+    if (statusFilter) statusFilter.onchange = () => { selectedIds.clear(); renderList(filterInput ? filterInput.value : ""); };
+    if (categoryFilter) categoryFilter.onchange = () => { if (directoryFilter) directoryFilter.value = "all"; if (sectionFilter) sectionFilter.value = "all"; selectedIds.clear(); renderList(filterInput ? filterInput.value : ""); };
+    [sectionFilter,directoryFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
     if (refreshBtn) refreshBtn.onclick = () => { loadData(); loadFolders(); };
     if (trashViewButton) trashViewButton.onclick = () => {
         const openingTrash = !statusFilter || statusFilter.value !== "trash";
