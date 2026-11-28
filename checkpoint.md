@@ -1348,3 +1348,14 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Alcance: frontend exclusivamente. No tocar JS/Services ni servicios de paquete.
 - Backup exacto de HTML/users.html: __task_backups__/GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01-20261128/HTML_users.html; commit de respaldo 23ccab0b3fe0d69f3d2f378ed2f6bb318e91acdf.
 - Implementación y pruebas aún no ejecutadas al momento de este checkpoint. Próximo paso: implementar resumen, desplegable y caché sessionStorage aislada por userId con TTL y revalidación.
+
+
+### Cierre de implementación — GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01
+
+- `HTML/users.html` incorpora el resumen del total, botón accesible «Ver aportes por vehículo» y listado contraído de forma inicial. Se mantiene la lista de tarjetas y miniaturas existente.
+- Caché frontend `sessionStorage` aislada por userId, TTL 10 minutos, sin persistir token. Caché vigente evita nueva lectura; caché vencida se muestra y revalida; la respuesta solo se aplica si continúa la misma sesión.
+- Code Review estático y comparación exacta contra backup: PASS; reconstrucción del archivo original tras revertir únicamente CSS, markup y bloque funcional devuelve igualdad exacta. Ningún otro bloque del archivo cambió.
+- Comprobaciones estáticas: estructura de resumen, accesibilidad del toggle, lista inicialmente oculta, aislamiento de caché, TTL, guardas de sesión, fallback ante error y estado de lista vacía — PASS.
+- No se modificaron servicios/paquetes, `JS/Services`, endpoints, Apps Script, Sheets, Drive ni deployments. Sin workflow runs para el HEAD; navegador real, Android, cuenta real y CATALOG remoto no ejecutados.
+- Commits de código: `15c0f8796846c5a12698dae0b8e3924d11835b92`, `7d7d08d8f51af3ba357d27e2db8132a20edad2d9`, `4e488c926b3d96b6399175c432ea53e91c9b7638`. Registros de Auditoria/ChangesLogs/Tareas actualizados en commits posteriores.
+- Siguiente paso: retirar backup temporal tras esta revisión, actualizar checkpoint con SHA final y solicitar validación visual en móvil/escritorio.
