@@ -11966,9 +11966,27 @@ function handleGetReplacedImages(payload, logMessage) {
     }
     const headers = schema.headers, rows = schema.sheet.getDataRange().getValues();
     const columnIndex = name => headers.indexOf(name), valueAt = (row, name) => { const index = columnIndex(name); return index >= 0 ? row[index] : ""; };
-    let referenceSnapshot = null, referenceCheckStatus = "unavailable";
-    try { referenceSnapshot = collectActiveDriveReferences(false); referenceCheckStatus = referenceSnapshot.unverifiableReferenceCount > 0 ? "unverifiable" : "verified"; }
-    catch (error) { referenceCheckStatus = "unavailable"; }
+    const isScannerConfirmedUnusedRow = row => {
+        try {
+            return getReplacedImageRecordType(row, headers) === "sin_uso_detectado" &&
+                String(valueAt(row, "origen_registro") || "").trim() === "auditoria_drive" &&
+                String(row[2] || "").trim() === "inventario_sin_uso" &&
+                String(valueAt(row, "ultima_auditoria_id") || "").trim() !== "" &&
+                String(valueAt(row, "ultima_operacion_inventario_id") || "").trim() !== "" &&
+                String(valueAt(row, "resultado_inventario") || "").trim() !== "";
+        } catch (error) { return false; }
+    };
+    // El escáner ya validó los registros de inventario sin uso. Solo ejecutar
+    // el barrido global si existen otros tipos de registros que aún lo requieren.
+    const requiresReferenceScan = rows.slice(1).some(row =>
+        row.some(value => String(value == null ? "" : value).trim() !== "") && !isScannerConfirmedUnusedRow(row));
+    let referenceSnapshot = null, referenceCheckStatus = requiresReferenceScan ? "unavailable" : "not_required";
+    if (requiresReferenceScan) {
+        try {
+            referenceSnapshot = collectActiveDriveReferences(false);
+            referenceCheckStatus = referenceSnapshot.unverifiableReferenceCount > 0 ? "unverifiable" : "verified";
+        } catch (error) { referenceCheckStatus = "unavailable"; }
+    }
     const idCounts = new Map(), idRows = new Map();
     for (let r = 1; r < rows.length; r++) {
         const id = String(rows[r][0] || "").trim(); if (!id) continue;
@@ -12041,14 +12059,14 @@ function handleGetReplacedImages(payload, logMessage) {
             asociacion_estado: valueAt(row, "asociacion_estado"), asociacion_confianza: valueAt(row, "asociacion_confianza"),
             asociacion_candidatos_json: valueAt(row, "asociacion_candidatos_json"),
             resultado_inventario: valueAt(row, "resultado_inventario"),
-            inventory_operation_id: valueAt(row, "inventory_operation_id"),
+            inventory_operation_id: valueAt(row, "ultima_operacion_inventario_id"),
             audit_id: valueAt(row, "ultima_auditoria_id"),
             reference_check_status: referenceCheckStatus,
             active_reference_count: Array.isArray(activeReferences) ? activeReferences.length : activeReferences ? 1 : 0 });
     }
     const warnings = [];
     if (schema.missingHeaders.length) warnings.push("El esquema requiere migración coordinada: " + schema.missingHeaders.join(", "));
-    if (referenceCheckStatus !== "verified") warnings.push("No se pudo confirmar completamente el estado de referencias activas en todas las hojas del Spreadsheet.");
+    if (referenceCheckStatus === "unavailable" || referenceCheckStatus === "unverifiable") warnings.push("No se pudo confirmar completamente el estado de referencias activas en todas las hojas del Spreadsheet.");
     if (duplicateDriveGroups.length) warnings.push("Se detectaron " + duplicateDriveGroups.length + " IDs de Drive duplicados. Las filas afectadas no habilitan acciones; usa el enlace de reconciliación para revisar la hoja.");
     logMessage && logMessage("Historial e inventario de imágenes", "Se consultaron " + data.length + " registros válidos y se enviaron " + review.length + " filas a revisión; " + duplicateDriveGroups.length + " grupos de Drive duplicados.");
     if (candidateInventorySync.status === "error") warnings.push("No se pudo sincronizar el inventario de imágenes candidatas: " + candidateInventorySync.message);
