@@ -1462,3 +1462,14 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 ### Cierre de respaldos — GP-IMAGE-LIBRARY-DELETE-UX-02
 - Limpieza posterior a Code Review: eliminados los siete respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-UX-02-20261128/`. Commits de eliminación: `3711858f`, `dd1ff9f6`, `32c3c37f`, `416519ef`, `96e1f8f9`, `0a5e459f`, `d0d72f81`. No quedan temporales de esta tarea.
 - La tarea queda implementada y con Code Review estático aprobado. Pendientes únicamente validación visual móvil/escritorio y prueba integrada en entorno aislado autorizado.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FILTER-DELETE-03 (2026-11-28, inicio de implementación)
+
+- Repositorio: `infogpstech/GPSpedia`; rama de trabajo `GPSpedia2.2.5_work`; rama base `GPSpedia2.2.5` protegida por instrucción y no modificada.
+- HEAD verificado antes del registro: `89766b0e42ac87a08f28c3c0cd2dc01971d4fe95`. Base verificada: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`; la rama de trabajo está adelantada y `behind_by=0` en la comparación reportada. La API GitHub devuelve `protected=false` para la rama base, por lo que la protección administrativa real no queda certificada; no se escribirá en ella.
+- Lectura completa: `NORMAS_DESAROLLO.md` y `README.md`. Consultados `checkpoint.md`, `Tareas_Activas.md`, `Tareas_Beta.md`, `Auditoria.txt`, `ChangesLogs.txt`. No existen `contexto_personal.md`, `Tareas.txt` ni manifiesto de Apps Script en raíz; `Tareas_Activas.md` es el registro operativo equivalente. Beta cerrada; no reabrir ni agregar suites/workflows persistentes.
+- Auditoría de `GP-IMAGE-LIBRARY-FILTER-DELETE-03` registrada en `Auditoria.txt`. Hallazgos principales: filtro de carpeta exacta interseca y restringe «Todas»; categorías actuales se generan desde hijas de Cortes pero conviven con selector de carpeta y fallback estático; toolbar oculta acciones por un estado global de referencias incluso para registros sin uso; el escáner ya confirma y persiste auditoría/operación/resultado; `handleGetReplacedImages` y `handlePermanentlyDeleteReplacedImage` repiten el escaneo global; el borrado también hace consultas Drive redundantes.
+- Plan registrado en `Auditoria.txt` y `Tareas_Activas.md`. Exención estricta solo para registros con origen/tipo/estado del escáner y `resultado_inventario=confirmado`, IDs de auditoría/operación e identidad válidos. Reemplazadas/candidatas conservan protecciones.
+- No se han modificado archivos funcionales ni servicios desplegados. Siguiente paso inmediato: crear backups exactos y comenzar implementación en los cuatro archivos funcionales previstos.
+- Beta, Drive/Spreadsheet reales y despliegues quedan fuera de esta sesión por restricciones vigentes.

@@ -2280,3 +2280,10 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `index.html:670,676`: barra de selección oculta inicialmente; se unificó la acción de eliminación en `btn-replaced-bulk-action` y se retiró el botón independiente de vaciado de papelera.
 - `style.css:7526`: se añadió regla `[hidden]` para que la barra no se muestre hasta que exista selección.
 - `JS/Frontend/ui.js:8479,8765,9201`: la barra se muestra al seleccionar una o más imágenes; el botón contextual envía a papelera en el inventario normal y elimina definitivamente solo la selección en la vista Papelera. Se conserva la purga de miniaturas tras éxito remoto y la sincronización de la caché.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FILTER-DELETE-03 — registro de auditoría y planificación
+- `Auditoria.txt`: añadido el alcance solicitado, los archivos/funciones auditados, los hallazgos de filtros/selección/escáner/eliminación, el plan técnico, los criterios de seguridad y las limitaciones.
+- `Tareas_Activas.md`: registrada la tarea P0, checklist y archivos previstos.
+- `checkpoint.md`: registrado el HEAD de partida, la documentación consultada, el estado Beta y el siguiente paso.
+- No se modificó código funcional ni se ejecutaron operaciones remotas.

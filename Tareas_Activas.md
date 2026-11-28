@@ -2161,3 +2161,36 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 - Limpieza posterior a Code Review: eliminados los siete respaldos temporales de `__task_backups__/GP-IMAGE-LIBRARY-DELETE-UX-02-20261128/`. Commits de eliminación: `3711858f`, `dd1ff9f6`, `32c3c37f`, `416519ef`, `96e1f8f9`, `0a5e459f`, `d0d72f81`. No quedan temporales de esta tarea.
+
+
+## Prioridad P0 — GP-IMAGE-LIBRARY-FILTER-DELETE-03 (2026-11-28)
+**Estado: AUDITORÍA COMPLETADA; planificación registrada; implementación iniciada después del commit documental.**
+
+### Objetivo
+Corregir filtros, barra de selección y eliminación de Biblioteca de Imágenes, confiando en el escaneo confirmado para los registros sin uso y evitando repetir su comprobación global de referencias.
+
+### Alcance
+- Unificar Categoría/Carpeta en un selector dinámico de categorías basado en hijas directas de `Cortes`, incluyendo todas sus subcarpetas.
+- Mantener el filtro de tipo Sin uso/Reemplazadas y los estados especiales necesarios; «Todas» no debe conservar filtros de carpeta ocultos.
+- Recuperar acciones de mover, restaurar, eliminar y selección múltiple; barra compacta y oculta sin selección.
+- Para registros confirmados por el escáner (`auditoria_drive`, `sin_uso_detectado`, `resultado_inventario=confirmado`, IDs de auditoría/operación presentes), no volver a ejecutar `collectActiveDriveReferences` al cargar la Biblioteca ni al eliminarlos.
+- Mantener autenticación Desarrollador, integridad de identidad, validación mínima Drive, eliminación física confirmada y protecciones de reemplazadas/candidatas.
+- Conservar sincronización de snapshot y purga de miniaturas únicamente tras éxito remoto.
+
+### Checklist
+- [x] Leer normas, README y checkpoint; consultar tareas, auditorías y Beta.
+- [x] Auditar HTML, CSS, UI, ADMIN, API, caché y flujo del escáner.
+- [x] Registrar hallazgos y plan antes de modificar código.
+- [ ] Crear backups exactos de los archivos funcionales.
+- [ ] Implementar filtros y barra de selección.
+- [ ] Implementar exención estricta del escaneo duplicado para registros sin uso confirmados.
+- [ ] Ejecutar validaciones estáticas efímeras y Code Review.
+- [ ] Comparar diffs con backups y retirar temporales después de Code Review.
+- [ ] Actualizar auditoría, ChangesLogs, tareas y checkpoint con resultados.
+- [ ] Commit final y verificación del HEAD de la rama de trabajo.
+
+### Archivos funcionales previstos
+`index.html`, `style.css`, `JS/Frontend/ui.js`, `JS/Services/admin.js`. No modificar API/offline salvo necesidad demostrada por auditoría y diff.
+
+### Restricciones
+Beta permanece cerrada. No añadir pruebas persistentes/workflows, no borrar datos reales ni desplegar Apps Script. La rama protegida `GPSpedia2.2.5` no se modifica.
