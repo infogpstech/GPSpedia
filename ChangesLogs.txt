@@ -2161,3 +2161,12 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `style.css:7878–7945`: la sección de revisión abarca todas las columnas, usa tarjetas grid/list, adapta dos columnas en móvil y una columna en pantallas de hasta 380 px.
 - Validación local estática/efímera: parsing V8 de ui.js, admin.js y api-config.js PASS; balance CSS PASS; diff contra respaldos limitado a los cambios previstos; simulación de tarjeta con/sin Drive ID, metadatos, motivo y vista Lista PASS; retry tras AbortError y cancelación al cerrar modal PASS.
 - No se añadieron suites ni archivos de prueba. No se ejecutó navegador real, no se consultó ni modificó Drive/Spreadsheet y no se desplegó Apps Script. No hubo workflow runs/status checks asociados al commit funcional consultado.
+
+
+2026-11-28 | GP-AUTH-PROFILE-LIBRARY-UX-01 — Biblioteca y pausa
+- `JS/Frontend/ui.js` commit `20837c305e7d01db68d5f95fe02215a2377637b8`: lectura primaria de la hoja Imagenes_Reemplazadas; CATALOG fallback condicional; no solicitar inicialización; no esperar por carga de carpetas; operaciones reversibles sin confirmación de consola; actualización local tras acciones para evitar llamadas repetidas; purga irreversible con confirmación de interfaz; estado de pausa accesible/iconográfico.
+- `index.html` commit `ab1e9abc253f284e16bc53b656a8fa20dc277006`: nombre accesible «Spreadsheet» para el botón iconográfico del toolbar.
+- `style.css` commit `f4595b6ffaa213c4a69382330ea9f641295069e7`: icono Pausar visible incluso disabled y etiqueta expandida solo al hover/focus/selección/pausa.
+- `Auditoria.txt` commits `90344a020ca17571d4409c0c632205ee095a3b65` y `aeb54e9a7b8444fee620c7b6b8be9580a62a6738`; respaldos exactos pre-edición en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-01-20261128/RETRY-20261128/`.
+- Verificación efímera: V8 parsing PASS; balance CSS PASS; IDs duplicados 0; pruebas simuladas de carga directa, fallback y hoja no inicializada PASS; prueba de acción masiva local sin refresh/confirmación PASS. Sin navegador real, Drive/Spreadsheet real ni despliegue Apps Script.
+- ADMIN conserva sus verificaciones y mutaciones físicas; no se modificó `JS/Services/admin.js`. La tarea mayor permanece en curso por pendientes de Auth/recuperación y perfil técnico.
