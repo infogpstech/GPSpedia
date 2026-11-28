@@ -1373,3 +1373,12 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 ### Revisión R1 — GP-IMAGE-LIBRARY-GRID-CASCADE-01
 - Code Review detectó que la primera transformación CSS había alterado espacios/formato de reglas ajenas al alcance. No se aprueba ese diff.
 - Repetir edición desde backup original con transformador que preserve bytes de todas las reglas no relacionadas. Próximo paso: backup del estado intermedio y corrección quirúrgica.
+
+
+### Cierre de implementación — GP-IMAGE-LIBRARY-GRID-CASCADE-01
+- style.css consolidado: un único bloque canónico desde línea 7401 contiene todos los estilos de Biblioteca. 236 selectores/reglas fragmentados retirados y un keyframe duplicado eliminado.
+- Grid forzado por ID con auto-fit/minmax en escritorio, dos columnas <=680px y una <=380px; tarjetas con grid-column:auto, preview con margen 0 y altura mínima; modo lista preservado.
+- Code Review R1 detectó normalización de formato ajeno en el primer intento; se rechazó. Segunda edición reconstruida desde backup original. La comparación automatizada confirmó igualdad byte por byte de todas las reglas no relacionadas. Validaciones estáticas de cascada/DOM/grid/responsive/lista/balance PASS.
+- Sin cambios a index.html, ui.js, servicios, API, Drive, Sheets, Apps Script, service-worker.js ni hojas CSS posteriores. Rama base intacta.
+- Commit funcional CSS: 331083e8b6d22e94939b599cb7fab2160d195b7b. Validación visual real Android/escritorio y previews Drive pendientes por falta de navegador runtime.
+- Siguiente paso: eliminar backups temporales tras la revisión y verificar HEAD final.
