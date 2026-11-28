@@ -1492,3 +1492,8 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - No se tocó rama protegida. No se cambió ADMIN ni se omitieron verificaciones globales de referencias.
 - No se ejecutaron pruebas automatizadas, navegador ni pruebas remotas de Drive/Spreadsheet. La revisión se limitó a lectura de código y confirmación de commits vía GitHub API. No hay cierre de tarea.
 - Próximo: inspeccionar backups de módulos y comparar, diagnosticar capacidades/toolbar, validar filtros con estados y carpetas, auditar evidencia scanner para posible optimización segura del flujo ADMIN, ejecutar tests y documentar.
+
+
+2026-11-28 | Continuación GP-IMAGE-LIBRARY-FILTER-DELETE-03
+- Commit b2530a02: filtro de inventario general excluye estados de papelera/eliminación pendiente; vista Papelera incorpora en_papelera y eliminacion_pendiente, separando los estados en las vistas.
+- Pruebas reales pendientes (Drive, UI/browser); no se declaró validación funcional.
