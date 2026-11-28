@@ -2169,3 +2169,36 @@ Validación prevista: comparación del CSS contra el respaldo; revisión de sele
 
 2026-11-28 | GP-IMAGE-LIBRARY-CARD-SPACING-02 — limpieza de respaldos
 - Limpieza post-Code Review: eliminados los cinco respaldos temporales del directorio `__task_backups__/GP-IMAGE-LIBRARY-CARD-SPACING-02-20261128/`. Commits: `7d504e59`, `c5da7813`, `173fed10`, `310afb3d`, `294bfbff`.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-DELETE-FLOW-01 — auditoría inicial (sin cambios de código)
+
+### Alcance y archivos revisados
+- `index.html` — modal `#replaced-images-modal`, barra de selección y botones `btn-replaced-bulk-trash` / `btn-replaced-bulk-delete`.
+- `style.css` — reglas de `.replaced-images-icon-button`, barra de acciones y reglas de elementos `[hidden]`.
+- `JS/Frontend/ui.js` — `getReplacedImageCapabilities_`, `openReplacedImagesModal`, `updateSelectionToolbar`, menú contextual por tarjeta, acciones masivas, `runBulkOperation`, sincronización del snapshot local.
+- `JS/Frontend/api-config.js` — mapa de acciones ADMIN, `routeActionInternal_`, tratamiento de respuestas `status:error` y errores de transporte.
+- `JS/Services/admin.js` — despacho ADMIN, `handleGetReplacedImages`, `collectActiveDriveReferences`, `requestAdminDriveFile_`, `handleDeleteReplacedImage`, `handlePermanentlyDeleteReplacedImage`, revalidación de identidad/estado y actualización de historial.
+- `JS/Frontend/offline.js` — purga de miniaturas mediante `removeThumbnail`; no se identificó necesidad de cambiar el almacén local para esta tarea.
+- `README.md`, `checkpoint.md`, `Tareas_Activas.md`, `Tareas_Beta.md`, `Auditoria.txt` y `ChangesLogs.txt` consultados. No existe `contexto_personal.md`, `Tareas.txt` ni `appsscript.json` en la raíz de la rama de trabajo. `Tareas_Activas.md` es el registro operativo disponible. Beta cerrada por decisión del propietario; no ejecutar suites persistentes ni reabrir rondas Beta.
+
+### Hallazgos confirmados
+1. **Control duplicado en la barra:** `index.html` renderiza tanto `btn-replaced-bulk-trash` (enviar a papelera) como `btn-replaced-bulk-delete` (eliminación física masiva), además del menú de acciones individual que contiene `Eliminar definitivamente`. La acción masiva permanente duplica conceptualmente la eliminación individual y no debe ofrecerse desde la barra de selección.
+2. **Botones ocultos que se muestran y aparecen deshabilitados:** `style.css:7470` asigna `display:inline-flex` a `.replaced-images-icon-button`, pero no existe una regla específica `[hidden]` para esta clase. La declaración CSS de display prevalece sobre el comportamiento nativo de `hidden`; los botones que JS marca como `hidden=true` pueden seguir visibles. `updateSelectionToolbar` deja `bulkDeleteButton.disabled=true` cuando no hay selección elegible, explicando la presencia del botón deshabilitado.
+3. **Desajuste que impide eliminar desde «Requiere revisión»:** `JS/Frontend/ui.js:getReplacedImageCapabilities_` incluye `requiere_revision` en `canPermanentlyDelete`. Sin embargo, `JS/Services/admin.js:handlePermanentlyDeleteReplacedImage` exige que Drive confirme `trashed===true` y que DriveApp confirme `file.isTrashed()`. Un archivo en estado `requiere_revision` puede seguir fuera de la papelera, por lo que el frontend ofrece una acción que el backend necesariamente rechaza. El flujo correcto es primero «Enviar a papelera» y después «Eliminar definitivamente».
+4. **Protecciones válidas que deben conservarse:** las capacidades requieren esquema listo, escaneo global de referencias verificado y cero referencias activas; el servidor vuelve a verificar identidad, estado, referencias globales, ubicación dentro de Cortes y ausencia física tras la llamada DELETE. No se deben relajar estas protecciones.
+5. **Respuesta y caché:** `routeActionInternal_` convierte respuestas ADMIN `status:error` en errores; la interfaz solo elimina el registro local después de que la acción remota resuelve. La purga de miniaturas y la sincronización del snapshot ocurren tras la respuesta. No se encontró evidencia estática suficiente para atribuir el fallo a IndexedDB.
+6. **Backend de eliminación:** `requestAdminDriveFile_` consulta Drive API v3 con token OAuth y `supportsAllDrives=true`; la eliminación usa método `delete` y luego exige HTTP 404 en verificación. El manifiesto OAuth/deployment no está en el repositorio, por lo que scopes y permisos efectivos no pueden certificarse desde esta auditoría estática. No se ejecutaron operaciones reales en Drive/Spreadsheet.
+7. **Acciones por lote:** el botón masivo de eliminación definitiva está presente en HTML/JS aunque la UX de la biblioteca dispone de papelera masiva y eliminación individual contextual. Se retirará el botón masivo definitivo y su handler para eliminar la duplicidad; se conservará la papelera masiva.
+
+### Plan de implementación aprobado para esta tarea
+A. `index.html`: retirar únicamente el botón `btn-replaced-bulk-delete`; mantener selección múltiple y envío masivo a papelera.
+B. `JS/Frontend/ui.js`: retirar referencia, estado y handler de eliminación permanente masiva; restringir `canPermanentlyDelete` a estados `en_papelera` y `eliminacion_pendiente` (candidato solo si su estado previo es `cancelada`). Mantener la acción contextual individual.
+C. `style.css`: añadir regla `#replaced-images-modal .replaced-images-icon-button[hidden] { display:none !important; }` para que el atributo `hidden` sea respetado pese a `display:inline-flex`.
+D. `JS/Services/admin.js`: alinear el whitelist de estados del handler permanente con el requisito real de Drive en papelera; retirar `requiere_revision` del conjunto permitido. No cambiar el mecanismo REST, OAuth, permisos, referencias ni ubicación.
+E. Verificación estática: comparación contra respaldos exactos, análisis de los diffs, parseo de JS si el entorno lo permite, y revisión de los flujos de selección, papelera, restauración, eliminación individual y vaciado de papelera. No ejecutar pruebas Beta persistentes ni mutaciones reales.
+
+### Riesgos y dependencias
+- `JS/Services/admin.js` es backend ADMIN y la eliminación física es una operación sensible/Zona Segura. La modificación queda limitada al estado permitido y mantiene intactas las validaciones de identidad, Drive, referencias y auditoría.
+- Si la eliminación sigue fallando para registros ya confirmados en papelera, será necesario el diagnóstico de ejecución ADMIN (código HTTP Drive API y mensaje de error) y comprobar scopes del deployment; no se debe relajar la seguridad ni borrar el registro local ante respuesta no confirmada.
+- Ninguna modificación funcional se ha realizado durante esta fase de auditoría.
