@@ -158,7 +158,7 @@
                       <button id="clear-search-btn" title="Limpiar búsqueda" type="button">&times;</button>
                   </div>
               </div>
-              <button id="hamburger-btn"><i class="fa-solid fa-bars"></i></button>
+              <button id="hamburger-btn" type="button" aria-label="Abrir menú"><i class="fa-solid fa-bars" aria-hidden="true"></i><span id="profile-email-notice-hamburger-dot" class="profile-email-notice-hamburger-dot" aria-hidden="true" hidden></span></button>
           </div>
 
           <nav class="section-selector">
@@ -656,6 +656,7 @@
                 <button type="button" id="btn-replaced-filters-toggle" class="btn btn-secondary replaced-images-icon-button" aria-label="Mostrar filtros" title="Filtros" aria-expanded="false" aria-controls="replaced-images-filters"><i class="fa-solid fa-filter" aria-hidden="true"></i></button>
                 <button type="button" id="btn-refresh-replaced-images" class="btn btn-secondary replaced-images-icon-button" aria-label="Actualizar biblioteca" title="Actualizar"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></button>
                 <button type="button" id="btn-replaced-spreadsheet" class="btn btn-secondary replaced-images-icon-button" aria-label="Spreadsheet" title="Spreadsheet" disabled><i class="fa-solid fa-table-cells" aria-hidden="true"></i></button>
+                <button type="button" id="btn-replaced-trash-view" class="btn btn-secondary replaced-images-icon-button" aria-label="Ver papelera" title="Papelera" aria-pressed="false"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
                 <button type="button" id="btn-replaced-folders-toggle" class="btn btn-secondary replaced-images-icon-button" aria-label="Mostrar herramientas de carpetas" title="Organizar carpetas" aria-expanded="false" aria-controls="replaced-images-folder-toolbar"><i class="fa-solid fa-folder-tree" aria-hidden="true"></i></button>
                 <div class="replaced-images-view-switch" role="group" aria-label="Vista de imágenes"><button type="button" id="btn-replaced-view-grid" class="btn btn-secondary replaced-images-icon-button" aria-label="Vista de cuadrícula" aria-pressed="true" title="Cuadrícula"><i class="fa-solid fa-grip" aria-hidden="true"></i></button><button type="button" id="btn-replaced-view-list" class="btn btn-secondary replaced-images-icon-button" aria-label="Vista de lista" aria-pressed="false" title="Lista"><i class="fa-solid fa-list" aria-hidden="true"></i></button></div>
             </div>
