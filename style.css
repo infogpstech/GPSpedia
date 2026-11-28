@@ -4410,15 +4410,6 @@ img.gp-image-loaded {
 }
 
 @media (max-width: 520px) {
-    #dev-tools-modal .dev-action-row {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    #dev-tools-modal .dev-action-row button {
-        flex: 0 0 auto;
-        width: 100%;
-    }
 }
 
 
@@ -6524,14 +6515,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
         flex-direction: row;
         align-items: center;
     }
-    #dev-tools-modal .dev-action-row {
-        align-items: stretch;
-        flex-direction: column;
-    }
-    #dev-tools-modal .dev-action-row button {
-        flex: 0 0 auto;
-        width: 100%;
-    }
     #dev-tools-modal .dev-terminal-row .dev-terminal-input-shell {
         min-width: 0;
     }
@@ -6909,14 +6892,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     #dev-tools-modal .dev-tab-link i {
         flex: 0 0 18px;
         width: 18px;
-    }
-    #dev-tools-modal .dev-action-row {
-        align-items: stretch;
-        flex-direction: column;
-    }
-    #dev-tools-modal .dev-action-row button {
-        flex: 0 0 auto;
-        width: 100%;
     }
 }
 @media (prefers-reduced-motion: reduce) {
