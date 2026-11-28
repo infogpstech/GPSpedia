@@ -2566,6 +2566,12 @@ function getPasswordRecoveryManager_() {
     });
 }
 
+function escapePasswordRecoveryEmailHtml_(value) {
+    return String(value === null || value === undefined ? "" : value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+}
+
 function normalizePasswordRecoveryPhone_(value) {
     let digits = String(value || "").replace(/\D/g, "");
     if (digits.length === 11 && digits.startsWith("504")) digits = digits.slice(3);
@@ -2643,9 +2649,9 @@ function handleRequestPasswordRecovery(payload) {
                     "Nombre de usuario: " + delivery.username + "\n\n" +
                     "Tu código de verificación es: " + delivery.code + "\n\n" +
                     "El código vence en 10 minutos y permite un solo uso. Si no solicitaste este cambio, ignora este mensaje.",
-                htmlBody: "<p>Hola <strong>" + escapeHtml_(greeting) + "</strong>,</p>" +
+                htmlBody: "<p>Hola <strong>" + escapePasswordRecoveryEmailHtml_(greeting) + "</strong>,</p>" +
                     "<p>Recibimos una solicitud para recuperar tu contraseña de GPSpedia.</p>" +
-                    "<p>Nombre de usuario: <strong>" + escapeHtml_(delivery.username) + "</strong></p>" +
+                    "<p>Nombre de usuario: <strong>" + escapePasswordRecoveryEmailHtml_(delivery.username) + "</strong></p>" +
                     "<p>Tu código de verificación es:</p><p style=\"font-size:24px;font-weight:700;letter-spacing:5px\">" +
                     delivery.code + "</p><p>El código vence en 10 minutos y permite un solo uso. Si no solicitaste este cambio, ignora este mensaje.</p>"
             });
