@@ -2274,3 +2274,9 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `style.css`: añadida regla `#replaced-images-modal .replaced-images-icon-button[hidden]` con `display:none !important` para respetar el estado oculto.
 - `JS/Frontend/ui.js`: `canPermanentlyDelete` deja de incluir el estado `requiere_revision`; se retiraron la referencia, el cálculo de disponibilidad y el handler de eliminación permanente masiva.
 - `JS/Services/admin.js`: el handler `handlePermanentlyDeleteReplacedImage` restringe el estado de entrada a `en_papelera` y `eliminacion_pendiente`.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-DELETE-UX-02
+- `index.html:670,676`: barra de selección oculta inicialmente; se unificó la acción de eliminación en `btn-replaced-bulk-action` y se retiró el botón independiente de vaciado de papelera.
+- `style.css:7526`: se añadió regla `[hidden]` para que la barra no se muestre hasta que exista selección.
+- `JS/Frontend/ui.js:8479,8765,9201`: la barra se muestra al seleccionar una o más imágenes; el botón contextual envía a papelera en el inventario normal y elimina definitivamente solo la selección en la vista Papelera. Se conserva la purga de miniaturas tras éxito remoto y la sincronización de la caché.
