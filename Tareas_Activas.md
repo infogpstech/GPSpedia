@@ -1975,3 +1975,5 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Próximo paso del subalcance: validar la modal en navegador y confirmar con Drive/Spreadsheet que los estados en hoja y archivo físico coinciden; luego continuar el flujo Auth/perfil según la prioridad vigente del registro.
 
 - Ajuste final post-revisión: eliminaciones individuales/masivas usan mutación in-place del array y sincronizan la instantánea global; prueba de coherencia de caché PASS. Commit adicional ui.js `cc37b61b5ae3032637b38d98aabdc1b4ca8d9f3e`.
+
+- Code Review estático finalizado; todos los respaldos temporales creados para esta iteración en `RETRY-20261128` fueron retirados. Se conservaron los respaldos preexistentes de la tarea anterior. No quedan respaldos temporales de esta iteración.
