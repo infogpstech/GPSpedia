@@ -8488,9 +8488,9 @@ export async function openReplacedImagesModal(options = {}) {
         };
     }
 
-    let currentView = await offline.getReplacedImagesView();
-    if (!isCurrentRequest()) return;
-    currentView = currentView === 'list' ? 'list' : 'grid';
+    // La Biblioteca siempre inicia expandida en cuadrícula. La vista de lista
+    // sigue disponible durante la sesión, pero no debe persistir como apertura compacta.
+    let currentView = 'grid';
 
     const closeLightbox = () => closeReplacedImagesLightbox_();
 
