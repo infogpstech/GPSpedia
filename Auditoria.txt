@@ -2442,3 +2442,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - UI backup: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Frontend__ui.js.before-scanner-delete-capabilities.backup` (commit `264aafdbd6ea12b0d5943cde7fe063ca8f0b9f3b`). ADMIN backup adicional: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Services__admin.js.before-library-reference-scan-gate.backup` (commit `87056d50a4217ede08f7bdd44785f241aa6bc691`).
 - Commits funcionales adicionales: UI `d4335a178ca999540ccd4a591c8dd6a17233ef27`, ajuste UI `b26f990950a64771386bfbf07cc49185357edc0e`, ADMIN listado/mapeo `5077b5c59f3e7db861d81ad1bc2eb97367eacc9c`, ADMIN estados elegibles `3c5dde5a3b0ab903c7106e7c0d65353513f4a816`.
 - Revisión estática final: parseo V8 ADMIN y UI PASS; comprobadas condición de omisión del escaneo global, mapeo de operación, estados admitidos, acceso directo desde sin uso y verificación final HTTP 404. No se ejecutaron servicios reales ni pruebas visuales.
+
+
+
+### Ajuste final de confirmación — GP-IMAGE-LIBRARY-FAST-OPS-01 (2026-11-28)
+- Para registros confirmados por el escáner, la UI ya no muestra confirmación adicional individual ni masiva antes de eliminación definitiva; la autorización sigue limitada a la sesión Desarrollador y la evidencia del escáner.
+- Los registros que no cumplen esa evidencia mantienen confirmación y flujo previo.
+- Commit UI: `47f6296b23cccf4f3897515f66b081a3e781b72f`. Parseo V8 UI/ADMIN PASS. La comprobación final HTTP 404 de Drive se conserva.
