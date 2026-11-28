@@ -196,6 +196,8 @@ export async function clearRebuildableClientCache(ownerId = null) {
     });
 }
 
+// ZONA SEGURA: persistencia de la Biblioteca. Mantener aislamiento por usuario y no guardar tokens.
+// Cualquier cambio requiere autorización, respaldo, auditoría y pruebas de regresión según NORMAS_DESAROLLO.md.
 // --- PERSISTENT REPLACED-IMAGES LIBRARY CACHE ---
 // La instantánea es reconstruible desde ADMIN, se separa por usuario y nunca contiene tokens.
 const REPLACED_IMAGES_LIBRARY_CACHE_VERSION = 1;
@@ -1426,6 +1428,8 @@ export async function getViewedItems(ownerId, limit = 20) {
     return result.items;
 }
 
+// ZONA SEGURA: IndexedDB y caché de miniaturas. Cualquier cambio requiere autorización expresa,
+// auditoría de dependencias, respaldo exacto y validación de regresiones según NORMAS_DESAROLLO.md.
 // --- THUMBNAIL CACHE & COMPRESSION ---
 
 function normalizeThumbnailSize(size=400){
@@ -1753,8 +1757,8 @@ export async function getThumbnail(rawFileId,requestedSize=400){
  return null;
 }
 
-// Elimina todas las variantes locales de un archivo únicamente después de que
-// ADMIN confirme su eliminación física y definitiva en Drive.
+// ZONA SEGURA: purga de miniaturas; solo se ejecuta tras confirmación remota de eliminación definitiva.
+// Cualquier cambio requiere autorización y validación de regresiones según NORMAS_DESAROLLO.md.
 export async function removeThumbnail(rawFileId) {
  const fileId = normalizeId(rawFileId);
  if (!fileId || typeof fileId !== "string") return { success: false, removed: 0 };
