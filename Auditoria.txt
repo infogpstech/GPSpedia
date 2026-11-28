@@ -1723,3 +1723,31 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 - Code Review estático de los diffs funcionales ui.js/index.html/style.css y del ajuste de caché completado. Parsing V8 PASS, CSS balanceado, IDs únicos, simulaciones de carga y caché PASS; no se detectaron cambios ajenos al alcance.
 - Todos los respaldos temporales creados para esta iteración en `RETRY-20261128` fueron retirados tras la revisión. Se conservaron los respaldos preexistentes de la tarea anterior, que no pertenecían a esta iteración.
 - Sin navegador real, Drive/Spreadsheet remoto, despliegue Apps Script ni pruebas Beta; la fase Beta continúa cerrada.
+
+
+2026-11-28 | GP-AUTH-PROFILE-LIBRARY-UX-02 — auditoría de continuidad antes de cambios
+
+### Estado Git y alcance recuperado
+- Repositorio `infogpstech/GPSpedia`; rama de trabajo `GPSpedia2.2.5_work`; PR #128 sigue draft y apunta a la base protegida `GPSpedia2.2.5`.
+- Compare de ramas: la rama de trabajo está `ahead`, `behind_by: 0`; merge-base/base SHA `d9acc68d889985c2e2f42fe3a02e502efc86ead1`. No se dirigieron escrituras a la rama base.
+- `NORMAS_DESAROLLO.md`, `README.md`, `checkpoint.md` y `Tareas_Activas.md` recuperados. `contexto_personal.md` no existe en la raíz de esta rama. El registro vigente deja pendiente Auth/perfil después del subalcance Biblioteca/Pausa.
+
+### Auditoría por flujo
+1. **Recuperación de contraseña — AUTH:** el backend ya dispone de código de 5 dígitos, TTL de 10 minutos, cinco intentos, rate limit, digest del código, token de restablecimiento de un solo uso, revocación de sesiones y saludo usando `Nombre_Completo` separado de `Nombre_Usuario`. Frontend ya implementa las tres etapas y confirmación de contraseña; no solicita contraseña antigua. La respuesta pública es deliberadamente genérica para impedir enumeración de cuentas, según criterio previo de seguridad del proyecto. No se expondrá si un teléfono/correo existe ni se devolverá una respuesta distinta por cuenta sin correo. No hay proveedor SMS; el texto genérico orienta al contacto administrativo 33900758.
+2. **Perfil y aviso:** `index.html` ya muestra «Mi Perfil» y contiene el punto rojo en el botón hamburguesa y junto al enlace de perfil. `main.js` actualiza ambos indicadores desde el correo de la sesión. `HTML/users.html` ya presenta el encabezado «Mi Perfil» y el aviso para registrar correo; su título de documento todavía dice «Gestión de Usuarios» y se normalizará.
+3. **Historial técnico:** `HTML/users.html` carga el historial solo para Técnico/Técnico exterior. `CATALOG.handleGetMyContributionHistory_()` deriva el actor desde `getCatalogSessionActor_(userId, sessionToken)`, valida el rol y proyecta desde `AportesVehiculo`. `projectOwnContributionHistory_()` filtra `actorId === actor.userId`, estado accepted y tipos cut/vehicle; no consulta likes, vistas, búsquedas ni actividad global. No se requieren cambios al contrato ni al backend CATALOG.
+4. **Biblioteca — grid:** `openReplacedImagesModal()` fija `currentView='grid'`, llama automáticamente `loadData()` al abrir y renderiza tarjetas con la clase `replaced-images-list view-grid`. CSS ya contiene `display:grid`, columnas adaptables y estilos de tarjeta. Para hacer el comportamiento explícito y resistente a reglas de cascada se reforzará el selector del contenedor con mayor especificidad.
+5. **Biblioteca — imágenes:** las miniaturas se asignan automáticamente a `img.src`, pero actualmente usan `loading='lazy'`; las imágenes fuera del viewport pueden esperar al desplazamiento. Se cambiará a carga eager al abrir la Biblioteca para cumplir la solicitud explícita, manteniendo `decoding='async'` y fallback de error. Se quitará la escritura IndexedDB de la vista inicial del camino crítico para que no retrase la consulta/render; la selección manual de Lista seguirá disponible.
+6. **Caché:** Service Worker usa `gpsepedia-cache-v91` y trata documentos, scripts y estilos same-origin como network-first. Se incrementará la versión a v92 para invalidar caché estática anterior tras los cambios de UI.
+
+### Cambios focales autorizados
+- `JS/Frontend/ui.js`: grid explícito, miniaturas eager en tarjetas principales y de revisión, apertura sin esperar el guardado IndexedDB de la vista inicial.
+- `style.css`: regla grid de mayor especificidad y breakpoints móvil/escritorio explícitos.
+- `service-worker.js`: incrementar versión de caché.
+- `HTML/users.html`: título «Mi Perfil - GPSpedia».
+- Auth y CATALOG se conservan sin cambios funcionales: los flujos requeridos y las restricciones de seguridad ya existen. Se mantiene respuesta genérica anti-enumeración.
+- No se ejecutarán acciones reales de Drive/Spreadsheet, SMS/email de prueba, cambios de credenciales, despliegues Apps Script ni pruebas Beta. No crear suites/archivos de prueba.
+
+### Backups exactos pre-edición
+- Carpeta: `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-02-20261128/`.
+- Se crearon copias exactas de los doce archivos previstos (Auth.js, auth.js, main.js, ui.js, users.html, index.html, style.css, service-worker.js, Auditoria.txt, ChangesLogs.txt, Tareas_Activas.md y checkpoint.md). Los blobs de backup coinciden con los SHA de origen al momento de la copia. No utilizar los backups como fuente de trabajo.
