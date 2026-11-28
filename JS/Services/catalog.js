@@ -1862,14 +1862,14 @@ function handleGetVehicleProjection_(payload = {}) {
 
 function normalizeContributionCollaboratorName_(value) {
     return String(value || "").normalize("NFD")
-        .replace(/[\\u0300-\\u036f]/g, "")
-        .replace(/\\s+/g, " ").trim().toLocaleLowerCase();
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ").trim().toLocaleLowerCase();
 }
 
 function normalizeContributionVehicleImageId_(value) {
     const raw = String(value || "").trim();
     if (!raw) return null;
-    const match = raw.match(/(?:file\\/d\\/|[?&]id=|\\/d\\/)([A-Za-z0-9_-]{20,})/);
+    const match = raw.match(/(?:file\/d\/|[?&]id=|\/d\/)([A-Za-z0-9_-]{20,})/);
     const id = match ? match[1] : raw;
     return /^[A-Za-z0-9_-]{20,}$/.test(id) ? id : null;
 }
@@ -1912,7 +1912,7 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, acto
     });
 
     const cleanText = value => String(value || "")
-        .replace(/[\\u0000-\\u001f\\u007f]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 160);
+        .replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
     const vehicleById = new Map();
     (Array.isArray(vehicleRows) ? vehicleRows : []).forEach(row => {
         if (!row || !row[COLS_CORTES.id - 1]) return;
