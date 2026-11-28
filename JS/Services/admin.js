@@ -12039,7 +12039,11 @@ function handleGetReplacedImages(payload, logMessage) {
             tamano_bytes: Number(valueAt(row, "tamano_bytes") || 0), fecha_modificacion_drive: valueAt(row, "fecha_modificacion_drive"),
             referencias_catalogo_json: valueAt(row, "referencias_catalogo_json"),
             asociacion_estado: valueAt(row, "asociacion_estado"), asociacion_confianza: valueAt(row, "asociacion_confianza"),
-            asociacion_candidatos_json: valueAt(row, "asociacion_candidatos_json"), reference_check_status: referenceCheckStatus,
+            asociacion_candidatos_json: valueAt(row, "asociacion_candidatos_json"),
+            resultado_inventario: valueAt(row, "resultado_inventario"),
+            inventory_operation_id: valueAt(row, "inventory_operation_id"),
+            audit_id: valueAt(row, "ultima_auditoria_id"),
+            reference_check_status: referenceCheckStatus,
             active_reference_count: Array.isArray(activeReferences) ? activeReferences.length : activeReferences ? 1 : 0 });
     }
     const warnings = [];
