@@ -1483,3 +1483,12 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Se actualizó Auditoria.txt, Tareas_Activas.md y ChangesLogs.txt para registrar alcance y limitación. No se alteraron módulos funcionales ni se realizaron pruebas.
 - Limitación: la conexión GitHub API permite consultar y actualizar archivos/documentos, pero no proporciona checkout/workspace para editar localmente, ejecutar harnesses sobre código completo, comparar respaldos ni browser testing. Implementación permanece pendiente; no se declara cierre.
 - Próximo paso: disponer de workspace Git funcional, recuperar y auditar backups/archivos completos, implementar los cambios y ejecutar pruebas/revisión antes de commits funcionales.
+
+
+## Checkpoint ejecución parcial GP-IMAGE-LIBRARY-FILTER-DELETE-03 — 2026-11-28
+- Rama `GPSpedia2.2.5_work`, HEAD verificado `11159293b4b5752800807dc1a3833ed483cdad64`.
+- Commits funcionales: `77ccf37d8f72f5776a58ae55f7cb106be6a97ffb` (JS toolbar), `19c71e63d00a1ddd9ddee215177b1f58cf2517eb` (CSS responsive), `11159293b4b5752800807dc1a3833ed483cdad64` (reseteo filtros auxiliares al cambiar categoría).
+- Cambios: toolbar agrega estado CSS has-selection; CSS reduce padding y organiza acciones en dispositivos móviles; cambio de categoría resetea filtros carpeta y sección para evitar combinación residual.
+- No se tocó rama protegida. No se cambió ADMIN ni se omitieron verificaciones globales de referencias.
+- No se ejecutaron pruebas automatizadas, navegador ni pruebas remotas de Drive/Spreadsheet. La revisión se limitó a lectura de código y confirmación de commits vía GitHub API. No hay cierre de tarea.
+- Próximo: inspeccionar backups de módulos y comparar, diagnosticar capacidades/toolbar, validar filtros con estados y carpetas, auditar evidencia scanner para posible optimización segura del flujo ADMIN, ejecutar tests y documentar.
