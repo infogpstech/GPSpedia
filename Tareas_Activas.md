@@ -2233,3 +2233,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [x] Optimización ADMIN: evitar consulta redundante de referencias globales en envío a papelera de imágenes sin uso inequívocamente confirmadas por inventario del escáner.
 - [ ] Pruebas reales con Drive/Spreadsheet y UI, Code Review integral, verificación de latencia y validación Beta.
 - No se declaran pruebas de integración realizadas.
+
+
+## GP-IMAGE-LIBRARY-FAST-OPS-01 (P0 — en curso)
+- [x] Diseño del plan y auditoría inicial de flujo/caché/sincronización/backend.
+- [ ] Auditar y respaldar exactamente ui.js, offline.js, admin.js y api-config.js involucrados; definir alcance del primer cambio.
+- [ ] Optimizar actualización incremental de biblioteca tras operación confirmada, evitando reload completo cuando sea seguro.
+- [ ] Auditar y optimizar búsquedas de registro/rangos Spreadsheet y operaciones mover/restaurar/papelera.
+- [ ] Revisión por diff, pruebas estáticas/harness disponibles y revisión de riesgos.
+- [ ] Documentar, checkpoint y commit de implementación.
+- Estado de sesión: plan/auditoría registrados; implementación funcional nueva todavía no iniciada. Siguiente: respaldar y auditar a detalle funciones de sincronización de snapshot y mutaciones en ui.js.
