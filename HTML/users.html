@@ -110,6 +110,27 @@
             font-size: 0.9rem; /* Tamaño optimizado para densidad de datos */
             white-space: nowrap; /* Evita saltos de línea indeseados */
         }
+        .profile-email-warning {
+            color: var(--gp-color-danger);
+            padding: 9px 11px;
+            border-left: 3px solid var(--gp-color-danger);
+            border-radius: 6px;
+            background: var(--gp-color-info-bg);
+        }
+        .technician-contributions-table th,
+        .technician-contributions-table td {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            vertical-align: top;
+        }
+        .technician-contributions-table th:nth-child(1),
+        .technician-contributions-table td:nth-child(1) { width: 28%; }
+        .technician-contributions-table th:nth-child(2),
+        .technician-contributions-table td:nth-child(2) { width: 20%; }
+        .technician-contributions-table th:nth-child(3),
+        .technician-contributions-table td:nth-child(3) { width: 32%; }
+        .technician-contributions-table th:nth-child(4),
+        .technician-contributions-table td:nth-child(4) { width: 20%; }
         .user-table th {
             background-color: var(--gp-color-page);
         }
@@ -296,7 +317,7 @@
             <p>Historial de los cortes y vehículos aportados desde esta cuenta.</p>
             <p id="technician-contributions-status" role="status" aria-live="polite">Consultando aportaciones...</p>
             <div class="table-scroll-container">
-                <table class="user-table" aria-label="Mis cortes y vehículos aportados">
+                <table class="user-table technician-contributions-table" aria-label="Mis cortes y vehículos aportados">
                     <thead><tr><th>Vehículo</th><th>Aporte</th><th>Detalle</th><th>Fecha</th></tr></thead>
                     <tbody id="technician-contributions-list"></tbody>
                 </table>
