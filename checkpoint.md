@@ -1555,3 +1555,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Revisión estática final: parseo V8 de `admin.js` y `ui.js` PASS; comprobadas condiciones del escáner, mapeo de ID de operación, bypass del escaneo global, estados admitidos y confirmación final HTTP 404.
 - **Limitación:** no se ejecutaron Apps Script, Drive, Spreadsheet ni navegador real. La experiencia visual y la operación integrada siguen pendientes.
 - **Posición exacta:** optimización de recuperación frontend, borrado directo de scanner-confirmed y UI/listado alineados completados estáticamente. Siguiente: auditoría de búsquedas por ID y lecturas/rangos Spreadsheet en mover/restaurar/papelera; después revisión integral y pruebas reales.
+
+
+
+### Ajuste final de confirmación — GP-IMAGE-LIBRARY-FAST-OPS-01 (2026-11-28)
+- Para registros confirmados por el escáner, la UI ya no muestra confirmación adicional individual ni masiva antes de eliminación definitiva; la autorización sigue limitada a la sesión Desarrollador y la evidencia del escáner.
+- Los registros que no cumplen esa evidencia mantienen confirmación y flujo previo.
+- Commit UI: `47f6296b23cccf4f3897515f66b081a3e781b72f`. Parseo V8 UI/ADMIN PASS. La comprobación final HTTP 404 de Drive se conserva.
