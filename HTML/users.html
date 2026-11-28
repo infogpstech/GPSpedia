@@ -533,8 +533,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const userRole = normalizeUserRoleName(currentUser.Privilegios);
     const normalizedRole = String(currentUser.Privilegios || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    const contributionsSection = document.getElementById('technician-contributions-section');
+    if (contributionsSection) contributionsSection.hidden = true;
     if (['tecnico', 'tecnico_exterior'].includes(normalizedRole)) {
-        const contributionsSection = document.getElementById('technician-contributions-section');
         if (contributionsSection) contributionsSection.hidden = false;
         loadTechnicianContributionHistory();
     }
