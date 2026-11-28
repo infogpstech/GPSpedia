@@ -2201,3 +2201,11 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - Revisión R1 en `JS/Services/catalog.js`: precarga de metadatos de eventos vehicle propios antes de proyectar feed/opening/cut, conservando metadatos físicos de Cortes como prioridad; deduplicación ajustada para preservar cada slot físico de colaborador aunque se repitan tipo y ubicación. Commits `2654229b` y `e562366d`.
 
 - Code Review finalizado; comparación contra respaldos exactos sin cambios funcionales fuera del alcance. Eliminados los cinco respaldos iniciales y el respaldo R1 tras revisión. Commits de eliminación registrados en Auditoria.txt/checkpoint.md.
+
+
+2026-11-28 | GP-MYPROFILE-OWN-CONTRIBUTIONS-IDENTITY-SCOPE-03 — avance
+- JS/Services/catalog.js: actor autenticado incorpora username; caché anterior sin username no se reutiliza.
+- Normalización colaboradores: retira sufijo [OP-...], elimina diacríticos, normaliza puntuación/espacios y caja; comparación exacta contra ID, username y nombre completo del actor validado.
+- Filtro ledger permanece actorId exacto y status accepted; no utiliza actividad general.
+- Commits 2a6701f0 y 70a6c8f3.
+- No se añadieron fuentes tutoriales/PYS/notas; auditoría de persistencia queda pendiente. Sin validación runtime, navegador, Spreadsheet ni deployment.
