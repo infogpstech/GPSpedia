@@ -1074,3 +1074,10 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Commits: JS caché inmediata `1b447100`; HTML toolbar/filtros `5a0f3603`; JS toggle `1bbc93bf`; CSS `12694751`; orden `3fce5964`; indicador stale `cee5b726`.
 - La biblioteca retiene el snapshot en memoria de módulo entre aperturas y renderiza antes de actualizar en servidor; refresco de datos sigue activo. Caché de sesión no es persistente entre recargas; no se cachean blobs ni se modifica el Service Worker.
 - Toolbar de iconos, filtros plegables, responsive, tarjetas y ordenamiento implementados. Validación local no disponible (clone falló por DNS), sin tests de navegador/parse ni mutaciones Drive.
+
+
+## Continuidad — GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02 (2026-11-28)
+- Se recuperó el checkpoint previo y se consultaron NORMAS_DESAROLLO.md, README.md, contexto_personal.md, Tareas_Activas.md, Auditoria.txt, ChangesLogs.txt, index.html, style.css, JS/Frontend/ui.js y JS/Services/admin.js en la rama indicada.
+- Diagnóstico estático preliminar: render gate schema/reference puede reemplazar los elementos por un estado de inicialización; categorías dinámicas se derivan de metadata parcial; carpeta-filter y toolbar existentes. Hallazgos y plan en Auditoria.txt; nueva tarea en Tareas_Activas.md.
+- No se estableció HEAD exacto confiable ni se consiguió runtime local/clone; no parsing integral ni pruebas browser. No se editó código funcional ni se desplegaron servicios o mutaron Drive.
+- Siguiente: disponer de runtime local con acceso Git para auditoría completa, respaldos exactos, reparación y verificaciones. Esta tarea permanece abierta; no afirmar que imágenes, tarjetas o filtros están corregidos.
