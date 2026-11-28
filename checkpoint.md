@@ -1325,3 +1325,9 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Backup exacto previo: __task_backups__/GP-MYPROFILE-OWN-CONTRIBUTIONS-DEV-ISOLATION-04-20261128/HTML_users.html.
 - Comparación conceptual confirmada: sustitución del bloque de activación por ocultación previa y guard por rol; resto del archivo preservado mediante reemplazo exacto.
 - Runtime/browser real no disponible en este proceso. Pendiente continuar auditoría de otras fuentes de aportes, validación local y revisión.
+
+
+## 2026-11-28 — GP-MYPROFILE-OWN-CONTRIBUTIONS-FIX-05
+- Hallazgo estático: `ownerName` no estaba declarado en `projectOwnContributionHistory_`; la condición de atribución física provocaba fallo de ejecución.
+- Corrección fuente: comprobación `ownerNameKeys.size`. Backup previo guardado en `__task_backups__/GP-MYPROFILE-OWN-CONTRIBUTIONS-FIX-05-20261128/`.
+- Validación: revisión estática del cambio; no hay runner de Actions/dispatch accesible en las herramientas disponibles y no se ejecutó test de runtime. Investigación/integración de tutoriales, notas y PYS sigue abierta.
