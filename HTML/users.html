@@ -511,9 +511,10 @@ function displayProfile() {
     document.getElementById('profile-username').textContent = currentUser.Nombre_Usuario;
     document.getElementById('profile-fullname').textContent = currentUser.Nombre_Completo || '';
     const email = String(currentUser.Correo_Electronico || '').trim();
+    const hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     document.getElementById('profile-email').textContent = email || 'No registrado';
     const emailWarning = document.getElementById('profile-email-warning');
-    if (emailWarning) emailWarning.hidden = Boolean(email);
+    if (emailWarning) emailWarning.hidden = hasValidEmail;
     document.getElementById('profile-role').textContent = normalizeUserRoleName(currentUser.Privilegios);
 }
 
