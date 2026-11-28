@@ -1089,3 +1089,4 @@ export async function completePasswordRecovery(resetToken, newPassword) {
     if (!result || result.status !== "success") throw new Error(result && result.message || "No se pudo actualizar la contraseña.");
     return result;
 }
+
