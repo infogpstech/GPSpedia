@@ -2099,3 +2099,9 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - JS/Frontend/ui.js: caché de biblioteca/revisión/estado en memoria de módulo, render inmediato de datos previamente obtenidos, refresh remoto de fondo y aviso de caché antigua; filtros plegables y orden por ubicación, categoría/metadata y nombre.
 - style.css: controles compactos, tarjetas grid responsive, thumbnails 4:3 y expansión de filtros.
 - Validación pendiente: el runtime local no pudo clonar GitHub (DNS/red); no parsing/browser test, no Drive mutations, no deployment.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02 — auditoría correctiva y plan
+- Auditoria.txt: diagnóstico estático inicial del bloqueo de render por schema/reference, clasificación dinámica parcial por metadata, filtro de folders, selector de «visibles» y plan de reparación de imágenes/cards/toolbar/taxonomía.
+- Tareas_Activas.md: nueva tarea prioritaria con alcance, criterios y validaciones pendientes.
+- No se modificó código funcional, no se ejecutaron operaciones de Drive/Sheets, Apps Script ni deployment. Pruebas browser/local pendientes.
