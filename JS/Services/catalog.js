@@ -1862,11 +1862,11 @@ function handleGetVehicleProjection_(payload = {}) {
 
 function normalizeContributionCollaboratorName_(value) {
     return String(value || "")
-        .replace(/\\s*\\[OP-[a-zA-Z0-9_-]+\\]/gi, "")
+        .replace(/\s*\[OP-[a-zA-Z0-9_-]+\]/gi, "")
         .normalize("NFD")
-        .replace(/[\\u0300-\\u036f]/g, "")
-        .replace(/[^\\p{L}\\p{N}]+/gu, " ")
-        .replace(/\\s+/g, " ").trim().toLocaleLowerCase();
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .replace(/\s+/g, " ").trim().toLocaleLowerCase();
 }
 
 function normalizeContributionVehicleImageId_(value) {
