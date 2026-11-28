@@ -3963,7 +3963,42 @@ img.gp-image-loaded {
 
 
 /* Biblioteca de imágenes: selección, menú contextual y densidad Drive. */
-#replaced-images-modal .replaced-images-modal-content { width: min(96%, 1180px); max-width: 1180px; max-height: 94vh; padding: 18px; background: var(--card-bg); }
+#replaced-images-modal .replaced-images-modal-content {
+    width: min(96%, 1180px);
+    max-width: 1180px;
+    height: min(94vh, 900px);
+    height: min(94dvh, 900px);
+    max-height: 94vh;
+    max-height: 94dvh;
+    min-height: 0;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--card-bg);
+}
+#replaced-images-modal #replaced-images-list-container {
+    flex: 1 1 0;
+    min-height: 180px;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    align-content: start;
+}
+#replaced-images-modal .replaced-image-card {
+    min-width: 0;
+    min-height: 238px;
+    height: auto;
+    overflow: visible;
+}
+#replaced-images-modal .replaced-image-preview {
+    flex: 0 0 auto;
+    min-height: 126px;
+}
+#replaced-images-modal .replaced-image-preview img {
+    flex: 0 0 auto;
+    min-height: 126px;
+}
 #replaced-images-modal #replaced-images-title { margin: 0 42px 8px 0; font-size: 1.12rem; }
 #replaced-images-modal .replaced-images-description { max-width: 850px; margin: 0 0 10px; font-size: .82rem; line-height: 1.4; }
 .replaced-images-toolbar { align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -4010,7 +4045,24 @@ img.gp-image-loaded {
 .replaced-images-list.view-list .replaced-image-name { flex: 1 1 220px; }
 .replaced-images-list.view-list .replaced-image-list-thumb { flex-basis: 60px; }
 @media (max-width: 680px) {
-    #replaced-images-modal .replaced-images-modal-content { width: 96%; max-height: 95vh; padding: 12px; }
+    #replaced-images-modal .replaced-images-modal-content {
+        width: 96%;
+        height: 95vh;
+        height: 95dvh;
+        max-height: 95vh;
+        max-height: 95dvh;
+        padding: 12px;
+    }
+    #replaced-images-modal #replaced-images-list-container {
+        min-height: 140px;
+    }
+    #replaced-images-modal .replaced-image-card {
+        min-height: 220px;
+    }
+    #replaced-images-modal .replaced-image-preview,
+    #replaced-images-modal .replaced-image-preview img {
+        min-height: 112px;
+    }
     .replaced-images-toolbar { gap: 6px; }
     .replaced-images-toolbar > input { flex: 1 1 100%; width: 100%; }
     .replaced-images-view-switch { width: auto; margin-left: auto; }
