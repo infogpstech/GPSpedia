@@ -667,15 +667,15 @@
             <label>Carpeta <select id="replaced-images-filter-folder" class="dev-input"><option value="all">Todas las carpetas</option></select></label>
             <label>Sección <select id="replaced-images-filter-section" class="dev-input"><option value="all">Todas</option><option value="tutorial">Tutorial</option><option value="relay">Relay</option></select></label>
         </div>
-        <div class="replaced-images-selection-toolbar" id="replaced-images-selection-toolbar" role="toolbar" aria-label="Acciones de selección">
+        <div class="replaced-images-selection-toolbar" id="replaced-images-selection-toolbar" hidden role="toolbar" aria-label="Acciones de selección">
             <div class="replaced-images-selection-menu-wrap"><button type="button" id="replaced-images-select-toggle" class="btn btn-secondary replaced-images-select-toggle" aria-label="Seleccionar" title="Seleccionar" aria-expanded="false" aria-controls="replaced-images-selection-menu"><i class="fa-solid fa-check-square" aria-hidden="true"></i><span>Seleccionar</span></button><div id="replaced-images-selection-menu" class="replaced-images-selection-menu" role="group" aria-label="Opciones de selección" hidden><button type="button" id="replaced-images-select-visible" class="replaced-images-selection-menu-item"><i class="fa-solid fa-check-double" aria-hidden="true"></i><span>Seleccionar visibles</span></button><button type="button" id="replaced-images-clear-visible" class="replaced-images-selection-menu-item"><i class="fa-solid fa-square-minus" aria-hidden="true"></i><span>Quitar selección visible</span></button></div></div>
             <span id="replaced-images-selection-count" class="replaced-images-selection-count" aria-live="polite">0 seleccionadas</span>
             <div class="replaced-images-selection-actions">
                 <button type="button" id="btn-replaced-bulk-move" class="btn btn-secondary replaced-images-icon-button" aria-label="Mover seleccionadas" title="Mover" hidden disabled><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button>
                 <button type="button" id="btn-replaced-bulk-restore" class="btn btn-primary replaced-images-icon-button" aria-label="Restaurar seleccionadas" title="Restaurar" hidden disabled><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
-                <button type="button" id="btn-replaced-bulk-trash" class="btn btn-danger replaced-images-icon-button" aria-label="Enviar seleccionadas a papelera" title="Papelera" hidden disabled><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                <button type="button" id="btn-replaced-bulk-action" class="btn btn-danger replaced-images-icon-button" aria-label="Eliminar seleccionadas" title="Eliminar" hidden disabled><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
                 <button type="button" id="btn-replaced-clear-selection" class="btn btn-secondary replaced-images-icon-button" aria-label="Limpiar selección" title="Limpiar selección" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-                <button type="button" id="btn-replaced-empty-trash" class="btn btn-danger replaced-images-icon-button" aria-label="Vaciar papelera" title="Vaciar papelera"><i class="fa-solid fa-dumpster" aria-hidden="true"></i></button>
+                
             </div>
         </div>
         <div class="replaced-images-folder-toolbar" id="replaced-images-folder-toolbar" role="toolbar" aria-label="Organización de carpetas" hidden>
