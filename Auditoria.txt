@@ -1894,3 +1894,12 @@ No se han agregado tutoriales, notas o PYS: se requiere auditar su persistencia/
 - Revisión del bloque normalizador detectó que una edición intermedia dejó escapes regex duplicados; el patrón no normalizaba como se esperaba.
 - Se corrigió el bloque normalizador con regex estándar en commit 56f4bfa5. Inspección textual del código fuente confirma expresiones con escape único y eliminación de sufijo OP, diacríticos, puntuación y espacios.
 - Esta inspección textual no equivale a ejecución de prueba runtime; quedan pendientes validaciones ejecutables y revisión integral.
+
+
+2026-11-28 | GP-MYPROFILE-OWN-CONTRIBUTIONS-DEV-ISOLATION-04
+- Auditoría: users.html ya restringía la sección y llamada de historial a técnico/tecnico_exterior; catálogo también rechaza otros roles. El bloque de gestión/listado de usuarios se encuentra en sección independiente y se activa para Desarrollador/Jefe/Supervisor.
+- Requisito: asegurar explícitamente que la sección de aportes permanece oculta para cualquier rol fuera de técnico/tecnico_exterior, sin tocar el listado ni la estructura de administración de desarrollador.
+- Plan: respaldar users.html, reforzar ocultación defensiva, comparar contra original, documentar y validar por inspección/sintaxis disponible.
+- Limitación de alcance: la integración de fuentes tutoriales/notas/PYS requiere auditoría adicional de esquema y autoría confiable; no se extrapola identidad desde actividad general.
+- Backup users.html creado en __task_backups__/GP-MYPROFILE-OWN-CONTRIBUTIONS-DEV-ISOLATION-04-20261128/HTML_users.html. Código editado: ocultación inicial explícita antes de evaluar rol.
+- Pruebas browser/usuario real y Apps Script pendientes; no afirmadas.
