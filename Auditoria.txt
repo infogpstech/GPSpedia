@@ -2074,3 +2074,9 @@ Resultado: no se identifica regresión introducida por esta corrección puntual 
 - Safety & Side Effects detectó un caso de limpieza parcial: `clearRebuildableClientCache()` puede confirmar que IndexedDB limpió `replacedImagesLibrary`, mientras otra capa (localStorage/Cache Storage) falla y evita la recarga. En ese escenario, la instantánea en memoria de la Biblioteca permanecería visible aunque el almacén persistente ya se hubiera borrado.
 - Se reinicia el procedimiento para `JS/Frontend/ui.js`: si el resultado de IndexedDB confirma que `replacedImagesLibrary` fue limpiado, invalidar también `replacedImagesLibraryCache_` en memoria, incluso cuando la limpieza global no complete y no se recargue la aplicación.
 - Respaldo R4 exacto: ui.js blob `c0097687fd35893dd6a31d4eee783aa7c25db6bf`; Auditoria.txt blob `12e269da7f70acf57a8d17414b64b7cb14ae86c5`.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-CACHE-01 — revisión R4 antes de ajuste
+- Se confirmó que el botón de limpieza ya borra el nuevo almacén IndexedDB y que la instantánea en memoria se invalida cuando el almacén figura entre los limpiados, incluso si otra capa falla.
+- Observación de presentación/seguridad: el texto de confirmación aún no identificaba la instantánea local de Biblioteca y el bloque de limpieza no tenía el aviso visible de Zona Segura. Se reinicia el procedimiento para `JS/Frontend/ui.js): añadir el aviso y mencionar explícitamente la instantánea de Biblioteca en el texto de confirmación, sin alterar el alcance de limpieza ni operaciones recuperables.
+- Respaldos R5 exactos: ui.js blob `6fa7ccdfe0bcbbcda5eb13639af07d7bddcb435f`; Auditoria.txt blob `ab73bc8514688d2f0c811800f875b49dcb5dafa7`.
