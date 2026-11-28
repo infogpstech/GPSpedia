@@ -1119,3 +1119,10 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Verificaciones estáticas: index.html solo difiere en las dos tarjetas previstas; style.css solo difiere en tres reglas móviles verticales retiradas, el media query vacío resultante y el bloque nuevo; 85 IDs de botones y 292 IDs HTML conservados, sin duplicados; balance de div en panel y balance CSS correctos; JS/ui.js sin cambios. Code Review manual sin observaciones bloqueantes.
 - GitHub Pages run 46151554184 para dcdea092579d617b022ae9f8d9edd4ab21f7f07f SUCCESS.
 - Limitación pendiente: no se ejecutó navegador visual ni comprobación en Android/escritorio; requiere validación visual en dispositivo. No se crearon nuevas suites/archivos de prueba por la regla de cierre de Beta. No deployment Apps Script ni operaciones de Drive/Sheets.
+
+
+### Cierre documental y limpieza — GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01 (2026-11-28)
+- Commits documentales y de cierre: Auditoria.txt 00f9768b2eff8b0f3df1a833ad587b7015153515 y 2d267a925137add85ea47342e3e1eb0aeacfa542; ChangesLogs.txt 8d5b0df00bcbed608facf3f003c8040b1f481add y a8adcebb423ef98e492c889b8ccad856bb7dc1ec; Tareas_Activas.md 6418df8e61a221d806c6af59d15423e743c1833b y e860c125e249304f78bbd40dcf69be853001d0f4.
+- Los seis respaldos fueron comprobados por SHA contra el contenido fuente exacto y eliminados después de Code Review. No queda carpeta temporal de esta tarea en la rama; los blobs originales permanecen en Git.
+- Último HEAD antes de este checkpoint: a8adcebb423ef98e492c889b8ccad856bb7dc1ec. La rama protegida permanece en d9acc68d889985c2e2f42fe3a02e502efc86ead1.
+- La implementación y validación estática están documentadas. Estado de la tarea: pendiente únicamente validación visual real en Android/escritorio; no afirmar que esa comprobación se ejecutó.
