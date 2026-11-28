@@ -8395,6 +8395,7 @@ export async function openReplacedImagesModal(options = {}) {
     let referenceCheckStatus = replacedImagesLibraryCache_?.referenceCheckStatus || "unavailable";
     let schemaWarnings = Array.isArray(replacedImagesLibraryCache_?.warnings) ? replacedImagesLibraryCache_.warnings : [];
     let folders = [];
+    let folderById = new Map();
     let rootFolderId = "";
     const selectedIds = new Set();
     let visibleItems = [];
@@ -8412,6 +8413,7 @@ export async function openReplacedImagesModal(options = {}) {
         referenceCheckStatus = "unavailable";
         schemaWarnings = [];
         folders = [];
+        folderById = new Map();
         rootFolderId = "";
         selectedIds.clear();
         visibleItems = [];
@@ -8514,7 +8516,7 @@ export async function openReplacedImagesModal(options = {}) {
             if (!isCurrentRequest()) return;
             folders = Array.isArray(response.folders) ? response.folders : [];
             rootFolderId = String(response.rootFolderId || "");
-            const folderById = new Map(folders.map(folder => [String(folder.id), folder]));
+            folderById = new Map(folders.map(folder => [String(folder.id), folder]));
             if (categoryFilter) {
                 const previousCategory = categoryFilter.value;
                 categoryFilter.innerHTML = "";
@@ -8709,7 +8711,7 @@ export async function openReplacedImagesModal(options = {}) {
                 while (currentFolderId && currentFolderId !== rootFolderId && !visitedFolders.has(currentFolderId)) {
                     if (currentFolderId === targetCategoryId) return true;
                     visitedFolders.add(currentFolderId);
-                    const parentFolder = folders.find(folder => String(folder.id) === currentFolderId);
+                    const parentFolder = folderById.get(currentFolderId);
                     currentFolderId = parentFolder ? String(parentFolder.parentId || "") : "";
                 }
                 return false;
