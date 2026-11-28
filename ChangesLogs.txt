@@ -2287,3 +2287,8 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `Tareas_Activas.md`: registrada la tarea P0, checklist y archivos previstos.
 - `checkpoint.md`: registrado el HEAD de partida, la documentación consultada, el estado Beta y el siguiente paso.
 - No se modificó código funcional ni se ejecutaron operaciones remotas.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FILTER-DELETE-03 — ampliación de alcance registrada
+- Auditoria.txt, Tareas_Activas.md y checkpoint.md: se añadió el detalle de la incidencia en barra de selección (acciones ausentes y espacio excesivo), filtros de papelera/«Todas», derivación de categorías desde las carpetas de primer nivel de Cortes y eliminación rápida de registros confirmados por escáner sin repetir el chequeo global.
+- No se modificaron archivos funcionales en esta iteración; la conexión GitHub disponible permite actualizar registros pero no ofrece workspace local para editar y probar los módulos completos.
