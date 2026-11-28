@@ -8,7 +8,7 @@ import { thumbnailCompressionQueue } from './thumbnailCompressionQueue.js';
 import { getAdminImageUploadPendingKey, getLegacyAdminImageUploadPendingKey, getQuarantinedAdminImageUploadPendingKey, createAdminImageUploadPendingSnapshot, isAdminImageUploadPendingOwnedBy } from './adminImageUploadIsolation.js';
 
 const DB_NAME = 'GPSpedia_DB';
-const DB_VERSION = 5; // Añade índice por cuenta para recuperar vistos recientes sin escanear toda la base.
+const DB_VERSION = 6; // Añade caché persistente aislada de la Biblioteca de imágenes.
 
 let dbPromise = null;
 let dbRetryAfter = 0;
@@ -78,6 +78,7 @@ export async function initDB(options = {}) {
                 if (!db.objectStoreNames.contains('thumbnails')) db.createObjectStore('thumbnails');
                 if (!db.objectStoreNames.contains('validationCache')) db.createObjectStore('validationCache', { keyPath: 'vehicleId' });
                 if (!db.objectStoreNames.contains('adminLocalState')) db.createObjectStore('adminLocalState', { keyPath: 'key' });
+                if (!db.objectStoreNames.contains('replacedImagesLibrary')) db.createObjectStore('replacedImagesLibrary', { keyPath: 'key' });
             };
             request.onsuccess = event => {
                 const database = event.target.result;
@@ -158,7 +159,7 @@ async function performOp(storeName, mode, callback, options = {}) {
 
 
 const REBUILDABLE_CLIENT_CACHE_STORES = Object.freeze([
-    'catalog', 'searchHistory', 'viewedItems', 'thumbnails', 'validationCache'
+    'catalog', 'searchHistory', 'viewedItems', 'thumbnails', 'validationCache', 'replacedImagesLibrary'
 ]);
 
 /**
@@ -193,6 +194,63 @@ export async function clearRebuildableClientCache(ownerId = null) {
             finish({ status: 'error', stores: [], message: error && error.message ? error.message : 'No se pudieron limpiar los almacenes IndexedDB.' });
         }
     });
+}
+
+// --- PERSISTENT REPLACED-IMAGES LIBRARY CACHE ---
+// La instantánea es reconstruible desde ADMIN, se separa por usuario y nunca contiene tokens.
+const REPLACED_IMAGES_LIBRARY_CACHE_VERSION = 1;
+const REPLACED_IMAGES_LIBRARY_CACHE_MAX_BYTES = 8 * 1024 * 1024;
+
+function getReplacedImagesLibraryCacheKey_(ownerId) {
+    const owner = String(ownerId === null || ownerId === undefined ? '' : ownerId).trim();
+    return owner ? 'replacedImagesLibrary:' + encodeURIComponent(owner) : '';
+}
+
+export async function getReplacedImagesLibraryCache(ownerId) {
+    const owner = String(ownerId === null || ownerId === undefined ? '' : ownerId).trim();
+    const key = getReplacedImagesLibraryCacheKey_(owner);
+    if (!key) return null;
+    const entry = await performOp('replacedImagesLibrary', 'readonly', store => store.get(key), { silent: true });
+    if (!entry || entry.key !== key || entry.ownerId !== owner ||
+        Number(entry.version) !== REPLACED_IMAGES_LIBRARY_CACHE_VERSION ||
+        !entry.snapshot || !Array.isArray(entry.snapshot.data) ||
+        !Array.isArray(entry.snapshot.review)) return null;
+    return {
+        ownerId: owner,
+        data: entry.snapshot.data,
+        review: entry.snapshot.review,
+        schemaStatus: String(entry.snapshot.schemaStatus || 'not_initialized'),
+        referenceCheckStatus: String(entry.snapshot.referenceCheckStatus || 'unavailable'),
+        warnings: Array.isArray(entry.snapshot.warnings) ? entry.snapshot.warnings : [],
+        timestamp: Number(entry.updatedAt) || 0
+    };
+}
+
+export async function saveReplacedImagesLibraryCache(ownerId, snapshot) {
+    const owner = String(ownerId === null || ownerId === undefined ? '' : ownerId).trim();
+    const key = getReplacedImagesLibraryCacheKey_(owner);
+    if (!key || !snapshot || typeof snapshot !== 'object' ||
+        !Array.isArray(snapshot.data) || !Array.isArray(snapshot.review)) return false;
+    const record = {
+        key,
+        ownerId: owner,
+        version: REPLACED_IMAGES_LIBRARY_CACHE_VERSION,
+        snapshot: {
+            data: snapshot.data,
+            review: snapshot.review,
+            schemaStatus: String(snapshot.schemaStatus || 'not_initialized'),
+            referenceCheckStatus: String(snapshot.referenceCheckStatus || 'unavailable'),
+            warnings: Array.isArray(snapshot.warnings) ? snapshot.warnings : []
+        },
+        updatedAt: Date.now()
+    };
+    try {
+        if (JSON.stringify(record).length > REPLACED_IMAGES_LIBRARY_CACHE_MAX_BYTES) return false;
+    } catch (error) {
+        return false;
+    }
+    const saved = await performOp('replacedImagesLibrary', 'readwrite', store => store.put(record), { silent: true });
+    return saved !== null;
 }
 
 // --- ADMINISTRATIVE LOCAL STATE ---
@@ -1381,14 +1439,14 @@ export function getThumbnailCacheKey(rawFileId,requestedSize=400){
  return typeof fileId==="string"&&fileId?buildThumbnailCacheKey(fileId,requestedSize):null;
 }
 
-// TTL persistente: 30 días desde la generación de cada variante.
-const THUMBNAIL_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// TTL persistente ampliado para que las imágenes de la Biblioteca sigan disponibles entre sesiones.
+const THUMBNAIL_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 function isThumbnailExpired(entry, now = Date.now()) {
  const cachedAt = entry && Number(entry.cachedAt);
  return !Number.isFinite(cachedAt) || cachedAt <= 0 || now - cachedAt >= THUMBNAIL_TTL_MS;
 }
-// Límite de variantes persistidas; la cuota global de IndexedDB se trata en otra iteración.
-const MAX_THUMBNAIL_ENTRIES = 200;
+// Límite LRU ampliado; la recuperación de cuota continúa confinada al almacén thumbnails.
+const MAX_THUMBNAIL_ENTRIES = 500;
 
 /**
  * Ejecuta una lectura-modificación dentro de una única transacción readwrite.
