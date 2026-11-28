@@ -8970,7 +8970,6 @@ export async function openReplacedImagesModal(options = {}) {
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen histórica restablecida."), "success");
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
-                await loadData();
             });
             if (capabilities.canRestoreFromTrash) addMenuAction("fa-trash-arrow-up", "Restaurar de papelera", "Restaurando...", async () => {
                 const previousStatus = String(rep.estado_previo_papelera || (isUnused ? "sin_uso_detectado" : "historica"));
@@ -9246,7 +9245,7 @@ export async function openReplacedImagesModal(options = {}) {
                 const recoveredIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
                 if (recoveredIndex >= 0) cachedReplaced.splice(recoveredIndex, 1);
             }
-        }, historicalItems.length > 0);
+        }, false);
     };
 
     if (createFolderBtn) createFolderBtn.onclick = async () => {
