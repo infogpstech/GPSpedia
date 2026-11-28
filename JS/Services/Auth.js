@@ -2643,15 +2643,19 @@ function handleRequestPasswordRecovery(payload) {
     }
     if (delivery) {
         try {
-            const greeting = delivery.fullName || delivery.username || "usuario de GPSpedia";
+            const greeting = delivery.fullName
+                ? "Hola " + delivery.fullName + ","
+                : "Hola,";
             MailApp.sendEmail({
                 to: delivery.email,
                 subject: "Código de recuperación de contraseña — GPSpedia",
-                body: "Hola " + greeting + ",\n\nRecibimos una solicitud para recuperar tu contraseña de GPSpedia.\n" +
+                body: greeting + "\n\nRecibimos una solicitud para recuperar tu contraseña de GPSpedia.\n" +
                     "Nombre de usuario: " + delivery.username + "\n\n" +
                     "Tu código de verificación es: " + delivery.code + "\n\n" +
                     "El código vence en 10 minutos y permite un solo uso. Si no solicitaste este cambio, ignora este mensaje.",
-                htmlBody: "<p>Hola <strong>" + escapePasswordRecoveryEmailHtml_(greeting) + "</strong>,</p>" +
+                htmlBody: "<p>" + (delivery.fullName
+                    ? "Hola <strong>" + escapePasswordRecoveryEmailHtml_(delivery.fullName) + "</strong>,"
+                    : "Hola,") + "</p>" +
                     "<p>Recibimos una solicitud para recuperar tu contraseña de GPSpedia.</p>" +
                     "<p>Nombre de usuario: <strong>" + escapePasswordRecoveryEmailHtml_(delivery.username) + "</strong></p>" +
                     "<p>Tu código de verificación es:</p><p style=\"font-size:24px;font-weight:700;letter-spacing:5px\">" +
