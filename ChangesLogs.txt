@@ -2141,3 +2141,5 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - Comparación exacta contra backups: ambos archivos coinciden con los reemplazos previstos; parsing V8 de ui.js PASS; IDs HTML duplicados: ninguno; capacidades de restauración/purga y bloqueos de seguridad: 5/5 PASS.
 - Commits funcionales: ui.js b713ecc000277a829b0577267a7d0ab3d0997ddc; index.html 5b18959d28f8f5246a57aea1c25b9e6ebeeaea00 y 9223b00d321be464af7be2d8c3963cadfe40aedc.
 - Validación visual en navegador y operaciones Drive/Sheets reales no ejecutadas. No deployment Apps Script. No hay workflow runs asociados al SHA final.
+
+- GP-IMAGE-TRASH-VIEW-BUTTON-01: los seis respaldos temporales fueron verificados por blob SHA contra sus fuentes originales y eliminados después del Code Review estático; los blobs originales permanecen en el historial Git.
