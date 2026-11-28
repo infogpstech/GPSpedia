@@ -1070,14 +1070,22 @@ export function normalizeCatalogData(catalogData) {
     return catalogData;
 }
 
-export async function requestPasswordRecovery(username, email) {
-    const result = await routeAction("requestPasswordRecovery", { username, email });
+export async function requestPasswordRecovery(identifier) {
+    const result = await routeAction("requestPasswordRecovery", { identifier });
     if (!result || result.status !== "success") throw new Error("No se pudo procesar la solicitud de recuperación.");
     return result;
 }
 
-export async function completePasswordRecovery(username, email, code, newPassword) {
-    const result = await routeAction("completePasswordRecovery", { username, email, code, newPassword });
+export async function verifyPasswordRecoveryCode(identifier, code) {
+    const result = await routeAction("verifyPasswordRecoveryCode", { identifier, code });
+    if (!result || result.status !== "success" || !result.resetToken) {
+        throw new Error(result && result.message || "El código no es válido o expiró.");
+    }
+    return result;
+}
+
+export async function completePasswordRecovery(resetToken, newPassword) {
+    const result = await routeAction("completePasswordRecovery", { resetToken, newPassword });
     if (!result || result.status !== "success") throw new Error(result && result.message || "No se pudo actualizar la contraseña.");
     return result;
 }
