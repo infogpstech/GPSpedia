@@ -1903,3 +1903,9 @@ No se han agregado tutoriales, notas o PYS: se requiere auditar su persistencia/
 - Limitación de alcance: la integración de fuentes tutoriales/notas/PYS requiere auditoría adicional de esquema y autoría confiable; no se extrapola identidad desde actividad general.
 - Backup users.html creado en __task_backups__/GP-MYPROFILE-OWN-CONTRIBUTIONS-DEV-ISOLATION-04-20261128/HTML_users.html. Código editado: ocultación inicial explícita antes de evaluar rol.
 - Pruebas browser/usuario real y Apps Script pendientes; no afirmadas.
+
+
+2026-11-28 | GP-MYPROFILE-OWN-CONTRIBUTIONS-FIX-05 — revisión de continuidad
+- Auditoría focalizada de projectOwnContributionHistory_: el bloque de atribución de cortes físicos comprobaba `ownerName`, identificador no declarado en la función, pese a disponer del conjunto `ownerNameKeys`. El historial podía fallar con ReferenceError al ejecutar esa ruta.
+- Corrección: guard del bloque cambiado a `ownerNameKeys.size`, coherente con alias normalizados exactos (nombre completo, username e ID). Se creó respaldo de catalog.js y documentación antes de la edición.
+- Las fuentes de Tutoriales, Notas importantes y PYS no se integran todavía: se requiere auditar sus esquemas/autoría y estado validado/publicado sin extrapolar datos de actividad genérica. No se realizó despliegue ni prueba Apps Script real.
