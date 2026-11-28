@@ -12563,7 +12563,7 @@ function handlePermanentlyDeleteReplacedImage(payload,logMessage,developerContex
         let rowIndex=existing.rowIndex;
         const driveId=getReplacedImageRecordIdentity_(row,headers,true);
         if(status==="eliminada")return {status:"success",message:"La imagen ya estaba eliminada definitivamente.",unchanged:true};
-        if(!["en_papelera","eliminacion_pendiente","requiere_revision"].includes(status))throw new Error("La eliminación definitiva requiere un registro en papelera o requiere_revision.");
+        if(!["en_papelera","eliminacion_pendiente"].includes(status))throw new Error("La eliminación definitiva requiere que el registro esté en papelera o en eliminación pendiente.");
         const verified = runAdminDriveWorkOutsideScriptLock_(
             lock,
             "ADMIN_PERMANENT_DELETE_" + id,
