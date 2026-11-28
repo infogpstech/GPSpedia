@@ -2250,3 +2250,14 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - style.css: se separó explícitamente la capa de controles de cada tarjeta de la capa de miniatura; la barra de selección/menú queda por encima y el preview debajo.
 - La imagen interna deja de interceptar eventos de puntero; el botón de vista previa conserva su comportamiento.
 - Sin cambios en HTML, JavaScript, barra principal, acciones o servicios. Validación estática; navegador real pendiente.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-CACHE-01 — biblioteca: layout y caché persistente
+- `style.css:8186-8221`: se elevó la capa de las barras principal/selección/carpetas, se dejó la cuadrícula debajo y se agregó separación explícita entre acciones y tarjetas; regla equivalente para móvil.
+- `JS/Frontend/ui.js:1280-1376`: `setOptimizedImage` incorpora opción `cacheFirst`; tarjetas principales, revisión y lightbox consultan IndexedDB antes de asignar URL remota. En cache miss, se descarga desde Drive y se intenta persistir la miniatura al evento `load`.
+- `JS/Frontend/ui.js:8420-8730`: snapshot de Biblioteca en memoria + IndexedDB por `userId`; lectura local antes de ADMIN, revalidación remota, conservación de la última copia si falla la red y acciones deshabilitadas hasta validar referencias con ADMIN.
+- `JS/Frontend/ui.js:8835-9227`: siete puntos de sincronización esperan persistencia tras mutaciones confirmadas. Eliminación definitiva purga variantes locales; la limpieza manual invalida memoria al borrar el store y el diálogo identifica la instantánea de Biblioteca.
+- `JS/Frontend/offline.js:10-13,83,163,213-260`: DB versión 6 y store `replacedImagesLibrary` aislado por usuario, incluido en la limpieza de cachés reconstruibles. `JS/Frontend/offline.js:1433-1455`: miniaturas con TTL de 90 días y límite LRU de 500. `JS/Frontend/offline.js:1764-1807`: purga por ID tras eliminación física confirmada.
+- Code Review estático PASS; parseo V8 ui.js/offline.js PASS; harness efímero de snapshot/aislamiento/snapshot vacío PASS; purga de variantes exactas PASS; cache-first hit/miss y persistencia tras load PASS; siete sincronizaciones con await y CSS balanceado PASS.
+- Commits funcionales: `792699e7`, `9988bd3a`, `56168ed0`, `483c82b9`, `42762351`, `6b773cbc`, `1c844605`, `27390332`, `b4baa91c`, `b4206fb4`, `205b147d`, `4664f2fa`.
+- Sin status checks ni workflow runs asociados al último commit de código. No navegador real, migración IndexedDB en navegador, Drive/Spreadsheet reales ni deployment. Beta permanece cerrada; no se añadieron pruebas persistentes.
