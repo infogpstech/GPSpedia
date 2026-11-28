@@ -2474,12 +2474,14 @@ function createPasswordRecoveryManager_(dependencies) {
         const challengeId = String(createId() || "").trim();
         if (!challengeId) throw new Error("No se pudo generar el identificador de recuperación.");
         const current = Number(now());
+        const key = challengeKey_(id), previous = readJson_(key);
+        if (previous && previous.resetTokenKey) remove(previous.resetTokenKey);
         const challenge = {
             id: challengeId, userId: id, emailDigest: hash("email:" + normalizedEmail),
             codeDigest: hash("code:" + code), attempts: 0, status: "issued",
             createdAt: current, expiresAt: current + challengeTtlSeconds * 1000
         };
-        writeJson_(challengeKey_(id), challenge, challengeTtlSeconds);
+        writeJson_(key, challenge, challengeTtlSeconds);
         return { code, challengeId, expiresAt: challenge.expiresAt };
     }
     function verify(userId, email, code) {
