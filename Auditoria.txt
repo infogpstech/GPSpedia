@@ -2346,3 +2346,25 @@ H. **Code Review y cierre:** comparar todos los archivos contra backups exactos,
 - «Todas» no debe aplicar un ID de carpeta residual; Papelera sigue siendo accesible y sus acciones operan solo sobre selección.
 - No se afirma validación visual, Drive real ni Sheets real sin ejecución autorizada.
 - Estado al registrar: auditoría terminada; cambios funcionales aún no iniciados.
+
+
+## GP-IMAGE-LIBRARY-FILTER-DELETE-03 — ampliación de alcance (2026-11-28)
+
+### Solicitud adicional y hallazgos por confirmar
+- Incidencia reportada: al seleccionar imágenes, la barra muestra un mensaje de selección y botón de cierre con dimensiones excesivas, pero faltan las acciones de borrar/restaurar/mover y seleccionar todas.
+- Incidencia reportada: el filtro «Todas» no incluye correctamente los elementos de papelera y el filtrado por carpeta no está operando como se espera.
+- Requisito: categorías derivadas únicamente de los nombres de las carpetas de primer nivel dentro de «Cortes» (SV, sedán, pick up, motocicletas, camiones pesados/ligeros, etc.), aplicando categoría a archivos ubicados en subcarpetas descendientes.
+- Requisito: filtro de estado «Sin uso»/«Reemplazadas» separado de la categoría; la opción «Todas» debe limpiar cualquier carpeta/estado residual que la restrinja indebidamente.
+- Requisito de eliminación rápida: registros identificados y confirmados por el escáner como sin uso no deben repetir la comprobación global de referencias desde la Biblioteca. La validación inicial pertenece al escáner; mantener autenticación desarrollador, validación de IDs/estado de inventario, resultado remoto y consistencia de caché. No aplicar exención a registros ambiguos, reemplazadas ni candidatos sin evidencia del escáner.
+- Requisito UI: barra compacta y oculta sin selección; al seleccionar, mostrar selección múltiple y acciones disponibles (mover, borrar/enviar a papelera o eliminación según estado, restaurar en papelera y seleccionar todas), con distribución adaptable a móvil y escritorio.
+
+### Plan de trabajo
+1. Auditar completamente la toolbar principal, barra de selección, render de filtros, selección y handlers; revisar CSS responsive y estados hidden; inspeccionar funciones ADMIN y sincronización IndexedDB.
+2. Respaldar los archivos exactos antes de editar y registrar sus SHA.
+3. Corregir la barra de selección y la composición visual; recuperar acciones coherentes según estado y mantener selección explícita.
+4. Reconciliar filtros: categoría basada en el primer nivel bajo Cortes; aplicar categoría a descendientes; filtro de estado; «Todas» sin filtros residuales; Papelera y filtro general consistentes.
+5. Simplificar el flujo de eliminación solo para entradas confirmadas por el escáner, omitiendo el chequeo global redundante en biblioteca y borrado, sin relajar controles mínimos, confirmación de respuesta Drive, sincronización ni protección de entradas no confirmadas.
+6. Validar con harnesses efímeros, parseo, revisión estática y comparación exacta contra respaldos; documentar limitaciones de navegador y servicios remotos.
+
+### Limitación de esta continuidad
+El HEAD remoto se verificó en la rama de trabajo, pero el entorno de esta sesión dispone de acceso GitHub API de lectura/escritura documental, sin un workspace/checkout de archivos funcionales que permita editar y ejecutar pruebas sobre los módulos completos. No se han editado ni probado archivos funcionales en esta iteración. Se registra el plan y estado; no se declara implementación.
