@@ -8527,7 +8527,7 @@ export async function openReplacedImagesModal(options = {}) {
     const loadFolders = async (preferredFolderId = '') => {
         if (!folderSelect) return;
         try {
-            const response = await routeAction('getCortesImageFolders', getDeveloperSessionPayload());
+            const response = await routeActionWithRetry('getCortesImageFolders', getDeveloperSessionPayload(), { timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 750, shouldContinue: isCurrentRequest });
             if (!isCurrentRequest()) return;
             folders = Array.isArray(response.folders) ? response.folders : [];
             rootFolderId = String(response.rootFolderId || "");
@@ -8849,17 +8849,78 @@ export async function openReplacedImagesModal(options = {}) {
             card.appendChild(info); listContainer.appendChild(card);
         });
         if (cachedReview.length) {
-            const reviewSection = document.createElement("section"); reviewSection.className = "replaced-images-review";
-            const heading = document.createElement("h4"); heading.textContent = "Registros que requieren revisión (" + cachedReview.length + ")"; reviewSection.appendChild(heading);
+            const reviewSection = document.createElement("section");
+            reviewSection.className = "replaced-images-review view-" + currentView;
+            const heading = document.createElement("h4");
+            heading.className = "replaced-images-review-heading";
+            heading.textContent = "Registros que requieren revisión (" + cachedReview.length + ")";
+            reviewSection.appendChild(heading);
             cachedReview.forEach(item => {
-                const row = document.createElement("article"); row.className = "replaced-image-card replaced-image-review-card";
-                const info = document.createElement("div"); info.className = "replaced-image-info";
-                const title = document.createElement("strong"); title.textContent = item.nombre_archivo || ("Fila " + item.rowNumber);
-                const identifier = document.createElement("span"); identifier.className = "replaced-image-details"; identifier.textContent = "Fila " + item.rowNumber + " · ID: " + (item.id_reemplazo || "Sin ID") + " · Estado: " + (item.estado || "Sin estado");
-                const reason = document.createElement("span"); reason.className = "replaced-image-status"; reason.textContent = "Motivo: " + (item.reason || "Registro no verificable."); info.append(title, identifier, reason);
-                if (item.reconciliationUrl) { const reconcileButton = document.createElement("button"); reconcileButton.type = "button"; reconcileButton.className = "btn btn-secondary"; reconcileButton.textContent = "Abrir filas para reconciliación manual"; reconcileButton.onclick = () => window.open(item.reconciliationUrl, "_blank", "noopener"); info.appendChild(reconcileButton); }
-                row.appendChild(info); reviewSection.appendChild(row);
-            }); listContainer.appendChild(reviewSection);
+                const row = document.createElement("article");
+                row.className = "replaced-image-card replaced-image-review-card" +
+                    (currentView === "list" ? " replaced-image-card-list" : "");
+                const driveFileId = String(item.driveFileId || "").trim();
+                const fileName = String(item.nombre_archivo || ("Fila " + item.rowNumber));
+                const preview = document.createElement("button");
+                preview.type = "button";
+                preview.className = (currentView === "grid" ? "replaced-image-preview" : "replaced-image-list-thumb") +
+                    " replaced-image-review-preview";
+                preview.title = driveFileId ? "Ver vista previa de " + fileName : "Vista previa no disponible: identidad de Drive no verificada";
+                preview.setAttribute("aria-label", preview.title);
+                preview.disabled = !driveFileId;
+                if (driveFileId) {
+                    const image = document.createElement("img");
+                    image.src = getImageUrl(driveFileId, currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL);
+                    image.alt = fileName;
+                    image.loading = "lazy";
+                    image.decoding = "async";
+                    image.onerror = () => {
+                        image.onerror = null;
+                        image.src = "https://placehold.co/400x300/cccccc/333333?text=Vista+no+disponible";
+                    };
+                    preview.appendChild(image);
+                    preview.onclick = () => openLightbox({
+                        ...item,
+                        archivo_drive_id: driveFileId,
+                        nombre_archivo: fileName
+                    });
+                } else {
+                    const placeholder = document.createElement("i");
+                    placeholder.className = "fa-regular fa-image";
+                    placeholder.setAttribute("aria-hidden", "true");
+                    preview.appendChild(placeholder);
+                }
+                const info = document.createElement("div");
+                info.className = "replaced-image-info";
+                const title = document.createElement("strong");
+                title.className = "replaced-image-name";
+                title.textContent = fileName;
+                const normalizedStatus = String(item.estado || "").trim().toLowerCase();
+                const isUnusedReview = normalizedStatus.includes("sin_uso") || normalizedStatus.includes("sin uso");
+                const typeLabel = document.createElement("span");
+                typeLabel.className = "replaced-image-type " + (isUnusedReview ? "is-unused" : "is-replaced");
+                typeLabel.textContent = isUnusedReview ? "Sin uso detectado · Revisión" : "Requiere revisión";
+                const identifier = document.createElement("span");
+                identifier.className = "replaced-image-details";
+                identifier.textContent = "Registro: " + (item.id_reemplazo || "Sin ID") +
+                    " · Fila: " + (item.rowNumber || "No disponible") +
+                    " · Drive ID: " + (driveFileId || "No verificado");
+                const reason = document.createElement("span");
+                reason.className = "replaced-image-status";
+                reason.textContent = "Motivo de revisión: " + (item.reason || "Registro no verificable.");
+                info.append(title, typeLabel, identifier, reason);
+                if (item.reconciliationUrl) {
+                    const reconcileButton = document.createElement("button");
+                    reconcileButton.type = "button";
+                    reconcileButton.className = "btn btn-secondary";
+                    reconcileButton.textContent = "Abrir filas para reconciliación manual";
+                    reconcileButton.onclick = () => window.open(item.reconciliationUrl, "_blank", "noopener");
+                    info.appendChild(reconcileButton);
+                }
+                row.append(preview, info);
+                reviewSection.appendChild(row);
+            });
+            listContainer.appendChild(reviewSection);
         }
         updateSelectionToolbar();
     };
