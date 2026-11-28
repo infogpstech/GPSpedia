@@ -1939,3 +1939,5 @@ Resultado: no se identifica regresión introducida por esta corrección puntual 
 - Limitaciones: no hay workflow runs asociados al HEAD; no se ejecutó navegador real ni dispositivo móvil, cuenta real o CATALOG remoto. No se afirma validación visual ni funcional de integración. No se modificaron servicios ni se desplegó Apps Script.
 - Commits funcionales `15c0f8796846c5a12698dae0b8e3924d11835b92`, `7d7d08d8f51af3ba357d27e2db8132a20edad2d9` y `4e488c926b3d96b6399175c432ea53e91c9b7638`.
 - Backup pre-edición: `__task_backups__/GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01-20261128/HTML_users.html` (blob de0db2d424ffc5b25daa711f03082814634a2c0f). Se retirará tras cerrar la comparación y Code Review.
+
+- Limpieza posterior al Code Review: eliminado el backup temporal `__task_backups__/GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01-20261128/HTML_users.html` tras confirmar la comparación exacta. Commit de eliminación: `cf9dc03427d4d9829a66a253dd3e1e5b7dfc4a0e`.
