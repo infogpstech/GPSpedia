@@ -1941,3 +1941,26 @@ Resultado: no se identifica regresión introducida por esta corrección puntual 
 - Backup pre-edición: `__task_backups__/GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01-20261128/HTML_users.html` (blob de0db2d424ffc5b25daa711f03082814634a2c0f). Se retirará tras cerrar la comparación y Code Review.
 
 - Limpieza posterior al Code Review: eliminado el backup temporal `__task_backups__/GP-MYPROFILE-CONTRIBUTIONS-SUMMARY-CACHE-01-20261128/HTML_users.html` tras confirmar la comparación exacta. Commit de eliminación: `cf9dc03427d4d9829a66a253dd3e1e5b7dfc4a0e`.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-GRID-CASCADE-01 — auditoría completa de presentación persistente
+
+### Estado Git y normativa
+- Rama de trabajo `GPSpedia2.2.5_work` HEAD inicial `5d859ad5352bdccaec564cad5e4099a86ed525c0`; base protegida `GPSpedia2.2.5` SHA `d9acc68d889985c2e2f42fe3a02e502efc86ead1`. No se escribirán cambios en la base.
+- `NORMAS_DESAROLLO.md` y `README.md` leídos. `contexto_personal.md` no existe en la raíz; se consultó el historial de `Auditoria.txt`, `ChangesLogs.txt`, `Tareas_Activas.md` y `checkpoint.md`. No existe `Tareas.txt` en la raíz; se usa el registro activo equivalente.
+- La tarea previa `GP-IMAGE-LIBRARY-CARDS-EXPANDED-03` figura como corrección estática, pero su validación visual real sigue pendiente. `GP-IMAGE-LIBRARY-UNUSED-CARDS-01` también mantiene pendiente la comprobación visual real.
+
+### Archivos y dependencias auditados
+- `index.html`: modal `#replaced-images-modal` es hermana de `#dev-tools-modal` bajo body (no hereda `#dev-tools-modal .dev-tab-panel`). IDs del contenedor y botones de vista presentes; modal inicia con `replaced-images-list view-grid`.
+- `JS/Frontend/ui.js`: `openReplacedImagesModal` inicia en grid; `renderList` establece explícitamente `listContainer.className = 'replaced-images-list view-' + currentView`; las tarjetas válidas se insertan como hijos directos del contenedor. Las filas `cachedReview` se agrupan en un `section.replaced-images-review` de ancho completo y con grid propio; no se altera la clasificación ni las acciones.
+- `style.css`: 213 reglas coinciden con selectores `replaced-images*`, `replaced-image*`, `#replaced-images-modal` y controles asociados, distribuidas desde aprox. offset 75,497 hasta 259,521. Se detectan reglas repetidas y overrides sucesivos de modal, lista, grid, tarjetas, preview, filtros, selección y responsive en varios bloques separados.
+- La cuadrícula se declara en varios sitios; el bloque más reciente fuerza `display:grid !important` y columnas `grid-template-columns` en el contenedor por ID. La duplicidad vuelve frágil la cascada y dificulta identificar la regla efectiva. El modal de biblioteca no está dentro del panel de pestañas del desarrollador.
+- `button-system.css` carga después de `style.css` y solo añade mínimos generales a controles; no contiene selectores que cambien `display/grid/flex` del contenedor o tarjetas. `contextual-help.css` e `icon-fallback.css` tampoco contienen reglas de layout de la biblioteca.
+- `service-worker.js` usa cache `gpsepedia-cache-v92` y estrategia network-first para recursos `style` del mismo origen; el CSS está en `CORE_ASSETS`. El CSS tiene balance de llaves 0. No se observó una regla CSS posterior externa que anule el grid.
+- Regla global previa `.info-modal-content img` asigna margen vertical a imágenes; el preview de biblioteca no neutraliza explícitamente ese margen. Los estilos de preview han sido redefinidos en distintos bloques, con dimensiones y `min-height` repetidos.
+- El render de tarjetas asigna la imagen con `loading='eager'` y fallback `onerror`; por tanto no depende de lazy loading. La sección de revisión también genera preview cuando hay Drive ID y placeholder deshabilitado cuando no se verifica identidad.
+
+### Diagnóstico y plan
+- Hallazgo principal: la hoja CSS mantiene una cascada fragmentada con múltiples definiciones repetidas para el mismo conjunto de componentes. Aunque existe un override grid, el layout depende de reglas distribuidas y las dimensiones del preview no están normalizadas en una única fuente. La evidencia estática no permite atribuir con certeza el solapamiento visible a una propiedad computada sin navegador; no se afirmará una causa visual comprobada.
+- Plan: (1) crear respaldos exactos de `style.css` y documentos que se actualizarán; (2) retirar reglas fragmentadas específicas de la Biblioteca conservando estilos ajenos; (3) reemplazarlas por un único bloque canónico al final de `style.css` que controle modal, toolbar, lista, grid de dos/múltiples columnas, tarjetas, preview/img sin márgenes heredados, sección review, lista manual y breakpoints; (4) preservar los controles y estados actuales; (5) revisar balance/parsing CSS, unicidad de reglas, cascada efectiva, anclas DOM y render de tarjetas; (6) comparar reconstrucción exacta contra backup, actualizar ChangesLogs, tarea y checkpoint. No modificar UI/servicios, contratos, Drive, Sheets ni datos.
+- Límites: no se dispone de navegador real en esta ejecución; la validación visual Android/escritorio no se declarará PASS. No ejecutar operaciones Drive/Spreadsheet ni despliegues Apps Script.
