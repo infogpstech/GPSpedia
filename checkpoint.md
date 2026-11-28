@@ -1050,3 +1050,9 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Nueva tarea registrada en Tareas_Activas.md: filtros por estado/categoría/sección para Biblioteca de imágenes y controles de papelera/restauración en imágenes reemplazadas y candidatas a aporte.
 - Auditoria.txt y ChangesLogs.txt registran únicamente el alta y diagnóstico preliminar.
 - Implementación funcional no iniciada; auditoría completa, respaldos, code review, pruebas y deployment pendientes. No se realizaron cambios a la rama base ni mutaciones Drive.
+
+
+## 2026-11-28 — GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01
+- Implementación inicial en index.html y JS/Frontend/ui.js: filtros de estado, categoría y sección en la biblioteca, combinados con búsqueda. Se reutilizó la barra/acciones preexistentes para selección, mover, restaurar y papelera.
+- Commits funcionales: b8b7fa35ed7fad7afaf4e0488813eff2c95c28bb, 2bedff46685cd1f1158ba7a346b58691608e2b15, c821bbdb97d98eef587e009e2b3d2d0111de3df7.
+- Estado: validación de clasificación con datos reales, papelera/restauración en Drive, regresión y code review pendientes. No se desplegó ni mutó Drive.
