@@ -1721,5 +1721,5 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 
 2026-11-28 | GP-AUTH-PROFILE-LIBRARY-UX-01 — cierre de Code Review y limpieza
 - Code Review estático de los diffs funcionales ui.js/index.html/style.css y del ajuste de caché completado. Parsing V8 PASS, CSS balanceado, IDs únicos, simulaciones de carga y caché PASS; no se detectaron cambios ajenos al alcance.
-- Los 14 respaldos temporales creados en `RETRY-20261128` para esta iteración fueron retirados tras la revisión. Se conservaron los respaldos preexistentes de la tarea anterior, que no pertenecían a esta iteración.
+- Todos los respaldos temporales creados para esta iteración en `RETRY-20261128` fueron retirados tras la revisión. Se conservaron los respaldos preexistentes de la tarea anterior, que no pertenecían a esta iteración.
 - Sin navegador real, Drive/Spreadsheet remoto, despliegue Apps Script ni pruebas Beta; la fase Beta continúa cerrada.
