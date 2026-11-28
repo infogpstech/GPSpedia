@@ -2314,3 +2314,6 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 
 2026-11-28 — GP-IMAGE-LIBRARY-FILTER-DELETE-03: el payload ADMIN ahora expone metadatos de procedencia (`resultado_inventario`, `inventory_operation_id`, `audit_id`) en commit `5ed60b29`. Se confirmó que consulta y borrado aún verifican referencias globales; no se retiró ese control. Sin cierre.
+
+2026-11-28 | GP-IMAGE-LIBRARY-FILTER-DELETE-03
+- JS/Services/admin.js: `handleDeleteReplacedImage()` omite `collectActiveDriveReferences()` para registros sin uso confirmados por el escáner mediante tipo/estado/origen/identidad de inventario y campos de auditoría persistidos. Para los demás tipos de registro, se conserva el chequeo global. Commit 37d96cd1b9ee0cacfe9671e8cabd0477fa9844fa.
