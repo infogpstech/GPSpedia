@@ -2030,3 +2030,6 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 ## GP-MYPROFILE-OWN-CONTRIBUTIONS-DEV-ISOLATION-04 — 2026-11-28
 - Refuerzo de aislamiento de la sección de aportes del perfil técnico, manteniendo exclusiva la estructura del perfil desarrollador.
 - Continuación de auditoría de atribución para otras colecciones de aportes (tutoriales, notas/PYS) antes de integración; no utilizar actividad genérica.
+
+
+- [ ] GP-MYPROFILE-OWN-CONTRIBUTIONS-FIX-05: revisar/integrar fuentes verificables de tutoriales, notas importantes y PYS, completar pruebas de runtime y navegador. Se corrigió la referencia `ownerName` no definida por `ownerNameKeys.size`; validación estática, sin runtime ni despliegue.
