@@ -8446,6 +8446,8 @@ export async function openReplacedImagesModal(options = {}) {
     const bulkDeleteButton = document.getElementById("btn-replaced-bulk-delete");
     const emptyTrashButton = document.getElementById("btn-replaced-empty-trash");
     const directoryFilter = document.getElementById("replaced-images-filter-folder");
+    const filtersPanel = document.getElementById('replaced-images-filters');
+    const filtersToggle = document.getElementById('btn-replaced-filters-toggle');
     const clearSelectionButton = document.getElementById("btn-replaced-clear-selection");
     const lightbox = document.getElementById('replaced-image-lightbox');
     const lightboxContent = document.getElementById('replaced-image-lightbox-content');
@@ -8826,6 +8828,7 @@ export async function openReplacedImagesModal(options = {}) {
             modal.style.display = 'none';
         }
     };
+    if (filtersPanel && filtersToggle) { filtersPanel.hidden = true; filtersToggle.setAttribute('aria-expanded','false'); filtersToggle.onclick = () => { const expanded = filtersPanel.hidden; filtersPanel.hidden = !expanded; filtersToggle.setAttribute('aria-expanded',String(expanded)); filtersToggle.setAttribute('aria-label',expanded?'Ocultar filtros':'Mostrar filtros'); if(expanded) (statusFilter||categoryFilter)?.focus(); }; }
     if (filterInput) filterInput.oninput = () => { selectedIds.clear(); renderList(filterInput.value); };
     [statusFilter,categoryFilter,sectionFilter,directoryFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
     if (refreshBtn) refreshBtn.onclick = () => { loadData(); loadFolders(); };
