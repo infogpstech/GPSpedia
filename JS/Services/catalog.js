@@ -1864,18 +1864,35 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId) {
     const events = Array.isArray(sourceEvents) ? sourceEvents : [];
     const ownerId = String(actorId || "").trim();
     if (!ownerId) return [];
-    const resolvedEventIds = new Set();
+    const eventsById = new Map();
+    events.forEach(event => {
+        const id = String(event && event.eventId || "").trim();
+        if (id && !eventsById.has(id)) eventsById.set(id, event);
+    });
+    const resolutionsByTarget = new Map();
     const resolvedFieldCandidateIds = new Set();
     events.forEach(event => {
-        if (!event || !String(event.actorId || "").trim() || !String(event.opId || "").startsWith("OP-ADMIN-")) return;
+        if (!event || !String(event.actorId || "").trim() ||
+            !String(event.opId || "").startsWith("OP-ADMIN-")) return;
+        const status = String(event.status || "").toLowerCase();
         const targetId = String(event.supersedesEventId || "").trim();
-        if (targetId && ["accepted", "retracted"].includes(String(event.status || "").toLowerCase())) {
-            resolvedEventIds.add(targetId);
+        const target = targetId ? eventsById.get(targetId) : null;
+        if (target && ["accepted", "retracted"].includes(status) &&
+            target.vehicleId === event.vehicleId && target.kind === event.kind && event.kind !== "vehicle_update") {
+            if (!resolutionsByTarget.has(targetId)) resolutionsByTarget.set(targetId, []);
+            resolutionsByTarget.get(targetId).push(event);
         }
-        if (event.kind === "vehicle_update" && String(event.status || "").toLowerCase() === "retracted") {
+        if (event.kind === "vehicle_update" && status === "retracted") {
             const candidateId = String(event.payload && event.payload.resolvesCandidateEventId || "").trim();
-            if (candidateId) resolvedFieldCandidateIds.add(candidateId);
+            const candidate = eventsById.get(candidateId);
+            if (candidate && candidate.kind === "vehicle_update" && candidate.vehicleId === event.vehicleId) {
+                resolvedFieldCandidateIds.add(candidateId);
+            }
         }
+    });
+    const resolvedEventIds = new Set();
+    resolutionsByTarget.forEach((items, targetId) => {
+        if (items.length === 1) resolvedEventIds.add(targetId);
     });
     const vehicles = new Map();
     (Array.isArray(vehicleRows) ? vehicleRows : []).forEach(row => {
