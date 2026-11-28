@@ -1511,3 +1511,35 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 - Estructura HTML: un único `btn-admin-restore-trash`; IDs duplicados: ninguno. El filtro `trash` permanece presente. La etiqueta del botón y el binding abren el filtro Papelera.
 - Code Review estático: PASS, sin observaciones bloqueantes. GitHub Actions no devolvió runs asociados al commit final `9223b00d321be464af7be2d8c3963cadfe40aedc`; no se declara CI PASS.
 - No se ejecutaron navegador real, Android/escritorio, operaciones físicas de Drive/Sheets, Apps Script ni deployment. Esas validaciones permanecen pendientes por requerir entorno autorizado.
+
+
+## GP-IMAGE-LIBRARY-CARDS-EXPANDED-03 — auditoría inicial (2026-11-28)
+
+### Archivos y dependencias auditados (sin modificaciones de código)
+- `JS/Frontend/ui.js`: importación de `offline.js`, `openReplacedImagesModal`, selección de vista persistida, renderizado `renderList`, construcción de tarjetas, carga de inventario/historial, filtros, lightbox, carga inicial y eventos de cambio de vista.
+- `JS/Frontend/offline.js`: `getReplacedImagesView` y `saveReplacedImagesView`; la vista se guarda en IndexedDB bajo `REPLACED_IMAGES_VIEW_KEY` y se recupera en cada apertura. Si el valor guardado es `list`, la modal vuelve a abrir en presentación compacta de lista; sin valor válido usa `grid`.
+- `style.css`: estilos base de `.info-modal-content`, `#replaced-images-modal .replaced-images-modal-content`, `.replaced-images-list`, `.replaced-image-card`, preview e información, estilos de vista lista/cuadrícula y bloques añadidos en GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02. Se identificó una composición flex vertical de modal con `overflow:hidden` y una lista con `max-height` pero sin asignación flex explícita de espacio disponible; en pantallas con controles altos puede quedar comprimida/recortada por el contenedor.
+- `index.html`: estructura de la modal y toolbar; la lista es un hijo directo de `.replaced-images-modal-content` y la vista inicial está definida por JS/IndexedDB, no por un atributo de expansión de las tarjetas.
+- `README.md`: arquitectura frontend modular, estrategia Cache-First/IndexedDB, carga diferida de imágenes y persistencia local.
+- `checkpoint.md` y `Tareas_Activas.md`: estado de la implementación previa de biblioteca; constan pendientes de validación visual real. No existe `Tareas.txt` en la raíz de la rama.
+- `NORMAS_DESAROLLO.md`: procedimiento obligatorio de auditoría, registro, respaldo, implementación, comparación, pruebas, revisión y checkpoint.
+
+### Hallazgos
+1. El renderizador no implementa un acordeón ni una acción que colapse tarjetas: cada elemento crea un `article.replaced-image-card` y agrega explícitamente toolbar, botón de preview con `img`, bloque `.replaced-image-info` con título, tipo, detalles, ubicación, asociación, fecha y estado. El DOM no marca esos nodos como `hidden`.
+2. La vista inicial se obtiene mediante `await offline.getReplacedImagesView()`; `offline.js` recupera de IndexedDB el último valor guardado. Si quedó persistido `list`, la Biblioteca se abre siempre en filas compactas (miniatura 60 px y metadatos horizontales), aunque el usuario espera tarjetas expandidas. La preferencia persistente hace que la presentación compacta reaparezca en cada apertura.
+3. En vista grid, CSS define tarjetas con altura mínima y preview con altura mínima, pero el contenedor modal es un flex column con altura máxima/overflow oculto y la lista no reclama explícitamente el espacio restante (`flex:1; min-height:0`). El área de contenido puede comprimirse/recortarse cuando toolbar, filtros y acciones consumen altura, especialmente en móvil.
+4. El contenedor de lista tiene `max-height:58vh` en reglas anteriores y bloques posteriores alteran la altura de la modal. No hay un contrato de layout que garantice simultáneamente scroll del inventario y espacio para controles.
+5. La URL de miniatura se construye con `getImageUrl(rep.url_visualizacion || rep.url_anterior || rep.archivo_drive_id,...)`; el fallback de error sustituye por placeholder. La tarjeta y metadatos se generan independientemente de la carga de imagen. No se encontró una condición JS que colapse u oculte deliberadamente la tarjeta.
+6. La carga inicial ejecuta `setView(currentView)`, que persiste la vista y renderiza, y después carga carpetas/datos. La caché existente puede renderizar antes de la respuesta de servidor. El flujo de carga no explica por sí solo una tarjeta colapsada, pero el diseño flex/overflow puede ocultar el área.
+7. `offline.js` es una dependencia de estado local; no se modificará su esquema ni se borrará IndexedDB. La corrección debe mantener el botón de cambio lista/cuadrícula operativo durante la sesión, pero abrir cada nueva instancia en cuadrícula expandida, sin heredar una vista compacta persistida.
+8. Riesgos de regresión: alterar el guardado de vista podría afectar otras sesiones; forzar el modo grid solo al abrir conserva la API de IndexedDB y el cambio de vista manual, pero deja de aplicar la preferencia list entre aperturas. El CSS deberá limitarse a la modal Biblioteca y preservar las reglas responsive del panel de desarrollador.
+
+### Corrección prevista (alcance mínimo)
+- En `openReplacedImagesModal`, iniciar siempre con `currentView = "grid"` y quitar la lectura persistida inicial; mantener `setView`/botones para que el usuario pueda cambiar temporalmente a lista y guardar el estado sin que afecte la próxima apertura.
+- En `style.css`, fijar un layout de modal con altura acotada y flex; asignar a `.replaced-images-list` `flex:1 1 auto`, `min-height:180px`, `max-height:none` y scroll vertical propio, y asegurar que la cuadrícula/cards/preview no puedan comprimirse. Aplicar reglas específicas dentro de `#replaced-images-modal` y revisar media queries.
+- No modificar API, Drive, Sheets, permisos, lógica de registro ni esquema IndexedDB.
+
+### Validación prevista y límites
+- Parsing V8 del módulo JS, balance CSS, verificación de referencias a funciones de vista, diff exacto contra backups, verificación de selectors scoped y pruebas de layout estáticas para desktop/móvil.
+- No hay navegador real/Playwright conectado a esta ejecución; la apariencia final en Android/escritorio debe marcarse como pendiente si no puede ejecutarse.
+- No desplegar Apps Script ni ejecutar operaciones mutables de Drive/Sheets.
