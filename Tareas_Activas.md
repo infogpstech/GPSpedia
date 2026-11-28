@@ -2051,7 +2051,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 ## Prioridad P0 — GP-IMAGE-LIBRARY-GRID-CASCADE-01 (2026-11-28)
-**Estado: AUDITORÍA COMPLETA; IMPLEMENTACIÓN CSS PENDIENTE.**
+**Estado: IMPLEMENTACIÓN CSS COMPLETADA; validación visual en navegador pendiente.**
 - Incidencia persistente: tarjetas de imágenes reemplazadas y sin uso se apilan/solapan y las miniaturas no quedan visibles en cuadrícula.
 - Auditoría: style.css contiene múltiples bloques y overrides para el mismo conjunto de selectores de biblioteca (modal, contenedor, grid/lista, tarjetas, previews, filtros y responsive), desde aprox. offset 75,497 hasta 259,521. index.html confirma modal independiente del panel developer; ui.js establece clase replaced-images-list view-grid y agrega tarjetas como hijos directos. Hojas CSS posteriores no anulan el grid. Se identificó margen heredado genérico en imágenes de .info-modal-content que debe neutralizarse para previews.
 - Plan: respaldar archivos, consolidar reglas específicas de biblioteca en un único bloque canónico al final de style.css, eliminar definiciones fragmentadas redundantes sin tocar estilos ajenos, fijar grid explícito con columnas adaptables, tarjetas con grid-column:auto/ancho íntegro y preview/img sin márgenes, preservar modo lista y responsive; validar balance, cascada, DOM y diff exacto.
