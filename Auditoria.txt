@@ -1717,3 +1717,9 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 - Revisión de diff detectó que reasignar `cachedReplaced = cachedReplaced.filter(...)` dejaba la instantánea global de la Biblioteca apuntando al array anterior. Se cambió a `splice` in-place para eliminación individual, selección masiva y vaciado global, y se añadió `syncLibraryCacheSnapshot` para actualizar referencia y timestamp después de mutaciones locales.
 - Prueba efímera del helper: misma referencia de array, registro purgado ausente y timestamp actualizado: PASS. Revalidado parsing V8, CSS balanceado, IDs HTML únicos, lectura Spreadsheet primero, ausencia de prompt de consola y acciones físicas ADMIN sin cambios.
 - Commit adicional ui.js: `cc37b61b5ae3032637b38d98aabdc1b4ca8d9f3e`.
+
+
+2026-11-28 | GP-AUTH-PROFILE-LIBRARY-UX-01 — cierre de Code Review y limpieza
+- Code Review estático de los diffs funcionales ui.js/index.html/style.css y del ajuste de caché completado. Parsing V8 PASS, CSS balanceado, IDs únicos, simulaciones de carga y caché PASS; no se detectaron cambios ajenos al alcance.
+- Los 14 respaldos temporales creados en `RETRY-20261128` para esta iteración fueron retirados tras la revisión. Se conservaron los respaldos preexistentes de la tarea anterior, que no pertenecían a esta iteración.
+- Sin navegador real, Drive/Spreadsheet remoto, despliegue Apps Script ni pruebas Beta; la fase Beta continúa cerrada.
