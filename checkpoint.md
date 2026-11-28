@@ -1445,3 +1445,15 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Comparación final: `GPSpedia2.2.5_work` sigue adelantada respecto de `GPSpedia2.2.5`, `behind_by=0`; base protegida `d9acc68d889985c2e2f42fe3a02e502efc86ead1`.
 - Verificación final de HTML/CSS/UI/ADMIN y registros: PASS. Los ocho backups de esta tarea ya no existen en la rama.
 - La tarea continúa abierta solo para validación visual y ejecución integrada autorizada; el código no se declara validado contra Drive real.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-DELETE-UX-02 (2026-11-28)
+
+- Requerimiento aclarado por el propietario: una única acción de eliminación en la barra. En inventario normal envía los elementos seleccionados a papelera; en vista Papelera elimina definitivamente solo los seleccionados. La barra de acciones debe ocultarse hasta que se seleccione una imagen.
+- Auditoría registrada antes de cambios en `Auditoria.txt`. Se confirmó que la barra se mostraba siempre por falta de `hidden` y conflicto con `display:flex`; existía un botón de vaciado que eliminaba todos los elementos elegibles de la papelera sin selección, separado del botón de envío a papelera.
+- Implementación: `index.html` inicia la barra con `hidden`, renombra el botón a `btn-replaced-bulk-action` y elimina el vaciado independiente. `style.css` fuerza `display:none` cuando la barra tiene `hidden`. `JS/Frontend/ui.js` muestra barra solo con selección y enruta el mismo botón a `deleteReplacedImage` o `permanentlyDeleteReplacedImage` según la vista. En papelera confirma la acción, elimina solo seleccionados, purga miniatura después de respuesta remota y sincroniza el snapshot.
+- Se conservan checkboxes por tarjeta, selección múltiple, seleccionar visibles, limpiar selección, mover/restaurar y menús contextuales individuales. No se modificaron `JS/Services/admin.js`, `api-config.js` ni `offline.js`.
+- Verificación: comparación exacta de los tres archivos funcionales con backups PASS; parseo V8 UI PASS; reglas HTML/CSS y ausencia de referencias al botón viejo/vaciado PASS; harness efímero 6/6 PASS. No se ejecutó navegador real, Beta, ni operaciones reales de Drive/Spreadsheet.
+- Commits funcionales: `8a9a06d541b5a2de9f0b91e8760afe664587a4f3`, `24cdc36439ec0863a862c8457bbdafc5ee15a4df`, `5cafeae40cd6dcd2ec4a63d9832a6d3e6c8c7858`.
+- Backups exactos previos: `__task_backups__/GP-IMAGE-LIBRARY-DELETE-UX-02-20261128/` (7 archivos); conservar hasta concluir Code Review y luego retirar.
+- Próximo paso: validación visual Android/escritorio y prueba integrada con datos aislados en entorno autorizado.
