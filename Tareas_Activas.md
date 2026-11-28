@@ -1791,7 +1791,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - [x] Mover vaciar papelera al grupo de acciones y sustituir checkbox por menú «Seleccionar» con seleccionar/quitar selección visibles; selección limitada a los resultados filtrados.
 - [x] Construir categorías desde carpetas hijas directas de Cortes y resolver descendientes mediante parentId para que el filtro incluya subcarpetas; directorio continúa usando getCortesImageFolders.
 - [x] Parsing sintáctico de `ui.js` mediante compilación V8 (imports/exports aislados), balance de llaves/comentarios CSS, balance de contenedores de la modal, unicidad de IDs y pruebas aisladas de URL/capacidades de candidatos.
-- [ ] Suites del repositorio y browser responsive; no hay runtime/browser local disponible. Code review estático sigue en curso; respaldos conservados hasta validación final.
+- [ ] Suites del repositorio y browser responsive; no hay runtime/browser local disponible. Code review estático completado para los cambios focales; los respaldos se verificaron byte por byte mediante blob SHA y se eliminaron después de la revisión. Browser test sigue pendiente.
 - [ ] No ejecutar Apps Script deployments, pruebas externas mutables ni operaciones físicas de Drive.
 - Limitación actual: no se dispone de runtime local ni navegador para ejecutar parsing integral, suites focales o comprobación visual real. No declarar la tarea completa hasta superar esas verificaciones.
 
@@ -1808,4 +1808,10 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - [x] Corregir cierre del DOM de la barra de selección: el botón de papelera quedó dentro de `.replaced-images-selection-actions` sin cerrar prematuramente el contenedor de la modal.
 - [x] Restablecer el menú «Seleccionar» al cerrar la Biblioteca.
 - [x] Prueba aislada de capacidades: candidato fallback sin esquema/referencias verificadas no permite mover, enviar a papelera, purgar, restaurar ni descargar.
-- [ ] Confirmar Pages build del SHA más reciente y ejecutar pruebas de navegador/datos reales cuando el entorno esté disponible.
+- [x] Confirmar Pages build del SHA `49025a830a344b4d023559394c22cab34493acf2`: run `46149966569` SUCCESS (build, report-build-status y deploy).
+- [ ] Ejecutar pruebas de navegador/datos reales cuando el entorno esté disponible.
+
+### Limpieza de respaldos y CI — 2026-11-28
+- [x] Verificar que los tres archivos temporales coincidían exactamente con los blobs originales (`ui.js`, `index.html`, `style.css`) y eliminarlos tras la revisión estática.
+- [x] Confirmar Pages build/deployment run `46149966569` SUCCESS para el SHA funcional `49025a830a344b4d023559394c22cab34493acf2`.
+- [ ] Pendiente: validar en navegador real, especialmente carga de imágenes, filtros con estructura real de Drive y comportamiento en Android/mobile.
