@@ -2298,3 +2298,8 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - JS/Frontend/ui.js (77ccf37d): actualiza clase has-selection en barra de selección y resetea carpeta/sección al cambiar categoría (11159293).
 - style.css (19c71e63): toolbar compacta y responsive para móvil.
 - No se modificó ADMIN; no se redujo el control de referencias de eliminación. Tests automatizados/browser no ejecutados.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FILTER-DELETE-03 continuación
+- style.css (3918a30d): etiqueta del control de selección plegada cuando no está activo y visible durante selección.
+- Pendiente de pruebas visuales con navegador y datos reales; las validaciones globales de referencias para borrar se conservan.
