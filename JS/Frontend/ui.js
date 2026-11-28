@@ -1275,7 +1275,7 @@ const IMAGE_FALLBACK_DATA_URL = 'data:image/svg+xml;charset=UTF-8,' + encodeURIC
     '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#eef0f2"/><path d="M150 170l35-38 28 29 22-23 40 48H125z" fill="#c2c8ce"/><circle cx="175" cy="100" r="17" fill="#c2c8ce"/><text x="200" y="225" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#68717a">Imagen no disponible</text></svg>'
 );
 
-export async function setOptimizedImage(imgElement, fileId, size = IMG_SIZE_SMALL) {
+export async function setOptimizedImage(imgElement, fileId, size = IMG_SIZE_SMALL, options = {}) {
     const requestToken = thumbnailObjectUrls.begin(imgElement);
     const previousHandlers = imgElement.__gpImageHandlers;
     if (previousHandlers) {
@@ -8814,8 +8814,11 @@ export async function openReplacedImagesModal(options = {}) {
             }
             if (!isCurrentRequest()) return;
             selectedIds.clear(); failures.forEach(item => selectedIds.add(item.id));
+            // Guardar primero el resultado confirmado; la relectura remota no debe dejar
+            // una mutación exitosa fuera de la instantánea local si falla la red.
+            await syncLibraryCacheSnapshot();
             if (refreshAfter) await loadData();
-            else { await syncLibraryCacheSnapshot(); renderList(filterInput ? filterInput.value : ""); }
+            else renderList(filterInput ? filterInput.value : "");
             if (!isCurrentRequest()) return;
             if (failures.length) {
                 failures.forEach(item => logDeveloperOperation_("[IMÁGENES] " + item.name + ": " + item.message, "error"));
@@ -8940,7 +8943,11 @@ export async function openReplacedImagesModal(options = {}) {
             if (capabilities.canRecover) addMenuAction("fa-clock-rotate-left", "Restaurar al campo", "Restaurando...", async () => {
                 const response = await routeAction("recoverReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
+                const recoveredIndex = cachedReplaced.findIndex(item => String(item.id_reemplazo || "") === String(rep.id_reemplazo || ""));
+                if (recoveredIndex >= 0) cachedReplaced.splice(recoveredIndex, 1);
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen histórica restablecida."), "success");
+                await syncLibraryCacheSnapshot();
+                renderList(filterInput ? filterInput.value : "");
                 await loadData();
             });
             if (capabilities.canRestoreFromTrash) addMenuAction("fa-trash-arrow-up", "Restaurar de papelera", "Restaurando...", async () => {
@@ -9223,6 +9230,8 @@ export async function openReplacedImagesModal(options = {}) {
                 item.estado_previo_papelera = "";
             } else {
                 await routeAction("recoverReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+                const recoveredIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
+                if (recoveredIndex >= 0) cachedReplaced.splice(recoveredIndex, 1);
             }
         }, historicalItems.length > 0);
     };
