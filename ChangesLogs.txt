@@ -2176,5 +2176,5 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 
 2026-11-28 | GP-AUTH-PROFILE-LIBRARY-UX-01 — Code Review/limpieza
 - Revisión estática de ui.js, index.html y style.css completada; parsing V8 PASS, CSS balanceado, IDs únicos y simulaciones locales PASS.
-- Se retiraron los 14 respaldos temporales creados en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-01-20261128/RETRY-20261128/` después de compararlos y revisar los diffs. Se conservaron respaldos anteriores ajenos a esta iteración.
+- Se retiraron todos los respaldos temporales creados para esta iteración en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-01-20261128/RETRY-20261128/` después de compararlos y revisar los diffs. Se conservaron respaldos anteriores ajenos a esta iteración.
 - Sin navegador real, pruebas Drive/Spreadsheet, despliegue Apps Script ni reapertura de Beta.
