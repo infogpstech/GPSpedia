@@ -28,7 +28,9 @@ function installProfileEmailNotice_() {
         const email = String(user && user.Correo_Electronico || "").trim();
         const missingEmail = Boolean(user && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
         const dot = document.getElementById("profile-email-notice-dot");
+        const hamburgerDot = document.getElementById("profile-email-notice-hamburger-dot");
         if (dot) dot.hidden = !missingEmail;
+        if (hamburgerDot) hamburgerDot.hidden = !missingEmail;
     };
     state.subscribe(render);
     render(state.getState());
