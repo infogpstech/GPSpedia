@@ -2603,41 +2603,65 @@ function findPasswordRecoveryUserMatches_(usersSheet, identifier) {
 }
 
 function handleRequestPasswordRecovery(payload) {
-    const generic = {
-        status: "success",
-        message: "Si los datos corresponden a una cuenta activa con correo registrado, se enviará un código de 5 dígitos. Si la cuenta no tiene correo vinculado, comunícate con el administrador al 33900758."
+    const genericError = {
+        status: "error",
+        code: "RECOVERY_UNAVAILABLE",
+        message: "No se pudo procesar la solicitud. Inténtalo nuevamente más tarde."
+    };
+    const notFound = {
+        status: "error",
+        code: "ACCOUNT_NOT_FOUND",
+        message: "No existe ese número de teléfono o correo electrónico vinculado a una cuenta."
     };
     const identifier = normalizePasswordRecoveryIdentifier_(payload && payload.identifier);
-    if (!identifier) return generic;
+    if (!identifier) {
+        return {
+            status: "error",
+            code: "INVALID_IDENTIFIER",
+            message: "Ingresa un correo electrónico o número de teléfono válido."
+        };
+    }
     const lock = LockService.getScriptLock();
-    let acquired = false, manager = null, delivery = null;
+    let acquired = false, manager = null, delivery = null, deliveryFailed = false;
     try {
         const ss = getAuthUsersSpreadsheet_(), usersSheet = ss.getSheetByName(SHEET_NAMES.USERS);
-        if (!usersSheet) return generic;
+        if (!usersSheet) return genericError;
         if (!lock.tryLock(0)) throw new Error("AUTH está ocupado; vuelve a intentarlo.");
         acquired = true;
         manager = getPasswordRecoveryManager_();
         const matches = findPasswordRecoveryUserMatches_(usersSheet, identifier);
         const userId = matches.length === 1 ? normalizeUserId(matches[0].row[COLS_USERS.ID - 1]) : "";
-        if (!manager.reserveRequest(identifier.value, userId) || matches.length !== 1 || !userId) return generic;
+        if (!manager.reserveRequest(identifier.value, userId)) {
+            return {
+                status: "error",
+                code: "RATE_LIMIT",
+                message: "Has realizado demasiadas solicitudes. Espera un momento antes de intentarlo nuevamente."
+            };
+        }
+        if (matches.length !== 1 || !userId) return notFound;
         const currentRow = usersSheet.getRange(matches[0].rowIndex, 1, 1, COLS_USERS.TermsAcceptance).getValues()[0];
         if (!isActiveAuthUserRecord(currentRow) || normalizeUserId(currentRow[COLS_USERS.ID - 1]) !== userId ||
             (identifier.kind === "email" &&
                 String(currentRow[COLS_USERS.Correo_Electronico - 1] || "").trim().toLowerCase() !== identifier.value) ||
             (identifier.kind === "phone" &&
-                normalizePasswordRecoveryPhone_(currentRow[COLS_USERS.Telefono - 1]) !== identifier.value)) return generic;
+                normalizePasswordRecoveryPhone_(currentRow[COLS_USERS.Telefono - 1]) !== identifier.value)) return notFound;
         const email = String(currentRow[COLS_USERS.Correo_Electronico - 1] || "").trim().toLowerCase();
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return generic;
-        const issued = manager.issue(userId, email);
-        if (issued) {
-            delivery = {
-                email, code: issued.code, challengeId: issued.challengeId, userId,
-                fullName: String(currentRow[COLS_USERS.Nombre_Completo - 1] || "").trim(),
-                username: String(currentRow[COLS_USERS.Nombre_Usuario - 1] || "").trim()
+        if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+            return {
+                status: "success",
+                deliveryState: "email_not_linked",
+                message: "No tiene un correo electrónico vinculado a esta cuenta. Puede ponerse en contacto con el administrador a este número: 33900758."
             };
         }
+        const issued = manager.issue(userId, email);
+        if (!issued) return genericError;
+        delivery = {
+            email, code: issued.code, challengeId: issued.challengeId, userId,
+            fullName: String(currentRow[COLS_USERS.Nombre_Completo - 1] || "").trim(),
+            username: String(currentRow[COLS_USERS.Nombre_Usuario - 1] || "").trim()
+        };
     } catch (error) {
-        return generic;
+        return genericError;
     } finally {
         if (acquired) lock.releaseLock();
     }
@@ -2649,19 +2673,20 @@ function handleRequestPasswordRecovery(payload) {
             MailApp.sendEmail({
                 to: delivery.email,
                 subject: "Código de recuperación de contraseña — GPSpedia",
-                body: greeting + "\n\nRecibimos una solicitud para recuperar tu contraseña de GPSpedia.\n" +
-                    "Nombre de usuario: " + delivery.username + "\n\n" +
-                    "Tu código de verificación es: " + delivery.code + "\n\n" +
+                body: greeting + "\\n\\nRecibimos una solicitud para recuperar tu contraseña de GPSpedia.\\n" +
+                    "Nombre de usuario: " + delivery.username + "\\n\\n" +
+                    "Tu código de verificación es: " + delivery.code + "\\n\\n" +
                     "El código vence en 10 minutos y permite un solo uso. Si no solicitaste este cambio, ignora este mensaje.",
                 htmlBody: "<p>" + (delivery.fullName
                     ? "Hola <strong>" + escapePasswordRecoveryEmailHtml_(delivery.fullName) + "</strong>,"
                     : "Hola,") + "</p>" +
                     "<p>Recibimos una solicitud para recuperar tu contraseña de GPSpedia.</p>" +
                     "<p>Nombre de usuario: <strong>" + escapePasswordRecoveryEmailHtml_(delivery.username) + "</strong></p>" +
-                    "<p>Tu código de verificación es:</p><p style=\"font-size:24px;font-weight:700;letter-spacing:5px\">" +
+                    "<p>Tu código de verificación es:</p><p style=\\\"font-size:24px;font-weight:700;letter-spacing:5px\\\">" +
                     delivery.code + "</p><p>El código vence en 10 minutos y permite un solo uso. Si no solicitaste este cambio, ignora este mensaje.</p>"
             });
         } catch (error) {
+            deliveryFailed = true;
             let cleanupAcquired = false;
             try {
                 if (!lock.tryLock(0)) throw new Error("AUTH está ocupado; vuelve a intentarlo.");
@@ -2675,9 +2700,22 @@ function handleRequestPasswordRecovery(payload) {
             }
         }
     }
-    return generic;
+    if (deliveryFailed) {
+        return {
+            status: "error",
+            code: "DELIVERY_FAILED",
+            message: "No se pudo enviar el código a tu correo. Inténtalo más tarde o comunícate con el administrador al 33900758."
+        };
+    }
+    if (delivery) {
+        return {
+            status: "success",
+            deliveryState: "code_sent",
+            message: "Se ha enviado un código de 5 dígitos a su correo electrónico. Por favor, ingrese el código enviado a su correo."
+        };
+    }
+    return genericError;
 }
-
 function handleVerifyPasswordRecoveryCode(payload) {
     const invalid = { status: "error", message: "El código no es válido o expiró. Solicita uno nuevo e inténtalo nuevamente." };
     const identifier = normalizePasswordRecoveryIdentifier_(payload && payload.identifier);
