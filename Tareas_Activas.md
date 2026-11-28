@@ -2086,3 +2086,17 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 **Commits funcionales:** `792699e7`, `9988bd3a`, `56168ed0`, `483c82b9`, `42762351`, `6b773cbc`, `1c844605`, `27390332`, `b4baa91c`, `b4206fb4`, `205b147d`, `4664f2fa`.
 
 **Siguiente paso:** validación visual y de IndexedDB en navegador real; mantener la tarea abierta hasta completar esas comprobaciones.
+
+
+## GP-IMAGE-LIBRARY-CARD-SPACING-02 — 2026-11-28
+**Prioridad: P0 | Estado: CORRECCIÓN CSS IMPLEMENTADA; Code Review estático PASS; validación visual pendiente.**
+- [x] Separación explícita de 12px entre la barra de controles y la miniatura de cada tarjeta en cuadrícula.
+- [x] Restablecer margen a cero en vista lista para conservar los controles laterales.
+- [x] Comparación exacta contra respaldo y revisión estática CSS.
+- [x] Verificación estática de la caché preexistente: snapshot IndexedDB por usuario, miniaturas cache-first, sincronización de siete mutaciones y purga tras eliminación física confirmada.
+- [ ] Validación visual real en Android y escritorio; confirmar que las tarjetas no invaden controles y que selección, menú y lightbox continúan operativos.
+- [ ] Prueba en navegador real de recarga/offline/IndexedDB y mutaciones integradas. Beta permanece cerrada; no agregar suites persistentes ni ejecutar escrituras remotas sin autorización.
+
+**Archivos funcionales modificados:** `style.css` únicamente. La persistencia de Biblioteca en `JS/Frontend/ui.js` y `JS/Frontend/offline.js` se auditó sin cambios.
+**Commit funcional:** `9b53a485f896bcd288ec57af7d61778a7d795862`.
+**Backup exacto:** `__task_backups__/GP-IMAGE-LIBRARY-CARD-SPACING-02-20261128/style.css.pre-edit.backup`; los respaldos documentales y funcionales se retirarán después de Code Review.
