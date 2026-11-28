@@ -1348,22 +1348,18 @@ export async function setOptimizedImage(imgElement, fileId, size = IMG_SIZE_SMAL
         return;
     }
 
-    // Reutiliza la descarga visible para crear la miniatura. Si el servidor
-    // no permite CORS, reintenta como imagen normal y omite la caché opcional.
+    // Reutiliza la descarga visible para crear la miniatura. La Biblioteca solicita
+    // cacheFirst para no iniciar una petición remota cuando ya existe una copia local.
     remoteUrl = getImageUrl(cleanId, normalizedSize);
     if (/^https?:/i.test(remoteUrl)) imgElement.crossOrigin = 'anonymous';
+    const cacheFirst = options && options.cacheFirst === true;
     const cachedBlobPromise = Promise.race([
         offline.getThumbnail(cleanId, normalizedSize),
         new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), 800))
     ]).catch(() => null);
-    setSource(remoteUrl);
-
-    const cachedBlob = await cachedBlobPromise;
-    if (!isCurrent()) return;
-    if (cachedBlob && !imageLoaded && thumbnailObjectUrls.attach(cacheKey, cachedBlob, imgElement, requestToken)) return;
-
-    if (!cachedBlob && cleanId && typeof cleanId === 'string' && !cleanId.startsWith('blob:') &&
-        !cleanId.startsWith('data:') && !cleanId.includes('placehold.co')) {
+    const persistAfterLoad = () => {
+        if (persistLoadedThumbnail || !cleanId || typeof cleanId !== 'string' ||
+            cleanId.startsWith('blob:') || cleanId.startsWith('data:') || cleanId.includes('placehold.co')) return;
         let persistStarted = false;
         persistLoadedThumbnail = () => {
             if (persistStarted || !imageLoaded || !isCurrent() || !imgElement.naturalWidth) return;
@@ -1371,7 +1367,24 @@ export async function setOptimizedImage(imgElement, fileId, size = IMG_SIZE_SMAL
             offline.compressAndStoreThumbnailFromImage(imgElement, cleanId, normalizedSize).catch(() => {});
         };
         if (imageLoaded) persistLoadedThumbnail();
+    };
+
+    if (cacheFirst) {
+        const cachedBlob = await cachedBlobPromise;
+        if (!isCurrent()) return;
+        if (cachedBlob && !imageLoaded &&
+            thumbnailObjectUrls.attach(cacheKey, cachedBlob, imgElement, requestToken)) return;
+        setSource(remoteUrl);
+        if (!cachedBlob) persistAfterLoad();
+        return;
     }
+
+    setSource(remoteUrl);
+    const cachedBlob = await cachedBlobPromise;
+    if (!isCurrent()) return;
+    if (cachedBlob && !imageLoaded &&
+        thumbnailObjectUrls.attach(cacheKey, cachedBlob, imgElement, requestToken)) return;
+    if (!cachedBlob) persistAfterLoad();
 }
 
 /**
@@ -4507,7 +4520,7 @@ function processPendingDriveAuditClears_(currentOwnerId = '') {
 }
 let adminPanelGeneration_ = 0;
 let replacedImagesModalGeneration_ = 0;
-// Caché en memoria de la biblioteca: conserva vistas entre aperturas sin bloquear la actualización de servidor.
+// Caché en memoria rápida; la instantánea duradera se mantiene en IndexedDB por usuario.
 let replacedImagesLibraryCache_ = null;
 const REPLACED_IMAGES_CACHE_TTL_ = 5 * 60 * 1000;
 let auditDriveModalGeneration_ = 0;
@@ -8385,14 +8398,18 @@ export async function openReplacedImagesModal(options = {}) {
     if (!requestContext) return;
     const generation = ++replacedImagesModalGeneration_;
     const isCurrentRequest = () => generation === replacedImagesModalGeneration_ && isCurrentUiSessionContext_(requestContext);
+    const ownerId = String(requestContext.userId || "").trim();
     const modal = document.getElementById('replaced-images-modal');
     if (!modal || !isCurrentRequest()) return;
-    let cachedReplaced = Array.isArray(replacedImagesLibraryCache_?.data) ? replacedImagesLibraryCache_.data : [];
-    let cachedReview = Array.isArray(replacedImagesLibraryCache_?.review) ? replacedImagesLibraryCache_.review : [];
-    let schemaReady = replacedImagesLibraryCache_?.schemaStatus === "ready";
-    let schemaStatus = replacedImagesLibraryCache_?.schemaStatus || "not_initialized";
-    let referenceCheckStatus = replacedImagesLibraryCache_?.referenceCheckStatus || "unavailable";
-    let schemaWarnings = Array.isArray(replacedImagesLibraryCache_?.warnings) ? replacedImagesLibraryCache_.warnings : [];
+    const ownerCache = replacedImagesLibraryCache_ && replacedImagesLibraryCache_.ownerId === ownerId
+        ? replacedImagesLibraryCache_ : null;
+    let cachedReplaced = Array.isArray(ownerCache?.data) ? ownerCache.data : [];
+    let cachedReview = Array.isArray(ownerCache?.review) ? ownerCache.review : [];
+    let schemaReady = ownerCache?.schemaStatus === "ready";
+    let schemaStatus = ownerCache?.schemaStatus || "not_initialized";
+    // Una instantánea local nunca habilita operaciones privilegiadas hasta revalidar referencias con ADMIN.
+    let referenceCheckStatus = "unavailable";
+    let schemaWarnings = Array.isArray(ownerCache?.warnings) ? ownerCache.warnings : [];
     let folders = [];
     let folderById = new Map();
     let rootFolderId = "";
@@ -8506,12 +8523,10 @@ export async function openReplacedImagesModal(options = {}) {
             });
         }
         closeMenus();
-        lightboxImage.src = getImageUrl(rep.url_visualizacion || rep.url_anterior || rep.archivo_drive_id, IMG_SIZE_LARGE);
         lightboxImage.alt = rep.nombre_archivo || 'Imagen de Google Drive';
-        lightboxImage.onerror = () => {
-            lightboxImage.onerror = null;
-            lightboxImage.src = 'https://placehold.co/800x600/cccccc/333333?text=Vista+no+disponible';
-        };
+        void setOptimizedImage(lightboxImage,
+            rep.url_visualizacion || rep.url_anterior || rep.archivo_drive_id,
+            IMG_SIZE_LARGE, { cacheFirst: true });
         lightboxImage.classList.remove('is-zoomed');
         if (lightboxTitle) lightboxTitle.textContent = rep.nombre_archivo || 'Vista ampliada';
         lightbox.style.display = 'flex';
@@ -8563,7 +8578,29 @@ export async function openReplacedImagesModal(options = {}) {
     };
 
     const loadData = async () => {
-        if (listContainer && !cachedReplaced.length) {
+        // Primero hidratar la instantánea persistente de esta cuenta; después revalidar en ADMIN.
+        try {
+            if (typeof offline.getReplacedImagesLibraryCache === "function") {
+                const persisted = await offline.getReplacedImagesLibraryCache(ownerId);
+                if (persisted && isCurrentRequest() &&
+                    (!replacedImagesLibraryCache_ || replacedImagesLibraryCache_.ownerId !== ownerId ||
+                        Number(persisted.timestamp || 0) >= Number(replacedImagesLibraryCache_.timestamp || 0))) {
+                    cachedReplaced = persisted.data;
+                    cachedReview = persisted.review;
+                    schemaStatus = persisted.schemaStatus;
+                    schemaReady = schemaStatus === "ready";
+                    referenceCheckStatus = "unavailable";
+                    schemaWarnings = persisted.warnings;
+                    replacedImagesLibraryCache_ = {
+                        ...persisted, ownerId, referenceCheckStatus: "unavailable"
+                    };
+                    renderList(filterInput ? filterInput.value : "");
+                }
+            }
+        } catch (cacheError) {
+            console.debug("[IMÁGENES] No se pudo leer la instantánea local; se continuará con ADMIN.");
+        }
+        if (listContainer && !cachedReplaced.length && !cachedReview.length) {
             listContainer.innerHTML = '<div class="replaced-images-empty"><i class="fa-solid fa-spinner fa-spin"></i> Consultando «Imagenes_Reemplazadas»...</div>';
         }
         try {
@@ -8571,6 +8608,9 @@ export async function openReplacedImagesModal(options = {}) {
                 timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest
             });
             if (!isCurrentRequest()) return;
+            if (!response || response.status !== "success" || !Array.isArray(response.data)) {
+                throw new Error(response && response.message || "ADMIN no confirmó una instantánea válida de la Biblioteca.");
+            }
 
             let catalogCandidateRecords = [];
             let candidateSnapshotWarning = "";
@@ -8635,20 +8675,34 @@ export async function openReplacedImagesModal(options = {}) {
             schemaWarnings = response && Array.isArray(response.warnings) ? response.warnings : [];
             if (candidateSnapshotWarning) schemaWarnings = schemaWarnings.concat([candidateSnapshotWarning]);
             replacedImagesLibraryCache_ = {
-                data: cachedReplaced, review: cachedReview, schemaStatus,
+                ownerId, data: cachedReplaced, review: cachedReview, schemaStatus,
                 referenceCheckStatus, warnings: schemaWarnings, timestamp: Date.now()
             };
             renderList(filterInput ? filterInput.value : "");
+            if (typeof offline.saveReplacedImagesLibraryCache === "function") {
+                void offline.saveReplacedImagesLibraryCache(ownerId, replacedImagesLibraryCache_)
+                    .then(saved => { if (!saved) console.debug("[IMÁGENES] No se pudo persistir la instantánea local."); })
+                    .catch(() => {});
+            }
         } catch (error) {
             if (!isCurrentRequest()) return;
-            if (listContainer) listContainer.textContent = "Error al cargar el inventario e historial: " + error.message;
+            if (cachedReplaced.length || cachedReview.length) {
+                renderList(filterInput ? filterInput.value : "");
+                if (listContainer) {
+                    const note = document.createElement("div");
+                    note.className = "replaced-images-cache-note";
+                    note.textContent = "No se pudo actualizar desde ADMIN. Se conserva la última copia local; las acciones permanecen deshabilitadas hasta verificar el inventario.";
+                    listContainer.prepend(note);
+                }
+            } else if (listContainer) {
+                listContainer.textContent = "Error al cargar el inventario e historial: " + error.message;
+            }
         }
     };
 
     const syncLibraryCacheSnapshot = () => {
-        if (!replacedImagesLibraryCache_) return;
         replacedImagesLibraryCache_ = {
-            ...replacedImagesLibraryCache_,
+            ownerId,
             data: cachedReplaced,
             review: cachedReview,
             schemaStatus,
@@ -8656,6 +8710,12 @@ export async function openReplacedImagesModal(options = {}) {
             warnings: schemaWarnings,
             timestamp: Date.now()
         };
+        if (typeof offline.saveReplacedImagesLibraryCache !== "function") return Promise.resolve(false);
+        return offline.saveReplacedImagesLibraryCache(ownerId, replacedImagesLibraryCache_)
+            .catch(error => {
+                console.warn("[IMÁGENES] No se pudo sincronizar la caché local:", error && error.message || error);
+                return false;
+            });
     };
 
     const createActionButton = (icon, label, className, handler, title) => {
@@ -8755,7 +8815,7 @@ export async function openReplacedImagesModal(options = {}) {
             if (!isCurrentRequest()) return;
             selectedIds.clear(); failures.forEach(item => selectedIds.add(item.id));
             if (refreshAfter) await loadData();
-            else { syncLibraryCacheSnapshot(); renderList(filterInput ? filterInput.value : ""); }
+            else { await syncLibraryCacheSnapshot(); renderList(filterInput ? filterInput.value : ""); }
             if (!isCurrentRequest()) return;
             if (failures.length) {
                 failures.forEach(item => logDeveloperOperation_("[IMÁGENES] " + item.name + ": " + item.message, "error"));
@@ -8874,7 +8934,7 @@ export async function openReplacedImagesModal(options = {}) {
                 const folder = folderById.get(String(targetFolderId));
                 rep.ubicacion_actual = folder && folder.path ? folder.path : targetName;
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen movida correctamente."), "success");
-                syncLibraryCacheSnapshot();
+                await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
             if (capabilities.canRecover) addMenuAction("fa-clock-rotate-left", "Restaurar al campo", "Restaurando...", async () => {
@@ -8890,7 +8950,7 @@ export async function openReplacedImagesModal(options = {}) {
                 rep.estado = previousStatus;
                 rep.estado_previo_papelera = "";
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Archivo restaurado desde papelera."), "success");
-                syncLibraryCacheSnapshot();
+                await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
             if (capabilities.canTrash) addMenuAction("fa-trash", "Enviar a papelera", "Enviando...", async () => {
@@ -8901,7 +8961,7 @@ export async function openReplacedImagesModal(options = {}) {
                 rep.estado = "en_papelera";
                 selectedIds.delete(String(rep.id_reemplazo || ""));
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a papelera."), "success");
-                syncLibraryCacheSnapshot();
+                await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             }, true);
             if (capabilities.canPermanentlyDelete) addMenuAction("fa-trash-can", status === "eliminacion_pendiente" ? "Verificar eliminación" : "Eliminar definitivamente", "Eliminando...", async () => {
@@ -8913,7 +8973,7 @@ export async function openReplacedImagesModal(options = {}) {
                 if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
                 selectedIds.delete(String(rep.id_reemplazo || ""));
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Eliminación definitiva verificada."), "success");
-                syncLibraryCacheSnapshot();
+                await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             }, true);
             if (capabilities.canMarkInUse) addMenuAction("fa-shield-halved", "Marcar en uso", "Protegiendo...", async () => {
@@ -8921,14 +8981,20 @@ export async function openReplacedImagesModal(options = {}) {
                 if (!isCurrentRequest()) return;
                 rep.estado = "en_uso";
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen marcada en uso."), "success");
-                syncLibraryCacheSnapshot();
+                await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
             menuButton.disabled = menuPanel.childElementCount === 0; if (menuButton.disabled) menuButton.title = "Sin acciones disponibles"; card.appendChild(cardToolbar);
             const previewButton = document.createElement("button"); previewButton.type = "button"; previewButton.className = currentView === "grid" ? "replaced-image-preview" : "replaced-image-list-thumb";
             previewButton.title = "Ver imagen ampliada"; previewButton.setAttribute("aria-label", "Ver " + (rep.nombre_archivo || "imagen") + " en tamaño ampliado");
-            const image = document.createElement("img"); image.src = getImageUrl(rep.url_visualizacion || rep.url_anterior || rep.archivo_drive_id, currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL);
-            image.alt = rep.nombre_archivo || "Imagen de Drive"; image.loading = "eager"; image.decoding = "async"; image.onerror = () => { image.onerror = null; image.src = "https://placehold.co/400x300/cccccc/333333?text=Vista+no+disponible"; };
+            const image = document.createElement("img");
+            image.alt = rep.nombre_archivo || "Imagen de Drive";
+            image.loading = "eager";
+            image.decoding = "async";
+            void setOptimizedImage(image,
+                rep.url_visualizacion || rep.url_anterior || rep.archivo_drive_id,
+                currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL,
+                { cacheFirst: true });
             previewButton.appendChild(image); previewButton.onclick = () => openLightbox(rep); card.appendChild(previewButton);
             const info = document.createElement("div"); info.className = "replaced-image-info";
             const title = document.createElement("strong"); title.className = "replaced-image-name"; title.textContent = rep.nombre_archivo || (isCandidate ? "Imagen candidata de aporte" : isUnused ? "Imagen sin uso detectado" : (rep.referencia_texto || "Imagen reemplazada"));
@@ -8979,14 +9045,12 @@ export async function openReplacedImagesModal(options = {}) {
                 preview.disabled = !driveFileId;
                 if (driveFileId) {
                     const image = document.createElement("img");
-                    image.src = getImageUrl(driveFileId, currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL);
                     image.alt = fileName;
                     image.loading = "eager";
                     image.decoding = "async";
-                    image.onerror = () => {
-                        image.onerror = null;
-                        image.src = "https://placehold.co/400x300/cccccc/333333?text=Vista+no+disponible";
-                    };
+                    void setOptimizedImage(image, driveFileId,
+                        currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL,
+                        { cacheFirst: true });
                     preview.appendChild(image);
                     preview.onclick = () => openLightbox({
                         ...item,
