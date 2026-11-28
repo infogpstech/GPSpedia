@@ -1751,3 +1751,31 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 ### Backups exactos pre-edición
 - Carpeta: `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-02-20261128/`.
 - Se crearon copias exactas de los doce archivos previstos (Auth.js, auth.js, main.js, ui.js, users.html, index.html, style.css, service-worker.js, Auditoria.txt, ChangesLogs.txt, Tareas_Activas.md y checkpoint.md). Los blobs de backup coinciden con los SHA de origen al momento de la copia. No utilizar los backups como fuente de trabajo.
+
+
+2026-11-28 | GP-AUTH-PROFILE-LIBRARY-UX-02 — implementación y revisión estática
+
+### Decisión de recuperación
+- La instrucción vigente del propietario requiere respuestas distintas para cuenta inexistente y cuenta encontrada sin correo. Esta decisión sustituye el criterio anterior de respuesta pública genérica; existe riesgo residual de enumeración de cuentas. Se conserva el rate limit por identificador y por usuario, además de TTL, límite de intentos, token temporal de un solo uso y revocación de sesiones.
+- `JS/Services/Auth.js`: `handleRequestPasswordRecovery()` devuelve `ACCOUNT_NOT_FOUND` cuando no existe una coincidencia activa; `email_not_linked` si el teléfono corresponde a una cuenta sin correo válido; `code_sent` solo después de que `MailApp.sendEmail` finaliza sin excepción; `RATE_LIMIT` si se supera el límite; `DELIVERY_FAILED` si falla el envío y se intenta invalidar el desafío. Se conserva la normalización del identificador y la comprobación de la fila actual bajo lock.
+- `JS/Frontend/auth.js`: propaga el mensaje y código de error del backend.
+- `JS/Frontend/main.js`: mantiene la etapa de solicitud ante cuenta inexistente; para cuenta sin correo muestra el contacto 33900758 y no solicita un código; solo avanza a verificación si el backend confirma `code_sent`.
+- `index.html`: texto de verificación actualizado a código de 5 dígitos. El correo conserva saludo por `Nombre_Completo` y campo separado `Nombre_Usuario`. El formulario de contraseña sigue sin solicitar contraseña anterior y exige confirmación.
+
+### Biblioteca y perfil
+- `JS/Frontend/ui.js`: ambas vistas de tarjeta de Biblioteca asignan `loading='eager'`; la apertura renderiza la cuadrícula y consulta el inventario sin esperar una escritura inicial de IndexedDB. La carga de carpetas sigue paralela a la carga del inventario.
+- `style.css`: regla de alta especificidad fuerza `display:grid`, columnas autoajustables en escritorio, dos columnas hasta 600 px y una columna hasta 380 px.
+- `service-worker.js`: caché estática incrementada de v91 a v92.
+- `HTML/users.html`: título de documento «Mi Perfil - GPSpedia». El menú ya se llamaba «Mi Perfil», mostraba punto rojo en hamburguesa y junto al enlace cuando falta correo.
+- El historial técnico ya estaba implementado y se conserva: CATALOG autentica el actor desde `userId/sessionToken`, restringe el rol a técnicos y proyecta solo eventos propios aceptados de tipo `cut/vehicle`. No consulta likes, vistas ni búsquedas.
+- Pausa, Spreadsheet y papelera se verificaron en fuente: icono de pausa persiste en disabled y la etiqueta se expande al seleccionar; Spreadsheet es un botón único del toolbar; la Biblioteca no llama a confirmación de consola; ADMIN mueve físicamente a papelera, restaura con `setTrashed(false)` y purga con Drive API, verificando ausencia antes de marcar eliminada.
+
+### Pruebas y Code Review
+- Parsing V8 completo tras retirar declaraciones estáticas import/export: Auth.js, auth.js, main.js, ui.js, catalog.js y service-worker.js — PASS.
+- CSS balanceado; grid explícito y breakpoints responsive — PASS.
+- index.html: 294 IDs, cero duplicados — PASS.
+- Diff exacto contra backups: Auth.js solo cambia el handler de recuperación; auth.js solo propaga errores; main.js solo cambia la transición de recuperación; index.html solo cambia el texto de verificación; ui.js solo cambia carga de miniaturas y apertura; style.css solo añade la regla grid; service-worker.js solo incrementa versión; users.html solo cambia el título — PASS.
+- Harness aislado del handler real (dependencias simuladas): cuenta inexistente, teléfono sin correo, código enviado, rate limit, fallo de correo con invalidación del desafío e identificador inválido — 6/6 PASS. No se envió correo real.
+- Proyección real `projectOwnContributionHistory_()` con eventos sintéticos: devuelve solo los dos IDs aportados por el actor técnico; excluye aportes de otro usuario, likes y tipos no permitidos — PASS.
+- Sin navegador real, Android/escritorio, Spreadsheet/Drive real ni despliegue Apps Script. No se modificaron datos remotos ni se abrió Beta.
+- Code Review estático de diffs y límites funcionales: PASS; backups exactos conservados hasta terminar la limpieza documental.
