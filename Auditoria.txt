@@ -2222,6 +2222,6 @@ E. Verificación estática: comparación contra respaldos exactos, análisis de 
 
 #### Commits funcionales
 - `3a43beafdd8076e042c1d837e6e26afe897d2fd7` — retirar botón de eliminación física masiva del HTML.
-- `c68c546bcaa9b9ba4ecf92ad21ffda952ca610b46` — respetar atributo hidden en botones compactos.
+- `c68c546bcaa9bba4ecf92ad21ffda952ca610b46` — respetar atributo hidden en botones compactos.
 - `5c1671e2478e54865f3fe35d06e691b994d87d38` — ajustar capacidades y retirar handler masivo.
 - `bee7c6057ea61da2c05e8689d612d693fe7a7e16` — alinear estados permitidos de eliminación en ADMIN.
