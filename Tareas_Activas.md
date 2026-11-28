@@ -1759,3 +1759,10 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Los filtros se aplican sobre los campos y metadatos disponibles de los registros. Categoría/sección usan coincidencia textual en atributos de registro, por lo que la cobertura depende de los metadatos reales y requiere validación de datos.
 - La biblioteca ya contenía selección visible, barra de selección, acciones de mover/restaurar/papelera y capacidades restringidas por referencias/estado; se reutilizó el flujo existente en vez de duplicar operaciones.
 - Pendiente: confirmar categorías/secciones en datos reales, evaluar exposición de papelera y recuperación con Drive real, revisar ciclo de vida del estado en filtros, pruebas estáticas/integradas, regresión y Code Review.
+
+
+## Ampliación de alcance — GP-IMAGE-LIBRARY-FILTERS-TRASH-RESTORE-01 (2026-11-28)
+- Solicitud adicional: ampliar filtros a todas las categorías existentes, selector de carpetas/directorios y subcarpetas; barra unificada de acciones con estilo y animación de expansión equivalente a Auditoría de cortes; acciones individuales y masivas de papelera y eliminación definitiva física en Drive con reconciliación del registro; vista y vaciado de papelera con eliminación confirmada en Drive y registros.
+- Diagnóstico: el frontend actual solo ofrece categorías Logo, Sedán y SUV y se filtra por metadata textual en cachedReplaced. La carga de carpetas existente es para mover archivos, no un filtro de directorio. Las acciones de eliminación definitiva y traslado a papelera son individuales desde menú contextual; no se encontró acción de vaciado masivo.
+- Requiere auditoría ampliada del API/Drive, clasificación y metadatos de carpetas, manejo de IDs duplicados y registros relacionados antes de implementar acciones irreversibles. No habilitar purga masiva hasta confirmar estrategia transaccional, reintentos y reconciliación.
+- Estado: alcance ampliado; implementación de la ampliación y validación pendientes. No se ejecutaron mutaciones Drive ni deployment.
