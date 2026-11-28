@@ -1291,3 +1291,10 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Commits R1: `2654229b094464e7340b66c02cf7c8fd0ac174ff`, `e562366df1f35f49d89b360fb00d6a09102826dc`.
 - Repruebas: parsing backend completo PASS; eventos ledger feed/opening/vehicle y cortes colaboradores PASS; exclusión de actores ajenos/estados no aceptados/likes PASS; deduplicación ledger-Cortes PASS; feed antes de vehicle con metadata e imagen ledger-only PASS; slots duplicados del mismo tipo preservados como Corte 1 y Corte 2 PASS; scripts HTML 2/2 PASS; CSS balanceado, lista compacta, sin detalle/fecha, ID de imagen validado y sin IDs duplicados PASS.
 - Backup R1 exacto: `__task_backups__/GP-PROFILE-CONTRIBUTIONS-02-R1-20261128/JS__Services__catalog.js.pre-edit.backup`, blob `4b9cb9f4cb7878b68e90535e001a098d2e2a5299`. Mantener hasta concluir Code Review y diff final.
+
+
+### Cierre Code Review y limpieza de respaldos — GP-PROFILE-CONTRIBUTIONS-02
+- Diff contra los cinco respaldos iniciales y el respaldo R1: cambios funcionales acotados a `JS/Services/catalog.js` y `HTML/users.html`; documentación únicamente agrega trazabilidad. Code Review estático PASS.
+- Eliminados los seis respaldos temporales tras revisión. Blobs originales: catalog.js inicial `5b57dd666e9c8bf80dcc5a32ceb9ecce21beb776`; users.html `227f77c8ca7c38b452d58f71d6f56bdb06187495`; ChangesLogs `4a57bf0ff907f439176076d0f17e7de927329bfa`; Tareas_Activas `ee1fe61e6f792394847937194864820c350f3f0d`; checkpoint `4e6413a4539790e39250f2bda531f08a2a34f102`; catalog.js R1 `4b9cb9f4cb7878b68e90535e001a098d2e2a5299`.
+- Commits de eliminación: `49256b97f7d140efedf602a08a7ae7a850bd71be`, `829ceda610fd9087c76dcf973fcb92577c71ef63`, `5392f4a581182a203352fc6d2485e270100a4935`, `b7da9b8f91702225a165808ce0a3b1644173c356`, `cf49b55e96d8e95d4d26b7a389962710f6f349a4`, `b02c670156a277012ddb4eb4a4c75b78f60c9d7d`.
+- Siguiente paso: comprobar CI del head final; luego validar con sesión técnica y Spreadsheet reales y revisar imágenes en Android/escritorio. Sin despliegue CATALOG.
