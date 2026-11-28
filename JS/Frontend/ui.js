@@ -8417,6 +8417,8 @@ export async function openReplacedImagesModal(options = {}) {
         rootFolderId = "";
         selectedIds.clear();
         visibleItems = [];
+        if (selectionMenu) selectionMenu.hidden = true;
+        if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false");
         if (closeMenusHandler) document.removeEventListener("click", closeMenusHandler);
         if (closeMenusKeyHandler) document.removeEventListener("keydown", closeMenusKeyHandler);
         closeMenusHandler = null;
