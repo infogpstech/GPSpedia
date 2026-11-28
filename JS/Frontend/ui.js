@@ -4566,7 +4566,11 @@ function closeReplacedImagesLightbox_(fromHistory = false) {
     const lightbox = document.getElementById('replaced-image-lightbox');
     if (lightbox) lightbox.style.display = 'none';
     const image = document.getElementById('replaced-image-lightbox-image');
-    if (image) image.src = '';
+    if (image) {
+        // Invalida cualquier lectura cache-first que siga pendiente tras cerrar el visor.
+        thumbnailObjectUrls.begin(image);
+        image.src = '';
+    }
     const title = document.getElementById('replaced-image-lightbox-title');
     if (title) title.textContent = '';
 }
