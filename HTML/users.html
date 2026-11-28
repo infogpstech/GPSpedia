@@ -712,8 +712,13 @@ async function loadTechnicianContributionHistory() {
     if (cached) {
         renderTechnicianContributionHistory_(cached.contributions);
         const fresh = Date.now() - cached.savedAt < TECHNICIAN_CONTRIBUTIONS_CACHE_TTL;
-        status.textContent = fresh ? 'Aportaciones disponibles.' : 'Mostrando aportaciones guardadas; actualizando...';
-        if (fresh) return;
+        if (fresh) {
+            if (cached.contributions.length) status.textContent = 'Aportaciones disponibles.';
+            return;
+        }
+        status.textContent = cached.contributions.length
+            ? 'Mostrando aportaciones guardadas; actualizando...'
+            : 'No hay aportaciones guardadas; actualizando...';
     } else {
         status.textContent = 'Consultando tus aportaciones...';
         list.replaceChildren();
@@ -724,7 +729,13 @@ async function loadTechnicianContributionHistory() {
         const stillCurrent = currentUser &&
             String(currentUser.ID || currentUser.id || '') === session.userId &&
             String(currentUser.SessionToken || '') === session.sessionToken;
-        if (!stillCurrent || !result || result.status !== 'success' || !Array.isArray(result.contributions)) return;
+        if (!stillCurrent) return;
+        if (!result || result.status !== 'success' || !Array.isArray(result.contributions)) {
+            status.textContent = cached
+                ? 'No se pudo actualizar. Se muestran las aportaciones guardadas.'
+                : 'No se pudieron consultar tus aportaciones.';
+            return;
+        }
 
         const contributions = result.contributions.filter(entry =>
             entry && typeof entry === 'object' &&
