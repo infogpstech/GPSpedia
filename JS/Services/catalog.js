@@ -1965,12 +1965,11 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, acto
         // existe, por lo que prevalece sobre la etiqueta genérica del ledger.
         if (!previous || contribution.source === "Cortes") contributionsByKey.set(key, contribution);
     };
-    const cutIdentity = (vehicleId, type, location, slot) => {
+    const cutIdentity = (vehicleId, type, location) => {
         const normalizedType = normalizeContributionCollaboratorName_(type);
         const normalizedLocation = normalizeContributionCollaboratorName_(location);
         if (!normalizedType) return "";
-        return "cut|" + vehicleId + "|" + normalizedType + "|" +
-            (normalizedLocation || ("slot:" + String(slot || "ledger")));
+        return "cut|" + vehicleId + "|" + normalizedType + "|" + normalizedLocation;
     };
 
     // Fuente 1: ledger de aportaciones por usuario. Mantiene feed/alimentación
@@ -2004,7 +2003,7 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, acto
                 const type = cleanText(payload.tipo) || "Corte";
                 const location = cleanText(payload.ubicacion);
                 label = "Corte · " + type;
-                key = cutIdentity(vehicleId, type, location, payload.cutIndex || payload.slotIndex || "");
+                key = cutIdentity(vehicleId, type, location);
             } else if (kind === "opening") {
                 label = "Apertura";
             } else if (kind === "feed") {
@@ -2036,8 +2035,12 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, acto
                 const type = cleanText(row[COLS_CORTES["tipoCorte" + slot] - 1]);
                 if (!type || collaborator !== ownerName) return;
                 const location = cleanText(row[COLS_CORTES["ubicacionCorte" + slot] - 1]);
-                const key = cutIdentity(vehicleId, type, location, slot);
-                addContribution(key, {
+                const baseKey = cutIdentity(vehicleId, type, location);
+                // Si el ledger ya describe este mismo corte, sustituir su entrada
+                // genérica por la atribución física con el número de slot. Cada
+                // slot físico conserva identidad propia aunque repita tipo/ubicación.
+                if (contributionsByKey.has(baseKey)) contributionsByKey.delete(baseKey);
+                addContribution(baseKey + "|slot:" + slot, {
                     vehicleId,
                     vehicleLabel: vehicle.vehicleLabel,
                     vehicleImageId: vehicle.vehicleImageId,
