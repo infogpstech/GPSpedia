@@ -2339,3 +2339,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Backup exacto: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Services__admin.js.before-scanner-fast-delete.backup`.
 - Commit funcional: `3e02af1752b3c2178458a71c83c8ff7a23b96547`; backup commit: `3ac13847172ade3cbe9429d8b7fe48ddd358dbfe`.
 - Parseo V8 estático PASS; no se ejecutaron pruebas reales de Apps Script/Drive/Sheets/browser.
+
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-01 — interfaz y consulta de Biblioteca alineadas al escáner
+- ADMIN: se corrigió el mapeo de `inventory_operation_id` a `ultima_operacion_inventario_id`; se omite `collectActiveDriveReferences(false)` cuando el inventario operable está compuesto únicamente por registros confirmados por escáner. Si existen registros que requieren referencia global, se conserva la consulta.
+- UI: capacidades de Biblioteca habilitan papelera/eliminación directa para registros sin uso que incluyen procedencia, contenido, auditoría, operación y resultado de escáner; se limita por estado y no se extiende a candidatos ni registros históricos.
+- Se retiró del texto de confirmación la afirmación de que el servidor repetiría la comprobación de referencias.
+- Commits: `d4335a178ca999540ccd4a591c8dd6a17233ef27`, `b26f990950a64771386bfbf07cc49185357edc0e`, `5077b5c59f3e7db861d81ad1bc2eb97367eacc9c`, `3c5dde5a3b0ab903c7106e7c0d65353513f4a816`.
+- Parseo V8 estático de ADMIN y UI PASS; no se ejecutaron pruebas de Drive, Spreadsheet ni navegador.
