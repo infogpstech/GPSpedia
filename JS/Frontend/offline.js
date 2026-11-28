@@ -210,7 +210,7 @@ export async function getReplacedImagesLibraryCache(ownerId) {
     const owner = String(ownerId === null || ownerId === undefined ? '' : ownerId).trim();
     const key = getReplacedImagesLibraryCacheKey_(owner);
     if (!key) return null;
-    const entry = await performOp('replacedImagesLibrary', 'readonly', store => store.get(key), { silent: true });
+    const entry = await performOp('replacedImagesLibrary', 'readonly', store => store.get(key), { silent: true, timeoutMs: 2500 });
     if (!entry || entry.key !== key || entry.ownerId !== owner ||
         Number(entry.version) !== REPLACED_IMAGES_LIBRARY_CACHE_VERSION ||
         !entry.snapshot || !Array.isArray(entry.snapshot.data) ||
@@ -249,7 +249,7 @@ export async function saveReplacedImagesLibraryCache(ownerId, snapshot) {
     } catch (error) {
         return false;
     }
-    const saved = await performOp('replacedImagesLibrary', 'readwrite', store => store.put(record), { silent: true });
+    const saved = await performOp('replacedImagesLibrary', 'readwrite', store => store.put(record), { silent: true, timeoutMs: 4000 });
     return saved !== null;
 }
 
@@ -1752,6 +1752,48 @@ export async function getThumbnail(rawFileId,requestedSize=400){
  }
  return null;
 }
+
+// Elimina todas las variantes locales de un archivo únicamente después de que
+// ADMIN confirme su eliminación física y definitiva en Drive.
+export async function removeThumbnail(rawFileId) {
+ const fileId = normalizeId(rawFileId);
+ if (!fileId || typeof fileId !== "string") return { success: false, removed: 0 };
+ let database;
+ try {
+  database = await initDB({ silent: true, timeoutMs: 2500 });
+  if (!database) return { success: false, removed: 0 };
+ } catch (error) {
+  return { success: false, removed: 0 };
+ }
+ return new Promise(resolve => {
+  let transaction, removed = 0, settled = false;
+  const finish = result => { if (settled) return; settled = true; resolve(result); };
+  try {
+   transaction = database.transaction(["thumbnails"], "readwrite");
+   const store = transaction.objectStore("thumbnails");
+   transaction.oncomplete = () => finish({ success: true, removed });
+   transaction.onerror = () => finish({ success: false, removed: 0 });
+   transaction.onabort = () => finish({ success: false, removed: 0 });
+   const request = store.getAllKeys();
+   request.onsuccess = () => {
+    (Array.isArray(request.result) ? request.result : []).forEach(key => {
+     const normalizedKey = String(key || "");
+     if (normalizedKey === fileId || normalizedKey.startsWith(fileId + "::w")) {
+      store.delete(key);
+      removed += 1;
+     }
+    });
+   };
+   request.onerror = () => {
+    try { transaction.abort(); } catch (error) {}
+   };
+  } catch (error) {
+   try { if (transaction) transaction.abort(); } catch (abortError) {}
+   finish({ success: false, removed: 0 });
+  }
+ });
+}
+
 
 /**
  * Normalizador interno para asegurar que las claves de IndexedDB sean IDs limpios.
