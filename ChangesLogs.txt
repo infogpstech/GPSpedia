@@ -2323,3 +2323,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoria.txt: documentado flujo actual, riesgos y plan por etapas para reducir refrescos completos, lecturas redundantes y latencia de mutaciones.
 - Tareas_Activas.md: registrada tarea P0 y checklist de ejecución.
 - No se modificó código funcional en esta etapa.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-01 — primer cambio funcional
+- `JS/Frontend/ui.js`: retirada la recarga completa `loadData()` tras recuperación individual de imagen histórica, tras actualizar y persistir el snapshot local.
+- `JS/Frontend/ui.js`: restauración histórica por lote deja de solicitar refresh completo; el resultado confirmado se refleja en los datos locales y se persiste.
+- Se preservan los requests ADMIN, controles backend y sincronización de caché.
