@@ -1567,3 +1567,42 @@ Validación prevista: comprobar estáticamente la ausencia de la concatenación 
 - La causa de presentación se identificó en la persistencia del modo compacto Lista en IndexedDB, sumada a una lista flex sin espacio asignado explícitamente dentro de una modal con overflow oculto. Se corrigen ambos puntos sin borrar IndexedDB.
 - No se dispone de navegador real en esta ejecución. La verificación final en Android/escritorio queda pendiente de inspección visual; tampoco se probaron imágenes con datos reales ni permisos de Drive.
 - No se desplegó Apps Script ni se ejecutaron operaciones mutables de Drive/Sheets.
+
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-UNUSED-CARDS-01 — auditoría inicial
+
+### Alcance
+Biblioteca de imágenes del panel Desarrollador: presentación de registros de inventario sin uso/revisión y consulta del árbol de carpetas Drive. No se autorizan mutaciones de Drive/Spreadsheet ni despliegues Apps Script.
+
+### Archivos y flujo inspeccionados
+- `JS/Frontend/ui.js`: `openReplacedImagesModal`, `loadFolders`, `loadData`, `renderList`, construcción de tarjetas normales y sección `cachedReview` (aprox. líneas 8382–8900).
+- `JS/Frontend/api-config.js`: `routeAction` y `routeActionWithRetry` (líneas 571–661).
+- `JS/Services/admin.js`: `handleGetReplacedImages`, `getReplacedImageRecordType` y `handleGetCortesImageFolders` (líneas 11955–12048 y 12656+).
+- `style.css`: reglas base de Biblioteca (3039–3180), layout responsive y ajustes posteriores (3980–4080, 7620–7785).
+- `index.html`, `Tareas_Activas.md`, `ChangesLogs.txt`, `checkpoint.md`, `Proceso de desarollo.md` y `NORMAS_DESAROLLO.md` para contratos, historial y restricciones.
+
+### Hallazgos confirmados
+1. **Dos rutas de renderizado diferentes.** Los registros válidos de `handleGetReplacedImages` se agregan a `data` con identidad Drive y metadatos; `renderList` les construye una tarjeta completa con toolbar, preview `img`, título, tipo, detalles, ubicación, asociación, fecha y estado (ui.js 8761–8849).
+2. **Causa directa de filas incompletas en revisión.** Las filas que no superan validación de ID, tipo, estado o identidad Drive se desvían a `review` (admin.js 11987–12007). La UI las presenta por otra ruta: `cachedReview.forEach` crea solo un `article` con título, identificador, estado y motivo; no crea miniatura ni bloque completo de metadatos (ui.js 8851–8860). La sección no tiene reglas CSS específicas (`replaced-images-review` no aparece en style.css), por lo que al insertarse como un único hijo dentro de la cuadrícula puede ocupar una sola celda y apilar allí filas estrechas. Este es el origen de renderizado que sí explica el patrón observado; no es una regla `.is-unused` que oculte las tarjetas normales.
+3. **La identidad de imagen sí puede estar disponible en revisión.** El backend añade `driveFileId` a `reviewEntry` cuando puede extraer un único ID desde las columnas de archivo/URL (admin.js 11985–11988). La UI actual ignora ese dato para construir un preview. Si la identidad no puede resolverse, el registro debe seguir visible como revisión, con fallback explícito y sin habilitar acciones.
+4. **Consulta de carpetas con política distinta.** `loadFolders` invoca `routeAction('getCortesImageFolders', ...)` directamente y no tiene reintento/timeout propios (ui.js 8537–8560). `loadData` usa `routeActionWithRetry` con timeout y reintentos (ui.js 8562+); el helper ya está importado en ui.js. ADMIN recorre recursivamente el árbol Drive y valida padres de cada carpeta (admin.js 12656+), por lo que una biblioteca extensa puede prolongar la respuesta. El catch actual presenta el error, pero no diferencia cancelación, timeout ni fallo definitivo.
+5. **La clasificación normal no justifica por sí sola una tarjeta diferente.** `getReplacedImageCapabilities_` determina `isUnused` para la ruta de datos; el constructor principal comparte estructura para reemplazadas y sin uso. La diferencia observada aparece en la ruta `review`, no en el constructor principal.
+6. **Restricción de pruebas.** `Tareas_Activas.md` declara cerrada la fase Beta y prohíbe crear nuevas suites/archivos de prueba. La validación se hará con comprobaciones locales efímeras y pruebas existentes disponibles; no se agregarán suites ni workflows.
+
+### Riesgos y límites
+- No ejecutar mutaciones ni migraciones en ADMIN, Drive o Spreadsheet; la tarea es de lectura/renderizado y resiliencia de consulta.
+- No convertir registros de revisión en registros válidos ni habilitar acciones sobre ellos. El preview es informativo; las acciones de mover, restaurar, papelera o eliminar siguen deshabilitadas hasta que ADMIN valide el registro.
+- No se dispone de navegador real conectado en esta auditoría. Se verificará DOM/estructura mediante comprobaciones estáticas y ejecución local disponible; no se declarará validación visual Android si no se ejecuta.
+- La causa exacta de cada fila de revisión depende de `reviewEntry.reason`; no se puede inferir sin consultar datos reales, y no se consultarán hojas remotas.
+
+### Plan de ejecución aprobado
+1. Ampliar el renderizador de `cachedReview` para crear tarjetas visualmente equivalentes a las normales: preview desde `driveFileId` cuando exista, fallback neutral cuando no; título, tipo/estado, ID, fila, motivo y metadatos disponibles. Mantenerlas sin acciones.
+2. Hacer que la sección de revisión abarque el ancho completo del contenedor y use la misma cuadrícula responsive que las tarjetas normales; en modo Lista mantener disposición compacta coherente.
+3. Cambiar `loadFolders` a `routeActionWithRetry`, con timeout amplio, reintentos acotados y `shouldContinue: isCurrentRequest`; conservar el mensaje final y no dejar que una respuesta tardía de una modal cerrada altere el estado.
+4. Crear respaldo exacto de los archivos funcionales antes de editarlos; comparar después cada diff contra esos respaldos.
+5. Ejecutar validaciones locales efímeras de sintaxis/estructura, clasificación de registros, preview con/sin Drive ID, no exposición de acciones y layout grid/list responsive. No crear archivos de prueba.
+6. Code Review del diff, actualizar ChangesLogs, Tareas_Activas y checkpoint; retirar respaldos temporales solo después de revisión satisfactoria.
+
+### Respaldo documental previo
+Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas.md, ChangesLogs.txt y checkpoint.md se almacenaron en `Olds/Backups/GP-IMAGE-LIBRARY-UNUSED-CARDS-01-20261128/`; se verificará su SHA antes de la limpieza final.
