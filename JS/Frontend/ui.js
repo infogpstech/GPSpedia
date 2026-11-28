@@ -8645,6 +8645,19 @@ export async function openReplacedImagesModal(options = {}) {
         }
     };
 
+    const syncLibraryCacheSnapshot = () => {
+        if (!replacedImagesLibraryCache_) return;
+        replacedImagesLibraryCache_ = {
+            ...replacedImagesLibraryCache_,
+            data: cachedReplaced,
+            review: cachedReview,
+            schemaStatus,
+            referenceCheckStatus,
+            warnings: schemaWarnings,
+            timestamp: Date.now()
+        };
+    };
+
     const createActionButton = (icon, label, className, handler, title) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -8742,7 +8755,7 @@ export async function openReplacedImagesModal(options = {}) {
             if (!isCurrentRequest()) return;
             selectedIds.clear(); failures.forEach(item => selectedIds.add(item.id));
             if (refreshAfter) await loadData();
-            else renderList(filterInput ? filterInput.value : "");
+            else { syncLibraryCacheSnapshot(); renderList(filterInput ? filterInput.value : ""); }
             if (!isCurrentRequest()) return;
             if (failures.length) {
                 failures.forEach(item => logDeveloperOperation_("[IMÁGENES] " + item.name + ": " + item.message, "error"));
@@ -8861,6 +8874,7 @@ export async function openReplacedImagesModal(options = {}) {
                 const folder = folderById.get(String(targetFolderId));
                 rep.ubicacion_actual = folder && folder.path ? folder.path : targetName;
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen movida correctamente."), "success");
+                syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
             if (capabilities.canRecover) addMenuAction("fa-clock-rotate-left", "Restaurar al campo", "Restaurando...", async () => {
@@ -8876,6 +8890,7 @@ export async function openReplacedImagesModal(options = {}) {
                 rep.estado = previousStatus;
                 rep.estado_previo_papelera = "";
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Archivo restaurado desde papelera."), "success");
+                syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
             if (capabilities.canTrash) addMenuAction("fa-trash", "Enviar a papelera", "Enviando...", async () => {
@@ -8886,6 +8901,7 @@ export async function openReplacedImagesModal(options = {}) {
                 rep.estado = "en_papelera";
                 selectedIds.delete(String(rep.id_reemplazo || ""));
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a papelera."), "success");
+                syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             }, true);
             if (capabilities.canPermanentlyDelete) addMenuAction("fa-trash-can", status === "eliminacion_pendiente" ? "Verificar eliminación" : "Eliminar definitivamente", "Eliminando...", async () => {
@@ -8893,9 +8909,11 @@ export async function openReplacedImagesModal(options = {}) {
                 if (typeof window.confirm === "function" && !window.confirm(warning + " El servidor volverá a comprobar que no existan referencias activas.")) return;
                 const response = await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
-                cachedReplaced = cachedReplaced.filter(item => String(item.id_reemplazo || "") !== String(rep.id_reemplazo || ""));
+                const cachedIndex = cachedReplaced.findIndex(item => String(item.id_reemplazo || "") === String(rep.id_reemplazo || ""));
+                if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
                 selectedIds.delete(String(rep.id_reemplazo || ""));
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Eliminación definitiva verificada."), "success");
+                syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             }, true);
             if (capabilities.canMarkInUse) addMenuAction("fa-shield-halved", "Marcar en uso", "Protegiendo...", async () => {
@@ -8903,6 +8921,7 @@ export async function openReplacedImagesModal(options = {}) {
                 if (!isCurrentRequest()) return;
                 rep.estado = "en_uso";
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen marcada en uso."), "success");
+                syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
             menuButton.disabled = menuPanel.childElementCount === 0; if (menuButton.disabled) menuButton.title = "Sin acciones disponibles"; card.appendChild(cardToolbar);
@@ -9104,7 +9123,8 @@ export async function openReplacedImagesModal(options = {}) {
             !window.confirm("Esta acción eliminará definitivamente " + items.length + " archivos físicos de Drive y actualizará sus registros. ¿Continuar?"))) return;
         void runBulkOperation(bulkDeleteButton, "Eliminando...", items, "", async item => {
             await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-            cachedReplaced = cachedReplaced.filter(record => String(record.id_reemplazo || "") !== String(item.id_reemplazo || ""));
+            const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
+            if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
         }, false);
     };
     if (emptyTrashButton) emptyTrashButton.onclick = () => {
