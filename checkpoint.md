@@ -1140,3 +1140,16 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Pendiente: validar visualmente en Android/escritorio y ejecutar traslado/restauración/purga en Drive/Sheets reales con entorno autorizado. No ejecutar Apps Script deployments ni operaciones remotas durante esta tarea. Mantener respaldos hasta completar Code Review y limpieza.
 
 - Limpieza posterior al Code Review: los seis respaldos temporales fueron recuperados/verificados por blob SHA y eliminados en commits 14988f6b9e3ee6d866a8d34d55832d01f5eb4257, c74c3bcc21d1959382c5330fc1b5ad079b8353d8, 2b0e5e44ab29f7ad35ba622a30be5041ef033d3c, aac45cc1999e36f129dbdf3e100b828f73d065a4, 77c531079ed77df1a1f6596003f8176df4e67f00 y 1c9cfc1948e0a57e550df79d8f92d3131768b3bb. Los blobs originales permanecen en el historial Git.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-CARDS-EXPANDED-03 (2026-11-28)
+- Rama de trabajo: `GPSpedia2.2.5_work`. Rama base protegida: `GPSpedia2.2.5`; no se escribieron cambios en la base.
+- Auditoría inicial documentada antes de editar. Archivos funcionales auditados: `JS/Frontend/ui.js`, `JS/Frontend/offline.js`, `style.css`, `index.html`; además README, normas, checkpoint y Tareas_Activas.
+- Causa: la vista de Biblioteca se recuperaba desde IndexedDB con `offline.getReplacedImagesView()`; cuando la preferencia guardada era `list`, cada nueva apertura usaba el diseño compacto. La modal era flex column con `overflow:hidden` y la lista no tenía `flex:1` ni scroll independiente, lo que podía comprimir/recortar el área de tarjetas.
+- Corrección: `JS/Frontend/ui.js` inicializa `currentView='grid'` en cada apertura. El selector Lista/Cuadrícula y `offline.saveReplacedImagesView` siguen disponibles durante la sesión; no se modificó `offline.js` ni se borró IndexedDB.
+- CSS: `style.css` limita la modal al viewport, asigna a la lista `flex:1 1 0`, mínimo de altura y scroll vertical; tarjetas, preview e imagen tienen alturas mínimas con ajuste para móvil.
+- Commits funcionales: ui.js `2e44bcde9444d3d705ef1f73a31c7a78a56e5061`; style.css `db408927fbd625a61c91b3b5a7fae6f854dfff60`.
+- Registros: Auditoria.txt `d3fc9b6c6a46f89e7de13472b20ce764b1078744`; Tareas_Activas.md `468047ac66652df5a0d569011522b3622c3280a5`; ChangesLogs.txt `0a7c9cdb5f878036dbe5ef5fd2d92f2422adfd7d`.
+- Pruebas estáticas: parsing V8 de ui.js PASS; balance CSS PASS; comparación exacta contra backups PASS; apertura grid, cambio manual de vista, persistencia de cambio manual, render de imagen/info, scroll flex y alturas responsive PASS; IDs HTML únicos. Code Review estático sin observaciones bloqueantes.
+- No hay workflow runs asociados al commit consultado; CI no verificado. No se ejecutó navegador real ni inspección visual Android/escritorio; la confirmación de previews con Drive real queda pendiente. No Apps Script deployment ni mutaciones Drive/Sheets.
+- Próximo paso: completar validación visual en navegador/dispositivo y confirmar previews de archivos Drive con acceso autorizado. Mantener sin cambios la rama protegida.
