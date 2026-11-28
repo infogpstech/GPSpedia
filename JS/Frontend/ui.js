@@ -8401,7 +8401,8 @@ function getReplacedImageCapabilities_(rep, schemaReady, referenceCheckStatus, r
     const canManage = !isCandidate && referenceSafe && (isUnused ? status === "sin_uso_detectado" : ["historica", "restablecida"].includes(status));
     const canTrash = isCandidate
         ? candidateCancelled && referenceSafe
-        : scannerConfirmedUnused || (referenceSafe && (canManage || status === "requiere_revision"));
+        : (scannerConfirmedUnused && status === "sin_uso_detectado") ||
+            (referenceSafe && (canManage || status === "requiere_revision"));
     const canRestoreFromTrash = isCandidate
         ? schemaReady && status === "en_papelera" && candidatePreviousStatus === "cancelada"
         : schemaReady && ["en_papelera", "requiere_revision"].includes(status);
