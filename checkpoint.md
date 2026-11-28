@@ -1245,3 +1245,12 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 ### Backups y siguiente paso
 - Backups exactos pre-edición de 12 archivos conservados en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-02-20261128/`. Code Review estático completado; retirar estos backups temporales después de comprobar el diff final y actualizar el checkpoint de limpieza.
 - Siguiente paso: comprobar el workflow Pages del último head; eliminar los 12 backups temporales una vez verificados; actualizar este checkpoint con el commit de limpieza; luego realizar validación visual en navegador móvil/escritorio y prueba coordinada con cuenta de prueba AUTH/Drive/Spreadsheet. No desplegar Apps Script ni abrir Beta sin autorización explícita.
+
+
+### Cierre de revisión y limpieza — GP-AUTH-PROFILE-LIBRARY-UX-02 (2026-11-28)
+- Code Review estático concluido: los diffs funcionales coinciden exactamente con los cambios previstos; el handler AUTH quedó limitado a recuperación, el resto de los módulos conserva el contenido ajeno al alcance.
+- Los 12 backups temporales exactos fueron eliminados después de la revisión. No quedan backups de esta iteración en la rama. Sus SHA originales y los 12 commits de eliminación están registrados en `Auditoria.txt`.
+- Commits de cierre documental: Auditoria.txt `2af991f5cf4ac5f10fe06b80451bb57401c40536`; ChangesLogs.txt `facf66ab7b6f7eb630df9687b19f6e7208f29826`; Tareas_Activas.md `40f72eed0a96c5e3114bc85a092b846c364c6e31`.
+- Estado de CI: la ejecución Pages anterior quedó cancelada por commits posteriores; comprobar el nuevo head tras este checkpoint. Si no hay workflow/check-runs, registrar que CI no está disponible en esta rama y no simular éxito.
+- Rama protegida intacta; PR #128 draft; sin merge, sin despliegue Apps Script, sin cambios de Drive/Spreadsheet ni pruebas Beta.
+- Siguiente paso: verificar workflow del head final y, si no hay ejecución, dejar constancia. Después validar visualmente la Biblioteca y probar AUTH/perfil con cuentas autorizadas; despliegue backend solo con autorización del propietario.
