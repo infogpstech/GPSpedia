@@ -2203,3 +2203,12 @@ Beta permanece cerrada. No añadir pruebas persistentes/workflows, no borrar dat
 - [ ] Acelerar eliminación de entradas verificadas por escáner sin repetir la comprobación global de referencias; conservar validación mínima, resultado Drive y sincronización.
 - [ ] Auditoría, respaldo, implementación, pruebas, Code Review, comparación y registros de cierre.
 - Estado: ejecución funcional bloqueada en esta sesión por ausencia de workspace editable de código; documentación actualizada vía API. No se afirma implementación ni pruebas.
+
+
+### Estado ejecución 2026-11-28 — GP-IMAGE-LIBRARY-FILTER-DELETE-03
+- [x] CSS/UI toolbar compacta/responsive (commit 19c71e63 y 77ccf37d).
+- [x] Resetear filtros carpeta/sección al cambiar categoría (commit 11159293).
+- [ ] Verificar barra acciones disponibles por estado/capacidades y flujo seleccionar todas.
+- [ ] Corregir/validar filtro «Todas» y Papelera con datos representativos; revisar el filtro de carpeta como auxiliar de categoría.
+- [ ] Auditar eliminación rápida basada en evidencia scanner y validar referencias de forma segura; cambios ADMIN pendientes.
+- [ ] Tests de navegador, regresión y Beta; revisar CSS/JS y completar checkpoint.
