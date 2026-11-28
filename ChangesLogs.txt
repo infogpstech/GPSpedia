@@ -2329,3 +2329,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `JS/Frontend/ui.js`: retirada la recarga completa `loadData()` tras recuperación individual de imagen histórica, tras actualizar y persistir el snapshot local.
 - `JS/Frontend/ui.js`: restauración histórica por lote deja de solicitar refresh completo; el resultado confirmado se refleja en los datos locales y se persiste.
 - Se preservan los requests ADMIN, controles backend y sincronización de caché.
+
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-01 — eliminación rápida de registros confirmados por escáner
+- `JS/Services/admin.js`: `handlePermanentlyDeleteReplacedImage()` permite borrar directamente registros inequívocamente identificados como inventario sin uso confirmado, sin exigir paso previo por papelera.
+- Para ese subconjunto se omiten consultas previas redundantes de Drive (MIME, estado de papelera y carpeta) y el barrido global de referencias; la validación de uso se confía al escáner persistido.
+- Se mantiene la autorización ADMIN Desarrollador y la confirmación posterior de Drive mediante HTTP 404 antes de actualizar el inventario a `eliminada`. Los registros restantes conservan el flujo anterior.
+- Backup exacto: `__task_backups__/GP-IMAGE-LIBRARY-FAST-OPS-01-20261128/JS__Services__admin.js.before-scanner-fast-delete.backup`.
+- Commit funcional: `3e02af1752b3c2178458a71c83c8ff7a23b96547`; backup commit: `3ac13847172ade3cbe9429d8b7fe48ddd358dbfe`.
+- Parseo V8 estático PASS; no se ejecutaron pruebas reales de Apps Script/Drive/Sheets/browser.
