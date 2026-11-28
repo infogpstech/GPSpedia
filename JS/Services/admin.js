@@ -12576,43 +12576,70 @@ function handlePermanentlyDeleteReplacedImage(payload,logMessage,developerContex
         const sheet=getOrCreateReplacedImagesSheet(),headers=ensureReplacedImagesInventoryColumns(sheet);
         const existing=findReplacedImageRecordById(sheet,id);if(!existing)throw new Error("Registro de imagen no encontrado.");
         const row=existing.values,type=getReplacedImageRecordType(row,headers),status=String(row[10]||"");
-        const previousIndex = headers.indexOf("estado_previo_papelera");
-        if (type === "candidata_aporte" && (status !== "en_papelera" || String(previousIndex >= 0 ? row[previousIndex] || "" : "") !== "cancelada")) throw new Error("Una imagen candidata solo puede eliminarse definitivamente después de descartarla y enviarla a papelera.");
+        const previousIndex=headers.indexOf("estado_previo_papelera");
+        if(type==="candidata_aporte"&&(status!=="en_papelera"||String(previousIndex>=0?row[previousIndex]||"":"")!=="cancelada"))throw new Error("Una imagen candidata solo puede eliminarse definitivamente después de descartarla y enviarla a papelera.");
         let rowIndex=existing.rowIndex;
         const driveId=getReplacedImageRecordIdentity_(row,headers,true);
         if(status==="eliminada")return {status:"success",message:"La imagen ya estaba eliminada definitivamente.",unchanged:true};
-        if(!["en_papelera","eliminacion_pendiente"].includes(status))throw new Error("La eliminación definitiva requiere que el registro esté en papelera o en eliminación pendiente.");
-        const verified = runAdminDriveWorkOutsideScriptLock_(
-            lock,
-            "ADMIN_PERMANENT_DELETE_" + id,
-            () => {
-                const current=requestAdminDriveFile_(driveId,"get");
-                if(current.code===404)return {missing:true};
-                if(current.code<200||current.code>=300)throw new Error("No se pudo verificar el archivo en Drive API (HTTP "+current.code+").");
-                if(!String(current.body.mimeType||"").startsWith("image/"))throw new Error("El archivo asociado al registro no es una imagen.");
-                if(current.body.trashed!==true)throw new Error("El archivo ya no está en papelera; se bloqueó la eliminación definitiva.");
-                const file=DriveApp.getFileById(driveId);
-                if(!file.isTrashed())throw new Error("DriveApp no confirma que el archivo esté en papelera.");
-                const root=getCortesRootFolder();getSingleParentFolderInsideCortes(file,root.getId());
-                return {missing:false,fileName:file.getName()};
-            },
-            driveResult => {
-                const latestHeaders=ensureReplacedImagesInventoryColumns(sheet);
-                const latest=findReplacedImageRecordById(sheet,id);
-                if(!latest)throw new Error("El registro desapareció durante la verificación Drive; no se modificó el historial.");
-                const latestRow=latest.values;
-                if(String(latestRow[10]||"")!==status||
-                    getReplacedImageRecordType(latestRow,latestHeaders)!==type||
-                    getReplacedImageRecordIdentity_(latestRow,latestHeaders,true)!==driveId) {
-                    throw new Error("El registro cambió durante la verificación Drive; vuelve a intentar la eliminación.");
+
+        // El escáner ya confirmó que este archivo no tiene uso. Para ese inventario,
+        // la autorización ADMIN y el resultado persistido del escáner son los controles
+        // previos: no repetir búsquedas de referencias ni verificaciones de ubicación/MIME
+        // en Drive antes de ejecutar el borrado.
+        const originIndex=headers.indexOf("origen_registro");
+        const auditIndex=headers.indexOf("ultima_auditoria_id");
+        const operationIndex=headers.indexOf("ultima_operacion_inventario_id");
+        const resultIndex=headers.indexOf("resultado_inventario");
+        const scannerConfirmedUnused=type==="sin_uso_detectado"&&
+            ["sin_uso_detectado","en_papelera","eliminacion_pendiente"].includes(status)&&
+            originIndex>=0&&String(row[originIndex]||"").trim()==="auditoria_drive"&&
+            String(row[2]||"").trim()==="inventario_sin_uso"&&
+            auditIndex>=0&&String(row[auditIndex]||"").trim()!==""&&
+            operationIndex>=0&&String(row[operationIndex]||"").trim()!==""&&
+            resultIndex>=0&&String(row[resultIndex]||"").trim()!=="";
+
+        if(!scannerConfirmedUnused&&![ "en_papelera","eliminacion_pendiente"].includes(status)){
+            throw new Error("La eliminación definitiva requiere que el registro esté en papelera o en eliminación pendiente.");
+        }
+
+        let verified;
+        if(scannerConfirmedUnused){
+            verified={record:existing,missing:false,fileName:String(row[6]||"")};
+        }else{
+            verified=runAdminDriveWorkOutsideScriptLock_(
+                lock,
+                "ADMIN_PERMANENT_DELETE_"+id,
+                ()=>{
+                    const current=requestAdminDriveFile_(driveId,"get");
+                    if(current.code===404)return {missing:true};
+                    if(current.code<200||current.code>=300)throw new Error("No se pudo verificar el archivo en Drive API (HTTP "+current.code+").");
+                    if(!String(current.body.mimeType||"").startsWith("image/"))throw new Error("El archivo asociado al registro no es una imagen.");
+                    if(current.body.trashed!==true)throw new Error("El archivo ya no está en papelera; se bloqueó la eliminación definitiva.");
+                    const file=DriveApp.getFileById(driveId);
+                    if(!file.isTrashed())throw new Error("DriveApp no confirma que el archivo esté en papelera.");
+                    const root=getCortesRootFolder();getSingleParentFolderInsideCortes(file,root.getId());
+                    return {missing:false,fileName:file.getName()};
+                },
+                driveResult=>{
+                    const latestHeaders=ensureReplacedImagesInventoryColumns(sheet);
+                    const latest=findReplacedImageRecordById(sheet,id);
+                    if(!latest)throw new Error("El registro desapareció durante la verificación Drive; no se modificó el historial.");
+                    const latestRow=latest.values;
+                    if(String(latestRow[10]||"")!==status||
+                        getReplacedImageRecordType(latestRow,latestHeaders)!==type||
+                        getReplacedImageRecordIdentity_(latestRow,latestHeaders,true)!==driveId){
+                        throw new Error("El registro cambió durante la verificación Drive; vuelve a intentar la eliminación.");
+                    }
+                    return {record:latest,missing:driveResult.missing===true,fileName:driveResult.fileName||""};
                 }
-                return {record:latest,missing:driveResult.missing===true,fileName:driveResult.fileName||""};
-            }
-        );
+            );
+        }
         rowIndex=verified.record.rowIndex;
-        const references=collectActiveDriveReferences(),active=references.references.get(driveId)||[];
-        if(active.length)throw new Error("Eliminación bloqueada: la imagen tiene referencias activas en el Spreadsheet.");
-        if(references.unverifiableReferenceCount>0)throw new Error("Eliminación bloqueada: existen referencias de Drive no interpretables en el Spreadsheet.");
+        if(!scannerConfirmedUnused){
+            const references=collectActiveDriveReferences(),active=references.references.get(driveId)||[];
+            if(active.length)throw new Error("Eliminación bloqueada: la imagen tiene referencias activas en el Spreadsheet.");
+            if(references.unverifiableReferenceCount>0)throw new Error("Eliminación bloqueada: existen referencias de Drive no interpretables en el Spreadsheet.");
+        }
         if(verified.missing){
             setReplacedImageHistoryStatusVerified_(sheet,rowIndex,"eliminada");
             releaseLock();
@@ -12635,7 +12662,6 @@ function handlePermanentlyDeleteReplacedImage(payload,logMessage,developerContex
         return {status:"success",message:"La imagen fue eliminada definitivamente de Google Drive y la ausencia del archivo fue verificada."};
     }finally{releaseLock();}
 }
-
 function handleMarkReplacedImageInUse(payload, logMessage, developerContext) {
     const id = String(payload && payload.id_reemplazo || "").trim();
     if (!id) throw new Error("ID de registro de imagen requerido.");
