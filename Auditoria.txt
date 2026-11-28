@@ -2080,3 +2080,50 @@ Resultado: no se identifica regresión introducida por esta corrección puntual 
 - Se confirmó que el botón de limpieza ya borra el nuevo almacén IndexedDB y que la instantánea en memoria se invalida cuando el almacén figura entre los limpiados, incluso si otra capa falla.
 - Observación de presentación/seguridad: el texto de confirmación aún no identificaba la instantánea local de Biblioteca y el bloque de limpieza no tenía el aviso visible de Zona Segura. Se reinicia el procedimiento para `JS/Frontend/ui.js): añadir el aviso y mencionar explícitamente la instantánea de Biblioteca en el texto de confirmación, sin alterar el alcance de limpieza ni operaciones recuperables.
 - Respaldos R5 exactos: ui.js blob `6fa7ccdfe0bcbbcda5eb13639af07d7bddcb435f`; Auditoria.txt blob `ab73bc8514688d2f0c811800f875b49dcb5dafa7`.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-CACHE-01 — Code Review final: APROBADO (validación estática y efímera)
+
+### Recuperación y estado Git
+- El checkpoint previo cerraba `GP-IMAGE-LIBRARY-CARD-TOOLBAR-LAYER-01` con commit `c10e1456a07e0920c53c7d78619af60d0f3082b3`. La rama de trabajo ya contenía commits documentales/limpieza posteriores; el HEAD real al iniciar esta actividad era `5dd3cac8f9b7bd232992f5669e2b61349ee8ef9a`.
+- La comparación inicial y actual confirma que `GPSpedia2.2.5_work` continúa adelantada y no retrasada respecto de `GPSpedia2.2.5`; la base reportada es `d9acc68d889985c2e2f42fe3a02e502efc86ead1`, con `behind_by=0`. Todas las escrituras se hicieron indicando explícitamente `GPSpedia2.2.5_work`; la rama base no se modificó.
+- `NORMAS_DESAROLLO.md`, `README.md`, `checkpoint.md`, `Tareas_Activas.md`, `Tareas_Beta.md`, `Auditoria.txt` y `ChangesLogs.txt` fueron consultados. No existe `contexto_personal.md` ni `Tareas.txt` en la rama de trabajo; `Tareas_Activas.md` es el registro operativo equivalente. `Contexto de trabajo.md` solo está en la rama base protegida; se consultó en modo lectura y se trató como documento heredado, sin desplazar las instrucciones actuales del usuario ni la norma única vigente.
+- Beta continúa cerrada. No se agregaron pruebas persistentes ni se modificaron los servicios de ADMIN, Apps Script, Drive o Spreadsheet.
+
+### Implementación revisada
+- `style.css:8186-8221`: se elevan las barras principal, selección y carpetas a una capa propia; la cuadrícula queda debajo y se separa con margen/padding explícitos, también en móvil.
+- `JS/Frontend/ui.js:1280-1376`: `setOptimizedImage` admite `cacheFirst`; la Biblioteca usa lectura local antes de asignar URL remota en tarjetas principales, revisión y lightbox. Al faltar copia local, se carga Drive y se intenta persistir la miniatura. El modo anterior continúa funcionando para otros llamadores.
+- `JS/Frontend/ui.js:8420-8730`: snapshot de Biblioteca aislado por `requestContext.userId`; hidrata IndexedDB antes de consultar ADMIN, conserva la vista local si falla la red y persiste snapshots válidos, incluso vacíos. La copia local nunca habilita acciones: `referenceCheckStatus` queda `unavailable` hasta revalidación remota.
+- `JS/Frontend/ui.js:8835-9227`: las siete rutas de sincronización de mutaciones esperan la escritura local; mover, papelera, restaurar, recuperar, marcar en uso y eliminar mantienen el estado del snapshot. La eliminación definitiva solicita además purgar las variantes de miniatura de ese archivo.
+- `JS/Frontend/ui.js:7961-7980`: la limpieza manual invalida también la caché en memoria cuando IndexedDB confirma que borró `replacedImagesLibrary`; el diálogo informa que elimina la instantánea local de la Biblioteca.
+- `JS/Frontend/offline.js:10-13,83,163,213-260`: IndexedDB pasa a versión 6, incorpora `replacedImagesLibrary` por usuario y lo incluye en la limpieza explícita de cachés reconstruibles. No se guardan tokens.
+- `JS/Frontend/offline.js:1433-1455,1764-1807`: las miniaturas mantienen hasta 90 días y 500 variantes LRU, con recuperación de cuota existente; se añadió purga de todas las variantes de un ID tras eliminación definitiva confirmada.
+- `service-worker.js` no necesitó cambio: los scripts/estilos usan estrategia network-first y el almacén IndexedDB proporciona la persistencia específica de esta Biblioteca.
+
+### Code Review / Safety & Side Effects
+- Se corrigieron y registraron las observaciones R1-R4: invalidación de carga cache-first al cerrar lightbox; avisos obligatorios de Zona Segura; invalidación de memoria cuando se limpia IndexedDB aunque falle otra capa; texto explícito sobre la instantánea que se elimina.
+- Confirmado aislamiento de datos por usuario; no se persisten tokens; las acciones siguen siendo remotas y sujetas a verificación ADMIN; el caché solo sirve como vista de lectura mientras no haya revalidación. No se cambió la autoridad del servidor ni se ejecutaron escrituras reales en Drive/Spreadsheet.
+- Se revisaron los diffs contra los respaldos originales: los cambios funcionales quedan limitados a `ui.js`, `offline.js` y `style.css`; no se alteraron `index.html`, `service-worker.js`, `imageObjectUrlCache.js` ni `JS/Services/admin.js`.
+- Resultado: **Code Review estático aprobado**. No quedan observaciones de código abiertas para el alcance implementado.
+
+### Pruebas realizadas
+- Parseo sintáctico V8 de `ui.js` y `offline.js` (retirando solo declaraciones import/export para la compilación aislada): PASS.
+- Harness efímero de snapshot: guardar/leer por usuario, aislamiento entre dos usuarios y snapshot vacío: PASS.
+- Harness efímero de purga: elimina las variantes `file-1::w300` y `file-1::w800`, conserva `file-10::w300` y claves heredadas: PASS.
+- Harness efímero de imágenes: cache hit asigna Blob local antes de URL remota; cache miss usa URL remota y persiste tras evento load; llamadores sin `cacheFirst` conservan su comportamiento anterior: PASS.
+- Verificación estática: siete sincronizaciones de mutación esperadas y ninguna sin `await`; tres rutas de eliminación definitiva llaman a la purga; CSS con llaves balanceadas y separaciones presentes: PASS.
+- GitHub no reportó status checks ni workflow runs asociados al último commit de código. No se pudo ejecutar una prueba visual en navegador/dispositivo ni una migración IndexedDB real en el navegador; tampoco se realizaron acciones reales contra Drive/Spreadsheet. Esas validaciones quedan explícitamente pendientes, no se declaran aprobadas.
+
+### Commits funcionales principales
+- `792699e7cf44a30cb39630cb8a1c2807a8893c3e` — persistencia de Biblioteca en IndexedDB.
+- `9988bd3a554a0ac4c95cd471b268eaeb7373b00d` — hidratación local, cache-first y sincronización.
+- `56168ed0c420beba248a64ff669ec1f4be3dd6ea` — separación visual de barras y cuadrícula.
+- `483c82b9a0428092509863c4744dd8c02d2a122a` / `427623514f3701dc0182548a458c00a66ac854cd` — purga de miniaturas y conexión con eliminación confirmada.
+- `6b773cbcfc7f996e504b12c70d4685a24994888d` — persistencia tras acciones confirmadas.
+- `1c844605276d49841aa953cbc7c2a91664b5afb5` — invalidación de carga pendiente al cerrar lightbox.
+- `27390332b965d32dcd36ae53acdcfedad033d2a7`, `b4baa91c870d705880120f306a244b431021e013`, `b4206fb46d63b834405dfb99d4facb0ca4d92c6f` — avisos de Zona Segura.
+- `205b147d1c227eb0bf3904ef406cfafd45418800` / `4664f2faa7e2dbe07daece7966087da8cddcc5d1` — coherencia de limpieza en memoria y confirmación de limpieza.
+
+### Estado al cierre de implementación
+- Implementación y Code Review estático completados en la rama de trabajo. Pendiente: comprobación visual en móvil/escritorio, migración IndexedDB v5→v6 en navegador real y validación funcional con sesión/servicios reales.
+- Los respaldos temporales de esta tarea se conservarán hasta finalizar el registro de continuidad y luego se retirarán del árbol de trabajo; no se reescribirá el historial Git.
