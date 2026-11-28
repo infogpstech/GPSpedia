@@ -1991,4 +1991,10 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Commits funcionales: Auth.js `74e1ee41`, `ce629c9c`, `21a1f9bc`, `f2c4178d`; auth.js `102fd3ce`; main.js `51d0f4ee`; index.html `d6dd0b45`; ui.js `cc3a2e64`; style.css `00a36dd3`; service-worker.js `66ce1466`; users.html `13107ea6`.
 - Pruebas: V8 parsing de seis módulos JS PASS; CSS balanceado y grid responsive PASS; 294 IDs sin duplicados; diffs contra backups exactos PASS; harness de recuperación 6/6 PASS; proyección de historial técnico propio PASS.
 - Pendiente: workflow Pages de la nueva revisión, prueba visual real en Android/escritorio, prueba AUTH con cuentas de prueba y correo real autorizado, verificación de la cuenta técnica y despliegue coordinado de AUTH/ADMIN únicamente cuando el propietario lo autorice. No se hicieron escrituras Drive/Spreadsheet, envíos de correo ni despliegues en esta sesión.
-- Backups exactos pre-edición en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-02-20261128/`; conservar hasta confirmar el Code Review y retirar después.
+- Backups exactos pre-edición fueron preservados y retirados tras Code Review; los SHA originales y commits de eliminación están registrados en Auditoria.txt/checkpoint.md. No quedan backups temporales de esta iteración.
+
+
+### Cierre de respaldos — GP-AUTH-PROFILE-LIBRARY-UX-02 (2026-11-28)
+- Code Review estático concluido y respaldos temporales retirados; se conservaron los SHA originales en `Auditoria.txt` y `checkpoint.md`. No quedan respaldos temporales de esta iteración.
+- La implementación queda en la rama de trabajo y PR #128 continúa draft. No se fusionó ni se modificó la rama base.
+- Pendiente de entorno: validar workflow Pages del último head; navegador real en Android/escritorio; AUTH con cuenta/correo de prueba; prueba de perfil con cuenta técnica; verificar Drive/Spreadsheet real; desplegar Apps Script solo con autorización del propietario.
