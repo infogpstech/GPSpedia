@@ -7693,13 +7693,18 @@ textarea.rich-text-source[hidden] { display:none !important; }
     background: var(--hover-bg, rgba(128,128,128,.08));
 }
 #replaced-images-modal .replaced-image-card-toolbar {
+    position: relative;
+    z-index: 5;
+    isolation: isolate;
+    order: 0;
     display: flex;
     flex: 0 0 auto;
+    align-self: stretch;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     min-width: 0;
-    min-height: 28px;
+    min-height: 36px;
     gap: 8px;
 }
 #replaced-images-modal .replaced-image-select {
@@ -7792,6 +7797,10 @@ textarea.rich-text-source[hidden] { display:none !important; }
 }
 #replaced-images-modal .replaced-image-preview {
     appearance: none;
+    position: relative;
+    z-index: 0;
+    order: 1;
+    align-self: stretch;
     display: flex;
     flex: 0 0 auto;
     align-items: center;
@@ -7813,6 +7822,7 @@ textarea.rich-text-source[hidden] { display:none !important; }
 #replaced-images-modal .replaced-image-preview img {
     display: block;
     flex: 0 0 auto;
+    pointer-events: none;
     width: 100%;
     height: 100%;
     min-height: 126px;
