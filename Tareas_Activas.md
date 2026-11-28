@@ -1870,3 +1870,22 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - No se ejecutaron Apps Script deployments, mutaciones Drive/Sheets ni pruebas externas. GitHub Actions no devolvió runs asociados al SHA final; CI no verificado.
 
 - [x] Verificar los seis respaldos por blob SHA y eliminarlos después del Code Review estático; blobs originales preservados en Git.
+
+
+## Prioridad P1 — GP-IMAGE-LIBRARY-CARDS-EXPANDED-03 (2026-11-28)
+**Estado: CORRECCIÓN ESTÁTICA IMPLEMENTADA; validación visual en navegador pendiente.**
+- Problema: la Biblioteca reabría con presentación compacta y el área de tarjetas podía quedar comprimida/recortada dentro de la modal; el usuario no lograba ver previews ni metadatos.
+- Causa identificada: `offline.getReplacedImagesView()` recuperaba de IndexedDB el modo `list` guardado y lo aplicaba en cada apertura. Además, la modal tenía flex vertical + overflow oculto, mientras la lista no ocupaba explícitamente el espacio disponible ni tenía scroll flex independiente.
+- Archivos modificados: `JS/Frontend/ui.js` (apertura predeterminada en cuadrícula); `style.css` (altura de modal, flex/scroll del inventario y dimensiones mínimas de tarjetas/previews en escritorio/móvil).
+- Se conserva el cambio manual Lista/Cuadrícula y su guardado durante la sesión; no se borra IndexedDB ni se modifica `offline.js`, esquema, API, backend o datos remotos.
+- [x] Auditoría inicial de normas, arquitectura, checkpoint, tareas, UI, offline, HTML y CSS.
+- [x] Registrar causa y alcance en Auditoria.txt antes de editar.
+- [x] Crear respaldos exactos de archivos funcionales y registros antes de editar.
+- [x] Forzar apertura en cuadrícula expandida, preservando controles de vista manual.
+- [x] Corregir distribución flex y scroll independiente de la lista; asegurar dimensiones mínimas de tarjetas, imágenes e información.
+- [x] Parsing V8 de ui.js, balance CSS, comparación exacta contra backups y comprobación de IDs.
+- [x] Pruebas estáticas de apertura, controles, render de imagen/metadatos y reglas responsive.
+- [x] Code Review estático sin observaciones bloqueantes.
+- [ ] Validación visual real en navegador Android y escritorio; no disponible en esta ejecución.
+- [ ] Confirmar previews de archivos reales de Drive con la cuenta autorizada.
+- No se desplegó Apps Script ni se ejecutaron mutaciones de Drive/Sheets. CI no verificado: no se reportaron workflow runs para el commit consultado.
