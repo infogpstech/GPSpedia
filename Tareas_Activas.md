@@ -2064,3 +2064,25 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Mantener intacta la barra principal de la Biblioteca y todas las acciones/eventos.
 - CSS: apilamiento explícito toolbar z-index 5 / preview z-index 0, orden de flujo y pointer-events desactivados únicamente en la imagen interna.
 - Validar visualmente en escritorio y móvil; confirmar menú, selección y apertura de vista ampliada.
+
+
+## Prioridad P0 — GP-IMAGE-LIBRARY-CACHE-01 (2026-11-28)
+**Estado: IMPLEMENTACIÓN COMPLETADA; CODE REVIEW ESTÁTICO PASS; VALIDACIÓN VISUAL/INTEGRADA PENDIENTE.**
+
+- [x] Separar visualmente las barras principales y de selección de la cuadrícula; fijar su apilamiento para que las tarjetas no cubran los controles.
+- [x] Hidratar la Biblioteca desde una instantánea IndexedDB persistente y aislada por usuario antes de consultar ADMIN.
+- [x] Conectar tarjetas principales, revisión y lightbox a carga cache-first; persistir miniaturas locales y conservar fallback remoto.
+- [x] Sincronizar el snapshot local tras las mutaciones confirmadas: mover, papelera, restaurar, recuperar, marcar en uso y eliminación definitiva.
+- [x] Purgar variantes de miniatura al eliminar físicamente un archivo; incluir el nuevo almacén en la limpieza manual e invalidar la caché en memoria.
+- [x] Code Review estático, parseo V8 y harnesses efímeros de aislamiento, snapshots vacíos, purga selectiva y carga cache-first.
+- [ ] Validación visual real en Android y escritorio: toolbar principal, barra de selección, grid/lista, menús y lightbox.
+- [ ] Probar en navegador la migración IndexedDB v5→v6, recarga, apertura offline, eliminación y limpieza manual con almacenamiento real.
+- [ ] Validación integrada con sesión autorizada y Drive/Spreadsheet reales; no ejecutar despliegues sin autorización.
+
+**Archivos funcionales:** `JS/Frontend/ui.js`, `JS/Frontend/offline.js`, `style.css`. No se modificaron servicios, ADMIN, Apps Script, Drive, Spreadsheet, `index.html` ni `service-worker.js`.
+
+**Retención:** snapshot de metadatos persistente hasta actualización o limpieza manual; miniaturas hasta 90 días y 500 variantes LRU, sujetas a cuota de almacenamiento. Si CORS/cuota impiden guardar una miniatura, se mantiene la carga remota de respaldo.
+
+**Commits funcionales:** `792699e7`, `9988bd3a`, `56168ed0`, `483c82b9`, `42762351`, `6b773cbc`, `1c844605`, `27390332`, `b4baa91c`, `b4206fb4`, `205b147d`, `4664f2fa`.
+
+**Siguiente paso:** validación visual y de IndexedDB en navegador real; mantener la tarea abierta hasta completar esas comprobaciones.
