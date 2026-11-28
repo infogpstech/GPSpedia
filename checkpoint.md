@@ -1254,3 +1254,32 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Estado de CI comprobado después del checkpoint: el head `b67329e0d62944f02241c1b65883c89eaea0a24c` no tiene workflow runs ni check-runs asociados. La única ejecución Pages observada (`46165226477`, commit `cc3a2e64...`) quedó cancelada al recibir commits posteriores. No se considera CI aprobado ni se afirma un despliegue.
 - Rama protegida intacta; PR #128 draft; sin merge, sin despliegue Apps Script, sin cambios de Drive/Spreadsheet ni pruebas Beta.
 - Siguiente paso: verificar workflow del head final y, si no hay ejecución, dejar constancia. Después validar visualmente la Biblioteca y probar AUTH/perfil con cuentas autorizadas; despliegue backend solo con autorización del propietario.
+
+
+## Checkpoint — GP-PROFILE-CONTRIBUTIONS-02 (2026-11-28)
+
+### Estado funcional
+- Rama exclusiva de trabajo: `GPSpedia2.2.5_work`; rama protegida `GPSpedia2.2.5` sin modificaciones.
+- La consulta de historial sigue autenticando `userId/sessionToken` mediante `getCatalogSessionActor_()` y limita la función a `tecnico/tecnico_exterior`. El nombre completo se obtiene del actor validado, nunca del navegador.
+- `AportesVehiculo` continúa siendo fuente válida: incluye eventos propios accepted `cut/opening/feed/vehicle`; alimentación se muestra como «Alimentación». Se mantienen las exclusiones de eventos no aceptados, sustituidos/retractados y actores ajenos.
+- `Cortes` es una fuente complementaria: coincidencia exacta normalizada del nombre completo con `colaboradorCorte1/2/3` en columnas 18/25/32. No se usa coincidencia parcial.
+- Se combinan las dos fuentes y se deduplican cortes por vehículo/tipo/ubicación. Se devuelve solo vehicleId, vehicleLabel, vehicleImageId y label.
+- La interfaz de técnico usa tarjetas compactas con miniatura del vehículo, tipo de corte/aporte y marca/modelo/año. No muestra detalle técnico, fecha, likes, vistas ni búsquedas.
+- Para vehículos que aún no aparecen en la hoja física pero existen como aporte propio tipo vehicle, se utiliza el metadata del evento propio como fallback.
+- Archivos funcionales: `JS/Services/catalog.js`, `HTML/users.html`.
+
+### Commits de código
+- catalog.js implementación `1c5d76fb5bd1af4a3dd1508b4845350b16100235`; normalización regex `2b9a7bce2e9211717b90d2fa931ac9b7f918615e`; fallback ledger-only `11044c0474dc6b009dbea4b0dc5aaa2d6d7a9661`.
+- users.html tarjetas `888f9333fbea7c71affac61f0e771ceb9e45c372`; texto de sección `996be4eedb017e3dce05d41633f1d43b8fe4d79c`.
+
+### Validaciones
+- Parsing backend del bloque de proyección PASS.
+- Scripts inline de HTML 2/2 PASS.
+- Harness sintético de aportaciones PASS: ledger feed/opening/vehicle, colaborador en slots 1 y 2, acentos/case, rechazo parcial, deduplicación, exclusión de otro actor, estados review/retracted y likes, campos mínimos y miniatura.
+- Vehículo disponible solo en ledger: metadata y miniatura del evento propio PASS.
+- UI: sin tabla ni columnas detalle/fecha; tarjetas compactas; ID de imagen validado antes de generar URL; fallback icon; CSS balanceado; cero IDs duplicados.
+- No se probó con Spreadsheet real, sesión real ni navegador visual; sin CI confirmado ni despliegue Apps Script.
+
+### Backups y siguiente paso
+- Backups exactos de cinco archivos creados en `__task_backups__/GP-PROFILE-CONTRIBUTIONS-02-20261128/`; blobs originales documentados en `Auditoria.txt`.
+- Siguiente paso: Code Review/diff contra backups; corregir cualquier observación repitiendo el flujo normativo; después retirar backups y actualizar este checkpoint. Finalmente validar con cuenta técnica y Spreadsheet real, verificar miniaturas en Android/escritorio y comprobar CI. No desplegar CATALOG sin autorización.
