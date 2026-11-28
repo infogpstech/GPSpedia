@@ -2194,3 +2194,12 @@ Corregir filtros, barra de selección y eliminación de Biblioteca de Imágenes,
 
 ### Restricciones
 Beta permanece cerrada. No añadir pruebas persistentes/workflows, no borrar datos reales ni desplegar Apps Script. La rama protegida `GPSpedia2.2.5` no se modifica.
+
+
+### Ampliación — GP-IMAGE-LIBRARY-FILTER-DELETE-03 (P0)
+- [ ] Corregir la barra de acciones de selección: eliminar mensaje/cierre desproporcionados, recuperar mover, borrar, restaurar y seleccionar todas; mostrarla compacta solo con selección activa y adaptarla a móvil.
+- [ ] Corregir «Todas» y papelera; retirar filtros residuales; mantener el filtro por estado sin uso/reemplazadas.
+- [ ] Derivar categorías desde las carpetas directamente dentro de Cortes y abarcar todas sus subcarpetas.
+- [ ] Acelerar eliminación de entradas verificadas por escáner sin repetir la comprobación global de referencias; conservar validación mínima, resultado Drive y sincronización.
+- [ ] Auditoría, respaldo, implementación, pruebas, Code Review, comparación y registros de cierre.
+- Estado: ejecución funcional bloqueada en esta sesión por ausencia de workspace editable de código; documentación actualizada vía API. No se afirma implementación ni pruebas.
