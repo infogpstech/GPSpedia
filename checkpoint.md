@@ -1068,3 +1068,9 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Commits de ampliación: index.html `667bad83`; JS/Frontend/ui.js `a55e7317` y `9a92ab09`; style.css `33f50737`.
 - Añadido filtrado por carpeta Drive y categorías dinámicas desde metadata; botón de purga definitiva de selección y vaciado de papelera que ejecuta las operaciones individuales existentes, con sus validaciones de referencia y estado.
 - Sin pruebas de runtime/browser ni mutaciones de Drive; revisión de sintaxis, layout y seguridad de purga aún pendiente. Mantener rama de trabajo, no desplegar.
+
+
+## Continuidad — Biblioteca responsive y caché de sesión (2026-11-28)
+- Commits: JS caché inmediata `1b447100`; HTML toolbar/filtros `5a0f3603`; JS toggle `1bbc93bf`; CSS `12694751`; orden `3fce5964`; indicador stale `cee5b726`.
+- La biblioteca retiene el snapshot en memoria de módulo entre aperturas y renderiza antes de actualizar en servidor; refresco de datos sigue activo. Caché de sesión no es persistente entre recargas; no se cachean blobs ni se modifica el Service Worker.
+- Toolbar de iconos, filtros plegables, responsive, tarjetas y ordenamiento implementados. Validación local no disponible (clone falló por DNS), sin tests de navegador/parse ni mutaciones Drive.
