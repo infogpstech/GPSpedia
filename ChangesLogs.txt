@@ -2311,3 +2311,6 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 
 
 Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto del botón de selección cuando no hay selección y el commit b2530a02 para separar la vista del inventario de los estados de papelera/eliminación pendiente. El flujo de borrado ADMIN mantiene comprobaciones globales porque los registros actuales no demuestran de manera inequívoca una autorización de omisión de referencias a partir de evidencia persistente y verificable del escáner. No se han ejecutado pruebas con navegador ni Drive.
+
+
+2026-11-28 — GP-IMAGE-LIBRARY-FILTER-DELETE-03: el payload ADMIN ahora expone metadatos de procedencia (`resultado_inventario`, `inventory_operation_id`, `audit_id`) en commit `5ed60b29`. Se confirmó que consulta y borrado aún verifican referencias globales; no se retiró ese control. Sin cierre.
