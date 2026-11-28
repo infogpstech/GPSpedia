@@ -2105,3 +2105,11 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - Auditoria.txt: diagnóstico estático inicial del bloqueo de render por schema/reference, clasificación dinámica parcial por metadata, filtro de folders, selector de «visibles» y plan de reparación de imágenes/cards/toolbar/taxonomía.
 - Tareas_Activas.md: nueva tarea prioritaria con alcance, criterios y validaciones pendientes.
 - No se modificó código funcional, no se ejecutaron operaciones de Drive/Sheets, Apps Script ni deployment. Pruebas browser/local pendientes.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02 — implementación frontend
+- `JS/Frontend/ui.js` (bloque `openReplacedImagesModal`, aprox. líneas 8398–8900): categorías generadas desde las carpetas hijas directas de `Cortes`; coincidencia de descendientes mediante `parentId`; caché de mapa de carpetas; fallback visual de solo lectura con candidatos de CATALOG cuando el historial no entrega filas; menú de selección visible con cierre externo/Escape.
+- `index.html` (aprox. líneas 667–675): control «Seleccionar» con opciones para seleccionar o quitar selección de los elementos visibles; botón de vaciado de papelera movido dentro del grupo de acciones.
+- `style.css` (aprox. línea 7619 en adelante): reglas de altura mínima para tarjetas y preview, distribución de metadata y toolbar/menú responsive.
+- Respaldos exactos creados antes de la edición en `Olds/Temp_Backups/GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02/`.
+- Verificación estática de referencias e IDs; Pages build run `46149417441` para SHA `b9d4a896f5851bd4799bcd04ebef48765b6dff27` SUCCESS. No se ejecutaron suites JS/browser ni pruebas con imágenes reales. No se modificó Apps Script ni se realizaron operaciones Drive/Sheets.
