@@ -8234,3 +8234,42 @@ textarea.rich-text-source[hidden] { display:none !important; }
 #replaced-images-modal .replaced-images-list.view-list .replaced-image-card-toolbar {
     margin-bottom: 0;
 }
+
+/* GP-IMAGE-LIBRARY-FILTER-DELETE-03: compact selection toolbar, responsive controls */
+#replaced-images-modal .replaced-images-selection-toolbar.has-selection {
+    min-height: 0;
+    padding: 6px 8px;
+    gap: 6px;
+}
+#replaced-images-modal .replaced-images-selection-toolbar.has-selection .replaced-images-select-toggle {
+    min-height: 34px;
+    padding: 5px 8px;
+}
+#replaced-images-modal .replaced-images-selection-toolbar.has-selection .replaced-images-selection-count {
+    flex: 0 1 auto;
+    white-space: nowrap;
+}
+#replaced-images-modal .replaced-images-selection-actions {
+    gap: 5px;
+}
+@media (max-width: 600px) {
+    #replaced-images-modal .replaced-images-selection-toolbar.has-selection {
+        align-items: center;
+        gap: 5px;
+        padding: 6px;
+    }
+    #replaced-images-modal .replaced-images-selection-toolbar.has-selection .replaced-images-selection-actions {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        margin-left: 0;
+    }
+    #replaced-images-modal .replaced-images-selection-toolbar.has-selection .replaced-images-selection-actions .btn {
+        min-height: 36px;
+        min-width: 36px;
+        padding: 6px;
+    }
+    #replaced-images-modal .replaced-images-selection-toolbar.has-selection .replaced-images-select-toggle {
+        min-height: 36px;
+        padding: 6px 9px;
+    }
+}
