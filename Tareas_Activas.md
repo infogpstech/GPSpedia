@@ -1836,7 +1836,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - [x] Comparar index.html y style.css contra respaldos exactos; el diff contiene únicamente los dos grupos HTML previstos y las reglas CSS relacionadas.
 - [x] Validación estática: estructura de la modal, IDs/cantidad de botones, balance CSS, filas horizontales, wrapping, tamaños de botones y expansión de etiquetas; sin crear suites ni archivos de prueba.
 - [ ] Validación visual real en navegador Android/escritorio; no disponible en este entorno.
-- [x] Code Review manual del diff sin observaciones bloqueantes; ChangesLogs actualizado. Respaldos eliminados después de verificar sus blobs originales. Checkpoint y registro final de commits en curso.
+- [x] Code Review manual del diff sin observaciones bloqueantes; ChangesLogs y checkpoint actualizados; respaldos temporales verificados por blob SHA y eliminados después de la revisión.
 
 **Restricciones:** conservar handlers, IDs, permisos, accesibilidad y lógica de las acciones. No modificar Apps Script ni datos Drive/Sheets. No tocar la rama protegida GPSpedia2.2.5. No crear nuevas suites automatizadas ni archivos de prueba.
 
@@ -1847,3 +1847,5 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - GitHub Pages run 46151554184 SUCCESS para dcdea092579d617b022ae9f8d9edd4ab21f7f07f.
 - Pruebas estáticas PASS: 85 botones y 292 IDs conservados; IDs únicos; balance DOM de la modal; balance CSS; solo dos tarjetas HTML modificadas; cambios CSS limitados a las reglas móviles conflictivas y al nuevo bloque responsive. JS sin modificaciones.
 - No se ejecutó navegador visual; queda pendiente revisar visualmente en móvil y escritorio. No se desplegó Apps Script ni se modificaron datos Drive/Sheets.
+
+- [x] Confirmar eliminación de los seis respaldos temporales tras Code Review y completar registro final de commits/checkpoint.
