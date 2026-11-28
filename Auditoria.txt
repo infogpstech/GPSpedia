@@ -1879,3 +1879,12 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 - El lector del ledger valida esquema y tipos y los tipos personales admitidos actualmente son cut/opening/feed/vehicle. Se requiere auditar fuentes existentes de tutoriales, notas importantes y problemas/soluciones antes de ampliar el alcance; no se asumirá que se registran en AportesVehiculo ni se añadirá actividad genérica como sustituto.
 - Handler de perfil autentica la sesión en backend, restringe rol tecnico/tecnico_exterior y proyecta una respuesta reducida. Se preservará el aislamiento y no se expondrán payloads privados ni actividad.
 - No se modifica la rama protegida ni se despliega Apps Script. La implementación deberá limitarse a fuentes verificadas y respetar el procedimiento de respaldo, revisión y pruebas.
+
+
+2026-11-28 | GP-MYPROFILE-OWN-CONTRIBUTIONS-IDENTITY-SCOPE-03 — Plan y avance de implementación
+
+Plan: (1) reauditar proyección Mi Perfil, actor validado, ledger, colaboradores físicos y fuentes tutoriales/PYS/notas; (2) atribuir Cortes usando alias backend (ID, username, nombre completo) normalizados y comparación exacta; (3) mantener ledger por actorId y status accepted; (4) separar aportes de actividad y auditar fuentes tutoriales, notas y problemas/soluciones; (5) revisión estática y documentación. Tareas_Activas indica fase Beta cerrada y prohibición de nuevas suites/workflows.
+
+Implementación parcial: JS/Services/catalog.js incorpora username al actor autenticado; no confiar en claims de cliente. Cache actor sin username se descarta. Normalización colaborador elimina sufijo [OP-...], diacríticos, normaliza caja, puntuación y espacios; comparación exacta contra ID, username y fullName derivados de actor validado. Ledger mantiene actorId exacto y accepted; endpoint sigue restringido a técnico/tecnico_exterior y respuesta mínima.
+Commits: 2a6701f0b9fede486cd9d41a9992d27504dccde7 y 70a6c8f3c704739d0c3cd7a4fa5bedd811cf7f70.
+No se han agregado tutoriales, notas o PYS: se requiere auditar su persistencia/identidad/estado, sin inferir aportes desde feed general o actividad. No se han ejecutado pruebas runtime, sesión real, Spreadsheet, navegador ni deployment. No suites nuevas.
