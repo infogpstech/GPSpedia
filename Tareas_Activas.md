@@ -1891,3 +1891,32 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - No se desplegó Apps Script ni se ejecutaron mutaciones de Drive/Sheets. CI no verificado: no se reportaron workflow runs para el commit consultado.
 
 - [x] Verificar los seis respaldos por blob SHA y eliminarlos después del Code Review estático; blobs originales preservados en Git.
+
+
+
+## Prioridad P0 — GP-IMAGE-LIBRARY-UNUSED-CARDS-01 (2026-11-28)
+**Estado: AUDITORÍA Y PLAN REGISTRADOS; implementación en curso.**
+
+**Síntomas:** los elementos del inventario «Sin uso detectado» aparecen como filas estrechas sin miniatura ni metadatos completos; la consulta de carpetas puede terminar con solicitud cancelada/timeout.
+
+**Causa de renderizado confirmada:** ADMIN separa los registros válidos (`data`) de las filas no verificables (`review`). La UI construye tarjetas completas para `data`, pero `cachedReview` solo crea una fila con nombre, ID, estado y motivo, sin preview ni metadatos. La sección tampoco tiene estilos propios y puede quedar limitada a una celda de la cuadrícula. Las filas de revisión pueden incluir `driveFileId`, actualmente ignorado por la UI. Se mantiene la clasificación de revisión y no se habilitarán acciones sobre registros inválidos.
+
+**Consulta de carpetas:** `loadFolders` usa `routeAction` sin política de reintentos/timeout específica, a diferencia de `loadData`, que usa `routeActionWithRetry`. ADMIN enumera recursivamente el árbol de Drive. Se aplicará timeout amplio, reintentos acotados y cancelación lógica mediante `isCurrentRequest`; no se modificará el backend ni se harán lecturas remotas durante esta fase.
+
+**Archivos funcionales previstos:** `JS/Frontend/ui.js` y `style.css`. No se prevé modificar `JS/Services/admin.js`, `api-config.js`, `index.html`, servicios Apps Script ni datos remotos.
+
+**Plan:** (1) convertir las filas de revisión en tarjetas completas con miniatura/fallback, metadatos disponibles y motivo; (2) hacer que la sección ocupe todo el ancho y adopte grid/list responsive; (3) robustecer la consulta de carpetas con retry/timeout; (4) comparar contra backups; (5) ejecutar validaciones locales efímeras y Code Review; (6) actualizar ChangesLogs/checkpoint y limpiar backups tras revisión.
+
+**Restricciones:** no habilitar acciones en registros inválidos; no alterar permisos, clasificación ni validación ADMIN; no ejecutar operaciones Drive/Spreadsheet ni deployments; no tocar `GPSpedia2.2.5`; no crear nuevas suites ni archivos de prueba porque Beta está cerrada. La validación visual real solo se marcará si se ejecuta en navegador.
+
+- [x] Recuperar normas, rama, checkpoint e historial.
+- [x] Auditar frontend, API, backend ADMIN y CSS sin modificar código funcional.
+- [x] Registrar causa y plan en Auditoria.txt.
+- [x] Crear backups exactos previos de archivos funcionales y documentación.
+- [ ] Implementar tarjetas completas para registros de revisión, con preview seguro y sin acciones.
+- [ ] Corregir el layout de la sección de revisión para grid/list y móvil/escritorio.
+- [ ] Aplicar timeout/reintentos a loadFolders con control de ciclo de vida.
+- [ ] Validar sintaxis, estructura, datos, accesibilidad y layout mediante pruebas locales efímeras.
+- [ ] Code Review, comparación exacta, ChangesLogs y checkpoint.
+- [ ] Eliminar backups temporales tras Code Review satisfactorio.
+- [ ] Validación visual real Android/escritorio y consulta real Drive pendientes si no se dispone de navegador/sesión autorizados.
