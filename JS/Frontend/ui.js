@@ -8896,8 +8896,11 @@ export async function openReplacedImagesModal(options = {}) {
                 const title = document.createElement("strong");
                 title.className = "replaced-image-name";
                 title.textContent = fileName;
-                const normalizedStatus = String(item.estado || "").trim().toLowerCase();
-                const isUnusedReview = normalizedStatus.includes("sin_uso") || normalizedStatus.includes("sin uso");
+                const normalizedStatus = [item.estado, item.tipo_registro, item.origen_registro, item.tipo_contenido]
+                    .map(value => String(value || "").trim().toLowerCase()).join(" ");
+                const isUnusedReview = normalizedStatus.includes("sin_uso") ||
+                    normalizedStatus.includes("sin uso") || normalizedStatus.includes("auditoria_drive") ||
+                    normalizedStatus.includes("inventario_sin_uso");
                 const typeLabel = document.createElement("span");
                 typeLabel.className = "replaced-image-type " + (isUnusedReview ? "is-unused" : "is-replaced");
                 typeLabel.textContent = isUnusedReview ? "Sin uso detectado · Revisión" : "Requiere revisión";
