@@ -2170,3 +2170,5 @@ ADMIN permite registro incremental de resultados «Sin uso detectado» por lote,
 - `Auditoria.txt` commits `90344a020ca17571d4409c0c632205ee095a3b65` y `aeb54e9a7b8444fee620c7b6b8be9580a62a6738`; respaldos exactos pre-edición en `__task_backups__/GP-AUTH-PROFILE-LIBRARY-UX-01-20261128/RETRY-20261128/`.
 - Verificación efímera: V8 parsing PASS; balance CSS PASS; IDs duplicados 0; pruebas simuladas de carga directa, fallback y hoja no inicializada PASS; prueba de acción masiva local sin refresh/confirmación PASS. Sin navegador real, Drive/Spreadsheet real ni despliegue Apps Script.
 - ADMIN conserva sus verificaciones y mutaciones físicas; no se modificó `JS/Services/admin.js`. La tarea mayor permanece en curso por pendientes de Auth/recuperación y perfil técnico.
+
+- Revisión final de caché: `JS/Frontend/ui.js` commit `cc37b61b5ae3032637b38d98aabdc1b4ca8d9f3e` corrige la referencia de la instantánea después de purgas; prueba de referencia estable/timestamp PASS.
