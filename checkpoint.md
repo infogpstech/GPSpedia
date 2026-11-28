@@ -1310,3 +1310,9 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 - Tutoriales, notas importantes y PYS (problemas/soluciones): no integrados aún; falta auditar fuentes, actor, estados y persistencia específica. No convertir actividad/likes en aportes.
 - No se ejecutaron runtime tests, navegador, sesión/Spreadsheet real, ni Apps Script deployment. Tareas_Activas prohíbe suites nuevas tras cierre Beta; no se añadieron.
 - Continuación: auditoría específica de fuentes Tutoriales/PYS/notas; verificar fuentes de atribución y estado validado; implementar solo registros de autoría confiable; pruebas efímeras/locales sin suites persistentes, revisión estática y comparación contra backups; Code Review y cierre.
+
+
+### R1 — revisión del normalizador (2026-11-28)
+- Code Review detectó escapes regex duplicados en una edición intermedia. Se corrigieron expresiones en `normalizeContributionCollaboratorName_` (commit `56f4bfa5`). Inspección textual confirma patrón con escapes estándar; no se ejecutó runtime.
+- Se registró observación en Auditoria.txt y ChangesLogs.txt. No se generó backup R1 adicional por limitación de recuperación del ref del commit intermedio; el respaldo pre-edición principal del task permanece en el directorio de respaldo creado antes de la implementación.
+- Validación pendiente: sintaxis/runtime Apps Script, fixtures efímeros, datos reales y Code Review integral. No suites nuevas ni despliegue.
