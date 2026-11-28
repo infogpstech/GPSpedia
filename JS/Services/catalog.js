@@ -1860,10 +1860,26 @@ function handleGetVehicleProjection_(payload = {}) {
     return { status: "success", vehicle: matches[0], source: "spreadsheet", readOnly: true };
 }
 
-function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId) {
+function normalizeContributionCollaboratorName_(value) {
+    return String(value || "").normalize("NFD")
+        .replace(/[\\u0300-\\u036f]/g, "")
+        .replace(/\\s+/g, " ").trim().toLocaleLowerCase();
+}
+
+function normalizeContributionVehicleImageId_(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return null;
+    const match = raw.match(/(?:file\\/d\\/|[?&]id=|\\/d\\/)([A-Za-z0-9_-]{20,})/);
+    const id = match ? match[1] : raw;
+    return /^[A-Za-z0-9_-]{20,}$/.test(id) ? id : null;
+}
+
+function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId, actorFullName) {
     const events = Array.isArray(sourceEvents) ? sourceEvents : [];
     const ownerId = String(actorId || "").trim();
+    const ownerName = normalizeContributionCollaboratorName_(actorFullName);
     if (!ownerId) return [];
+
     const eventsById = new Map();
     events.forEach(event => {
         const id = String(event && event.eventId || "").trim();
@@ -1894,53 +1910,113 @@ function projectOwnContributionHistory_(sourceEvents, vehicleRows, actorId) {
     resolutionsByTarget.forEach((items, targetId) => {
         if (items.length === 1) resolvedEventIds.add(targetId);
     });
-    const vehicles = new Map();
+
+    const cleanText = value => String(value || "")
+        .replace(/[\\u0000-\\u001f\\u007f]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 160);
+    const vehicleById = new Map();
     (Array.isArray(vehicleRows) ? vehicleRows : []).forEach(row => {
         if (!row || !row[COLS_CORTES.id - 1]) return;
         const id = String(row[COLS_CORTES.id - 1]).trim();
         const years = [row[COLS_CORTES.anoDesde - 1], row[COLS_CORTES.anoHasta - 1]]
-            .map(value => String(value || "").trim()).filter(Boolean);
-        const yearLabel = years.length === 2 && years[0] !== years[1] ? years[0] + "–" + years[1] : years[0] || "";
-        vehicles.set(id, {
-            label: [row[COLS_CORTES.marca - 1], row[COLS_CORTES.modelo - 1], yearLabel]
-                .map(value => String(value || "").trim()).filter(Boolean).join(" · ")
+            .map(value => cleanText(value)).filter(Boolean);
+        const yearLabel = years.length === 2 && years[0] !== years[1] && years[1] !== years[0]
+            ? years[0] + "–" + years[1] : years[0] || "";
+        vehicleById.set(id, {
+            vehicleId: id,
+            vehicleLabel: [row[COLS_CORTES.marca - 1], row[COLS_CORTES.modelo - 1], yearLabel]
+                .map(cleanText).filter(Boolean).join(" · ") || "Vehículo " + id,
+            vehicleImageId: normalizeContributionVehicleImageId_(row[COLS_CORTES.imagenVehiculo - 1])
         });
     });
-    const cleanText = value => String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 220);
-    return events.filter(event => event && String(event.actorId || "").trim() === ownerId &&
+
+    const contributionsByKey = new Map();
+    const addContribution = (key, contribution) => {
+        if (!key || !contribution || !contribution.vehicleId) return;
+        const previous = contributionsByKey.get(key);
+        // La atribución física de Cortes añade el número real de slot cuando
+        // existe, por lo que prevalece sobre la etiqueta genérica del ledger.
+        if (!previous || contribution.source === "Cortes") contributionsByKey.set(key, contribution);
+    };
+    const cutIdentity = (vehicleId, type, location, slot) => {
+        const normalizedType = normalizeContributionCollaboratorName_(type);
+        const normalizedLocation = normalizeContributionCollaboratorName_(location);
+        if (!normalizedType) return "";
+        return "cut|" + vehicleId + "|" + normalizedType + "|" +
+            (normalizedLocation || ("slot:" + String(slot || "ledger")));
+    };
+
+    // Fuente 1: ledger de aportaciones por usuario. Mantiene feed/alimentación
+    // y apertura además de cortes y vehículos aportados por la propia cuenta.
+    events.filter(event => event &&
+        String(event.actorId || "").trim() === ownerId &&
         String(event.status || "").toLowerCase() === "accepted" &&
-        ["cut", "vehicle"].includes(String(event.kind || "").toLowerCase()) &&
+        ["cut", "opening", "feed", "vehicle"].includes(String(event.kind || "").toLowerCase()) &&
         !resolvedEventIds.has(String(event.eventId || "")) &&
         !resolvedFieldCandidateIds.has(String(event.eventId || "")))
-        .map(event => {
+        .forEach(event => {
             const kind = String(event.kind || "").toLowerCase();
             const payload = event.payload && typeof event.payload === "object" ? event.payload : {};
             const vehicleId = String(event.vehicleId || "").trim();
-            const vehicle = vehicles.get(vehicleId);
-            let label = "Vehículo aportado", detail = "";
+            const vehicle = vehicleById.get(vehicleId) || {
+                vehicleId,
+                vehicleLabel: "Vehículo " + vehicleId,
+                vehicleImageId: null
+            };
+            let label = "Vehículo aportado", key = "event|" + String(event.eventId || "");
             if (kind === "cut") {
-                label = "Corte: " + (cleanText(payload.tipo) || "Corte");
-                detail = [payload.ubicacion, payload.color, payload.configRelay].map(cleanText).filter(Boolean).join(" · ");
+                const type = cleanText(payload.tipo) || "Corte";
+                const location = cleanText(payload.ubicacion);
+                label = "Corte · " + type;
+                key = cutIdentity(vehicleId, type, location, payload.cutIndex || payload.slotIndex || "");
             } else if (kind === "opening") {
                 label = "Apertura";
-                detail = cleanText(payload.text);
             } else if (kind === "feed") {
                 label = "Alimentación";
-                detail = cleanText(payload.text);
-            } else if (kind === "vehicle_update") {
-                label = "Actualización de vehículo";
-                detail = "Información del vehículo aportada";
             }
-            return {
-                eventId: String(event.eventId || ""),
+            addContribution(key, {
                 vehicleId,
-                vehicleLabel: vehicle && vehicle.label ? vehicle.label : "Vehículo " + vehicleId,
+                vehicleLabel: vehicle.vehicleLabel,
+                vehicleImageId: vehicle.vehicleImageId,
                 label,
-                detail,
-                createdAt: String(event.createdAt || "")
-            };
-        })
-        .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
+                createdAt: String(event.createdAt || ""),
+                source: "AportesVehiculo"
+            });
+        });
+
+    // Fuente 2: columnas físicas Colaborador 1/2/3 de la hoja Cortes.
+    // La igualdad normalizada es exacta: no se aceptan coincidencias parciales.
+    if (ownerName) {
+        (Array.isArray(vehicleRows) ? vehicleRows : []).forEach(row => {
+            if (!row || !row[COLS_CORTES.id - 1]) return;
+            const vehicleId = String(row[COLS_CORTES.id - 1]).trim();
+            const vehicle = vehicleById.get(vehicleId);
+            if (!vehicle) return;
+            const rawDate = row[COLS_CORTES.timestamp - 1];
+            const timestamp = rawDate instanceof Date ? rawDate.getTime() : Date.parse(String(rawDate || ""));
+            [1, 2, 3].forEach(slot => {
+                const collaboratorColumn = COLS_CORTES["colaboradorCorte" + slot];
+                const collaborator = normalizeContributionCollaboratorName_(row[collaboratorColumn - 1]);
+                const type = cleanText(row[COLS_CORTES["tipoCorte" + slot] - 1]);
+                if (!type || collaborator !== ownerName) return;
+                const location = cleanText(row[COLS_CORTES["ubicacionCorte" + slot] - 1]);
+                const key = cutIdentity(vehicleId, type, location, slot);
+                addContribution(key, {
+                    vehicleId,
+                    vehicleLabel: vehicle.vehicleLabel,
+                    vehicleImageId: vehicle.vehicleImageId,
+                    label: "Corte " + slot + " · " + type,
+                    createdAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : "",
+                    source: "Cortes"
+                });
+            });
+        });
+    }
+
+    return Array.from(contributionsByKey.values())
+        .sort((left, right) => Date.parse(right.createdAt || 0) - Date.parse(left.createdAt || 0))
+        .map(({ vehicleId, vehicleLabel, vehicleImageId, label }) => ({
+            vehicleId, vehicleLabel, vehicleImageId, label
+        }));
 }
 
 function handleGetMyContributionHistory_(payload = {}) {
@@ -1956,8 +2032,8 @@ function handleGetMyContributionHistory_(payload = {}) {
     const cortesSheet = spreadsheet.getSheetByName(SHEET_NAMES.CORTES);
     const vehicleRows = cortesSheet && cortesSheet.getLastRow() >= 2
         ? cortesSheet.getDataRange().getValues().slice(1) : [];
-    const contributions = projectOwnContributionHistory_(events, vehicleRows, actor.userId);
-    return { status: "success", contributions, source: "AportesVehiculo", readOnly: true };
+    const contributions = projectOwnContributionHistory_(events, vehicleRows, actor.userId, actor.fullName);
+    return { status: "success", contributions, source: "AportesVehiculo+Cortes", readOnly: true };
 }
 
 function handleGetContributionCandidates_(payload = {}) {
