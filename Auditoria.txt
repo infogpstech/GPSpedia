@@ -2054,3 +2054,9 @@ Resultado: no se identifica regresión introducida por esta corrección puntual 
 
 ### Restricciones de validación
 - No se ejecutarán escrituras reales de Drive/Spreadsheet, Apps Script ni deployments. Beta está cerrada. No se añadirán pruebas persistentes; la verificación será estática/efímera y no se afirmará inspección visual real sin navegador.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-CACHE-01 — revisión R1 antes de ajuste
+- La verificación estática detectó que el nuevo modo cache-first del lightbox puede terminar una lectura IndexedDB después de cerrar el visor y volver a asignar un ObjectURL a un elemento ya oculto. No afecta los permisos ni la instantánea, pero deja una operación visual obsoleta activa.
+- Respaldo R1 exacto de `JS/Frontend/ui.js`: blob `1aec3545942811eebe7a7733bb024ec59c527500` → `__task_backups__/GP-IMAGE-LIBRARY-CACHE-01-20261128/R1/JS__Frontend__ui.js.pre-review-r1.backup`.
+- Ajuste requerido: invalidar el token de generación y liberar el ObjectURL del lightbox al cerrarlo, usando el registro existente `thumbnailObjectUrls.begin(image)`. No se modificará el flujo de datos ni los permisos.
