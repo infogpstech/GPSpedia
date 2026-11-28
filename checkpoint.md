@@ -1500,3 +1500,9 @@ Las pruebas funcionales mutables de AUTH/login real, WRITE, FEEDBACK/Inbox, ADMI
 
 
 Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto del botón de selección cuando no hay selección y el commit b2530a02 para separar la vista del inventario de los estados de papelera/eliminación pendiente. El flujo de borrado ADMIN mantiene comprobaciones globales porque los registros actuales no demuestran de manera inequívoca una autorización de omisión de referencias a partir de evidencia persistente y verificable del escáner. No se han ejecutado pruebas con navegador ni Drive.
+
+
+### Continuación 2026-11-28 — ejecución
+- Commit `5ed60b29ca1e4ac9c4872001f6b1c74dc52e4ec9` en rama de trabajo: ADMIN devuelve metadatos de procedencia.
+- Se inspeccionaron capacidades UI, lectura y handlers de eliminación. Verificación global aún gobierna UI/operaciones; no se retiró sin evidencia segura validada.
+- FILTER-DELETE-03 no está completa: pruebas visuales/integradas, Code Review integral y validación remota pendientes.
