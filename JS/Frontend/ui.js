@@ -8556,7 +8556,7 @@ export async function openReplacedImagesModal(options = {}) {
             if (folderStatus) folderStatus.textContent = folders.length + ' carpetas disponibles dentro de Cortes.';
         } catch (error) {
             if (!isCurrentRequest()) return;
-            if (folderStatus) folderStatus.textContent = 'No se pudieron consultar las carpetas tras 2 intentos. El inventario de imágenes se carga por separado: ' + (error && error.message ? error.message : String(error));
+            if (folderStatus) folderStatus.textContent = 'No se pudieron consultar las carpetas. El inventario de imágenes se carga por separado: ' + (error && error.message ? error.message : String(error));
         }
     };
 
