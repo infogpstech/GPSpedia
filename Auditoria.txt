@@ -1683,3 +1683,31 @@ Los respaldos exactos previos de ui.js, style.css, Auditoria.txt, Tareas_Activas
 - Mantener la acción «Spreadsheet» exclusivamente en el toolbar.
 - Mejorar el estado visual/semántico del botón Pausar sin cambiar el algoritmo de auditoría.
 - No quitar autorización RBAC del servidor, validación de referencias ni confirmación explícita de eliminación física irreversible. No ejecutar operaciones reales de Drive/Spreadsheet, despliegues Apps Script ni pruebas Beta mutables.
+
+
+2026-11-28 | GP-AUTH-PROFILE-LIBRARY-UX-01 — implementación focal y verificación estática/efímera
+
+### Cambios aplicados
+- `JS/Frontend/ui.js`: `getReplacedImages` consulta primero la hoja `Imagenes_Reemplazadas`. CATALOG se consulta únicamente como fallback cuando la hoja está lista pero no contiene filas válidas ni filas de revisión; si hay candidatos, se sincronizan en una segunda llamada ADMIN. La carga de carpetas se inicia sin bloquear la lectura del inventario.
+- `JS/Frontend/ui.js`: eliminado el botón de inicialización/migración que reaparecía al abrir la Biblioteca. Cuando la hoja no existe o el esquema requiere revisión, la UI informa el estado y no crea ni migra hojas automáticamente.
+- `JS/Frontend/ui.js`: las acciones reversibles de mover, restaurar desde papelera, enviar a papelera y marcar en uso ya no solicitan respuesta en la consola de desarrollador. La confirmación para recuperar una imagen histórica también se elimina, pero se mantiene la recarga porque esa operación modifica registros relacionados. Las eliminaciones irreversibles individuales/masivas y el vaciado global usan confirmación de interfaz `window.confirm`, no la consola.
+- `JS/Frontend/ui.js`: después de enviar una imagen a papelera, restaurarla, moverla o eliminarla definitivamente, la tarjeta se actualiza desde la respuesta confirmada sin repetir CATALOG/ADMIN. Las operaciones masivas siguen siendo secuenciales para no competir por el bloqueo ADMIN y evitan la recarga completa cuando la actualización local es suficiente.
+- `JS/Frontend/ui.js`, `index.html`: «Spreadsheet» permanece como acción iconográfica única en la barra superior; se establece ese nombre accesible y se retira el bloque vacío de acción por tarjeta. ADMIN ya entregaba `reconciliationUrl`; no se modificó `admin.js`.
+- `JS/Frontend/ui.js`, `style.css`: el botón Pausar conserva `fa-pause` cuando está disabled y su etiqueta se expande al enfocarlo/seleccionarlo o al solicitar pausa, sin depender de expandir toda la barra.
+
+### Integridad y límites
+- ADMIN conserva RBAC, bloqueo de concurrencia, verificación de MIME, ubicación, referencias activas/no interpretables, confirmación de Drive y compensación. El envío a papelera continúa ejecutando `DriveApp.setTrashed(true)` y actualizando `Imagenes_Reemplazadas`; restaurar y purgar siguen operando sobre el archivo físico.
+- No se modificó `JS/Services/admin.js`, no se ejecutaron acciones reales de Drive/Spreadsheet, no se desplegó Apps Script y no se abrió la fase Beta.
+- Backups exactos pre-edición verificados por blob SHA: ui.js `d48f11f22c4540cf0e86db155692718746824cc1`, index.html `1ed2476b64374b7c0b54023c948d4fa057f32ae5`, style.css `435a97ea862e56920c62bda6ebec555d31309c6b`; respaldos de Tareas_Activas, ChangesLogs y checkpoint también creados antes de su actualización. Auditoria.txt tiene respaldo exacto pre-reevaluación y pre-registro final.
+
+### Pruebas locales/efímeras
+- Parsing V8 de `ui.js` tras retirar import/export estáticos: PASS.
+- Balance de llaves CSS: PASS.
+- IDs HTML duplicados: 0.
+- Simulación de carga con registros en hoja: solo llama `getReplacedImages`, sin consultar CATALOG: PASS.
+- Simulación de hoja vacía y esquema listo: CATALOG se usa como fallback y ADMIN sincroniza candidatos: PASS.
+- Simulación de hoja no inicializada: no solicita migración ni consulta CATALOG: PASS.
+- Simulación de operación masiva reversible con actualización local: no ejecuta refresh ADMIN/CATALOG, no invoca confirmación, restaura el botón al terminar: PASS.
+- Revisión estática de la biblioteca: ninguna llamada a `gpsepediaRequestDeveloperConsoleConfirmation` permanece en el flujo de la modal; la confirmación irreversible es de interfaz: PASS.
+- Revisión de papelera: filtro, restauración, purga seleccionada y vaciado global siguen conectados a acciones ADMIN físicas; sus comprobaciones de seguridad permanecen.
+- Pendiente: validación visual en navegador móvil/escritorio y ejecución con cuenta Drive/Spreadsheet autorizada; no se simularon ni mutaron recursos reales.
