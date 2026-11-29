@@ -2689,3 +2689,6 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 
 2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 | Ampliación de plan: se documenta auditoría final obligatoria contra snapshot pre-edición, clasificación de diffs y salvaguarda de funciones ajenas. Se registra método de acceso GitHub API alternativo por limitación de red local; validación y cambios funcionales pendientes.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 | JS/Frontend/imageLibrary.js: logStage_ reenvía mensajes al callback diagnóstico opcional sin retirar el registro console/status. JS/Frontend/ui.js: openReplacedImagesModal conecta callback a logDeveloperOperation_(). Verificación estática por fragmentos/API; parseo local y runtime pendientes.
