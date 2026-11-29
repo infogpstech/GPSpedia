@@ -8731,3 +8731,73 @@ textarea.rich-text-source[hidden] { display:none !important; }
  .gpi-library-items.is-rows .gpi-library-item-actions{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.gpi-library-action-button,.gpi-library-action-label,.gpi-library-preview img{transition:none!important}}
+
+
+/* GP-IMAGE-LIBRARY-LIGHTBOX-LAYERS-01 — prioridad de overlays y controles legibles */
+.gpi-library-detail-overlay{z-index:20}
+.gpi-library-lightbox{z-index:30}
+.gpi-library-lightbox-panel{position:relative;padding:54px 12px 12px}
+.gpi-library-lightbox-controls .gpi-library-button{
+    background:#e5e7eb;
+    border-color:#cbd5e1;
+    color:#111827;
+    box-shadow:0 2px 8px rgba(0,0,0,.28);
+}
+.gpi-library-lightbox-controls .gpi-library-button:hover:not(:disabled){
+    background:#d1d5db;
+    border-color:#9ca3af;
+    color:#111827;
+}
+.gpi-library-lightbox-controls .gpi-library-button:focus-visible{
+    outline:2px solid #fff;
+    outline-offset:3px;
+}
+.gpi-library-lightbox-controls > .gpi-library-button:last-child{
+    position:absolute;
+    top:10px;
+    right:10px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:40px;
+    min-width:40px;
+    height:40px;
+    min-height:40px;
+    padding:0;
+    border:1px solid #b91c1c;
+    border-radius:50%;
+    background:#dc3545;
+    color:#fff;
+    font-size:0;
+    box-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+.gpi-library-lightbox-controls > .gpi-library-button:last-child::before{
+    content:"×";
+    color:#fff;
+    font-size:30px;
+    font-weight:600;
+    line-height:1;
+}
+.gpi-library-lightbox-controls > .gpi-library-button:last-child:hover:not(:disabled){
+    background:#b91c1c;
+    border-color:#991b1b;
+    color:#fff;
+}
+.gpi-library-lightbox-controls > .gpi-library-button:last-child:focus-visible{
+    outline:2px solid #fff;
+    outline-offset:3px;
+}
+.gpi-library-lightbox-controls > span{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:54px;
+    min-height:36px;
+    padding:6px 10px;
+    border:1px solid #cbd5e1;
+    border-radius:7px;
+    background:#e5e7eb;
+    color:#111827;
+    font-weight:650;
+    font-variant-numeric:tabular-nums;
+}
