@@ -3517,3 +3517,9 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - La revisión del flujo confirmó que los handlers individuales llaman `render()` tras cada elemento. Durante una operación por lote, esto desmonta el botón de lote que mantiene el spinner y crea otro botón visual mientras el lock global sigue activo; la repetición queda bloqueada internamente, pero el indicador deja de ser visible y el nuevo control no refleja el estado ocupado.
 - Corrección prevista: suprimir únicamente los renders intermedios de los handlers papelera/restauración mientras `bulkAction_()` está procesando y renderizar una sola vez al finalizar; conservar los renders normales para acciones individuales. La persistencia/cache y llamadas de servicio permanecen iguales.
 - Reinicio del ciclo antes de editar: backup exacto del estado actual de imageLibrary.js requerido. No tocar servicios/API.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — revisión de reconciliación de lote (2026-11-29)
+- En la comprobación de cierre se detectó que la lectura final de refresco de inventario/papelera en `bulkAction_()` podía rechazar fuera del logger central. El control de lock se libera en finally, pero el error podría quedar solo como rechazo de evento.
+- Se añadirá captura focal `bulk.refresh` con `logStage_()` alrededor de la consulta final, preservando el render final y sin modificar servicios.
+- Se registra el hallazgo antes de corregir; backup exacto actual requerido.

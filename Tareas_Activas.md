@@ -3032,3 +3032,8 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Contrato de retorno del lock normalizado (true completado / false ya bloqueado); harness de lock PASS.
 - [ ] Mantener botón de lote y spinner durante toda la secuencia, evitando renders intermedios en handlers invocados por lote.
 - [ ] Repetir parseo, harness y Code Review final.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — logger de reconciliación final
+- [x] Render diferido durante lote mantiene visible el botón y spinner hasta la finalización.
+- [ ] Registrar errores de refresco final de lote en consola central antes de Code Review final.

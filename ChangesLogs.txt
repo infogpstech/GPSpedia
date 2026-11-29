@@ -2738,3 +2738,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — revisión de lote
 - Se detectó que el render de cada elemento en papelera/restauración desmonta el botón de lote y oculta el spinner antes de terminar toda la secuencia. Se documentó suprimir render intermedio solo durante lotes y renderizar al cierre.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — reconciliación final
+- Se detectó que un rechazo de la consulta final tras un lote podía escapar del logger central. Se registró añadir captura `bulk.refresh`; sin cambios de servicios.

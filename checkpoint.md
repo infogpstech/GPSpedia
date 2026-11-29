@@ -2323,3 +2323,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commit anterior de locks: `7336b532bccd86c59c85f2a5ad470f0c2788bff7`.
 - Harness unitario de lock PASS; revisión adicional detectó que los renders intermedios de handlers individuales desmontan el botón de lote y ocultan el spinner durante el resto del lote.
 - Siguiente paso: backup exacto del blob `cb6e8ec3872d4f38ee88bb5dd6a2f2003037b5bf`, añadir supresión de render durante lotes y repetir pruebas.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — logger de lote
+- Commit de protección de spinner de lote: `2cd324d0ba77ee1efca55e35775d806bc80d86be`; ajuste de formato: `14831535f02d79a08d317477991db245fbc5d2d5`.
+- Parseo PASS; harness de locks PASS. Revisión adicional identificó la necesidad de registrar un fallo de reconciliación final de lote en consola central.
+- Siguiente paso: backup exacto del blob `e0a0d81bb440708b2dd1d85df9a668c0f10166ad`, captura de error y revisión final.
