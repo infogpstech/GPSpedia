@@ -18,7 +18,7 @@ Blob original archivado: `a62bc5ac581d7ed7ce5da7287ee76dc3f35c5151` (317000 cara
 
 
 2026-11-29 | GP-IMAGE-LIBRARY-FILTER-DEDUP-17 — filtros de Biblioteca
-- Archivo: JS/Frontend/imageLibrary.js.
+- Archivo: JS/Frontend/imageLibrary.js, líneas 30–31, 69–76, 282–304, 372–406, 421–437, 563–571 y 700–704.
 - Se reemplazaron los selectores Origen y Estado por un único selector Estado de imagen con Sin uso, Candidata, Reemplazada, Histórica y No determinada.
 - Se reemplazó el selector Carpeta por Categoría, poblado desde las carpetas hijas directas de Cortes mediante el contrato getCortesImageFolders; las imágenes en subcarpetas se asignan a su categoría antecesora.
 - Se aplican ambos filtros en conjunto; se conserva la selección de categoría para la creación de carpetas y se usa la raíz Cortes cuando no hay categoría seleccionada.
