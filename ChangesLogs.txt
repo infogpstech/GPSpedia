@@ -2680,3 +2680,6 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 — registro de continuidad de auditoría
 - Documentación de auditoría, tarea activa y checkpoint actualizada con HEAD real consultado (33f48c8efa1b47bebe0eb047d4e6b00eaf4704e5), punto de continuidad y limitaciones de verificación de esta sesión.
 - No se modificaron archivos funcionales ni se ejecutaron pruebas o mutaciones remotas.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 | ADMIN: clasificación de candidatas de Feedback ahora acepta `feedback_suggestion` además de `aporte_vehiculo`, manteniendo `aporte_candidato` como tipo de contenido requerido. Commit f41c94f699243b6f1031303a6963d38c2bd296ab. Validación real de Drive/Sheets pendiente.
