@@ -2026,3 +2026,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 ## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, corrección regex)
 - Code Review focal detectó regex de redacción URL con escapes duplicados; corregida en UI/API, commits `4f06389e` y `7b9302d8`.
 - Verificación textual de regex fuente; no parser V8/runtime. Próximo: continuar revisión de diffs/contratos y cierre local, manteniendo backups hasta completar revisión.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, continuidad)
+- Verificación de rama: trabajo en `GPSpedia2.2.5_work`; base protegida `GPSpedia2.2.5` no modificada.
+- Normas leídas. README consultado. `contexto_personal.md` no se encuentra en esta rama; checkpoint previo también lo registra. Tareas activas y checkpoint consultados; Beta cerrada.
+- Auditoría focal de UI parser, ruteo API, dispatcher ADMIN y terminal HTML. Hallazgos registrados en `Auditoria.txt` (commit `f7c043518b33786245cc7edaf955f67e133f482f`).
+- Aún no se ha iniciado modificación de código ni respaldos de código. La auditoría no fue integral línea-por-línea, por lo que no se declara completa.
+- Siguiente paso: respaldos exactos previos, implementar probes read-only permitidos y catálogo de funciones, revisar diferencias y actualizar documentos. No browser real, Apps Script, remoto, deployment, mutaciones o Beta.
