@@ -9197,7 +9197,42 @@ export async function openReplacedImagesModal(options = {}) {
                 const textNode = document.createElement("span"); textNode.textContent = label; button.append(iconNode, textNode);
                 button.onclick = event => { event.stopPropagation(); closeMenus(); void runButtonAction(button, busyLabel, handler); }; menuPanel.appendChild(button);
             };
-            if (capabilities.canDownload) addMenuAction("fa-download", "Descargar", "Preparando...", async () => {
+            const trashFileId = isTrashView
+                ? String(getLibraryImageReference(rep.archivo_drive_id || rep.url_visualizacion) || "").trim() : "";
+            const isDriveTrashItem = isTrashView && rep.origen_registro === "drive_trash" &&
+                /^[A-Za-z0-9_-]{20,}$/.test(trashFileId) &&
+                String(rep.id_reemplazo || "") === "TRASH:" + trashFileId;
+            if (isDriveTrashItem) {
+                addMenuAction("fa-rotate-left", "Restaurar imagen", "Restaurando...", async () => {
+                    const response = await routeAction("restoreReplacedImageFromTrash", {
+                        ...getDeveloperSessionPayload(), fileId: trashFileId
+                    });
+                    if (!isCurrentRequest()) return;
+                    if (!response || response.status !== "success" ||
+                        String(response.fileId || "") !== trashFileId || response.driveRestored !== true) {
+                        throw new Error("ADMIN no confirmó la restauración del archivo a su carpeta original.");
+                    }
+                    cachedTrash = cachedTrash.filter(item => String(item.archivo_drive_id || "") !== trashFileId);
+                    selectedIds.delete(String(rep.id_reemplazo || ""));
+                    logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen restaurada a su carpeta original."), "success");
+                    renderList(filterInput ? filterInput.value : "");
+                });
+                addMenuAction("fa-trash-can", "Eliminar definitivamente", "Eliminando...", async () => {
+                    const response = await routeAction("permanentlyDeleteReplacedImage", {
+                        ...getDeveloperSessionPayload(), fileId: trashFileId
+                    });
+                    if (!isCurrentRequest()) return;
+                    if (!response || response.status !== "success" ||
+                        String(response.fileId || "") !== trashFileId || response.permanentlyDeleted !== true) {
+                        throw new Error("ADMIN no confirmó la eliminación permanente del archivo.");
+                    }
+                    cachedTrash = cachedTrash.filter(item => String(item.archivo_drive_id || "") !== trashFileId);
+                    selectedIds.delete(String(rep.id_reemplazo || ""));
+                    logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen eliminada permanentemente de Drive."), "success");
+                    renderList(filterInput ? filterInput.value : "");
+                }, true);
+            } else {
+                if (capabilities.canDownload) addMenuAction("fa-download", "Descargar", "Preparando...", async () => {
                 const response = await routeAction("getReplacedImageDownloadUrl", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo }); if (!isCurrentRequest()) return;
                 const anchor = document.createElement("a"); anchor.href = response.downloadUrl; anchor.rel = "noopener noreferrer"; anchor.download = response.fileName || rep.nombre_archivo || ""; document.body.appendChild(anchor); anchor.click(); anchor.remove(); logDeveloperOperation_("[IMÁGENES] Descarga iniciada: " + (response.fileName || rep.nombre_archivo || "imagen") + ".", "success");
             });
@@ -9207,6 +9242,7 @@ export async function openReplacedImagesModal(options = {}) {
                 const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada";
                 const response = await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo, targetFolderId });
                 if (!isCurrentRequest()) return;
+                if (!response || response.status !== "success") throw new Error(response && response.message || "ADMIN no confirmó el movimiento.");
                 rep.drive_folder_id = targetFolderId;
                 const folder = folderById.get(String(targetFolderId));
                 rep.ubicacion_actual = folder && folder.path ? folder.path : targetName;
@@ -9252,6 +9288,7 @@ export async function openReplacedImagesModal(options = {}) {
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
+            }
             menuButton.disabled = menuPanel.childElementCount === 0; if (menuButton.disabled) menuButton.title = "Sin acciones disponibles"; card.appendChild(cardToolbar);
             const previewButton = document.createElement("button"); previewButton.type = "button"; previewButton.className = currentView === "grid" ? "replaced-image-preview" : "replaced-image-list-thumb";
             previewButton.title = "Ver imagen ampliada"; previewButton.setAttribute("aria-label", "Ver " + (rep.nombre_archivo || "imagen") + " en tamaño ampliado");
@@ -9425,7 +9462,8 @@ export async function openReplacedImagesModal(options = {}) {
         const targetFolderId = folderSelect.value;
         const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada";
         void runBulkOperation(bulkMoveButton, "Moviendo...", items, "", async item => {
-            await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo, targetFolderId });
+            const response = await routeAction("moveReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo, targetFolderId });
+            if (!response || response.status !== "success") throw new Error(response && response.message || "ADMIN no confirmó el movimiento.");
             item.drive_folder_id = targetFolderId;
             const folder = folderById.get(String(targetFolderId));
             item.ubicacion_actual = folder && folder.path ? folder.path : targetName;
