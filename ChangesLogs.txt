@@ -2511,3 +2511,5 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `JS/Services/admin.js`: corregidas las secuencias `\\n` literales en el bloque dispatcher `diagnoseReplacedImagesStorage` por saltos de línea reales; preservado el caso `getReplacedImages` y el resto del dispatcher.
 - Revisión estática focal del fragmento: case único y sin escape literal de salto de línea. No se ejecutó parser/runtime ni deployment ADMIN; Beta permanece cerrada.
 - Commit de fuente: `d0d5fd230581a1ecdfd3469de9dc884087928c81`.
+
+- Limpieza final: respaldo temporal retirado tras revisión estática; commit de limpieza `5002d3062410ec2355222947a65d122a820ad7b3`. No quedan respaldos temporales de esta reparación.
