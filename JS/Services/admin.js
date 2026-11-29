@@ -12140,7 +12140,8 @@ function handleRestoreReplacedImageFromTrash_(payload, logMessage, developerCont
     }
     const details = "Imagen " + result.fileName + " (" + fileId + ") restaurada desde Drive Trash a " + result.folderPath + ".";
     recordImageAdministrationActivity(developerContext, "admin_image_restore_from_trash", fileId, details);
-    logMessage && logMessage("Papelera de imágenes", details);
+    try { logMessage && logMessage("Papelera de imágenes", details); }
+    catch (logError) { Logger.log("La restauración se confirmó, pero falló el registro secundario: " + String(logError && logError.message || logError)); }
     return {
         status: "success",
         fileId: fileId,
@@ -12209,7 +12210,8 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
     }
     const details = "Imagen " + result.fileName + " (" + fileId + ") eliminada permanentemente de Drive Trash desde " + result.folderPath + ".";
     recordImageAdministrationActivity(developerContext, "admin_image_permanent_delete", fileId, details);
-    logMessage && logMessage("Papelera de imágenes", details);
+    try { logMessage && logMessage("Papelera de imágenes", details); }
+    catch (logError) { Logger.log("La eliminación permanente se confirmó, pero falló el registro secundario: " + String(logError && logError.message || logError)); }
     return {
         status: "success",
         fileId: fileId,
