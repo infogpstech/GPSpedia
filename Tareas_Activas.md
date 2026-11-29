@@ -3104,15 +3104,16 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-CATEGORY-METADATA-01 — filtro de categorías por metadatos (P1, 2026-11-29)
-**Estado: AUDITORÍA COMPLETADA; implementación pendiente.**
+**Estado: IMPLEMENTACIÓN FRONTEND COMPLETADA; VALIDACIÓN VISUAL/BETA PENDIENTE.**
 - [x] Registrar el requerimiento y auditar la fuente actual del filtro y el contrato de metadatos entregado por ADMIN.
-- [x] Confirmar que `ubicacion_actual` ya contiene la ruta completa y que `ubicacion_original` está disponible como respaldo; no se requiere modificar el servicio.
-- [x] Identificar dependencias del árbol de carpetas para mover imágenes y crear carpetas, que deben conservarse.
-- [ ] Crear backup exacto de `JS/Frontend/imageLibrary.js` antes de editar.
-- [ ] Derivar categorías únicas del segmento posterior a `Cortes` en la ruta de cada imagen.
-- [ ] Aplicar el filtro por categoría derivada de metadatos en inventario, caché y papelera.
-- [ ] Preservar mover, crear carpeta, búsqueda, filtro de estado y combinación AND.
-- [ ] Revisar refresco de opciones tras restauración y eliminación definitiva individual.
-- [ ] Ejecutar parseo, harness de rutas/categorías/filtros, comparación exacta y Code Review.
-- [ ] Actualizar ChangesLogs, checkpoint y Tareas_Beta; commit solo en `GPSpedia2.2.5_work`.
-- **Límites:** no modificar ADMIN/servicios, no ejecutar Drive/Spreadsheet reales, Apps Script ni deployment mientras Beta siga cerrada.
+- [x] Confirmar que `ubicacion_actual` contiene la ruta completa y que `ubicacion_original` está disponible como respaldo; no se modificó el servicio.
+- [x] Identificar y preservar dependencias del árbol de carpetas para mover imágenes y crear carpetas.
+- [x] Crear backup exacto pre-edición y snapshot exacto antes del ajuste de revisión.
+- [x] Derivar categorías únicas del segmento posterior a `Cortes` en la ruta de cada imagen.
+- [x] Aplicar el filtro por categoría derivada de metadatos en inventario, caché y papelera.
+- [x] Preservar mover, crear carpeta, búsqueda, filtro de estado y combinación AND.
+- [x] Añadir refresco de categorías después de cargar/restaurar datos y eliminar definitivamente una imagen.
+- [x] Ejecutar parseo V8, harness de rutas/categorías/filtros, comparación post-edición y Code Review estático.
+- [x] Actualizar ChangesLogs, Auditoria, Tareas_Activas, Tareas_Beta y checkpoint; commits solo en `GPSpedia2.2.5_work`.
+- [ ] Validación visual Android/escritorio e integración con Drive/Spreadsheet aislado al reabrir Beta.
+- **Límites:** no se modificó ADMIN/servicios; no se ejecutaron Drive/Spreadsheet reales, Apps Script ni deployment mientras Beta permanece cerrada.
