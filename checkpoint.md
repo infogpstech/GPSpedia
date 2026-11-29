@@ -2230,3 +2230,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Limitación: fuentes recuperadas vía GitHub API, pero no hubo checkout local para auditarlas línea por línea, respaldarlas en workspace, ejecutar harness V8 o Code Review funcional completo. No se afirma implementación de código ni pruebas.
 - No se ejecutaron operaciones remotas Drive/Spreadsheet ni deployments. contexto_personal.md no existe en el árbol consultado.
 - Este checkpoint de continuidad no sustituye la auditoría obligatoria previa a modificación funcional.
+
+
+## Continuidad 2026-11-29 — primera corrección funcional de reconstrucción
+- Commit documental previo: `9654aa30147f0a6747e4ecf29952475d4aa3df24`.
+- Corrección de ADMIN en `f41c94f699243b6f1031303a6963d38c2bd296ab`: el clasificador `getReplacedImageRecordType()` admite candidatas `aporte_candidato` procedentes tanto de `aporte_vehiculo` como de `feedback_suggestion`, según el sincronizador Feedback existente.
+- No se realizaron operaciones Drive/Sheets ni deployment. Validación por lectura/inspección, pruebas integradas pendientes.
+- Continuar con auditoría y corrección de resolución Inbox, permisos, sincronización de estados y cachés.
