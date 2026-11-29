@@ -12257,8 +12257,19 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
         const sheet = getOrCreateReplacedImagesSheet();
         const headers = ensureReplacedImagesInventoryColumns(sheet);
         const inventoryRow = findReplacedImageRecordByDriveId_(sheet, headers, fileId);
-        if (inventoryRow && !["en_papelera", "eliminacion_pendiente"].includes(String(inventoryRow.values[10] || "").trim())) {
-            throw new Error("La eliminación definitiva solo admite registros marcados en papelera.");
+        let inventoryType = "", inventoryStatus = "";
+        if (inventoryRow) {
+            inventoryType = getReplacedImageRecordType(inventoryRow.values, headers);
+            inventoryStatus = String(inventoryRow.values[10] || "").trim();
+            if (!["en_papelera", "eliminacion_pendiente"].includes(inventoryStatus)) {
+                throw new Error("La eliminación definitiva solo admite registros marcados en papelera.");
+            }
+            if (inventoryType === "candidata_aporte") {
+                const previousCandidateStatus = String(inventoryRow.values[headers.indexOf("estado_previo_papelera")] || "").trim();
+                if (previousCandidateStatus === "requiere_revision") {
+                    throw new Error("La imagen candidata todavía está pendiente. Recházala desde Inbox antes de eliminarla definitivamente para evitar que el inventario la vuelva a registrar.");
+                }
+            }
         }
         const file = DriveApp.getFileById(fileId);
         if (file.isTrashed() !== true) throw new Error("La eliminación permanente solo admite archivos que ya están en la papelera.");
@@ -12279,7 +12290,9 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
         if (Number(references.unverifiableReferenceCount || 0) > 0) {
             throw new Error("El borrado permanente está bloqueado porque existen referencias de Drive que no pudieron verificarse.");
         }
-        if (references.references && references.references.has(fileId)) {
+        const rejectedCandidate = inventoryType === "candidata_aporte" &&
+            String(inventoryRow.values[headers.indexOf("estado_previo_papelera")] || "").trim() === "cancelada";
+        if (references.references && references.references.has(fileId) && !rejectedCandidate) {
             throw new Error("El borrado permanente está bloqueado: el archivo todavía tiene referencias activas en el Spreadsheet.");
         }
         const deleteMethod = typeof Drive.Files.delete === "function" ? Drive.Files.delete : Drive.Files.remove;

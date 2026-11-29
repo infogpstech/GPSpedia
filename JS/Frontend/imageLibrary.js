@@ -78,7 +78,9 @@ export async function openImageLibraryModal({
     const trashButton = makeButton_("Papelera", "gpi-library-button", async () => {
         inTrash = !inTrash;
         selectedIds.clear();
-        if (inTrash) await loadTrash();
+        if (inTrash) {
+            try { await loadTrash(); } catch (error) { logStage_("library.trash.read", error); }
+        }
         render();
     });
     const refreshButton = makeButton_("Actualizar", "gpi-library-button", loadAll);
@@ -281,20 +283,20 @@ export async function openImageLibraryModal({
     }
     async function loadAll() {
         if (!ensureActive_()) return;
-        try {
-            await Promise.all([loadData(), loadFolders()]);
-            if (inTrash) await loadTrash();
-            render();
-        } catch (error) {
-            logStage_("library.open", error);
-            if (!records.length && !trashRecords.length) {
-                content.replaceChildren();
-                const empty = document.createElement("p");
-                empty.className = "gpi-library-empty";
-                empty.textContent = "No se pudo cargar la Biblioteca. Revisa el diagnóstico de la consola.";
-                content.appendChild(empty);
-            }
+        let failed = false;
+        try { await loadData(); } catch (error) { failed = true; logStage_("library.inventory.read", error); }
+        try { await loadFolders(); } catch (error) { failed = true; logStage_("library.folders.read", error, "warn"); }
+        if (inTrash) {
+            try { await loadTrash(); } catch (error) { failed = true; logStage_("library.trash.read", error); }
         }
+        if (failed && !records.length && !trashRecords.length) {
+            content.replaceChildren();
+            const empty = document.createElement("p");
+            empty.className = "gpi-library-empty";
+            empty.textContent = "No se pudo cargar la Biblioteca. Revisa el diagnóstico de la consola.";
+            content.appendChild(empty);
+        }
+        render();
     }
     function filteredRecords_() {
         let source = inTrash ? trashRecords : records;
