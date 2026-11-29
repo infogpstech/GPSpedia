@@ -15,3 +15,10 @@ Blob original archivado: `a62bc5ac581d7ed7ce5da7287ee76dc3f35c5151` (317000 cara
 - Validación local: parseo V8 del módulo PASS; harness de clasificación, carga ADMIN y caché PASS; filtro de aportes nuevos y conservación de candidatas FEEDBACK, imágenes sin uso y reemplazadas PASS; comparación contra backup: cambios limitados a `typeOf_()`, `isVehicleContributionImage_()`, `hydrateCache_()`, `loadData()` y `typeLabel_()`; 43 declaraciones de funciones originales y 1 helper nuevo.
 - Code Review estático posterior a la corrección: PASS; se corrigió la observación inicial sobre el fallback histórico. Pruebas de navegador, Apps Script, Drive/Spreadsheet reales y validación visual pendientes por Beta cerrada.
 - Backups exactos: `Olds/Backups/GP-IMAGE-LIBRARY-CANDIDATE-SOURCE-02-20261129/JS__Frontend__imageLibrary.js.pre-edit.backup` y `Olds/Backups/GP-IMAGE-LIBRARY-CANDIDATE-SOURCE-02-REVIEW-FIX-20261129/JS__Frontend__imageLibrary.js.pre-fix.backup`.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-FILTER-DEDUP-17 — filtros de Biblioteca
+- Archivo: JS/Frontend/imageLibrary.js.
+- Se reemplazaron los selectores Origen y Estado por un único selector Estado de imagen con Sin uso, Candidata, Reemplazada, Histórica y No determinada.
+- Se reemplazó el selector Carpeta por Categoría, poblado desde las carpetas hijas directas de Cortes mediante el contrato getCortesImageFolders; las imágenes en subcarpetas se asignan a su categoría antecesora.
+- Se aplican ambos filtros en conjunto; se conserva la selección de categoría para la creación de carpetas y se usa la raíz Cortes cuando no hay categoría seleccionada.
