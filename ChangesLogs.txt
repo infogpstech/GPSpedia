@@ -2496,3 +2496,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Validation: V8 UI/ADMIN parse PASS; ADMIN harness 10/10 PASS; UI/category/static harness 15/15 PASS; category-specific harness 7/7 PASS; CSS balanced; exact backups 7/7 verified by blob SHA then removed after review. No CSS/manifest/API mapping changes; route names were already declared in api-config.
 - No real Drive/Spreadsheet/Apps Script, Android/browser runtime, or deployment test. Beta remains closed. Permanent delete requires the deployed Advanced Drive Service to support delete/remove and 404 verification.
 - Separate follow-up GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 registered: frontend create-folder payload and ADMIN handler contract do not match; not modified in this task.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-STORAGE-DIAGNOSTIC-14 — implementación diagnóstica local
+- `JS/Services/admin.js`: añadida acción read-only `diagnoseReplacedImagesStorage`, protegida por el contexto Desarrollador del router. Devuelve servicio/versión, fecha, nombre del Spreadsheet y fingerprint SHA-256 parcial del ID, nombres de pestañas, resolución exacta/normalizada, filas/columnas, encabezados faltantes/duplicados/base y recuentos por origen/tipo/contenido/estado/resultado. No expone el ID completo ni valores de filas, no crea hojas ni muta Drive/Spreadsheet.
+- `handleGetReplacedImages`: incluye fingerprint y nombre del Spreadsheet en respuestas tanto `not_initialized` como exitosas, para comparar el contexto de lectura.
+- `JS/Frontend/api-config.js`: nueva acción diagnóstica ruteada a ADMIN.
+- `index.html`: botón y área de resultado JSON en Diagnóstico de desarrollador.
+- `JS/Frontend/ui.js`: botón invoca acción con retry limitado, muestra respuesta completa y resumen en consola; estado deshabilitado durante ejecución.
+- Verificación estática de ruteo, handler, panel, salida, campo fingerprint y ausencia de mutaciones en el helper: PASS. No se ejecutaron V8/browser/Apps Script remoto, Drive/Spreadsheet real ni deployment; Beta permanece cerrada.
