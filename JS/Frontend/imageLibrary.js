@@ -27,8 +27,9 @@ export async function openImageLibraryModal({
     let openCardMenu = null;
     let schemaStatus = "loading", referenceCheckStatus = "unavailable";
     let warnings = [], currentView = "grid", inTrash = false;
-    let selectedIds = new Set(), currentFolderId = "all";
-    let currentQuery = String(options.search || "").trim().toLowerCase(), currentOrigin = "all", currentStatus = "all";
+    let selectedIds = new Set(), currentCategoryId = "all";
+    let currentQuery = String(options.search || "").trim().toLowerCase(), currentImageState = "all";
+    let rootFolderId = "", categoryByFolderId = new Map();
     let detailOverlay = null, lightboxOverlay = null;
     const ownerId = String(requestContext.userId || requestContext.id || "developer");
     const root = document.createElement("div");
@@ -65,22 +66,15 @@ export async function openImageLibraryModal({
     search.placeholder = "Buscar imagen, vehículo, modelo o campo...";
     search.setAttribute("aria-label", "Buscar imágenes");
     search.value = String(options.search || "");
-    const originSelect = makeSelect_("Origen", [
-        ["all", "Todos los orígenes"],
-        ["sin_uso_detectado", "Sin uso detectadas"],
-        ["reemplazada", "Reemplazadas"],
-        ["candidata_aporte", "Candidatas"]
-    ]);
-    const statusSelect = makeSelect_("Estado", [
+    const imageStateSelect = makeSelect_("Estado de imagen", [
         ["all", "Todos los estados"],
-        ["sin_uso_detectado", "Sin uso"],
+        ["sin_uso", "Sin uso"],
+        ["candidata", "Candidata"],
+        ["reemplazada", "Reemplazada"],
         ["historica", "Histórica"],
-        ["restablecida", "Restablecida"],
-        ["requiere_revision", "Pendiente de revisión"],
-        ["en_uso", "Aprobada / en uso"],
-        ["cancelada", "Rechazada"]
+        ["no_determinada", "No determinada"]
     ]);
-    const folderSelect = makeSelect_("Carpeta", [["all", "Todas las carpetas"]]);
+    const categorySelect = makeSelect_("Categoría", [["all", "Todas las categorías"]]);
     const gridButton = makeActionButton_("fa-table-cells-large", "Cuadrícula", () => { currentView = "grid"; render(); }, "is-active");
     const rowButton = makeActionButton_("fa-list", "Filas", () => { currentView = "rows"; render(); });
     const trashButton = makeActionButton_("fa-trash-can", "Papelera", () => runLockedAction_(trashButton, "toggle-trash", "library", async () => {
@@ -93,7 +87,7 @@ export async function openImageLibraryModal({
     }));
     const refreshButton = makeActionButton_("fa-rotate", "Actualizar", () => runLockedAction_(refreshButton, "refresh", "library", loadAll));
     const createFolderButton = makeActionButton_("fa-folder-plus", "Nueva carpeta", () => runLockedAction_(createFolderButton, "create-folder", "library", createFolder));
-    filterBar.append(search, originSelect, statusSelect, folderSelect);
+    filterBar.append(search, imageStateSelect, categorySelect);
     actionBar.append(gridButton, rowButton, trashButton, refreshButton, createFolderButton);
     toolbar.append(filterBar, actionBar);
 
@@ -115,9 +109,8 @@ export async function openImageLibraryModal({
     document.body.appendChild(root);
 
     search.addEventListener("input", () => { currentQuery = search.value.trim().toLowerCase(); render(); });
-    originSelect.addEventListener("change", () => { currentOrigin = originSelect.value; render(); });
-    statusSelect.addEventListener("change", () => { currentStatus = statusSelect.value; render(); });
-    folderSelect.addEventListener("change", () => { currentFolderId = folderSelect.value; render(); });
+    imageStateSelect.addEventListener("change", () => { currentImageState = imageStateSelect.value; render(); });
+    categorySelect.addEventListener("change", () => { currentCategoryId = categorySelect.value; render(); });
     root.addEventListener("click", event => {
         if (event.target === root) { close(); return; }
         if (!event.target.closest(".gpi-library-action-button")) {
@@ -285,7 +278,28 @@ export async function openImageLibraryModal({
     function isVehicleContributionImage_(item) {
         return String(item && item.origen_registro || "").trim().toLowerCase() === "aporte_vehiculo";
     }
-    function statusOf_(item) { return String(item && item.estado || "sin_estado").toLowerCase(); }
+    function statusOf_(item) { return String(item && item.estado || "sin_estado").trim().toLowerCase(); }
+    function imageStateOf_(item) {
+        const type = String(item && (item.tipo_registro || item.origen_registro) || "").trim().toLowerCase();
+        const origin = String(item && item.origen_registro || "").trim().toLowerCase();
+        if (type.includes("sin_uso") || origin === "auditoria_drive") return "sin_uso";
+        if (type === "candidata_aporte" && origin === "feedback_suggestion") return "candidata";
+        if (statusOf_(item) === "historica") return "historica";
+        if (type === "reemplazada" || origin === "reemplazo") return "reemplazada";
+        return "no_determinada";
+    }
+    function categoryIdForFolder_(folderId) {
+        let current = folders.find(folder => String(folder.id) === String(folderId));
+        const visited = new Set();
+        while (current && String(current.id) !== rootFolderId) {
+            const id = String(current.id || "");
+            if (!id || visited.has(id)) return "";
+            visited.add(id);
+            if (String(current.parentId || "") === rootFolderId) return id;
+            current = folders.find(folder => String(folder.id) === String(current.parentId || ""));
+        }
+        return "";
+    }
     function isInTrash_(item) { return ["en_papelera", "eliminacion_pendiente"].includes(statusOf_(item)); }
     function imageSource_(item) {
         return String(item && (item.url_visualizacion || item.archivo_drive_id || item.url_anterior) || fileId_(item));
@@ -370,18 +384,28 @@ export async function openImageLibraryModal({
             throw new Error(response && response.message || "No se pudo consultar el árbol de carpetas.");
         }
         folders = response.folders;
-        const selected = currentFolderId;
-        folderSelect.replaceChildren();
-        const all = document.createElement("option");
-        all.value = "all"; all.textContent = "Todas las carpetas";
-        folderSelect.appendChild(all);
+        rootFolderId = String(response.rootFolderId || "");
+        if (!rootFolderId || !folders.some(folder => String(folder.id) === rootFolderId)) {
+            throw new Error("La respuesta de carpetas no identifica la raíz de Cortes.");
+        }
+        const selected = currentCategoryId;
+        categoryByFolderId = new Map();
         folders.forEach(folder => {
+            const categoryId = categoryIdForFolder_(folder.id);
+            if (categoryId) categoryByFolderId.set(String(folder.id), categoryId);
+        });
+        const categories = folders.filter(folder => String(folder.parentId || "") === rootFolderId);
+        categorySelect.replaceChildren();
+        const all = document.createElement("option");
+        all.value = "all"; all.textContent = "Todas las categorías";
+        categorySelect.appendChild(all);
+        categories.forEach(folder => {
             const option = document.createElement("option");
             option.value = String(folder.id);
-            option.textContent = String(folder.path || folder.name || folder.id);
-            folderSelect.appendChild(option);
+            option.textContent = String(folder.name || folder.path || folder.id);
+            categorySelect.appendChild(option);
         });
-        folderSelect.value = Array.from(folderSelect.options).some(option => option.value === selected) ? selected : "all";
+        categorySelect.value = Array.from(categorySelect.options).some(option => option.value === selected) ? selected : "all";
     }
     async function loadAll() {
         if (!ensureActive_()) return;
@@ -395,11 +419,9 @@ export async function openImageLibraryModal({
     function filteredRecords_() {
         let source = inTrash ? trashRecords : records;
         return source.filter(item => {
-            const type = typeOf_(item), status = statusOf_(item);
             if (!inTrash && isInTrash_(item)) return false;
-            if (!inTrash && currentOrigin !== "all" && type !== currentOrigin) return false;
-            if (!inTrash && currentStatus !== "all" && status !== currentStatus) return false;
-            if (currentFolderId !== "all" && String(item.drive_folder_id || "") !== currentFolderId) return false;
+            if (!inTrash && currentImageState !== "all" && imageStateOf_(item) !== currentImageState) return false;
+            if (currentCategoryId !== "all" && categoryIdForFolder_(item.drive_folder_id || "") !== currentCategoryId) return false;
             if (currentQuery) {
                 const text = [
                     item.nombre_archivo, item.referencia_texto, item.registro_id, item.campo,
@@ -419,8 +441,7 @@ export async function openImageLibraryModal({
         gridButton.classList.toggle("is-active", currentView === "grid");
         rowButton.classList.toggle("is-active", currentView === "rows");
         trashButton.classList.toggle("is-active", inTrash);
-        originSelect.disabled = inTrash;
-        statusSelect.disabled = inTrash;
+        imageStateSelect.disabled = inTrash;
         content.replaceChildren();
         bulkBar.replaceChildren();
         const visible = filteredRecords_();
@@ -539,9 +560,12 @@ export async function openImageLibraryModal({
     }
     function typeLabel_(item) {
         const type = typeOf_(item);
+        const imageState = imageStateOf_(item);
         return type === "sin_uso_detectado" ? "Sin uso detectada" :
             type === "candidata_aporte" ? "Candidata" :
-            type === "aporte_vehiculo" ? "Aportación de corte" : "Reemplazada";
+            type === "aporte_vehiculo" ? "Aportación de corte" :
+            imageState === "historica" ? "Histórica" :
+            imageState === "no_determinada" ? "No determinada" : "Reemplazada";
     }
     function statusLabel_(item) {
         const status = statusOf_(item);
