@@ -197,7 +197,7 @@ export async function openImageLibraryModal({
             spinner.setAttribute("aria-hidden", "true");
             button.prepend(spinner);
         }
-        try { return await operation(); }
+        try { await operation(); return true; }
         finally {
             actionLocks.delete(lockKey);
             if (button && button.isConnected) {
@@ -211,7 +211,6 @@ export async function openImageLibraryModal({
                 }
             }
         }
-        return true;
     }
     function closeCardMenu_() {
         if (openCardMenu && expandedActionButton && openCardMenu.contains(expandedActionButton)) {
