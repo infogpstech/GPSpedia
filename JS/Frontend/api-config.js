@@ -272,6 +272,7 @@ function requestAppsScriptViaIframe_(endpoint, requestBody, options = {}) {
         const signal = options && options.signal ? options.signal : null;
         if (signal && signal.aborted) { const aborted = new Error("La solicitud fue cancelada."); aborted.name = "AbortError"; aborted.code = "REQUEST_ABORTED"; reject(aborted); return; }
         const requestId = createAppsScriptTransportRequestId_(), frame = targetDocument.createElement("iframe"), form = targetDocument.createElement("form"), input = targetDocument.createElement("input");
+        if (typeof options.onDiagnosticTrace === "function") options.onDiagnosticTrace({ stage: "iframe-request", status: "processing", requestId });
         const frameName = "gpsepedia_api_" + requestId;
         frame.name = frameName; frame.title = "Respuesta del servicio GPSpedia"; frame.setAttribute("aria-hidden", "true"); frame.setAttribute("tabindex", "-1"); frame.style.display = "none";
         form.method = "POST"; form.enctype = "application/x-www-form-urlencoded"; form.acceptCharset = "UTF-8"; form.target = frameName; form.style.display = "none";
@@ -337,7 +338,8 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
     trace({ stage: "api-transport", status: "processing", traceId, requestBytes: measureBytes(requestBody) });
     try {
         text = await requestAppsScriptViaIframe_(targetUrl, requestBody, {
-            signal: requestOptions && requestOptions.signal ? requestOptions.signal : undefined
+            signal: requestOptions && requestOptions.signal ? requestOptions.signal : undefined,
+            onDiagnosticTrace: trace
         });
         trace({ stage: "api-transport", status: "completed", traceId, responseBytes: measureBytes(text) });
     } catch (transportError) {
