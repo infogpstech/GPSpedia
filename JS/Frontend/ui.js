@@ -7113,11 +7113,11 @@ ${elapsedSec}s
         const functionListMatch = command.match(/^functions list(?:\s+(.+))?$/);
         const diagnosticCommands = ["help", "frontend", "trace last", "clear", "admin ping", "admin diagnose", "images diagnose", "services"];
         const isFunctionCommand = command.startsWith("function diagnose ");
-        const isServiceCommand = command.startsWith("service diagnose ");
+        const isServiceCommand = command.startsWith("service diagnose ") || command.startsWith("diagnose ");
         if (!command || (!diagnosticCommands.includes(command) && !functionListMatch && !isFunctionCommand && !isServiceCommand)) return false;
         if (command === "clear") { consoleLog.replaceChildren(); log("[DIAGNÓSTICO] Consola limpiada."); return true; }
         if (command === "help") {
-            log("Comandos diagnósticos: help | frontend | trace last | admin ping | admin diagnose | images diagnose | services | functions list [servicio] | service diagnose <nombre> | function diagnose <nombre> | clear");
+            log("Comandos diagnósticos: help | frontend | trace last | admin ping | admin diagnose | images diagnose | services | functions list [servicio] | service diagnose <nombre> | diagnose <nombre> | function diagnose <nombre> | clear");
             log("Comandos de diagnóstico son read-only; el shell Drive existente permanece separado.");
             return true;
         }
@@ -7133,6 +7133,34 @@ ${elapsedSec}s
                 const message = String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").slice(0, 400);
                 pushDiagnosticTrace_({ stage: "catalog-command", status: "error", location: "executeDiagnosticCommand_ > catalog", message });
                 log("[CATÁLOGO ERROR] " + message + " | Ubicación: executeDiagnosticCommand_ > catalog", false, true);
+            }
+            return true;
+        }
+        if (isServiceCommand && !isFunctionCommand) {
+            const requested = command.replace("service diagnose ", "").replace("diagnose ", "").trim().toUpperCase();
+            const aliases = { "API": "ADMIN", "FRONTEND/API": "ADMIN", "IMAGES": "ADMIN", "INBOX": "FEEDBACK" };
+            const serviceKey = aliases[requested] || requested;
+            const allowed = ["AUTH", "CATALOG", "WRITE", "FEEDBACK", "UTILITIES", "ADMIN"];
+            if (!allowed.includes(serviceKey)) { log("[DIAGNÓSTICO] Servicio desconocido.", false, true); return true; }
+            const started = Date.now();
+            const checks = [];
+            const record = (name, ok) => checks.push({ test: name, status: ok ? "PASS" : "FAIL" });
+            record("session/context", isAdminPanelCurrent_());
+            record("trace registry", Array.isArray(diagnosticTrace_));
+            record("command dispatcher", typeof executeDiagnosticCommand_ === "function");
+            record("service allowlist", allowed.includes(serviceKey));
+            checks.forEach(item => log("[" + item.status + "] " + item.test, false, item.status === "FAIL"));
+            try {
+                log("[HEALTH] Consultando " + serviceKey + " por GET debug (read-only)...");
+                const health = await checkServiceHealth(serviceKey, { timeoutMs: 10000 });
+                const pass = health && ["online", "slow"].includes(health.status);
+                log("[HEALTH " + (pass ? "PASS" : health && health.status === "stale" ? "WARN" : "FAIL") + "] " + serviceKey + " · " + String(health && health.status || "unknown") + " · " + String(health && health.errorCode || "sin código"), false, !pass && health && health.status !== "stale");
+                pushDiagnosticTrace_({ stage: "service-diagnostic-suite", status: pass ? "completed" : "warning", service: serviceKey, durationMs: Date.now() - started, localChecks: checks, healthStatus: health && health.status });
+                log("[RESUMEN] " + checks.filter(item => item.status === "PASS").length + "/" + checks.length + " checks locales; health " + String(health && health.status || "unknown"));
+            } catch (error) {
+                const message = String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500);
+                pushDiagnosticTrace_({ stage: "service-diagnostic-suite", status: "error", service: serviceKey, durationMs: Date.now() - started, message });
+                log("[DIAGNÓSTICO ERROR] " + message, false, true);
             }
             return true;
         }

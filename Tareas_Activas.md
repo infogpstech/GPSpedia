@@ -2955,3 +2955,12 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Implementar comandos aislados: ping/health de transporte; contrato/ruteo; validación de acceso y dispatcher; lectura simulada de estados Inbox/candidatas; verificación de disponibilidad/esquema solo en pruebas mock/locales; caché/consistencia de inventario de imágenes en simulación.
 - [ ] Harness efímero (mock) para comandos, fallos de transporte, errores parciales, permisos, sanitización y regresiones; sin escrituras Drive/Sheets ni deployment.
 - [ ] Comparar blobs exactos antes/después, revisar funciones ajenas y actualizar plan, auditoría, ChangesLogs y checkpoint.
+
+## GP-DEV-SERVICE-DIAGNOSTICS-01 — ejecución inicial (2026-11-29)
+- [x] Verificar rama/HEAD y normas; mantener protegida la rama base.
+- [x] Crear snapshots exactos de UI y registros antes de editar.
+- [x] Añadir comando `diagnose <servicio>` como alias de `service diagnose <servicio>`.
+- [x] Ejecutar comprobaciones locales read-only (contexto, traza, dispatcher, lista permitida) y health check GET debug por servicio, con resumen/traza.
+- [ ] Parseo/syntax validation de UI, harness efímero, revisión de diff y Code Review.
+- [ ] Ampliar catálogo backend a comprobaciones de función/Inbox/candidatas mock; validar sanitización y cobertura de etapas.
+- [ ] Confirmar en navegador y entorno aislado; sin Drive/Sheets reales ni deployment mientras Beta cerrada.

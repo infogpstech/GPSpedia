@@ -2262,3 +2262,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoría inicial indica health/debug nominal disponible en WRITE/FEEDBACK/CATALOG, pero sin pruebas funcionales; ADMIN ya dispone de dispatcher diagnóstico limitado y prueba read-only de almacenamiento de imágenes.
 - Pendiente: capturar fallos por etapas y trazas sanitizadas en panel central, catalogar comandos read-only/mock, ejecutar harness efímero y comparar blobs antes/después.
 - No realizar mutaciones remotas Drive/Spreadsheet ni deployment; Beta permanece cerrada. Este requisito queda registrado antes de modificar código.
+
+
+## GP-DEV-SERVICE-DIAGNOSTICS-01 — avance inicial (2026-11-29)
+- Snapshot exacto pre-edición registrado en commit `a988a34c7b01f014578c13476fd43149bd5405c7`.
+- `JS/Frontend/ui.js`: terminal acepta `diagnose <servicio>` y `service diagnose <servicio>`; alias API/Frontend/API e Images a ADMIN e Inbox a FEEDBACK; comprobaciones locales de contexto, trace, dispatcher y allowlist; health GET `debug=true` vía `checkServiceHealth` y traza/resumen.
+- Cambio en la consola no modifica Drive/Spreadsheet; health check consulta endpoint read-only.
+- Validación sintáctica, harness, Code Review y pruebas browser/Apps Script pendientes; Beta sigue cerrada.
+- HEAD anterior al commit funcional: `a988a34c7b01f014578c13476fd43149bd5405c7`.

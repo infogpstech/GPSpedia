@@ -3437,3 +3437,12 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Hallazgo: existe una brecha entre estado nominal del servicio y autodiagnóstico de dependencias/acciones; los errores deben capturarse en las llamadas y reportarse con identificador de traza, servicio, acción, etapa, nivel y mensaje sanitizado.
 - Plan de implementación: ampliar el catálogo y dispatcher de diagnóstico del panel de desarrollador con comandos read-only por servicio, pruebas de contrato/dispatcher y un reporte centralizado; no ejecutar acciones de escritura ni tocar Drive/Spreadsheet reales mientras Beta siga cerrada.
 - Registro previo a la edición; aún no se modifican servicios funcionales en esta extensión.
+
+## 2026-11-29 — GP-DEV-SERVICE-DIAGNOSTICS-01 — auditoría focal preimplementación
+- Rama de trabajo HEAD inicial verificado: `ba75d9bf44c49b71c798dc0787661edeb0e24fa1`; protegida `GPSpedia2.2.5` excluida.
+- Revisión focal del dispatcher terminal `executeDiagnosticCommand_`, registro `gpsepediaDiagnosticTrace`, funciones `checkServiceHealth/checkAllServicesHealth`, contratos SERVICE_HEALTH y dispatcher `handleDiagnoseDeveloperConsoleBackend_`. No se realizó lectura exhaustiva línea por línea del monolito `ui.js` ni backend privado completo; alcance revisado limitado a los bloques consultados por API.
+- Hallazgo: el comando `service diagnose` dependía del catálogo backend ADMIN, que solo listaba ADMIN, Frontend/API e Images; no ejecutaba una comprobación de salud dirigida a FEEDBACK, WRITE o CATALOG. El health scan existente es GET `debug=true` y valida identidad/estado nominal, no dependencias internas.
+- Riesgos: llamadas GET requieren endpoints disponibles y no prueban acceso real a Drive/Spreadsheet; diagnóstico por servicio no debe realizar mutaciones ni revelar URL, tokens o payloads.
+- Respaldo exacto pre-edición de UI y documentos creado en `Olds/Backups/GP-DEV-SERVICE-DIAGNOSTICS-01-20261129/`, commit `a988a34c7b01f014578c13476fd43149bd5405c7`.
+- Implementación acotada: ampliación del comando terminal para `diagnose <servicio>` y `service diagnose <servicio>`; comprobaciones locales de sesión/registro/dispatcher/lista permitida y health check GET read-only por servicio, con resumen y traza. `API`, `IMAGES` e `INBOX` se mapean a ADMIN/FEEDBACK según alias.
+- No se invocaron funciones mutables ni datos remotos de Drive/Spreadsheet; ejecución real y revisión local de sintaxis/runtime quedan pendientes de validación.

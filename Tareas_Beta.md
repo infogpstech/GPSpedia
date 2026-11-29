@@ -46,3 +46,8 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - Estado: **COMPLETADA CON VALIDACIÓN DIFERIDA** en código local. Persistencia real FEEDBACK/Spreadsheet, contador después de recarga e interacción de navegador permanecen **NO VERIFICADOS** para una futura Beta autorizada.
 - La fase Beta sigue **CERRADA**. No se añadieron suites, fixtures ni workflows; no se invocaron servicios remotos ni se escribieron datos.
 
+
+
+## GP-DEV-SERVICE-DIAGNOSTICS-01 — Beta cerrada
+- Pruebas previstas: comandos y aliases, allowlist, trace/sanitización, timeout/error health, estados PASS/WARN/FAIL, servicios individuales, regresiones en comandos Drive existentes.
+- No se ejecutan mutaciones remotas, Drive/Sheets ni deployments durante esta fase.
