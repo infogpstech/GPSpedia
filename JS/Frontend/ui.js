@@ -6651,6 +6651,32 @@ function initAdminPanelListeners() {
             if (button) button.disabled = false;
         }
     }
+    const storageDiagnosticBtn = document.getElementById("btn-diagnose-replaced-images-storage");
+    if (storageDiagnosticBtn) storageDiagnosticBtn.onclick = async () => {
+        if (!isAdminPanelCurrent_() || storageDiagnosticBtn.disabled) return;
+        const resultPanel = document.getElementById("replaced-images-storage-diagnostic-result");
+        storageDiagnosticBtn.disabled = true;
+        if (resultPanel) resultPanel.textContent = "Consultando almacenamiento ADMIN (solo lectura)...";
+        log("[BIBLIOTECA] Ejecutando diagnóstico de almacenamiento read-only...");
+        try {
+            const response = await routeActionWithRetry("diagnoseReplacedImagesStorage", getDeveloperSessionPayload(), {
+                timeoutMs: 30000, maxAttempts: 2, retryDelayMs: 400
+            });
+            if (!isAdminPanelCurrent_()) return;
+            if (!response || response.status !== "success") throw new Error("ADMIN no devolvió un diagnóstico válido.");
+            if (resultPanel) resultPanel.textContent = JSON.stringify(response, null, 2);
+            log("[BIBLIOTECA] Diagnóstico completado. Fingerprint Spreadsheet: " +
+                String(response.spreadsheet && response.spreadsheet.fingerprint || "no disponible") +
+                "; pestaña localizada: " + String(response.resolution && response.resolution.exists));
+        } catch (error) {
+            if (isAdminPanelCurrent_()) {
+                if (resultPanel) resultPanel.textContent = "ERROR: " + String(error && error.message || error);
+                log("[BIBLIOTECA ERROR] " + String(error && error.message || error), false, true);
+            }
+        } finally {
+            if (isAdminPanelCurrent_()) storageDiagnosticBtn.disabled = false;
+        }
+    };
     const scanBtn = document.getElementById("btn-check-services-health");
     if (scanBtn) scanBtn.onclick = () => runServicesHealthScan();
     // Conectividad automática e inicio
