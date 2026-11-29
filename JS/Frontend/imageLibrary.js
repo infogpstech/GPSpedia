@@ -275,10 +275,15 @@ export async function openImageLibraryModal({
         return String(item && (item.id_reemplazo || item.archivo_drive_id) || "");
     }
     function typeOf_(item) {
-        const type = String(item && (item.tipo_registro || item.origen_registro) || "").toLowerCase();
-        if (type.includes("candidata") || type.includes("feedback_suggestion") || type.includes("aporte_vehiculo")) return "candidata_aporte";
-        if (type.includes("sin_uso") || type.includes("auditoria_drive")) return "sin_uso_detectado";
+        const type = String(item && item.tipo_registro || "").trim().toLowerCase();
+        const origin = String(item && item.origen_registro || "").trim().toLowerCase();
+        if (origin === "aporte_vehiculo") return "aporte_vehiculo";
+        if (type === "candidata_aporte" && origin === "feedback_suggestion") return "candidata_aporte";
+        if (type.includes("sin_uso") || origin === "auditoria_drive") return "sin_uso_detectado";
         return "reemplazada";
+    }
+    function isVehicleContributionImage_(item) {
+        return String(item && item.origen_registro || "").trim().toLowerCase() === "aporte_vehiculo";
     }
     function statusOf_(item) { return String(item && item.estado || "sin_estado").toLowerCase(); }
     function isInTrash_(item) { return ["en_papelera", "eliminacion_pendiente"].includes(statusOf_(item)); }
@@ -299,8 +304,8 @@ export async function openImageLibraryModal({
         try {
             const snapshot = await offline.getReplacedImagesLibraryCache(ownerId);
             if (!snapshot || !ensureActive_()) return;
-            records = Array.isArray(snapshot.data) ? snapshot.data : [];
-            reviewRecords = Array.isArray(snapshot.review) ? snapshot.review : [];
+            records = Array.isArray(snapshot.data) ? snapshot.data.filter(item => !isVehicleContributionImage_(item)) : [];
+            reviewRecords = Array.isArray(snapshot.review) ? snapshot.review.filter(item => !isVehicleContributionImage_(item)) : [];
             schemaStatus = String(snapshot.schemaStatus || "cached");
             warnings = Array.isArray(snapshot.warnings) ? snapshot.warnings : [];
             reportWarnings_();
@@ -342,8 +347,8 @@ export async function openImageLibraryModal({
         referenceCheckStatus = String(response.referenceCheckStatus || "unavailable");
         warnings = (Array.isArray(response.warnings) ? response.warnings : []).concat(warnings);
         reportWarnings_();
-        records = uniqueRecords_(response.data.filter(item => !isInTrash_(item)));
-        reviewRecords = Array.isArray(response.review) ? response.review : [];
+        records = uniqueRecords_(response.data.filter(item => !isInTrash_(item) && !isVehicleContributionImage_(item)));
+        reviewRecords = Array.isArray(response.review) ? response.review.filter(item => !isVehicleContributionImage_(item)) : [];
         await saveCache_();
         setStatus_(schemaStatus === "ready"
             ? "Inventario actualizado. " + records.length + " imágenes disponibles."
@@ -534,7 +539,9 @@ export async function openImageLibraryModal({
     }
     function typeLabel_(item) {
         const type = typeOf_(item);
-        return type === "sin_uso_detectado" ? "Sin uso detectada" : type === "candidata_aporte" ? "Candidata" : "Reemplazada";
+        return type === "sin_uso_detectado" ? "Sin uso detectada" :
+            type === "candidata_aporte" ? "Candidata" :
+            type === "aporte_vehiculo" ? "Aportación de corte" : "Reemplazada";
     }
     function statusLabel_(item) {
         const status = statusOf_(item);
