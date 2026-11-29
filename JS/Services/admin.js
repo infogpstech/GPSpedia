@@ -12094,7 +12094,7 @@ function handleRestoreReplacedImageFromTrash_(payload, logMessage, developerCont
     if (!/^[A-Za-z0-9_-]{20,}$/.test(fileId)) throw new Error("ID de archivo Drive no válido para restauración.");
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(0)) throw new Error("ADMIN está ocupado; la restauración no esperó por otra operación.");
-    let result = null;
+    let result = null, restoreStarted = false;
     try {
         const rootFolder = getCortesRootFolder();
         const file = DriveApp.getFileById(fileId);
@@ -12104,6 +12104,7 @@ function handleRestoreReplacedImageFromTrash_(payload, logMessage, developerCont
         const originalParent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
         const originalParentId = String(originalParent.getId());
         const originalPath = getFolderPathInsideCortes(originalParent, rootFolder.getId());
+        restoreStarted = true;
         file.setTrashed(false);
         if (file.isTrashed() !== false) throw new Error("Drive no confirmó que el archivo saliera de la papelera.");
         let restoredParent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
@@ -12122,14 +12123,16 @@ function handleRestoreReplacedImageFromTrash_(payload, logMessage, developerCont
             mimeType: mimeType
         };
     } catch (operationError) {
-        try {
-            const rollbackFile = DriveApp.getFileById(fileId);
-            if (rollbackFile.isTrashed() !== true) rollbackFile.setTrashed(true);
-            if (rollbackFile.isTrashed() !== true) throw new Error("Drive no confirmó la reversión a papelera.");
-        } catch (rollbackError) {
-            throw new Error("Falló la restauración y no se pudo confirmar la reversión a papelera: " +
-                String(operationError && operationError.message || operationError) + "; " +
-                String(rollbackError && rollbackError.message || rollbackError));
+        if (restoreStarted) {
+            try {
+                const rollbackFile = DriveApp.getFileById(fileId);
+                if (rollbackFile.isTrashed() !== true) rollbackFile.setTrashed(true);
+                if (rollbackFile.isTrashed() !== true) throw new Error("Drive no confirmó la reversión a papelera.");
+            } catch (rollbackError) {
+                throw new Error("Falló la restauración y no se pudo confirmar la reversión a papelera: " +
+                    String(operationError && operationError.message || operationError) + "; " +
+                    String(rollbackError && rollbackError.message || rollbackError));
+            }
         }
         throw operationError;
     } finally {
@@ -12171,6 +12174,7 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
         if (!mimeType.startsWith("image/")) throw new Error("Solo se pueden eliminar permanentemente archivos de imagen.");
         const parent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
         const folderPath = getFolderPathInsideCortes(parent, rootFolder.getId());
+        const fileName = String(file.getName() || fileId);
         const metadata = Drive.Files.get(fileId, { fields: "id,mimeType,trashed,parents", supportsAllDrives: true });
         if (!metadata || String(metadata.id || "") !== fileId ||
             String(metadata.mimeType || "").toLowerCase().indexOf("image/") !== 0 ||
@@ -12199,7 +12203,7 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
             }
         }
         if (stillExists) throw new Error("Drive todavía devuelve el archivo después de solicitar su eliminación permanente.");
-        result = { fileId: fileId, fileName: String(file.getName() || fileId), folderPath: folderPath, mimeType: mimeType };
+        result = { fileId: fileId, fileName: fileName, folderPath: folderPath, mimeType: mimeType };
     } finally {
         if (typeof lock.hasLock !== "function" || lock.hasLock()) lock.releaseLock();
     }
