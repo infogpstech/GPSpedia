@@ -8962,8 +8962,10 @@ export async function openReplacedImagesModal(options = {}) {
         if (!isCurrentRequest() || !listContainer) return;
         disconnectLibraryThumbnailObserver();
         listContainer.innerHTML = ""; listContainer.className = "replaced-images-list view-" + currentView;
+        const statusMode = statusFilter ? statusFilter.value : "all";
+        isTrashView = statusMode === "trash";
         if (replacedImagesLibraryCache_ && Date.now()-Number(replacedImagesLibraryCache_.timestamp||0)>REPLACED_IMAGES_CACHE_TTL_ && cachedReplaced.length) { const freshness=document.createElement('div'); freshness.className='replaced-images-cache-note'; freshness.textContent='Vista guardada temporalmente; los datos están desactualizados y se están verificando en segundo plano.'; listContainer.appendChild(freshness); }
-        if (!schemaReady || !["verified", "not_required"].includes(referenceCheckStatus)) {
+        if (!isTrashView && (!schemaReady || !["verified", "not_required"].includes(referenceCheckStatus))) {
             const warning = document.createElement("div");
             warning.className = "replaced-images-empty";
             warning.textContent = schemaWarnings.length ? schemaWarnings.join(" ") :
@@ -8977,8 +8979,6 @@ export async function openReplacedImagesModal(options = {}) {
             listContainer.appendChild(warning);
         }
         const query = String(filterText || "").toLowerCase().trim();
-        const statusMode = statusFilter ? statusFilter.value : "all";
-        isTrashView = statusMode === "trash";
         if (trashViewButton) {
             trashViewButton.setAttribute("aria-pressed", String(isTrashView));
             trashViewButton.setAttribute("aria-label", isTrashView ? "Volver a la biblioteca" : "Ver papelera de imágenes");
