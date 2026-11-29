@@ -2675,3 +2675,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commits de fuente: af14aab0bb44922a389d8e09f388b41ceee2c544 (papelera persistente), 2ea34294b217b99aebc1daa4957844b2ac584286 (ocultar papelera de vista normal) y 3ab8632d9d24ef3b3e9782eef774c39c261d25b3 (paso de recibo Drive a callback de revalidación).
 - Parseo de ADMIN/FEEDBACK/UI PASS con parser local; harnesses efímeros de borrado, idempotencia, restauración y eliminación definitiva PASS.
 - No se ejecutó entorno Apps Script, navegador, Drive ni Spreadsheet remoto.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 — registro de continuidad de auditoría
+- Documentación de auditoría, tarea activa y checkpoint actualizada con HEAD real consultado (33f48c8efa1b47bebe0eb047d4e6b00eaf4704e5), punto de continuidad y limitaciones de verificación de esta sesión.
+- No se modificaron archivos funcionales ni se ejecutaron pruebas o mutaciones remotas.

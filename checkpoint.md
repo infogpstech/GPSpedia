@@ -2220,3 +2220,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Harness efímero ejecutó handlePermanentlyDeleteReplacedImageFromTrash_: Drive devolvió 404 después de delete y la fila de inventario fue retirada.
 - No se ejecutó Apps Script real, navegador, Drive ni Spreadsheet remoto. No se considera validación de integración.
 - HEAD actual: 3ab8632d9d24ef3b3e9782eef774c39c261d25b3. Siguiente: sincronización de candidatas FEEDBACK/CATALOG y aprobación desde Inbox.
+
+
+## Continuidad GP-IMAGE-LIBRARY-REBUILD-01 — recuperación de HEAD (2026-11-29)
+- HEAD real confirmado vía GitHub API en GPSpedia2.2.5_work: 33f48c8efa1b47bebe0eb047d4e6b00eaf4704e5. SHA 3ab8632d es histórico, no HEAD.
+- El commit más reciente consultado corresponde a reconciliación de eliminación permanente de candidatas rechazadas; preservar ese trabajo y no restaurar snapshots antiguos.
+- Plan vigente: inventario unificado (scanner, reemplazos, Feedback), hoja Imagenes_Reemplazadas, papelera persistente y UI; Beta cerrada.
+- Punto de continuación: auditoría focal de FEEDBACK/Inbox y ADMIN resolverFeedbackImageCandidate/inventario, con candidatas limitadas a corte, apertura y alimentación. Registrar idempotencia, vínculo reportId/vehicleId/corteIndex y decisión de aprobador antes de editar.
+- Limitación: fuentes recuperadas vía GitHub API, pero no hubo checkout local para auditarlas línea por línea, respaldarlas en workspace, ejecutar harness V8 o Code Review funcional completo. No se afirma implementación de código ni pruebas.
+- No se ejecutaron operaciones remotas Drive/Spreadsheet ni deployments. contexto_personal.md no existe en el árbol consultado.
+- Este checkpoint de continuidad no sustituye la auditoría obligatoria previa a modificación funcional.

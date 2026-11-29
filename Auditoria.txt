@@ -3381,3 +3381,12 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - El handler real extraído de ADMIN se ejecutó en harness efímero con mocks de Drive/Sheets. Borrado: tres estados previos conservados en estado_previo_papelera y transición a en_papelera; fila no eliminada; reintento idempotente. Restauración: estado previo recuperado y campo auxiliar limpiado. Eliminación definitiva: 404 confirmado y fila retirada.
 - Parseo de ADMIN y FEEDBACK PASS; UI PASS tras retirar import/export para la comprobación de sintaxis.
 - Revisión estática de diff: se identificó y corrigió el parámetro del recibo Drive en callback de revalidación (commit 3ab8632d). No se ejecutaron servicios remotos.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 — recuperación de continuidad y auditoría de alcance
+- HEAD real consultado mediante API de GitHub en GPSpedia2.2.5_work: 33f48c8efa1b47bebe0eb047d4e6b00eaf4704e5; el checkpoint previo con 3ab8632d es histórico, no HEAD.
+- Se confirmó la existencia del plan de reconstrucción, Tareas_Activas.md y checkpoint.md; contexto_personal.md no figura en el árbol de la rama.
+- Próximo alcance: integración de candidatas de reportes de Feedback e Inbox (solo imágenes asociadas a corte, apertura y alimentación), vínculo a reportId/vehicleId/corteIndex y persistencia idempotente.
+- La sesión recuperó fuentes extensas, pero no dispone de checkout Git local ni entorno Apps Script/Drive/Spreadsheet para auditoría línea a línea, respaldos comparativos locales, harness aislado o runtime. No se declara implementación funcional.
+- Beta permanece cerrada; no se ejecutaron operaciones Drive/Spreadsheet ni deployment.
+- Próxima auditoría focal: handlers FEEDBACK de reportes/imágenes, resolución Inbox, flujo ADMIN resolveFeedbackImageCandidate, esquema/helper de inventario; verificar autorización (Desarrollador/Jefe/Supervisor), estado del reporte, campos permitidos, idempotencia y manejo de errores antes de implementar.

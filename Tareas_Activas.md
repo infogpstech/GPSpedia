@@ -2902,3 +2902,15 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - Harness de restauración y eliminación definitiva: PASS con mocks; restaura estado y retira fila únicamente tras 404.
 - Parseo JavaScript de ADMIN/FEEDBACK/UI: PASS. No se afirma validación de navegador ni integración real.
 - Commits de fuente: af14aab0, 2ea34294, 3ab8632d. HEAD antes del registro documental: 3ab8632d9d24ef3b3e9782eef774c39c261d25b3.
+
+
+## GP-IMAGE-LIBRARY-REBUILD-01 — continuación de etapa 2 (2026-11-29)
+**Estado: auditoría de continuidad actualizada; implementación de candidatas FEEDBACK aún no iniciada en esta sesión.**
+- [x] Recuperar HEAD real de la rama de trabajo: 33f48c8efa1b47bebe0eb047d4e6b00eaf4704e5.
+- [x] Reconfirmar plan, checkpoint y límites de Beta cerrada.
+- [ ] Auditoría línea por línea de handlers FEEDBACK/Inbox, contrato ADMIN de resolución, inventario y estados; registrar hallazgos antes de editar.
+- [ ] Backups exactos de los archivos funcionales focalizados.
+- [ ] Implementar registro idempotente de candidatas de corte/apertura/alimentación vinculadas a reportId/vehicleId/corteIndex; resolver aprobaciones/rechazos para Desarrollador/Jefe/Supervisor y estados coherentes.
+- [ ] Harness efímero para duplicados, acceso por rol, payload inválido, estados de reporte, reintentos y fallo parcial.
+- [ ] Comparación contra backups, Code Review y documentación/checkpoint/commit.
+- **Límites:** no Drive/Spreadsheet real, Apps Script runtime ni deployment mientras Beta permanezca cerrada. No crear suites persistentes ni archivos de prueba.
