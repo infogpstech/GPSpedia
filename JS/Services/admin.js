@@ -12977,7 +12977,7 @@ function handleMoveReplacedImage(payload, logMessage, developerContext) {
             },
             driveResult => {
                 const latestSchema = getReplacedImagesReadSchema_();
-                if (latestSchema.sheet !== sheet || latestSchema.missingHeaders.length) {
+                if (!latestSchema.sheet || latestSchema.sheet.getSheetId() !== sheet.getSheetId() || latestSchema.missingHeaders.length) {
                     throw new Error("El esquema del inventario cambió durante la operación; vuelve a intentar el movimiento.");
                 }
                 const latestHeaders = latestSchema.headers;
