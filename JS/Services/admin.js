@@ -12179,26 +12179,30 @@ function handleGetReplacedImages(payload, logMessage) {
         if (!Number.isFinite(sizeBytes) || sizeBytes <= 0) {
             sizeBytes = null;
             const sizeCacheKey = "replacedImageSizeV1:" + driveId;
-            let cachedSize = null;
+            let cachedSize = null, sizeLookupDeferred = false;
             try {
                 const cachedValue = imageSizeCache.get(sizeCacheKey);
                 if (cachedValue !== null && cachedValue !== "unavailable") {
                     const parsedSize = Number(cachedValue);
                     if (Number.isFinite(parsedSize) && parsedSize > 0) cachedSize = parsedSize;
                 }
-                if (cachedSize === null && cachedValue === null && imageSizeLookups < maxImageSizeLookups) {
-                    imageSizeLookups++;
-                    const driveFile = DriveApp.getFileById(driveId);
-                    if (String(driveFile.getMimeType() || "").toLowerCase().startsWith("image/")) {
-                        const actualSize = Number(driveFile.getSize());
-                        if (Number.isFinite(actualSize) && actualSize > 0) {
-                            cachedSize = actualSize;
-                            imageSizeCache.put(sizeCacheKey, String(actualSize), 21600);
+                if (cachedSize === null && cachedValue === null) {
+                    if (imageSizeLookups < maxImageSizeLookups) {
+                        imageSizeLookups++;
+                        const driveFile = DriveApp.getFileById(driveId);
+                        if (String(driveFile.getMimeType() || "").toLowerCase().startsWith("image/")) {
+                            const actualSize = Number(driveFile.getSize());
+                            if (Number.isFinite(actualSize) && actualSize > 0) {
+                                cachedSize = actualSize;
+                                imageSizeCache.put(sizeCacheKey, String(actualSize), 21600);
+                            } else {
+                                imageSizeCache.put(sizeCacheKey, "unavailable", 900);
+                            }
                         } else {
                             imageSizeCache.put(sizeCacheKey, "unavailable", 900);
                         }
                     } else {
-                        imageSizeCache.put(sizeCacheKey, "unavailable", 900);
+                        sizeLookupDeferred = true;
                     }
                 }
             } catch (sizeError) {
@@ -12207,7 +12211,7 @@ function handleGetReplacedImages(payload, logMessage) {
             if (cachedSize !== null) {
                 sizeBytes = cachedSize;
                 sizeStatus = "verified";
-            } else if (imageSizeLookups >= maxImageSizeLookups) {
+            } else if (sizeLookupDeferred) {
                 sizeStatus = "pending";
             }
         }
