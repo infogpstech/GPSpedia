@@ -1617,3 +1617,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Backup temporal de admin.js eliminado tras Code Review y comparación satisfactorios; el SHA del blob original permanece documentado.
 - Rama base GPSpedia2.2.5 permanece en d9acc68d889985c2e2f42fe3a02e502efc86ead1; sin cambios.
 - Pendiente de FAST-OPS: pruebas reales en entorno autorizado y auditoría separada de lecturas/backfills repetidos de ensureReplacedImagesInventoryColumns() y batch de metadata en mover.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-03 (auditoría, 2026-11-28)
+- HEAD de inicio verificado por GitHub: `702769bb5cde1212334d1aad74d5e728bd3f1c7b`; base `GPSpedia2.2.5`: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`, intacta.
+- Se leyeron íntegramente `NORMAS_DESAROLLO.md`, `README.md`, `checkpoint.md`, `Tareas_Activas.md`, `Auditoria.txt`, `ChangesLogs.txt` y `Tareas_Beta.md`. `contexto_personal.md` y `Lista_Pruebas_Beta.txt` no existen en la rama consultada.
+- FAST-OPS-02 completado en fuente con commits `9323da89`, `784eca3d`, `10f9fc19`; pruebas estáticas/harness simulado PASS, pero Apps Script/Drive/Spreadsheet reales, navegador y latencia remota no verificados.
+- Inicio de FAST-OPS-03: auditoría documentada antes de editar. `ensureReplacedImagesInventoryColumns()` lee dos veces encabezados, anexa columnas de una en una, lee siete rangos de backfill y verifica encabezados al final aun cuando no hubo cambios. `handleMoveReplacedImage()` repite el helper tras el trabajo Drive aunque en esa fase solo necesita validar el esquema. Las tres columnas de organización consecutivas permiten agrupar metadata sin escribir celdas intermedias.
+- Próximo paso: backup exacto de `JS/Services/admin.js`; después aplicar únicamente la reducción de lecturas y escrituras descrita en `Auditoria.txt`.
+- Beta cerrada. No realizar escrituras remotas, pruebas reales Drive/Spreadsheet, navegador, despliegue ADMIN ni modificaciones en la rama base.

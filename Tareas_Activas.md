@@ -2379,3 +2379,21 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - GitHub Actions asociado al commit funcional 10f9fc19a61d974f98af2291da3d4ccf03e19a9e: build SUCCESS, report-build-status SUCCESS y deploy SUCCESS. El workflow corresponde a GitHub Pages/Jekyll; no ejecuta ADMIN Apps Script.
 - Backup temporal de FAST-OPS-02 ausente del árbol tras Code Review y comparación.
 - Rama base GPSpedia2.2.5 verificada sin cambios en d9acc68d889985c2e2f42fe3a02e502efc86ead1.
+
+
+## GP-IMAGE-LIBRARY-FAST-OPS-03 (P0 — 2026-11-28)
+**Estado: auditoría completada; implementación pendiente.**
+- [x] Verificar rama/HEAD, normas, README, checkpoint, auditoría, ChangesLogs y backlog Beta.
+- [x] Confirmar que `contexto_personal.md` y `Lista_Pruebas_Beta.txt` no están presentes; Beta permanece cerrada.
+- [x] Auditar `ensureReplacedImagesInventoryColumns()`, sus lecturas/backfill y la doble invocación en movimiento.
+- [x] Auditar `handleMoveReplacedImage()`, metadata, verificación concurrente, referencias y rollback.
+- [x] Registrar hallazgos y plan en `Auditoria.txt` antes de editar.
+- [ ] Crear backup exacto de `JS/Services/admin.js`.
+- [ ] Reducir lecturas repetidas y escrituras de encabezados/backfill sin cambiar criterios de migración.
+- [ ] Evitar repetir backfill global en la revalidación de movimiento, conservando lectura y validación de esquema.
+- [ ] Agrupar escrituras/restauraciones únicamente en las tres columnas consecutivas de organización.
+- [ ] Comparar archivo completo contra backup; revisión estática y Code Review del diff.
+- [ ] Actualizar auditoría, ChangesLogs, tareas y checkpoint; retirar backup después de revisión; verificar commit/HEAD.
+- [ ] Validaciones visuales Android/escritorio, integración Drive/Spreadsheet y medición real de latencia: diferidas hasta Beta autorizada y entorno aislado.
+
+**Archivo funcional previsto:** `JS/Services/admin.js` únicamente. No modificar frontend, API, despliegues ni datos remotos. No añadir suites/workflows persistentes. No tocar `GPSpedia2.2.5`.

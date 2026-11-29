@@ -2533,3 +2533,21 @@ Pruebas/inspecciones realizadas:
 - No se ejecutaron pruebas de navegador, Apps Script, Drive ni Spreadsheet real. No se midió latencia real; la mejora se limita a evitar la transferencia de columnas completas para búsquedas normales.
 
 Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloqueantes en el diff revisado. Las pruebas integradas siguen pendientes por Beta cerrada.
+
+
+## 2026-11-28 — GP-IMAGE-LIBRARY-FAST-OPS-03 (P0) — auditoría previa
+
+**Alcance:** reducir lecturas redundantes de `ensureReplacedImagesInventoryColumns()` y escrituras de metadata en `handleMoveReplacedImage()`. Archivo funcional previsto: `JS/Services/admin.js` exclusivamente.
+
+**Auditoría del estado actual (líneas aproximadas 11321–11373 y 12884–13117):**
+- `ensureReplacedImagesInventoryColumns(sheet)` adquiere el lock de esquema y lee dos veces la fila de encabezados: primero las once columnas base y después la fila completa. Añade cada encabezado faltante mediante una escritura individual, vuelve a consultar `getLastColumn()` en cada iteración, lee siete rangos de datos separados para reconstruir tres campos de backfill y vuelve a leer encabezados tras `flush()`, incluso cuando el esquema ya estaba completo.
+- El backfill únicamente completa `origen_registro`, `tipo_registro` y `url_visualizacion` vacíos; mantiene los criterios actuales basados en ID, tipo de contenido e igualdad de IDs de Drive.
+- `handleMoveReplacedImage()` invoca el helper al iniciar y de nuevo en la callback posterior al trabajo Drive. La segunda llamada solo necesita validar el esquema y recuperar posiciones de columnas antes de revalidar registro/metadata; repetir el backfill global en esa fase no es necesario para la operación y aumenta lecturas.
+- `writeMetadata()` y `restoreMetadata()` ejecutan escrituras individuales para ocho campos, aunque `estado_organizacion`, `error_organizacion` y `fecha_organizacion` son columnas consecutivas en el esquema requerido y pueden escribirse en un único rango sin tocar columnas intermedias.
+- El flujo de movimiento mantiene verificación de identidad/estado/metadata tras Drive, comprobación global de referencias, validación de carpeta/MIME, rollback de Drive y restauración de metadata ante error. Estos controles son fuera de alcance y deben conservarse.
+
+**Riesgos y dependencias:** la hoja puede contener fórmulas y columnas ajenas; por ello no se escribirá una fila o bloque amplio que incluya campos no gestionados. Las escrituras agrupadas se limitarán a las tres columnas consecutivas de organización. La revalidación posterior a Drive seguirá leyendo encabezados bajo el lock y comprobará que no falten columnas; solo omitirá el backfill masivo. No se usará caché persistente de esquema que pueda quedar obsoleta entre ejecuciones.
+
+**Plan limitado:** (1) derivar la validación de encabezados base/dinámicos de una única lectura; (2) anexar encabezados faltantes en un único `setValues`; (3) reducir lecturas del backfill agrupando columnas A:H y conservando lecturas individuales de origen/visual/tipo; (4) evitar flush y lectura de verificación cuando no hubo cambios de encabezado/backfill, manteniendo verificación posterior cuando se agreguen encabezados; (5) usar `getReplacedImagesReadSchema_()` en la segunda fase de movimiento y fallar si faltan encabezados; (6) agrupar solo columnas consecutivas de organización en escritura/restauración; (7) comparar contra backup exacto y realizar revisión estática.
+
+**Validación prevista:** parseo/estructura estática y revisión de diff. No ejecutar Apps Script remoto, Drive, Spreadsheet real, navegador ni Beta: la fase Beta está cerrada y el checkpoint prohíbe operaciones mutables sin entorno sintético aislado y cleanup verificable. No desplegar ADMIN.
