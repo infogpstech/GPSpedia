@@ -2914,3 +2914,14 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Harness efímero para duplicados, acceso por rol, payload inválido, estados de reporte, reintentos y fallo parcial.
 - [ ] Comparación contra backups, Code Review y documentación/checkpoint/commit.
 - **Límites:** no Drive/Spreadsheet real, Apps Script runtime ni deployment mientras Beta permanezca cerrada. No crear suites persistentes ni archivos de prueba.
+
+
+## GP-IMAGE-LIBRARY-REBUILD-01 — continuidad y primera corrección (2026-11-29)
+- [x] Continuidad y checkpoint recuperados.
+- [x] Auditoría focal de sincronizador Feedback y clasificador de candidatas.
+- [x] Corregir compatibilidad de origen `feedback_suggestion` en `getReplacedImageRecordType()`.
+- [ ] Auditar Inbox/resolución y estados aprobado/rechazado para garantizar idempotencia y coherencia.
+- [ ] Auditar permisos, referencias, papelera, restauración y cachés.
+- [ ] Respaldo temporal exacto de cada archivo antes de nuevas ediciones (usar snapshot Git previo como comparación y registrar SHA).
+- [ ] Pruebas efímeras aisladas de sincronización/clasificación, sin Drive/Sheets reales.
+- [ ] Validación integrada en Apps Script aislado, deployment y revisión final.
