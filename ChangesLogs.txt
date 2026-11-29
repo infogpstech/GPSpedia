@@ -31,3 +31,11 @@ Blob original archivado: `a62bc5ac581d7ed7ce5da7287ee76dc3f35c5151` (317000 cara
 - Se conserva el árbol de carpetas para mover y crear carpetas; la categoría seleccionada se traduce a su ID de carpeta al crear una subcarpeta.
 - Se añadieron refrescos de opciones después de cargar datos/caché/papelera y tras eliminación definitiva individual.
 - Commits funcionales: 5d7c4da8dbc7baaf3fa42d6d1ae8f8d77ed476e1, 4afbd6086c0f08eb74721cda841d46405b2606f3.
+
+
+[2026-11-29] GP-IMAGE-LIBRARY-LIGHTBOX-LAYERS-01
+- Archivo: style.css, líneas nuevas 8735–8804 (71 líneas añadidas; ninguna eliminada).
+- Se elevó el overlay de detalles de Biblioteca a z-index 20 y el lightbox a z-index 30 para mantenerlos sobre los menús contextuales de tarjeta.
+- Se aplicó fondo gris sólido y texto oscuro a los controles y al indicador de zoom; se estilizó el botón DOM existente «Cerrar» como control circular rojo con X blanca en la esquina superior derecha.
+- No se modificaron HTML, JavaScript, handlers, acciones ni contratos.
+- Backup exacto: Olds/Backups/GP-IMAGE-LIBRARY-LIGHTBOX-LAYERS-01-20261129/style.css.pre-edit.backup (blob e8d4f30f5c4a020d0ef4e58606d048be05d9bb1d). Blob CSS resultante: aceda417538438bd903326516d8eb973941df9ec.
