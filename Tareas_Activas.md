@@ -2286,3 +2286,36 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Para registros confirmados por el escáner, la UI ya no muestra confirmación adicional individual ni masiva antes de eliminación definitiva; la autorización sigue limitada a la sesión Desarrollador y la evidencia del escáner.
 - Los registros que no cumplen esa evidencia mantienen confirmación y flujo previo.
 - Commit UI: `47f6296b23cccf4f3897515f66b081a3e781b72f`. Parseo V8 UI/ADMIN PASS. La comprobación final HTTP 404 de Drive se conserva.
+
+
+## Prioridad P0 — GP-IMAGE-LIBRARY-DRIVE-TRASH-04 (2026-11-28)
+**Estado: AUDITORÍA INICIAL REGISTRADA; implementación pendiente.**
+
+### Requisito definitivo
+- El botón normal «Borrar» traslada el archivo original a la papelera nativa de Google Drive (DriveApp.setTrashed(true)). No usar files.delete, no eliminar definitivamente y no crear carpeta de reciclaje propia.
+- Tras confirmar el traslado a papelera, eliminar la fila correspondiente de Imagenes_Reemplazadas en Spreadsheet. La imagen deja de figurar en Biblioteca.
+- La recuperación se hace desde la papelera nativa de Drive. El acceso desde el modal Desarrollador abre https://drive.google.com/drive/trash; no se requiere reconstrucción del registro ni revalidación desde GPSpedia.
+- Eliminar la vista/flujo de papelera ficticia basado en estados del inventario y reemplazarlo por acceso a la papelera real de Drive.
+- Mantener selección individual/múltiple, caché y purga de miniaturas después de éxito confirmado.
+- Mantener autenticación de sesión y rol Desarrollador en backend. Eliminar confirmaciones redundantes y revalidaciones duplicadas; no eliminar controles de autenticación del servidor ni permitir ejecución anónima.
+
+### Auditoría inicial
+- JS/Services/admin.js: handleDeleteReplacedImage traslada a Drive Trash, pero conserva fila y cambia estado; handlePermanentlyDeleteReplacedImage elimina físicamente el archivo vía Drive API y marca eliminada.
+- JS/Frontend/ui.js: la barra principal cambia entre envío a papelera y borrado definitivo según vista; las capacidades dependen de escaneo de referencias y estado de papelera del inventario.
+- JS/Frontend/offline.js: revisar métodos de snapshot y purga para retirar localmente el elemento después del éxito remoto sin recarga completa.
+- index.html: revisar controles y etiquetas de la vista Papelera para sustituir el flujo ficticio por acceso a Drive Trash.
+
+### Checklist
+- [x] Leer NORMAS_DESAROLLO.md, README.md, checkpoint.md, Tareas_Activas.md, Auditoria.txt, ChangesLogs.txt y Tareas_Beta.md.
+- [x] Verificar HEAD, rama de trabajo y relación con la rama base.
+- [x] Auditar funciones ADMIN/UI directamente relacionadas con borrar, restaurar, papelera y capacidades.
+- [ ] Crear backups exactos de todos los archivos funcionales que se editarán.
+- [ ] Implementar traslado a Drive Trash + eliminación de la fila Spreadsheet tras confirmación.
+- [ ] Sustituir la papelera ficticia por acceso a la papelera nativa de Drive.
+- [ ] Sincronizar snapshot/caché y selección individual/múltiple tras éxito remoto.
+- [ ] Ejecutar parseo, harness estático/contractual y Code Review.
+- [ ] Comparar cambios con backups exactos y retirar temporales solo después de Code Review.
+- [ ] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; commit y verificar HEAD.
+
+### Límites
+Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no desplegar Apps Script y no modificar GPSpedia2.2.5.
