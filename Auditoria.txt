@@ -3322,3 +3322,39 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Acción focal propuesta: propagar opcionalmente `onDiagnosticTrace` desde `routeActionWithRetry` hasta `routeActionInternal_` sin sustituir la traza global, y conectar ese callback únicamente a las acciones de Biblioteca para mostrar cada etapa en la terminal. No cambiar nombres, IDs, permisos, lógica de lectura ni datos.
 - Backups exactos pre-edición (blobs Git fuera del árbol): `ui.js` `98dab81f57a9b9552689ea6de0762c5c4dbb8251`; `api-config.js` `937ddbd7c7a0f1104c19502c9305ea74ca268d6b`. Backups documentales previos también conservados como blobs Git.
 - Restricciones: `contexto_personal.md` no existe en la rama; `Tareas_Beta.md` confirma Beta cerrada desde 2026-11-26. No se ejecutarán llamadas ADMIN/Spreadsheet/Drive reales, no se desplegará ni se alterarán datos.
+
+## GP-IMAGE-LIBRARY-HISTORICAL-READ-PATH-DIAGNOSIS-16 — pruebas locales comparativas (2026-11-29)
+
+### Alcance
+Determinar si alguna optimización histórica FAST-OPS alteró la resolución de Imagenes_Reemplazadas, la apertura de Spreadsheet o la petición frontend getReplacedImages. Auditoría y harness local read-only; no se modificó código funcional.
+
+### Comparación de versiones históricas
+- FAST-OPS-02 previo: e28b7a71c7ad33faf7ba04c8ba19e37afc129965.
+- FAST-OPS-03: 46ac703935384a886d28d00016a26358fd694ada.
+- FAST-OPS-04: 244e13ca.
+- FAST-OPS-05: 62f4e5ce y corrección c37424a0.
+- FAST-OPS-06: 14bc40f353c76a5c72585579c54172ee9e7743fe y 2dfb79e55a9015cf6f9c8421e078ced18a19d9ac.
+
+### Resultados comprobados
+1. Entre el estado previo a FAST-OPS-03 y el posterior, getSpreadsheet(), getReplacedImagesReadSchema_() y handleGetReplacedImages() son idénticas byte por byte. FAST-OPS-03 modificó ensureReplacedImagesInventoryColumns() y la revalidación de movimientos, no la ruta de lectura inicial.
+2. Harness local de ensureReplacedImagesInventoryColumns() antes/después: hoja con encabezados completos, un encabezado faltante, duplicado y estructura base inválida. Los resultados funcionales fueron idénticos en ambos estados; no se reprodujo pérdida de hoja ni cambio de contrato. La versión optimizada reduce lecturas y evita flush cuando no hay escritura.
+3. getReplacedImagesReadSchema_() fue extraída y ejecutada con Spreadsheet/Sheet simulados en siete snapshots históricos (previo y posterior a FAST-OPS-03/04/05/06). Casos: hoja ausente, hoja válida, columna requerida faltante, encabezado base incorrecto y duplicado. Los siete snapshots produjeron exactamente los mismos resultados.
+4. El bloque frontend que llama routeActionWithRetry('getReplacedImages', ...) es idéntico desde antes de FAST-OPS-05 hasta después de FAST-OPS-06. La carga diferida de miniaturas y el índice de búsqueda no alteran la petición ni la resolución de la hoja.
+5. SHEET_NAMES.IMAGENES_REEMPLAZADAS conserva el literal Imagenes_Reemplazadas y GPSpediaSpreadsheetId_ conserva el mismo valor en todos los snapshots FAST-OPS examinados.
+6. FAST-OPS-04 modifica la agrupación de escrituras de candidatos. En handleGetReplacedImages, la resolución de esquema ocurre antes de esa sincronización; el bloque de sincronización está dentro de try/catch. No puede cambiar el resultado de schema.sheet en la lectura inicial.
+7. La consulta de tamaños DriveApp.getFileById(...).getSize() introducida en DELETE-VIEW-METADATA-10 ocurre después de resolver la hoja y leer las filas. Puede añadir latencia o fallar durante el enriquecimiento de registros, pero no explica por sí misma schemaStatus: not_initialized.
+8. El resolver actual intenta primero el nombre exacto y después una coincidencia normalizada (NFKC, caracteres invisibles, espacios y mayúsculas). Harness de nombres: exacto, espacio final, BOM y variación de mayúsculas se resolvieron; sustituir el guion bajo por espacio o guion no se resolvió. No se dispone del nombre real de la pestaña remota.
+9. Harness de contrato frontend: una respuesta {status:'success', data:[...]} sin schemaStatus es aceptada como respuesta, pero la UI aplica el fallback not_initialized y presenta el aviso de hoja no encontrada aunque haya registros. Una respuesta con schemaStatus:'ready' no presenta ese aviso. Es una incompatibilidad potencial si la implementación ADMIN desplegada omite el campo; no se ha inspeccionado la respuesta del endpoint remoto.
+10. getReplacedImages continúa mapeada a ADMIN. El código fuente actual de ADMIN incluye schemaStatus, storageIdentity y el diagnóstico read-only; el historial de tareas documenta que los despliegues recientes de ADMIN quedaron pendientes por Beta cerrada.
+
+### Conclusión
+- No se identificó una optimización FAST-OPS que haya modificado la apertura de Spreadsheet, el nombre de la hoja o el lector inicial. No hay evidencia para revertir FAST-OPS-03/04/05/06.
+- La hipótesis prioritaria es una diferencia entre el ADMIN fuente y el ADMIN realmente desplegado, o que el servicio desplegado abra un Spreadsheet/hoja diferente. Una respuesta antigua sin schemaStatus también puede producir un falso aviso en frontend.
+- El diagnóstico read-only actual puede discriminarlo mediante storageIdentity, fingerprint, sheetNames, exactMatch, normalizedMatch y resolvedSheetName, pero requiere ejecutarse contra el servicio real.
+- No se ejecutaron llamadas remotas, Apps Script runtime, navegador, Drive ni Spreadsheet reales. Beta permanece cerrada. El harness local usa objetos simulados y no demuestra el estado de los recursos remotos.
+
+### Respaldos documentales pre-edición
+- Auditoria.txt: blob ba68394665ab7c48a9ece4eb2d9ea01f645bcc98.
+- ChangesLogs.txt: blob db72ccbdca453f97c76d46e27ab55362e916ec98.
+- checkpoint.md: blob 6a2647a7d7736d52e4bfacd94cb8aeb1f3a92610.
+- Tareas_Activas.md: blob 2e9bce74c1a5aa075a507019751c638e58eba708.
