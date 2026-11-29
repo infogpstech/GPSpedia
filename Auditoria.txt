@@ -3403,3 +3403,13 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 ## 2026-11-29 — segunda corrección: resolver candidata Inbox
 - Se prevalidó la fila de inventario y el estado `requiere_revision` antes de modificar la fila Feedback, para impedir el caso de actualización de Feedback seguida de error por estado inesperado en inventario. La verificación y el cambio se mantienen dentro de la guarda compartida del inventario.
 - Commit: `cb50276eeac4e7307378c59ee1a40b397a12a67e`. Inspección posterior del código; pruebas aisladas/integradas pendientes.
+
+
+## 2026-11-29 — GP-IMAGE-LIBRARY-REBUILD-01 — registro de ampliación y salvaguarda comparativa
+- HEAD documental/fuente previo a esta actualización verificado en rama de trabajo: dcf60a6cdb6ca0b4c21fdf185b17ed8faebc147f. Rama base protegida GPSpedia2.2.5 excluida.
+- Se formaliza como requisito de cierre la auditoría comparativa entre respaldos exactos (snapshot de blobs Git pre-edición) y código final, función por función, archivo por archivo; clasificar todas las diferencias, verificar cambios fuera de biblioteca y revertir cambios incidentales injustificados.
+- Hallazgos pendientes registrados: diagnóstico consola central, cache invalidation en operaciones individuales/múltiples, consistencia Drive/Spreadsheet ante errores parciales, carga de todos los orígenes, escáner, write-path de reemplazos, layout móvil/desktop, integración modal, operaciones de papelera/restauración/movimiento/eliminación definitiva y reconciliación.
+- Fuentes de respaldo/snapshot registradas por SHA de blobs pre-edición: JS/Frontend/imageLibrary.js 4be81d0c5fbed3e0a07a725f03c2cd07d8287aa2; imageObjectUrlCache.js 23f93178fb85784950c397e4ff4935d159d405d6; offline.js 1595785958edb137317c7ccef721553df99ebc1d; JS/Services/admin.js 76a9afa8ad3fc243d990742711bd53daad6dc71; feedback.js, write.js, catalog.js, index.html, style.css y API config quedan registrados en el snapshot de la rama HEAD, sus blobs deben reconsultarse inmediatamente antes de editar.
+- Metodología de acceso alternativo: GitHub Contents API se usará para lectura/edición versionada con SHA y lease de rama; entorno container dispone de Git/Node, pero no DNS/red externa para clone. No se afirma que exista checkout local.
+- Se requiere harness local efímero, transferencia/reconstrucción de fuentes por alternativa verificable, parseo y pruebas; sin tests persistentes, operaciones remotas mutables o deploy mientras Beta esté cerrada.
+- El cierre queda pendiente hasta ejecutar comparación y Code Review real. No se declara funcionalidad completada.
