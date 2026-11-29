@@ -3152,3 +3152,8 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - `ui.js`: redacción básica de URLs y IDs largos en mensajes de errores globales y rechazos de promesas. Commit `dffb4f35`.
 - Code review estático focal detectó y abordó el buffer compartido entre sesiones y correlación de trace token/request ID; respaldo index.html es idéntico (sin cambios). Fuente UI/API/ADMIN difiere de sus backups exclusivamente en los bloques funcionales de esta tarea según los puntos de inserción revisados, pero no se ejecutó comparación diff completa por parser/herramienta local.
 - Limitación: revisión parcial; parser V8, browser real, suites, Apps Script runtime, mutaciones, llamadas remotas y deployment no ejecutados. No declarar PASS global.
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — errores de respuesta servidor (2026-11-29)
+- `api-config.js`: el resultado JSON de servidor ahora registra status/code/message resumido y redactado (URL/IDs largos) en la traza; `ui.js` redacta mensajes de error de los comandos ping/diagnose/images antes de mostrar/guardar. Commits `76f5d406`, `a358edc6`.
+- Revisión estática focal; no ejecución runtime/browser. Esta ampliación evita omitir el mensaje de error en respuestas JSON con status error, pero no interpreta respuestas HTTP/HTML fuera del parser ni recopila logs internos del Apps Script runtime.
