@@ -10,7 +10,8 @@ export async function openImageLibraryModal({
     getSessionPayload,
     isCurrentSession,
     getImageUrl,
-    onScan
+    onScan,
+    onDiagnostic
 } = {}) {
     if (!requestContext || typeof getSessionPayload !== "function" ||
         typeof isCurrentSession !== "function" || typeof getImageUrl !== "function") return null;
@@ -147,6 +148,7 @@ export async function openImageLibraryModal({
         const message = String(error && error.message || error || "Error desconocido");
         const method = console[level] || console.error;
         method.call(console, "[IMÁGENES][Biblioteca][" + stage + "]", message);
+        try { if (typeof onDiagnostic === "function") onDiagnostic("[Biblioteca imágenes] [" + stage + "] " + message, level === "warn" ? "warning" : "error"); } catch (diagnosticError) { console.warn("[IMÁGENES][Biblioteca][diagnostic-forward]", diagnosticError); }
         statusLine.textContent = "Error en " + stage + ": " + message;
         statusLine.classList.add("is-error");
     }
