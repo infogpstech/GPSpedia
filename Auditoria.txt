@@ -3108,3 +3108,5 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Verificación post-edición: fragmento recuperado en líneas 2009–2015 con formato normal; una sola ocurrencia del case; no contiene `\\n` literal en el fragmento. Archivo completo recuperado (16,011 líneas). Diff de fuente esperado limitado a reemplazo de ese fragmento.
 - Revisión estática Safety & Side Effects: PASS focal, no se alteraron handlers ni operaciones de datos. Limitación: no se ejecutó parser V8/Node ni Apps Script runtime desde este entorno; prueba remota/deployment permanece pendiente y Beta cerrada.
 - Commit funcional: `d0d5fd230581a1ecdfd3469de9dc884087928c81`. Backup pre-edición exacto creado temporalmente en `__task_backups__/GP-ADMIN-DIAGNOSTIC-14-20261129/JS__Services__admin.js.backup` (commit `ff60b28d2496a3a0261c30701aa3f04d968ebf12`); se retirará después de revisión.
+
+- Limpieza final: respaldo temporal retirado tras revisión estática; commit de limpieza `5002d3062410ec2355222947a65d122a820ad7b3`. No quedan respaldos temporales de esta reparación.
