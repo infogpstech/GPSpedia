@@ -289,16 +289,7 @@ export async function openImageLibraryModal({
         return "no_determinada";
     }
     function categoryIdForFolder_(folderId) {
-        let current = folders.find(folder => String(folder.id) === String(folderId));
-        const visited = new Set();
-        while (current && String(current.id) !== rootFolderId) {
-            const id = String(current.id || "");
-            if (!id || visited.has(id)) return "";
-            visited.add(id);
-            if (String(current.parentId || "") === rootFolderId) return id;
-            current = folders.find(folder => String(folder.id) === String(current.parentId || ""));
-        }
-        return "";
+        return categoryByFolderId.get(String(folderId || "")) || "";
     }
     function isInTrash_(item) { return ["en_papelera", "eliminacion_pendiente"].includes(statusOf_(item)); }
     function imageSource_(item) {
@@ -390,9 +381,20 @@ export async function openImageLibraryModal({
         }
         const selected = currentCategoryId;
         categoryByFolderId = new Map();
+        const folderById = new Map(folders.map(folder => [String(folder.id), folder]));
         folders.forEach(folder => {
-            const categoryId = categoryIdForFolder_(folder.id);
-            if (categoryId) categoryByFolderId.set(String(folder.id), categoryId);
+            let current = folder;
+            const visited = new Set();
+            while (current && String(current.id) !== rootFolderId) {
+                const id = String(current.id || "");
+                if (!id || visited.has(id)) break;
+                visited.add(id);
+                if (String(current.parentId || "") === rootFolderId) {
+                    categoryByFolderId.set(String(folder.id), id);
+                    break;
+                }
+                current = folderById.get(String(current.parentId || "")) || null;
+            }
         });
         const categories = folders.filter(folder => String(folder.parentId || "") === rootFolderId);
         categorySelect.replaceChildren();
