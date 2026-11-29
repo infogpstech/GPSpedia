@@ -12148,15 +12148,21 @@ function handleRestoreReplacedImageFromTrash_(payload, logMessage, developerCont
         if (typeof lock.hasLock !== "function" || lock.hasLock()) lock.releaseLock();
     }
     const details = "Imagen " + result.fileName + " (" + fileId + ") restaurada desde Drive Trash a " + result.folderPath + ".";
-    recordImageAdministrationActivity(developerContext, "admin_image_restore_from_trash", fileId, details);
+    let activityLogWarning = "";
+    try { recordImageAdministrationActivity(developerContext, "admin_image_restore_from_trash", fileId, details); }
+    catch (activityError) {
+        activityLogWarning = "La restauración se confirmó, pero no se pudo registrar la actividad: " + String(activityError && activityError.message || activityError);
+        console.warn("[ADMIN] " + activityLogWarning);
+    }
     try { logMessage && logMessage("Papelera de imágenes", details); }
-    catch (logError) { Logger.log("La restauración se confirmó, pero falló el registro secundario: " + String(logError && logError.message || logError)); }
+    catch (logError) { console.warn("[ADMIN] Falló el registro secundario de restauración: " + String(logError && logError.message || logError)); }
     return {
         status: "success",
         fileId: fileId,
         driveRestored: true,
         folderId: result.folderId,
         folderPath: result.folderPath,
+        activityLogWarning: activityLogWarning,
         message: "Imagen restaurada a su carpeta original."
     };
 }
@@ -12225,13 +12231,19 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
         if (typeof lock.hasLock !== "function" || lock.hasLock()) lock.releaseLock();
     }
     const details = "Imagen " + result.fileName + " (" + fileId + ") eliminada permanentemente de Drive Trash desde " + result.folderPath + ".";
-    recordImageAdministrationActivity(developerContext, "admin_image_permanent_delete", fileId, details);
+    let activityLogWarning = "";
+    try { recordImageAdministrationActivity(developerContext, "admin_image_permanent_delete", fileId, details); }
+    catch (activityError) {
+        activityLogWarning = "La eliminación se confirmó, pero no se pudo registrar la actividad: " + String(activityError && activityError.message || activityError);
+        console.warn("[ADMIN] " + activityLogWarning);
+    }
     try { logMessage && logMessage("Papelera de imágenes", details); }
-    catch (logError) { Logger.log("La eliminación permanente se confirmó, pero falló el registro secundario: " + String(logError && logError.message || logError)); }
+    catch (logError) { console.warn("[ADMIN] Falló el registro secundario de eliminación permanente: " + String(logError && logError.message || logError)); }
     return {
         status: "success",
         fileId: fileId,
         permanentlyDeleted: true,
+        activityLogWarning: activityLogWarning,
         message: "Imagen eliminada permanentemente de Google Drive."
     };
 }
