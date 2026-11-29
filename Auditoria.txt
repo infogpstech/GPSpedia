@@ -3398,3 +3398,8 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Corrección publicada en `JS/Services/admin.js`: aceptar los dos contratos de origen (`aporte_vehiculo` y `feedback_suggestion`) conservando la validación del contenido y la clasificación. Sin cambios de hojas ni Drive.
 - Commit: `f41c94f699243b6f1031303a6963d38c2bd296ab`. Validación de código por inspección de fragmento y confirmación del commit; pruebas Apps Script/Drive aún no ejecutadas.
 - Próxima auditoría focal: estados de resolución en Inbox, idempotencia, permisos, sincronización de aprobación/rechazo y cachés UI. No ejecutar acciones reales mutables.
+
+
+## 2026-11-29 — segunda corrección: resolver candidata Inbox
+- Se prevalidó la fila de inventario y el estado `requiere_revision` antes de modificar la fila Feedback, para impedir el caso de actualización de Feedback seguida de error por estado inesperado en inventario. La verificación y el cambio se mantienen dentro de la guarda compartida del inventario.
+- Commit: `cb50276eeac4e7307378c59ee1a40b397a12a67e`. Inspección posterior del código; pruebas aisladas/integradas pendientes.
