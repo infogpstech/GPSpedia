@@ -2775,3 +2775,10 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Ampliar diagnóstico por función con probes reales seguros y estado/timing/error.
 - [ ] Auditoría/code review/comparación y validación estática, cleanup y commit de cierre.
 - **Restricciones:** Beta cerrada, no runtime ni acciones remotas; alcance read-only.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — probes seguros
+- [x] Comandos frontend para catálogo y consulta por nombre (commit `81764108`).
+- [x] Catálogo ADMIN ampliado y probes locales seguros para ADMIN/ping y validación de sesión (commit `8f470dc9`).
+- [x] Registrar funciones que requieren datos como `not_run` sin simular éxito.
+- [ ] Revisión de diff, validación estática, documentación final, cleanup de backups y checkpoint de cierre.
