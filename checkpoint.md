@@ -1870,3 +1870,35 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - **Backups:** blobs originales verificados exactos (ui `69e4ef60`, admin `4e2c8bfb`, CSS `6789fc5a`, HTML `41e5a2a4`); los cuatro respaldos fueron eliminados tras Code Review. Commits limpieza: `aeb86a2c`, `efa49031`, `bdc6837e`, `ac20fa58`. No deben quedar temporales de esta tarea.
 - **No verificado:** no se desplegó ADMIN ni se ejecutaron borrados reales, Drive/Spreadsheet reales, navegador Android/escritorio ni medición RAM. Beta permanece cerrada. El servicio ADMIN desplegado debe actualizarse antes de probar el nuevo recibo en entorno aislado autorizado. La eliminación sigue siendo recuperable (Drive Trash), no permanente.
 - **Siguiente paso exacto:** después de autorización expresa para reabrir validación aislada, desplegar el código ADMIN actualizado; borrar una imagen de prueba no productiva; comprobar recibo, ausencia en la hoja, estado en Drive Trash y desaparición inmediata tras reabrir Biblioteca. Después validar tarjetas/visor en Android y medir RAM/latencia. No realizar ninguna eliminación de producción sin autorización.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11 (2026-11-28)
+
+### Estado Git
+- Repositorio `infogpstech/GPSpedia`; rama exclusiva `GPSpedia2.2.5_work`; rama protegida `GPSpedia2.2.5` sin escrituras. HEAD funcional de esta tarea: `a438b5334bcb6c122ddb03d013e364dc9f9e9d8f`.
+- Rama base observada: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`; compare informa `behind_by=0`. No se modificó la base.
+- Documentación normativa/arquitectura y backlog consultados. `contexto_personal.md` no existe en la rama; `Tareas_Activas.md` es el registro operativo. `Tareas_Beta.md` confirma que Beta está cerrada.
+
+### Hallazgo y solución
+- Se continuó GP-IMAGE-LIBRARY-DELETE-VIEW-METADATA-10, sin repetir su implementación. El backend fuente ya confirma Drive Trash + fila ausente y devuelve recibo; el frontend podía conservar la tarjeta si el servicio ADMIN remoto devolvía un error posterior a la mutación ya completada (por ejemplo, deployment anterior con logger que falla después del commit).
+- `JS/Frontend/ui.js`: individual y masivo ahora intentan reconciliar únicamente tras error/recibo incompleto. Exigen dos pruebas: (1) el ID no existe en `data` ni `review` de `getReplacedImages`; (2) el mismo Drive ID aparece como `TRASH:<driveId>` en `getCortesImageTrash`. Solo entonces actualizan caché/IndexedDB y quitan la tarjeta. Si la lectura falla, el registro sigue o el archivo no está en Trash, se conserva la tarjeta.
+- La identidad Drive se normaliza desde ID o URL verificable. El fallback CATALOG ya no asigna `tamano_bytes:0`; usa `null` + estado `unavailable`. No se descargan imágenes ni se modifican límites de consultas de metadatos ADMIN.
+- Grid/list, orden miniatura/información, lightbox con propiedades, lazy-load, caché, permisos, API y Service Worker permanecen intactos.
+
+### Archivos, respaldos y commits
+- Único archivo funcional modificado: `JS/Frontend/ui.js`.
+- Commits funcionales: `e12b261597d90b4fb373032f441421e9707412e2`, `a438b5334bcb6c122ddb03d013e364dc9f9e9d8f` (R1: normalizar Drive ID también cuando `archivo_drive_id` llega como URL).
+- Auditoría previa: `d1ee754e53ef84c461e307362df7d589c4fa0b02`; registro de tarea: `9a3f13c0dad436667b59d9b1b4c094f9199a6773`.
+- Backups exactos pre-edición y R1: `__task_backups__/GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11-20261128/JS__Frontend__ui.js.backup` y `__task_backups__/GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11-R1-20261128/JS__Frontend__ui.js.pre-r1.backup`. Ambos se verificaron por reconstrucción inversa byte-exacta; se retirarán después del Code Review.
+
+### Pruebas y revisión
+- Parseo V8 de ui.js y admin.js PASS; CSS balance 0 y sin llaves negativas.
+- Harness efímero 4/4 PASS: acepta solo cuando el ID de inventario está ausente y el archivo exacto está en Trash; rechaza si el registro sigue en inventario, si el archivo no aparece en Trash o si falla la lectura.
+- Comparación inversa byte-exacta del archivo UI con backup inicial y backup R1 PASS.
+- Comprobaciones estáticas: recibo individual/masivo, orden DOM toolbar → preview → info, grid preview order 1/info order 2, list row con miniatura primero, lightbox properties y ausencia de tamaño cero artificial PASS.
+- GitHub Pages run `46220286161` para SHA `a438b533...` estaba `pending` al último sondeo; no se declara CI/Pages aprobado. Pages no despliega ADMIN.
+
+### Límites y siguiente paso
+- No se ejecutaron navegador Android/escritorio, medición RAM física, Apps Script runtime, Drive/Spreadsheet reales, borrados reales ni deployment ADMIN. Beta permanece cerrada.
+- La acción normal sigue moviendo el archivo a la papelera recuperable de Drive y retirando su fila; no es eliminación permanente.
+- Próximo paso: confirmar el resultado del workflow Pages; retirar backups exactos después de Code Review y actualizar este checkpoint con commits de limpieza. Para verificar la incidencia real, se necesita entorno aislado autorizado y confirmar que el deployment ADMIN corresponda a la fuente; no borrar imágenes de producción.
