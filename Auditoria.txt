@@ -3565,3 +3565,13 @@ Se reporta redundancia en los filtros de la Biblioteca de imágenes: aparecen do
 - Riesgos: fallo parcial, selección de registros sin ID de Drive, reintentos, confirmación única del borrado definitivo, refresco fallido después de mutaciones confirmadas y render/spinner del botón principal.
 - No se ejecutaron llamadas a ADMIN, Drive/Spreadsheet, Apps Script, navegador ni deployment. Beta permanece cerrada.
 - Decisión: corregir únicamente `bulkAction_()` para unificar la ejecución y reconciliación por elemento, sin alterar contratos de servicio ni handlers individuales. Backup exacto obligatorio antes de editar.
+
+
+## GP-IMAGE-LIBRARY-BULK-DELETE-01 — implementación y Code Review estático (2026-11-29)
+- Corrección limitada a `bulkAction_()` en `JS/Frontend/imageLibrary.js`: el lote ahora ejecuta directamente el contrato correspondiente por elemento (`deleteReplacedImage`, `restoreReplacedImageFromTrash`, `permanentlyDeleteReplacedImage`), valida cada respuesta y consolida la actualización de estado/cache/lectura/render al finalizar.
+- Los errores por elemento se capturan de forma independiente; el procesamiento continúa con las demás imágenes. Se conservan en la selección únicamente los registros fallidos o bloqueados para permitir reintento. La confirmación de eliminación definitiva continúa siendo única para todo el lote.
+- Se preservaron los handlers individuales, los nombres/payloads/validaciones de ADMIN, los locks por acción/registro, la invalidación de miniaturas y la lectura final correspondiente a Biblioteca o papelera.
+- Backup exacto pre-edición: `Olds/Backups/GP-IMAGE-LIBRARY-BULK-DELETE-01-20261129/JS__Frontend__imageLibrary.js.pre-edit.backup`, blob original `86f56fb313600a5b05e863bd4b4239663bf7d331`. Archivo final blob `56fb777c3d748553965effccea48b0c85689813d`.
+- Comparación exacta: solo cambió el bloque `bulkAction_()`; las 43 declaraciones de funciones se mantienen. Los callsites de los tres contratos ADMIN dentro del lote ahora están explícitos; no se modificaron servicios ni contratos backend.
+- Parseo V8 normalizado del módulo: PASS. Harness efímero sobre la función extraída del archivo: papelera/restauración/eliminación definitiva procesaron 3/3 elementos con fallo simulado en el segundo y conservaron solo ese elemento para reintento; caso de 1 elemento PASS; 5/5 elementos PASS; lock ocupado conserva el registro; cancelación de borrado definitivo no ejecuta llamadas; fallo de refresco queda registrado; el indicador de lote termina liberado y se ejecuta un único render final.
+- Code Review estático: PASS para el alcance. Sin ejecución de navegador, Apps Script, ADMIN, Drive/Spreadsheet reales ni deployment; Beta permanece cerrada. La integración real y la validación visual siguen pendientes.
