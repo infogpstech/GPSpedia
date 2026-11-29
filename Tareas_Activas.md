@@ -2115,7 +2115,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 ## Prioridad P0 — GP-IMAGE-LIBRARY-DELETE-FLOW-01 (2026-11-28)
-**Estado: AUDITORÍA REGISTRADA; implementación en curso.**
+**Estado: IMPLEMENTACIÓN LOCAL COMPLETADA; VALIDACIÓN VISUAL E INTEGRADA PENDIENTE.**
 ### Hallazgos
 - Dos acciones visibles: papelera masiva y eliminación física masiva; el menú contextual individual también ofrece eliminación definitiva.
 - CSS `.replaced-images-icon-button { display:inline-flex }` prevalece sobre el atributo HTML `hidden`, mostrando botones que JS oculta y que pueden quedar deshabilitados.
