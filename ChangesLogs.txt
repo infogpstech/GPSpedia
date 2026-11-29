@@ -2546,3 +2546,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — respuestas de servidor
 - API trace incluye status/code/message de respuestas JSON del servicio con redacción. UI redacta mensajes de errores de comandos antes de imprimirlos. Commits `76f5d406`, `a358edc6`; revisión estática focal, sin runtime.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — corrección regex de redacción
+- Corregidas las regex de redacción URL con escapes duplicados en UI/API. Commits `4f06389e`, `7b9302d8`. Verificación textual focal; no parser/runtime.
