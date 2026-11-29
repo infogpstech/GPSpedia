@@ -3004,7 +3004,7 @@ function mapInboxFeedbackRow_(row, reportMetadataColumn, imageEventsIndex) {
   return{type:"video_approval",id:normalizeInboxStoredText_(row[COLS_FEEDBACKS.ID-1],120,""),subject:"[Aprobación de Vídeo] "+title,content:description||"Sin descripción",videoUrl,videoId:videoUrl?videoId:"",contentType,metadata,user:rowUserName,vehicleId:rowVehicleId,approvalStatus:status,rejectionReason:normalizeInboxStoredText_(videoMeta.rejectReason,500,""),reply:normalizeInboxStoredText_(row[COLS_FEEDBACKS.Respuesta-1],5000,""),isResolved:row[COLS_FEEDBACKS["Se resolvio"]-1]===true,responder:normalizeInboxStoredText_(row[COLS_FEEDBACKS.Responde-1],INBOX_VIDEO_USER_MAX_LENGTH,"Admin")};
  }
  const suggestionData=parseCutSuggestionRecord(rawContent,rowVehicleId,rowUserName),isResolved=row[COLS_FEEDBACKS["Se resolvio"]-1]===true;
- if(suggestionData)suggestionData.status=isResolved?"resuelta":"pendiente_revision";
+ if(suggestionData&&!["aprobada","rechazada"].includes(String(suggestionData.status||"").toLowerCase()))suggestionData.status=isResolved?"resuelta":"pendiente_revision";
  const reportContent=suggestionData?normalizeInboxStoredText_(suggestionData.details,5000,"Sugerencia de cambio de corte."):normalizeInboxStoredText_(rawContent,5000,"");
  const reportCategory=suggestionData?"contenido":(reportMetadata&&reportMetadata.category||"incidencia_tecnica");
  const reportSubject=suggestionData?"Sugerencia de cambio — Corte #"+String(suggestionData.corteIndex):

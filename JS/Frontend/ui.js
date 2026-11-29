@@ -12564,6 +12564,13 @@ export function renderInboxDetail(item) {
             imageLink.rel = 'noopener noreferrer';
             imageParagraph.append(makeElement('strong', '', 'Imagen: '), imageLink);
             panel.appendChild(imageParagraph);
+            const preview = makeElement('img');
+            preview.src = getImageUrl(imageUrl, IMG_SIZE_SMALL);
+            preview.alt = 'Imagen aportada como sugerencia de corte';
+            preview.loading = 'lazy';
+            preview.referrerPolicy = 'no-referrer';
+            preview.style.cssText = 'display:block;max-width:100%;max-height:220px;object-fit:contain;margin:8px auto;border-radius:8px;';
+            panel.appendChild(preview);
         }
         detailContainer.appendChild(panel);
         if (suggestionData.imageFileId && suggestionData.status === 'pendiente_revision' &&
