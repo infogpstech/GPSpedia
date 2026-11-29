@@ -13000,7 +13000,7 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
                 }
                 return { fileName: file.getName(), alreadyTrashed };
             },
-            () => {
+            (driveResult) => {
                 const latest = findReplacedImageRecordById(sheet, id);
                 if (!latest) throw new Error("El registro desapareció durante la operación.");
                 const latestHeaders = ensureReplacedImagesInventoryColumns(sheet);
@@ -13025,8 +13025,8 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
                     throw new Error("Drive envió la imagen a papelera, pero Sheets no confirmó el estado en_papelera.");
                 }
                 return Object.assign({}, latest, {
-                    fileName: String(result && result.fileName || latest.values[6] || driveId),
-                    alreadyTrashed: Boolean(result && result.alreadyTrashed),
+                    fileName: String(driveResult && driveResult.fileName || latest.values[6] || driveId),
+                    alreadyTrashed: Boolean(driveResult && driveResult.alreadyTrashed),
                     driveTrashed: true
                 });
             }
