@@ -2197,3 +2197,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Backups exactos pre-edición se incorporan a Olds/Backups/GP-IMAGE-LIBRARY-REBUILD-01-20261129 y no deberán borrarse.
 - No se modificó código ni se ejecutaron operaciones Drive/Sheets, Apps Script o deployments.
 - Siguiente: completar auditoría focal de Inbox/FEEDBACK, reemplazos ADMIN/WRITE, papelera/cache y dependencias UI; después implementar por etapas con checkpoint y commit.
+
+
+### Identidad del commit de planificación y backups
+- Commit: 8dbcf7e6b6873e0fe0c43fc163b52a7621080f8b (docs: plan image library rebuild and preserve original files).
+- El commit contiene el plan, auditoría, backlog, changelog, checkpoint y diez respaldos exactos de los archivos que pueden intervenir en la reconstrucción.
+- HEAD de trabajo tras el commit: 8dbcf7e6b6873e0fe0c43fc163b52a7621080f8b.
