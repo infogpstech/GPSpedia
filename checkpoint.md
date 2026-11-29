@@ -1762,3 +1762,36 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Plan: respaldo exacto ui.js/admin.js/style.css; normalizador de URL local a Biblioteca conservando ID/caché; acción individual/masiva disponible sin confirmación ni filtro canTrash; ADMIN sin barrido de referencias para registros clasificados sin uso/reemplazados, conservando autenticación, tipo/estado, ID, MIME, padre único Cortes, lock y revalidación; CSS compacto para toolbar.
 - Limitaciones: Beta cerrada; sin navegador Android/escritorio, Drive/Spreadsheet/Apps Script real, despliegue o medición RAM. No ejecutar mutaciones remotas. `contexto_personal.md`, `Lista_Pruebas_Beta.txt` y `Tareas.txt` no existen; `Tareas_Activas.md` es el registro equivalente.
 - Siguiente paso exacto: crear backups byte-exactos de los tres archivos funcionales; solo después iniciar implementación.
+
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-TRASH-UX-08 (implementación cerrada en código, 2026-11-28)
+- **HEAD actual de rama de trabajo:** `44fdcde5d4d7db7e12bfe51541c4a38107066fad`.
+- **Rama base protegida:** `GPSpedia2.2.5` permanece en `d9acc68d889985c2e2f42fe3a02e502efc86ead1`; verificada sin modificaciones.
+- Auditoría/plan previo a editar registrados en `Auditoria.txt`; tarea en `Tareas_Activas.md`. Se actualizó `ChangesLogs.txt` y se cerró el Code Review estático.
+
+### Cambios funcionales
+- `JS/Frontend/ui.js`: normalizador local de referencias de imagen compatible con los enlaces Drive del catálogo (`drive.google.com` y `drive.usercontent.google.com`, ID por query o path). Se aplica a miniaturas y lightbox; pasa el ID a `setOptimizedImage()` para mantener la clave de caché y no altera el helper global ni el lazy-load.
+- `JS/Frontend/ui.js`: eliminación individual habilitada sin `canTrash`; toolbar masivo se habilita al seleccionar; el handler procesa todos los seleccionados sin filtro ni confirmación. La vista Papelera sigue sin controles destructivos.
+- `JS/Services/admin.js`: se retiró el barrido global de referencias para los registros clasificados como sin uso/reemplazados. Se conservan sesión Desarrollador, tipos/estados permitidos, bloqueo de candidatas activas, ID estable, MIME imagen, padre único dentro de Cortes, ScriptLock, trabajo Drive fuera del lock, revalidación concurrente y eliminación de fila después de confirmar Drive Trash.
+- `style.css`: toolbar de selección compacta en una fila, selector/contador/acciones juntos, botones sin wrap y ajustes para móviles pequeños.
+
+### Commits
+- UI: `18e28f8a7d1bbc222f9ea97469a13fe02f73d93b`.
+- ADMIN: `b9be62b69b6dd3836a0b2a88adad8a40097deca0`.
+- CSS: `c920b11e79bac760c651b4b2614464def4722cfb`.
+- Auditoría inicial: `c34587ef2b63deb8a54f1e34c7380baedf6ff884`; tareas/plan: `d22ba4a7fc727e0e88fb73abed1cd62ee615e7eb`; checkpoint de auditoría: `5929e48de15c83f38305ec9ab19131e7a3f55227`.
+- Documentación/revisión: ChangesLogs `e20ed62a`; Auditoria `9f862467`; tareas `dee5c2fd`; limpieza de respaldos en seis commits entre `d509ad2e` y `eb7d9aa3`; registros finales en commits `b38f5ce5`, `c249584a`, `44fdcde5`.
+
+### Pruebas y revisión
+- Parseo sintáctico aislado V8 de UI y ADMIN: PASS.
+- Normalizador Drive: 8/8 casos PASS.
+- Comprobaciones estáticas de selección, habilitación de acciones, ausencia de confirmación, ausencia de barrido de referencias, MIME, padre Cortes, revalidación tipo/estado/ID, confirmación Drive Trash, orden de retirada de fila y preservación lazy-load: 12/12 PASS.
+- Balance CSS: 0; sin llaves desbalanceadas.
+- Diff funcional limitado a ui.js (26+/10-), admin.js (8+/25-) y style.css (70+/0-), cada uno en su commit. Backups originales exactos verificados por SHA y retirados después de Code Review; los seis paths de respaldo quedaron verificados ausentes.
+- GitHub Pages build/deploy SUCCESS en commit funcional `c920b11e79bac760c651b4b2614464def4722cfb` y en HEAD previo `ca5c2709e488a59f06e811f8ef875a28ceb3e01b`. El workflow de Pages para HEAD actual `44fdcde5d4d7db7e12bfe51541c4a38107066fad` estaba `in_progress` al actualizar este checkpoint; no se afirma éxito aún.
+
+### Pendientes y límites
+- Sin navegador real, Android/escritorio, medición RAM/latencia física, Apps Script runtime, Drive/Spreadsheet real ni despliegue ADMIN. Beta sigue cerrada.
+- La acción traslada el archivo a la Papelera nativa de Drive y retira la fila de inventario; no hace eliminación definitiva de Drive Trash.
+- Próximo paso: confirmar el resultado del workflow Pages del HEAD actual y, cuando se habilite entorno Beta aislado, validar imágenes, borrado individual/masivo y toolbar en Android/escritorio. No repetir la implementación ni tocar la rama protegida.
