@@ -2642,3 +2642,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Tareas_Activas.md: se corrigió el encabezado inicial que permanecía en «implementación en curso» para reflejar implementación local completada; se mantienen pendientes validación visual e integrada.
 - Auditoria.txt y checkpoint.md: se documentó la corrección de trazabilidad.
 - No se modificó código funcional ni se ejecutaron pruebas reales o despliegues.
+
+
+2026-11-29 | GP-CUT-TESTIGO-NOTA-02 — alineación del mapeo de indicador en CATALOG
+- Archivo: JS/Services/catalog.js, función getCortesColumnMap() (líneas 661–674).
+- Cambio: los encabezados activaTestigo1, activaTestigo2 y activaTestigo3 se localizan sin distinguir mayúsculas/minúsculas y se rechazan coincidencias duplicadas equivalentes; una coincidencia única conserva su índice físico.
+- Commit: d4dc0298d091ae85af764fe9a1aabc5e8cb12be9.
