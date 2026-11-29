@@ -2480,3 +2480,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Functional commits: e12b261597d90b4fb373032f441421e9707412e2, a438b5334bcb6c122ddb03d013e364dc9f9e9d8f. No changes to ADMIN, CSS, HTML, IndexedDB implementation, or Service Worker.
 - Local validation: V8 parse UI/ADMIN PASS; reconciliation harness 4/4 PASS; CSS braces balanced; exact backup comparison PASS; static Code Review PASS.
 - No real Drive/Spreadsheet/Apps Script, browser/mobile, deletion, or ADMIN deployment was performed. Beta remains closed.
+
+
+### Limpieza de respaldos — GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11 (2026-11-28)
+- Después de la comparación byte-exacta y Code Review estático se retiraron los dos respaldos temporales. Blob inicial `2dc7f2453696064d08fb336b0fde49bdb6813ca2`, eliminación commit `459a493beec705083677cdd860bc796c7c0a8396`; blob R1 `c170b971aabcd0d1ae3d05ccbbdd51d003fa6289`, eliminación commit `0143e36c20d24ac2b1c2b667f8618bf77f496581`.
+- La reconstrucción inversa del archivo UI final coincide byte por byte con el backup inicial; al revertir únicamente la normalización R1 coincide byte por byte con el backup R1. No quedan respaldos temporales de esta tarea.
