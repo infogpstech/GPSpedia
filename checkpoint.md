@@ -2340,3 +2340,15 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Resultado: Code Review estático PASS. Parseo V8 normalizado imageLibrary/ui PASS; harness lock y expansión PASS; CSS balanceado; funciones preexistentes conservadas; contratos de servicio idénticos; CSS original íntegro como prefijo. Ver Auditoria.txt y ChangesLogs.txt.
 - Pendiente: pruebas visuales en móvil/escritorio y pruebas integradas reales de Drive/Spreadsheet, restauración/movimiento/borrado; Beta cerrada, por lo que no se ejecutaron navegador, Apps Script, operaciones remotas ni deployment.
 - Siguiente paso: cuando Beta se reabra, probar visualmente Biblioteca en Android y escritorio, validar menú contextual/locks y confirmar operaciones de papelera/restauración/borrado con datos aislados. No desplegar ni modificar rama base sin autorización.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FILTER-DEDUP-17 (2026-11-29)
+- Repositorio: infogpstech/GPSpedia; rama exclusiva de trabajo: GPSpedia2.2.5_work; rama base GPSpedia2.2.5 permanece fuera de alcance y no debe modificarse.
+- Requerimiento registrado: eliminar la duplicidad de filtros de la Biblioteca y conservar exactamente dos criterios independientes: Estado (Sin uso, Reemplazada, Candidata y opción general existente) y Categoría.
+- Categoría debe derivarse automáticamente de las carpetas hijas directas de la raíz Drive Cortes, incluyendo carpetas especiales como No identificados y No confirmados; no usar listas fijas.
+- Los filtros deben combinarse simultáneamente (AND): estado y categoría deben restringir los mismos resultados sin que cambiar uno reinicie el otro.
+- Antecedente importante: GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12 ya documenta categorías dinámicas y filtro de categoría en Biblioteca/papelera. No reimplementar esa parte sin comprobar el código actual; localizar la duplicidad en HTML/UI/estado/listeners.
+- Backups documentales pre-edición: Olds/Backups/GP-IMAGE-LIBRARY-FILTER-DEDUP-17-20261129/.
+- No se modificó código funcional, servicios, contratos, Drive/Spreadsheet ni deployment. La tarea queda registrada, no auditada ni implementada.
+- Siguiente paso: auditar index.html, JS/Frontend/ui.js, JS/Frontend/imageLibrary.js y style.css conforme a NORMAS_DESAROLLO.md; registrar hallazgos antes de editar, crear backups funcionales exactos y corregir solo la redundancia.
+- Beta permanece cerrada según el checkpoint previo; no ejecutar pruebas remotas ni deployment hasta autorización/reapertura.
