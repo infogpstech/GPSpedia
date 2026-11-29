@@ -2723,3 +2723,10 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Fase 3: diagnóstico ADMIN read-only con errores/etapas redactados y allowlist.
 - [ ] Fase 4: completar comandos, validación focal estática y documentación/checkpoint/commits por etapa.
 **Límites:** no crear suites automatizadas, no pruebas remotas/browser, no operaciones Drive/Spreadsheet ni deployments (Beta cerrada).
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — fase 2
+- [x] Instrumentar routeActionInternal_: ruta, endpoint, transporte y parse JSON; trace local limitado a buffer existente.
+- [x] Redacción básica de URL/IDs en mensajes de errores.
+- [ ] Code Review de la traza, diff/backups y checkpoint separado; instrumentación del transporte iframe con request ID real pendiente.
+- [ ] Fase 3: diagnóstico backend ADMIN read-only.
