@@ -11,7 +11,7 @@ export const API_ENDPOINTS = Object.freeze({
     WRITE: "https://script.google.com/macros/s/AKfycbxvGRxwrVLoviuHGCa5IdSmG_qSuP7a_WddJ3b5GZqUwbDjWzDayRgwVKrmFPkkohKYow/exec",
     FEEDBACK: "https://script.google.com/macros/s/AKfycbyBupfMWYmAPxbzO5BGfCkraQw9Q9_ZxGzW62pLxkhwFugdgHdK268FNvrHofWrGmQvtA/exec",
     UTILITIES: "https://script.google.com/macros/s/AKfycbz4o70pO45BHIFKCWyM3i3JtfVrYPUVzEEsCwdnn4GzFntcypt9R_7ottZ_yXgLUL5V/exec",
-    ADMIN: "https://script.google.com/macros/s/AKfycbyeYRT6A9d3HmhS99YXzLz11_YgcEsnln43jiNrmaXQsGUfRb9tYvl_Q5OpuxI0oBg9RQ/exec"
+    ADMIN: "https://script.google.com/macros/s/AKfycbxZdHjovqqxP3-ghXtKKPO9C0vaWzGbs2y-HNtNPy7gWk7wTPYhvUTt3dlOhHYuOL_FJg/exec"
 });
 
 const API_ENDPOINT_PATTERN_ = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
