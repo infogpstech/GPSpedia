@@ -2707,3 +2707,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 
 2026-11-29 | GP-DEV-SERVICE-DIAGNOSTICS-01-FIX | JS/Frontend/ui.js: separa `diagnose <servicio>` (health local) de `service diagnose <servicio>` (dispatcher backend histórico); conserva `function diagnose` en backend. Parseo aislado de `executeDiagnosticCommand_` PASS; 263 declaraciones de funciones antes/después. Pruebas de navegador/backend real pendientes.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01
+- `JS/Frontend/ui.js`, función `renderInboxList()`, filtro de sección Contribuciones: se añadió `Boolean(item.suggestionData)` a la condición de elementos visibles para incluir sugerencias de corte provenientes de FEEDBACK. Se conservaron las condiciones de rol y los tipos `video_approval` / `image_candidate`.
+- Comparación contra backup exacto: una línea modificada; 263 declaraciones de funciones antes/después. Validación de navegador e integración remota pendientes.
