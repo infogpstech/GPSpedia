@@ -2782,3 +2782,10 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Catálogo ADMIN ampliado y probes locales seguros para ADMIN/ping y validación de sesión (commit `8f470dc9`).
 - [x] Registrar funciones que requieren datos como `not_run` sin simular éxito.
 - [ ] Revisión de diff, validación estática, documentación final, cleanup de backups y checkpoint de cierre.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — ubicación y trazas de error
+- [x] Probe ping compartido con dispatcher real.
+- [x] Registrar ubicación de errores en consultas de catálogo/funciones.
+- [ ] Review final y validación estática/sintáctica disponible.
+- [ ] Completar documentación final y retirar backups solo tras Code Review satisfactorio.
