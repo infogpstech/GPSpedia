@@ -2709,3 +2709,17 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - Riesgos y guardas: RBAC/session Desarrollador; allowlist estricta de comandos; prohibir comandos arbitrarios/eval, acceso a tokens y mutaciones por defecto; distinguir diagnóstico read-only de comandos con side effects; redacción de payloads/identificadores; limitar tamaño/retención del log; no añadir pruebas automatizadas ni suites (normativa backlog); Beta cerrada, no realizar solicitudes remotas reales, escrituras Sheets/Drive ni despliegues sin autorización.
 - Plan incremental: (1) interfaz/registro local de consola y contrato de comandos frontend; checkpoint; (2) instrumentación de ruteo/transporte con correlación y errores clasificados; checkpoint; (3) diagnóstico read-only ADMIN que devuelve etapas y errores redactados; checkpoint; (4) integración del intérprete/panel y comandos allowlist; checkpoint; (5) revisión estática, comparación con backups, actualización documental, limpieza y commit por parte.
 - Limitaciones de auditoría: no se pudo ejecutar Apps Script runtime ni browser real desde este entorno. `contexto_personal.md` no está presente en la rama; se constató previamente vía tree. No se consideran hallazgos de runtime confirmados.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 (P0 — 2026-11-29)
+**Estado: FASE 1 IMPLEMENTADA; siguiente fase de transporte pendiente.**
+- [x] Registrar tarea y hallazgos de auditoría en los documentos del repositorio.
+- [x] Auditar focalmente la terminal existente, UI, ruteo API y dispatcher ADMIN.
+- [x] Crear respaldos exactos pre-edición de UI/API/ADMIN/index.
+- [x] Añadir comandos diagnósticos read-only y captura de errores globales frontend, traza limitada y comandos help/frontend/trace/admin ping/images diagnose/clear.
+- [x] Commit UI incremental `0ffb0aa0` y ajuste de persistencia de buffer `3f5bfa3e`.
+- [ ] Code Review/diff exacto, checkpoint fase 1 y limpieza de backups tras revisión.
+- [ ] Fase 2: instrumentación del transporte/ruteo API con etapas, request ID, clasificación de errores y redacción.
+- [ ] Fase 3: diagnóstico ADMIN read-only con errores/etapas redactados y allowlist.
+- [ ] Fase 4: completar comandos, validación focal estática y documentación/checkpoint/commits por etapa.
+**Límites:** no crear suites automatizadas, no pruebas remotas/browser, no operaciones Drive/Spreadsheet ni deployments (Beta cerrada).
