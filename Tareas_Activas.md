@@ -2649,19 +2649,26 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12 (P0 — 2026-11-29)
-**Estado: AUDITORÍA COMPLETADA; implementación en curso.**
+**Estado: IMPLEMENTADA EN CÓDIGO; VALIDACIÓN REMOTA PENDIENTE.**
 - [x] Verificar rama de trabajo/base y continuidad desde TRASH-UX-09 / DELETE-POSTCOMMIT-RECOVERY-11.
 - [x] Leer normas, README, checkpoint, tareas, auditoría, ChangesLogs y Tareas_Beta; confirmar Beta cerrada y ausencia de `contexto_personal.md`.
 - [x] Auditar UI, ADMIN, API mapping, HTML, papelera Drive, capacidades, restauración histórica, movimiento y filtros de carpetas.
 - [x] Registrar hallazgos y plan en `Auditoria.txt` antes de editar código.
 - [x] Crear backups byte-exactos de `ui.js`, `admin.js`, `index.html` y registros documentales en `__task_backups__/GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12-20261129/`.
-- [ ] Implementar manejadores ADMIN para restaurar archivo desde Drive Trash y eliminarlo permanentemente, con identidad/MIME/árbol/padre/referencias/read-back estrictos.
-- [ ] Habilitar las acciones en menú de tres puntos de cada tarjeta de papelera y retirar la tarjeta solo tras recibo ADMIN explícito.
-- [ ] Verificar Mover y habilitar en UI únicamente registros scanner-confirmed-unused con `referenceCheckStatus=not_required`; conservar validación ADMIN y rollback.
-- [ ] Categorías dinámicas únicamente desde carpetas hijas directas de Cortes; resolver carpeta por ID o ruta; aplicar filtro a Biblioteca y papelera.
-- [ ] Validar sintaxis V8, harnesses, regresiones, diff byte-exacto y Code Review; actualizar ChangesLogs/checkpoint y retirar backups.
-- [ ] Pages build/deploy; validación real de Drive/Spreadsheet/ADMIN y Android queda diferida porque Beta está cerrada.
+- [x] Implementar manejadores ADMIN para restaurar archivo desde Drive Trash y eliminarlo permanentemente, con identidad/MIME/árbol/padre/referencias/read-back estrictos.
+- [x] Habilitar las acciones en menú de tres puntos de cada tarjeta de papelera y retirar la tarjeta solo tras recibo ADMIN explícito.
+- [x] Verificar Mover y habilitar en UI únicamente registros scanner-confirmed-unused con `referenceCheckStatus=not_required`; conservar validación ADMIN y rollback.
+- [x] Categorías dinámicas únicamente desde carpetas hijas directas de Cortes; resolver carpeta por ID o ruta; aplicar filtro a Biblioteca y papelera.
+- [x] Validar sintaxis V8, harnesses, regresiones, diff byte-exacto y Code Review; actualizar ChangesLogs/checkpoint y retirar backups.
+- [x] Parseo V8, harnesses, revisión estática y respaldo exacto completados. Pages pendiente; validación real Drive/Spreadsheet/ADMIN y Android diferida porque Beta está cerrada.
 
 **Límites:** no modificar `GPSpedia2.2.5`; no mutar Drive/Spreadsheet reales; no desplegar Apps Script ni reabrir Beta. La eliminación permanente será una opción explícita del menú, con bloqueo server-side si hay referencias activas/no verificables o si el archivo no pertenece a Cortes. Sin descargas de imágenes ni procesos paralelos.
 
 **Hallazgos principales:** el menú está vacío porque los elementos `drive_trash` no tienen capacidades ni acciones específicas; dos rutas ya mapeadas en frontend no existen en ADMIN; el filtro dinámico de carpetas raíz ya existe, pero ignora categoría en Trash y no resuelve IDs ausentes por ruta. Ver Auditoria.txt.
+
+
+## GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 (P2 — 2026-11-29)
+**Estado: PENDIENTE DE AUDITORÍA/IMPLEMENTACIÓN.**
+- Corregir el contrato entre el botón UI de creación de carpetas y ADMIN: el frontend envía `name,parentFolderId`, pero `handleCreateCortesImageFolder` espera `category,brand,model`.
+- Auditar permisos, jerarquía Cortes, nombres duplicados, validación de padre y compatibilidad con las carpetas de categorías antes de modificarlo.
+- No mezclar con la tarea 12 de papelera/filtros; no se ha cambiado código de creación de carpetas.
