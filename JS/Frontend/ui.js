@@ -8542,7 +8542,7 @@ export async function openReplacedImagesModal(options = {}) {
         image.loading = 'lazy';
         image.decoding = 'async';
         const load = () => {
-            if (!isCurrentRequest() || !image.isConnected) return;
+            if (!isCurrentRequest()) return;
             void setOptimizedImage(image, fileId, size, { cacheFirst: true });
         };
         if (!fileId || !listContainer || typeof IntersectionObserver !== 'function') {
@@ -8556,7 +8556,9 @@ export async function openReplacedImagesModal(options = {}) {
                     if (!entry.isIntersecting) return;
                     observer.unobserve(entry.target);
                     const target = entry.target;
-                    if (!isCurrentRequest() || !target.isConnected) return;
+                    if (!isCurrentRequest() || !target.isConnected ||
+                        target.dataset.gpLibraryImageLoaded === 'true') return;
+                    target.dataset.gpLibraryImageLoaded = 'true';
                     const source = target.dataset.gpLibraryImageSource || '';
                     const imageSize = Number(target.dataset.gpLibraryImageSize) || IMG_SIZE_SMALL;
                     delete target.dataset.gpLibraryImageSource;
