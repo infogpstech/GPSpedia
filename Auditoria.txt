@@ -2652,3 +2652,10 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 **Riesgos a controlar:** modal oculto, render repetido por filtros, tarjetas removidas antes de intersectar, doble callback, fallback sin IntersectionObserver, lightbox y tarjetas de revisión. No cambiar IDs, selección, orden, filtros, acciones, atributos accesibles ni lógica de permisos. Mantener `setOptimizedImage()` y `cacheFirst: true` para imágenes visibles.
 
 **Validación prevista:** parseo V8 del módulo, harness DOM/IntersectionObserver simulado para confirmar que no se inicia carga antes de intersectar, una carga por imagen, re-render desconecta observador anterior, close invalida observer, fallback inmediato cuando API no existe, y tarjetas de revisión/candidatas; diff completo contra backup y Code Review. No ejecutar navegador real, Apps Script, Drive/Spreadsheet ni despliegues: Beta cerrada.
+
+
+### FAST-OPS-05 — revisión preventiva R1 (2026-11-28)
+- Harness del observer detectó dos condiciones antes del Code Review final: (1) el fallback sin IntersectionObserver intentaba cargar antes de que la imagen se insertara al DOM, pero el helper exigía `isConnected`; (2) una notificación duplicada del observer podía volver a llamar `setOptimizedImage()` para el mismo elemento.
+- La corrección debe permitir carga inmediata fallback aun con elemento todavía desconectado y marcar el elemento como ya procesado antes de iniciar la carga diferida. El callback del observer sí debe exigir `isConnected`.
+- Backup R1 byte-exacto del estado previo a la corrección: blob `7fb9849df6e254addfb082467a765a412ae381b4`, commit `621babee`.
+- Se reinicia la revisión del cambio focal; no se elimina el backup inicial ni el backup R1 hasta completar compare y Code Review.

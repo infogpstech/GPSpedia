@@ -1675,3 +1675,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Hallazgo FAST-OPS-05: `renderList()` inicia lectura IndexedDB/descarga de cada miniatura de todas las tarjetas filtradas, incluidas las fuera de pantalla; el listado tiene scroll propio. La caché de Object URLs libera nodos retirados, pero no evita esas cargas anticipadas.
 - Próximo paso exacto: backup byte-exacto de `JS/Frontend/ui.js`; usar IntersectionObserver con root en `#replaced-images-list-container`, carga al aproximarse al viewport, fallback inmediato, y disconnect en cada render/cierre. Aplicar tanto a tarjetas normales como a revisión.
 - No tocar offline.js/IndexedDB, permisos, contratos, backend, Drive/Spreadsheet ni rama protegida. Beta cerrada: sin navegador real, despliegue ni operaciones remotas.
+
+
+### FAST-OPS-05 — checkpoint de revisión R1
+- La primera implementación de carga diferida ya está en commit `62f4e5ce`.
+- Harness inicial: lazy-load al intersectar PASS, pero detectó dos defectos: fallback inmediato no carga antes de insertar imagen al DOM; callbacks repetidos pueden llamar más de una vez a setOptimizedImage.
+- Backup R1 previo a la corrección: blob `7fb9849df6e254addfb082467a765a412ae381b4`, commit `621babee61e397243edb7e8390f1ac5444b7ad58`.
+- Siguiente: corregir y volver a probar antes de Code Review final. Conservar ambos backups hasta comparar y cerrar revisión.

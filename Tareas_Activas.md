@@ -2472,3 +2472,10 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Validación visual Android/escritorio y medición real de memoria/latencia: pendientes hasta disponer de navegador y entorno autorizado.
 
 **Archivos funcionales previstos:** `JS/Frontend/ui.js` exclusivamente. No modificar `offline.js`, IndexedDB, caché de Blob, contratos, filtros, permisos ni backend. No añadir suites/workflows persistentes ni modificar la rama base.
+
+
+### FAST-OPS-05 — revisión preventiva R1
+- [x] Harness detectó fallback prematuro sin DOM y posible doble carga por callback repetido.
+- [x] Registrar hallazgos y crear backup exacto R1 antes de corregir.
+- [ ] Corregir fallback desconectado y garantizar carga única por elemento.
+- [ ] Repetir harness, parseo, compare y Code Review.
