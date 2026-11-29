@@ -2528,3 +2528,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `JS/Frontend/ui.js`: interceptación allowlist antes del terminal Drive existente; comandos `help`, `frontend`, `trace last`, `admin ping`, `images diagnose` y `clear`; captura global de errores JS y rechazos de promesas; buffer limitado a 120 entradas y traza de etapa/duración/respuesta resumida o error.
 - Commits UI: `0ffb0aa0`, `3f5bfa3e`. Buffer retenido entre sesiones del panel.
 - Backups exactos previos de UI, API, ADMIN e index en carpeta temporal de tarea. Sin pruebas browser/remotas, suites automatizadas, mutaciones o deployment.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — fase 2
+- `JS/Frontend/api-config.js`: trace local por etapas de ruteo, endpoint, transporte iframe y parseo de respuesta; clasifica error y registra acción/servicio/bytes sin payload; redacta URLs y cadenas ID largas.
+- Commits API: `bc3bdf6c`, `461288c1`. Limitación: trace token interno, no el ID de iframe; sin pruebas browser, parser runtime, llamadas remotas o deployment.
