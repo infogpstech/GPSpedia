@@ -8578,6 +8578,63 @@ export async function openReplacedImagesModal(options = {}) {
     // Una instantánea local nunca habilita operaciones privilegiadas hasta revalidar referencias con ADMIN.
     let referenceCheckStatus = "unavailable";
     let schemaWarnings = Array.isArray(ownerCache?.warnings) ? ownerCache.warnings : [];
+    let storageDiagnosticPromise = null;
+    const diagnoseImageStorageProblem_ = (stage, reason, responseContext = {}) => {
+        if (storageDiagnosticPromise) return storageDiagnosticPromise;
+        storageDiagnosticPromise = (async () => {
+            logImageLibraryDiagnostic_(stage, reason, responseContext, "error");
+            try {
+                const diagnostic = await routeActionWithRetry("diagnoseReplacedImagesStorage",
+                    getDeveloperSessionPayload(), {
+                        timeoutMs: 30000, maxAttempts: 1, shouldContinue: isCurrentRequest
+                    });
+                if (!isCurrentRequest()) return null;
+                const resolution = diagnostic && diagnostic.resolution || {};
+                const schema = diagnostic && diagnostic.schema || {};
+                const missingHeaders = Array.isArray(schema.missingHeaders) ? schema.missingHeaders : [];
+                const duplicateHeaders = Array.isArray(schema.duplicateHeaders) ? schema.duplicateHeaders : [];
+                const sheetNames = Array.isArray(diagnostic && diagnostic.sheetNames) ? diagnostic.sheetNames : [];
+                let explanation = "El diagnóstico no identificó una causa específica.";
+                if (!resolution.exists) {
+                    explanation = "No se encontró la hoja «" + String(resolution.expectedName || "Imagenes_Reemplazadas") +
+                        "» en el Spreadsheet abierto.";
+                } else if (schema.baseHeadersValid === false) {
+                    explanation = "La hoja existe, pero los encabezados base no coinciden con el esquema esperado.";
+                } else if (missingHeaders.length) {
+                    explanation = "La hoja existe, pero faltan columnas requeridas: " + missingHeaders.join(", ");
+                } else if (duplicateHeaders.length) {
+                    explanation = "La hoja contiene encabezados duplicados: " + duplicateHeaders.join(", ");
+                } else if (resolution.normalizedMatch) {
+                    explanation = "La hoja se encontró con un nombre equivalente, pero no idéntico al esperado.";
+                }
+                const summary = {
+                    spreadsheet: diagnostic && diagnostic.spreadsheet ? diagnostic.spreadsheet.name : "",
+                    fingerprint: diagnostic && diagnostic.spreadsheet ? diagnostic.spreadsheet.fingerprint : "",
+                    expectedSheet: resolution.expectedName || "Imagenes_Reemplazadas",
+                    resolvedSheet: resolution.resolvedName || null,
+                    exactMatch: !!resolution.exactMatch,
+                    normalizedMatch: !!resolution.normalizedMatch,
+                    exists: !!resolution.exists,
+                    availableSheets: sheetNames.slice(0, 40),
+                    baseHeadersValid: schema.baseHeadersValid,
+                    missingHeaders: missingHeaders.slice(0, 40),
+                    duplicateHeaders: duplicateHeaders.slice(0, 40)
+                };
+                logImageLibraryDiagnostic_("storage-diagnostic", new Error(explanation), summary,
+                    resolution.exists && schema.baseHeadersValid !== false && !missingHeaders.length && !duplicateHeaders.length ? "warning" : "error");
+                return diagnostic;
+            } catch (diagnosticError) {
+                if (isCurrentRequest()) {
+                    logImageLibraryDiagnostic_("storage-diagnostic-failed", diagnosticError, {
+                        originalStage: stage,
+                        originalReason: String(reason && reason.message || reason || "").slice(0, 300)
+                    }, "error");
+                }
+                return null;
+            }
+        })();
+        return storageDiagnosticPromise;
+    };
     let folders = [];
     let folderById = new Map();
     let folderByPath = new Map();
@@ -8843,6 +8900,7 @@ export async function openReplacedImagesModal(options = {}) {
             if (folderStatus) folderStatus.textContent = folders.length + ' carpetas disponibles dentro de Cortes.';
         } catch (error) {
             if (!isCurrentRequest()) return;
+            logImageLibraryDiagnostic_("load-folders", error, { action: "getCortesImageFolders" }, "error");
             if (folderStatus) folderStatus.textContent = 'No se pudieron consultar las carpetas. El inventario de imágenes se carga por separado: ' + (error && error.message ? error.message : String(error));
         }
     };
@@ -8868,6 +8926,7 @@ export async function openReplacedImagesModal(options = {}) {
                 }
             }
         } catch (cacheError) {
+            logImageLibraryDiagnostic_("read-local-cache", cacheError, { cache: "replacedImagesLibrary" }, "warning");
             console.debug("[IMÁGENES] No se pudo leer la instantánea local; se continuará con ADMIN.");
         }
         if (listContainer && !cachedReplaced.length && !cachedReview.length) {
@@ -8909,6 +8968,9 @@ export async function openReplacedImagesModal(options = {}) {
                 } catch (catalogError) {
                     candidateSnapshotWarning = "No se pudo actualizar el inventario de imágenes candidatas desde CATALOG: " +
                         String(catalogError && catalogError.message || catalogError);
+                    logImageLibraryDiagnostic_("catalog-candidates", catalogError, {
+                        action: "getContributionCandidates"
+                    }, "warning");
                 }
             }
 
@@ -8945,6 +9007,22 @@ export async function openReplacedImagesModal(options = {}) {
             referenceCheckStatus = String(response && response.referenceCheckStatus || "unavailable");
             schemaWarnings = response && Array.isArray(response.warnings) ? response.warnings : [];
             if (candidateSnapshotWarning) schemaWarnings = schemaWarnings.concat([candidateSnapshotWarning]);
+            if (schemaStatus !== "ready") {
+                const schemaReason = schemaStatus === "not_initialized"
+                    ? "ADMIN no resolvió la hoja «Imagenes_Reemplazadas» en el Spreadsheet configurado."
+                    : "ADMIN devolvió un esquema de Biblioteca que requiere revisión: " + schemaStatus;
+                void diagnoseImageStorageProblem_("sheet-resolution", schemaReason, {
+                    schemaStatus,
+                    missingHeaders: Array.isArray(response && response.missingHeaders) ? response.missingHeaders : [],
+                    availableSheetNames: Array.isArray(response && response.availableSheetNames) ? response.availableSheetNames : [],
+                    storageIdentity: response && response.storageIdentity || null
+                });
+            } else if (referenceCheckStatus === "unavailable" || referenceCheckStatus === "unverifiable") {
+                logImageLibraryDiagnostic_("reference-check", new Error("No se pudieron verificar todas las referencias activas del inventario."), {
+                    referenceCheckStatus,
+                    warnings: schemaWarnings.slice(0, 8)
+                }, "warning");
+            }
             replacedImagesLibraryCache_ = {
                 ownerId, data: cachedReplaced, review: cachedReview, schemaStatus,
                 referenceCheckStatus, warnings: schemaWarnings, timestamp: Date.now()
@@ -8957,6 +9035,14 @@ export async function openReplacedImagesModal(options = {}) {
             }
         } catch (error) {
             if (!isCurrentRequest()) return;
+            logImageLibraryDiagnostic_("load-inventory", error, {
+                action: "getReplacedImages",
+                cachedRecords: cachedReplaced.length,
+                cachedReviewRecords: cachedReview.length
+            }, "error");
+            void diagnoseImageStorageProblem_("load-inventory-diagnostic", error, {
+                action: "getReplacedImages"
+            });
             if (cachedReplaced.length || cachedReview.length) {
                 renderList(filterInput ? filterInput.value : "");
                 if (listContainer) {
@@ -8984,6 +9070,7 @@ export async function openReplacedImagesModal(options = {}) {
         if (typeof offline.saveReplacedImagesLibraryCache !== "function") return Promise.resolve(false);
         return offline.saveReplacedImagesLibraryCache(ownerId, replacedImagesLibraryCache_)
             .catch(error => {
+                logImageLibraryDiagnostic_("save-local-cache", error, { cache: "replacedImagesLibrary" }, "warning");
                 console.warn("[IMÁGENES] No se pudo sincronizar la caché local:", error && error.message || error);
                 return false;
             });
@@ -9035,6 +9122,7 @@ export async function openReplacedImagesModal(options = {}) {
             logDeveloperOperation_("[IMÁGENES] La eliminación quedó confirmada por inventario y papelera después de una respuesta ADMIN incompleta.", "warning");
             return true;
         } catch (reconcileError) {
+            logImageLibraryDiagnostic_("delete-reconciliation", reconcileError, { action: "getReplacedImages/getCortesImageTrash" }, "warning");
             console.warn("[IMÁGENES] No se pudo reconciliar la eliminación posterior al error:", reconcileError && reconcileError.message || reconcileError);
             return false;
         }
@@ -9059,7 +9147,10 @@ export async function openReplacedImagesModal(options = {}) {
             await operation();
             if (!isCurrentRequest()) return;
         } catch (error) {
-            if (isCurrentRequest()) logDeveloperOperation_(error.message || String(error), "error");
+            if (isCurrentRequest()) {
+                logImageLibraryDiagnostic_("library-action", error, { action: "image-library-operation" }, "error");
+                logDeveloperOperation_(error.message || String(error), "error");
+            }
         } finally {
             if (button.isConnected && isCurrentRequest()) {
                 button.disabled = false;
@@ -9148,7 +9239,13 @@ export async function openReplacedImagesModal(options = {}) {
                 if (selectionCount) selectionCount.textContent = "Procesando " + (index + 1) + " de " + items.length + "...";
                 const item = items[index];
                 try { await operation(item); succeeded++; }
-                catch (error) { failures.push({ id: String(item.id_reemplazo || ""), name: item.nombre_archivo || "Imagen", message: String(error && error.message || error) }); }
+                catch (error) {
+                    failures.push({ id: String(item.id_reemplazo || ""), name: item.nombre_archivo || "Imagen", message: String(error && error.message || error) });
+                    logImageLibraryDiagnostic_("bulk-operation", error, {
+                        recordId: String(item.id_reemplazo || "").slice(0, 80),
+                        operation: busyLabel
+                    }, "error");
+                }
             }
             if (!isCurrentRequest()) return;
             selectedIds.clear(); failures.forEach(item => selectedIds.add(item.id));
@@ -9212,6 +9309,7 @@ export async function openReplacedImagesModal(options = {}) {
             renderList(filterInput ? filterInput.value : "");
         } catch (error) {
             if (!isCurrentRequest()) return;
+            logImageLibraryDiagnostic_("load-trash", error, { action: "getCortesImageTrash" }, "error");
             if (listContainer) listContainer.textContent = "No se pudo consultar la papelera de imágenes: " + String(error && error.message || error);
         }
     };
@@ -13628,6 +13726,42 @@ function logDeveloperDiagnostic_(message, level = 'warning') {
     }
     developerDiagnosticQueue_.push(entry);
     if (developerDiagnosticQueue_.length > 80) developerDiagnosticQueue_.shift();
+}
+
+function logImageLibraryDiagnostic_(stage, error, details = {}, level = "error") {
+    const source = error && typeof error === "object" ? error : null;
+    const redact = value => String(value == null ? "" : value)
+        .replace(/https?:\/\/\S+/gi, "[URL REDACTED]")
+        .replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]")
+        .slice(0, 700);
+    let safeDetails = {};
+    try {
+        safeDetails = JSON.parse(redact(JSON.stringify(details || {})).replace(/\[URL REDACTED\]/g, "[URL REDACTED]").replace(/\[ID REDACTED\]/g, "[ID REDACTED]"));
+    } catch (serializationError) {
+        safeDetails = { summary: redact(JSON.stringify(details || {})) };
+    }
+    const message = redact(source ? source.message || source : error || "Error desconocido");
+    const entry = {
+        timestamp: new Date().toISOString(),
+        stage: "images-library:" + String(stage || "unknown"),
+        status: level === "error" ? "error" : "warning",
+        action: "getReplacedImages",
+        code: redact(source && source.code || ""),
+        kind: redact(source && source.kind || ""),
+        message,
+        location: "JS/Frontend/ui.js > openReplacedImagesModal > " + String(stage || "unknown"),
+        details: safeDetails
+    };
+    if (typeof window !== "undefined" && Array.isArray(window.gpsepediaDiagnosticTrace)) {
+        window.gpsepediaDiagnosticTrace.push(entry);
+        if (window.gpsepediaDiagnosticTrace.length > 120) {
+            window.gpsepediaDiagnosticTrace.splice(0, window.gpsepediaDiagnosticTrace.length - 120);
+        }
+    }
+    logDeveloperDiagnostic_("[IMÁGENES " + (level === "error" ? "ERROR" : "AVISO") + "] " +
+        entry.stage + ": " + message + " | Ubicación: " + entry.location +
+        (Object.keys(safeDetails).length ? " | Detalles: " + JSON.stringify(safeDetails).slice(0, 900) : ""),
+        level === "error" ? "error" : "warning");
 }
 
 function isDeveloperConsoleVisible_() {
