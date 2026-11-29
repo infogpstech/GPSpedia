@@ -2541,19 +2541,23 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-TRASH-UX-07 (P0 — 2026-11-28)
-**Estado: AUDITORÍA COMPLETADA; implementación pendiente.**
+**Estado: IMPLEMENTACIÓN DE CÓDIGO COMPLETADA; validación integrada pendiente.**
+
 - [x] Verificar HEAD real de rama de trabajo y rama base protegida.
 - [x] Leer normas/README y revisar checkpoint, tareas, auditoría, ChangesLogs y Tareas_Beta.
 - [x] Confirmar ausencia de contexto_personal.md y Lista_Pruebas_Beta.txt; Beta sigue cerrada.
 - [x] Auditar flujo del botón de papelera, filtro de estados, menú contextual, toolbar de selección, capabilities y borrado ADMIN.
 - [x] Registrar hallazgos y alcance en Auditoria.txt antes de editar.
-- [x] Crear respaldos exactos de ui.js, admin.js, api-config.js, index.html, style.css y los registros que se actualizarán.
-- [ ] Implementar consulta ADMIN de solo lectura para imágenes reales en Drive Trash, limitada al árbol Cortes.
-- [ ] Sustituir apertura externa de Google Drive por papelera interna y corregir filtro trash.
-- [ ] Hacer visible la acción de eliminación en toolbar/menú contextual cuando exista selección; mantenerla deshabilitada si las reglas de seguridad bloquean la operación.
-- [ ] Revisar y ajustar distribución responsive de toolbar sin alterar otras vistas.
-- [ ] Ejecutar parseo V8, harness de filtros/acciones, inspección de permisos/alcance y Code Review Safety & Side Effects.
-- [ ] Comparar todos los archivos funcionales con sus respaldos; retirar temporales solo tras Code Review satisfactorio.
-- [ ] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; verificar commit/HEAD.
+- [x] Crear respaldos exactos de ui.js, admin.js, api-config.js, index.html, style.css y registros documentales.
+- [x] Implementar consulta ADMIN de solo lectura para imágenes reales en Drive Trash, limitada a archivos de imagen con padre único verificable dentro del árbol Cortes.
+- [x] Sustituir apertura externa de Google Drive por Papelera interna y corregir filtro trash.
+- [x] Mantener visible la acción contextual de eliminación; deshabilitarla cuando las reglas de seguridad bloquean la operación. La acción masiva se muestra al seleccionar y conserva las mismas validaciones.
+- [x] Ajustar distribución responsive de toolbar para mantener controles horizontales en móvil.
+- [x] Ejecutar parseo V8, comprobaciones estáticas de rutas/alcance/seguridad y harness lógico de toolbar (4/4).
+- [x] Revisar el diff contra los respaldos exactos y completar Code Review estático Safety & Side Effects.
+- [x] Actualizar Auditoria.txt y ChangesLogs.txt con cambios, pruebas y limitaciones.
+- [ ] Eliminar respaldos temporales tras completar revisión final y documentación.
+- [ ] Actualizar checkpoint.md y verificar HEAD final.
+- [ ] Validación visual Android/escritorio y consulta real de Drive Trash/Apps Script: pendientes por Beta cerrada; no ejecutar operaciones remotas ni despliegue ADMIN.
 
-**Límites:** no modificar GPSpedia2.2.5; no ejecutar mutaciones reales Drive/Spreadsheet; no desplegar Apps Script ni reabrir Beta. La papelera nueva será de consulta y no añadirá restauración ni eliminación definitiva.
+**Límites:** no modificar GPSpedia2.2.5; no ejecutar mutaciones reales Drive/Spreadsheet; no desplegar Apps Script ni reabrir Beta. La Papelera nueva es de consulta; no añade restauración ni eliminación definitiva.
