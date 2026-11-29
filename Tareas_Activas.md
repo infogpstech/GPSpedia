@@ -2441,3 +2441,15 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Pruebas reales de Apps Script/Drive/Spreadsheet y latencia: diferidas por Beta cerrada y ausencia de entorno aislado autorizado.
 
 **Archivo funcional previsto:** `JS/Services/admin.js` únicamente. No cambiar esquema, contratos, lecturas, permisos, locks ni operaciones Drive. No añadir suites/workflows persistentes ni modificar `GPSpedia2.2.5`.
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-04 — implementación y Code Review (2026-11-28)
+- [x] Backup exacto de `JS/Services/admin.js` creado antes de editar (blob original/backup `8f27a862dd1d9352a0f7ea2d8ca717b7ac0e4e2c`).
+- [x] Acumular cambios de estado y agrupar únicamente filas consecutivas de columna 11.
+- [x] Evitar `SpreadsheetApp.flush()` cuando no hubo escrituras; conservarlo tras append/update.
+- [x] Harness efímero: filas contiguas, no contiguas, fila intermedia sin cambio, no-op, append y duplicados: PASS.
+- [x] Parseo V8, diff exacto contra backup y Code Review Safety & Side Effects: PASS.
+- [x] Actualizar auditoría, ChangesLogs, tareas y checkpoint; retirar backup tras Code Review y verificar HEAD.
+- [ ] Pruebas reales Apps Script/Drive/Spreadsheet y latencia: diferidas por Beta cerrada y falta de entorno aislado autorizado.
+- Estado: optimización fuente completada; validación remota NO VERIFICADA.
+- Commit funcional: `244e13ca`.

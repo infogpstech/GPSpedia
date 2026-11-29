@@ -2608,3 +2608,27 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 **Plan limitado:** acumular actualizaciones por rowNumber durante el mismo bucle; ordenar filas y agrupar solo secuencias estrictamente consecutivas de la columna 11 en llamadas `setValues()`; conservar el append de filas nuevas; ejecutar `flush()` solo si hubo actualizaciones o altas. No cambiar lecturas, contratos, Drive, lock, validación de identidad ni reglas de estado.
 
 **Validación prevista:** harness efímero con filas contiguas/no contiguas, filas intermedias sin cambios, duplicados, estado no elegible, append y escenario sin mutaciones; parseo V8; compare exacto contra backup; Code Review Safety & Side Effects. No ejecutar Apps Script, Drive/Spreadsheet reales, browser ni Beta: la fase Beta está cerrada y no hay entorno aislado autorizado.
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-04 — Code Review y validación (2026-11-28)
+
+**Safety & Side Effects:**
+- La actualización conserva el mismo filtro de identidad, el requisito de estado previo `requiere_revision`, el nuevo estado calculado, la columna 11 y el contador `result.updated`.
+- Las actualizaciones se almacenan por número de fila y se ordenan ascendentemente. Cada llamada `setValues()` cubre únicamente una secuencia de filas que sí requieren cambio; no se escriben filas intermedias sin cambios ni columnas adyacentes.
+- Filas no consecutivas generan grupos separados. Las filas nuevas siguen acumulándose y anexándose en un único bloque, sin alterar el orden ni la estructura del registro.
+- El lock, la lectura del ledger/inventario, la preparación de metadata Drive, los controles de ID duplicado, la comparación de identidad y el caller `handleGetReplacedImages()` permanecen sin cambios.
+- `SpreadsheetApp.flush()` ahora solo se ejecuta si hubo actualizaciones de estado o filas nuevas. Los escenarios sin mutación no generan flush.
+- Diff exacto contra el backup: únicamente `JS/Services/admin.js`, 13 adiciones y 2 eliminaciones; cambio limitado a `syncContributionCandidateImageInventory_()` (aprox. líneas 11910–11995). No se identificaron cambios ajenos al alcance.
+
+**Pruebas efímeras ejecutadas con mocks aislados:**
+- Parseo V8 del archivo completo: PASS.
+- Tres filas consecutivas actualizadas: una sola escritura de rango en columna 11, 3 actualizaciones y un flush: PASS.
+- Filas no consecutivas con una fila intermedia sin cambio: dos escrituras de una sola fila, fila intermedia intacta, sin sobrescritura: PASS.
+- Estado ya actualizado / no-op: cero escrituras y cero flush: PASS.
+- Dos filas nuevas: una sola escritura append de dos filas y un flush: PASS.
+- ID de inventario duplicado: error registrado, cero escrituras y cero flush: PASS.
+- El harness ejecutó la función con dobles de Spreadsheet/Drive y no invocó servicios remotos.
+
+**No ejecutado / no verificado:** Apps Script runtime, Google Drive/Spreadsheet reales, navegador, Android/escritorio, despliegue ADMIN ni latencia remota. Beta cerrada; no se ejecutaron mutaciones externas.
+
+**Decisión de revisión:** cambios dentro del alcance y revisión estática aprobada. No se detectó observación que requiera reiniciar el ciclo.

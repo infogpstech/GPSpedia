@@ -1654,3 +1654,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Nueva auditoría FAST-OPS-04: `syncContributionCandidateImageInventory_()` escribe cada actualización de estado existente con un `setValue()` separado y ejecuta `SpreadsheetApp.flush()` incluso si no hay cambios. Las altas nuevas ya usan un único `setValues()`.
 - Próximo paso exacto: backup byte-exacto de `JS/Services/admin.js`; agrupar solo actualizaciones de filas consecutivas en columna 11 y omitir flush únicamente en no-op. Mantener identity/duplicate checks, lock, preparación Drive, contadores, errores y append.
 - Beta cerrada: no ejecutar Apps Script/Drive/Spreadsheet reales, navegador, deployment ni medición remota.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-04 (implementación revisada, 2026-11-28)
+- Archivo funcional: `JS/Services/admin.js`, función `syncContributionCandidateImageInventory_()`.
+- Backup exacto previo: blob `8f27a862dd1d9352a0f7ea2d8ca717b7ac0e4e2c`, commit `0a169149133fe3b9fa2ad221ccf3b2932c7e13ad`.
+- Commit funcional: `244e13cab761017eb4f4e995a9431d6696bdd6ae`.
+- Cambios: acumular estados por rowNumber; ordenar y agrupar únicamente secuencias consecutivas en columna 11 con `setValues()`; preservar filas intermedias sin cambios; mantener append en bloque; ejecutar flush solo si hubo actualización o alta.
+- Diff exacto: solo `JS/Services/admin.js`, 13 adiciones/2 eliminaciones. Parseo V8 PASS. Harness aislado PASS en escenarios consecutivos, no consecutivos, no-op, append y duplicados. Code Review estático PASS.
+- Sin Apps Script runtime, Drive/Spreadsheet reales, navegador, Android/escritorio, despliegue ADMIN ni medición real de latencia. Beta cerrada.
+- Siguiente: continuar con las validaciones P1 ya registradas de FAST-OPS-03/04 cuando exista entorno Beta aislado autorizado; no repetir esta optimización.
