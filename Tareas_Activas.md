@@ -1938,7 +1938,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 ## Prioridad P0 — GP-AUTH-PROFILE-LIBRARY-UX-01 (2026-11-28)
-**Estado: AUDITORÍA COMPLETADA; HALLAZGOS REGISTRADOS; RESPALDOS CREADOS; IMPLEMENTACIÓN EN CURSO.**
+**Estado actual: IMPLEMENTACIÓN LOCAL CUBIERTA POR TAREAS SUCESORAS; VALIDACIÓN INTEGRADA PENDIENTE.**
 
 ### Alcance
 - Corregir iconografía/etiqueta del botón Pausar en Auditoría de Cortes.
@@ -1969,7 +1969,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 ## Actualización — GP-AUTH-PROFILE-LIBRARY-UX-01 (2026-11-28)
-- Estado: **EN CURSO — subalcance Biblioteca de imágenes y pausa implementado; recuperación de contraseña y perfil técnico permanecen pendientes**. No se amplió el trabajo a Auth/perfil porque no forman parte de los errores reiterados en la instrucción actual.
+- Estado actual: **IMPLEMENTACIÓN LOCAL CUBIERTA POR TAREAS SUCESORAS; VALIDACIÓN INTEGRADA PENDIENTE**. La recuperación y el historial técnico propio se registraron en UX-02/PROFILE-CONTRIBUTIONS-02; correo en USERS-PROFILE-EMAIL-01; cierre de sesiones en USERS-RESET-SESSIONS-ACTOR-01.
 - Completado: lectura directa de `Imagenes_Reemplazadas` al abrir Biblioteca; CATALOG queda como fallback solo si la hoja está lista pero vacía; carga de carpetas no bloquea inventario; se retiró la solicitud repetida de inicialización; acciones reversibles ya no piden respuesta por consola; actualización local de tarjetas evita recargas innecesarias; Spreadsheet queda como acción iconográfica única del toolbar; Pausar mantiene `fa-pause` y expande etiqueta al seleccionarse.
 - Papelera verificada: enviar a papelera mueve archivo físico de Drive y actualiza Spreadsheet; restaurar recupera archivo físico; purga seleccionada y vaciado global eliminan archivos físicos y actualizan registro. Se conservan RBAC, referencias activas/no verificables y confirmación de interfaz para purga irreversible.
 - Validación local/efímera: V8 parsing ui.js PASS; CSS balanceado PASS; IDs HTML duplicados 0; simulaciones de carga hoja con datos, fallback CATALOG y hoja no inicializada PASS; simulación de acción masiva sin refresh/confirmación PASS; comprobación de que el flujo Biblioteca no llama a `gpsepediaRequestDeveloperConsoleConfirmation` PASS.
@@ -1981,6 +1981,10 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 - Ajuste final post-revisión: eliminaciones individuales/masivas usan mutación in-place del array y sincronizan la instantánea global; prueba de coherencia de caché PASS. Commit adicional ui.js `cc37b61b5ae3032637b38d98aabdc1b4ca8d9f3e`.
 
 - Code Review estático finalizado; todos los respaldos temporales creados para esta iteración en `RETRY-20261128` fueron retirados. Se conservaron los respaldos preexistentes de la tarea anterior. No quedan respaldos temporales de esta iteración.
+
+- Reconciliación documental 2026-11-29: el estado inicial se actualizó porque las fases pendientes quedaron implementadas y registradas en tareas sucesoras. La antigua regla genérica anti-enumeración fue sustituida por la decisión posterior del propietario de distinguir cuenta inexistente; no revertir ese comportamiento.
+- Pendientes: pruebas integradas AUTH/correo/Spreadsheet, validación visual Android/escritorio y despliegues coordinados solo con autorización. Beta cerrada.
+- Auditoría: `78c700f87eb608320c93c7d8511106371915dd70`.
 
 
 ## Actualización — GP-AUTH-PROFILE-LIBRARY-UX-02 (2026-11-28)
