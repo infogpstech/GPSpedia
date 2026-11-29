@@ -2967,3 +2967,8 @@ No se ejecutaron navegador real, Android/escritorio, Apps Script, Drive ni Sprea
 - La fuente permite demostrar el defecto de orden/especificidad y la pérdida de precisión del tamaño. No permite demostrar una operación real en Drive/Spreadsheet sin sesión ADMIN remota.
 - No se ejecutará borrado real ni despliegue Apps Script porque Beta está cerrada. Se exigirá recibo explícito en frontend para que un servicio desactualizado no simule éxito.
 - No se dispone de navegador Android/escritorio en esta sesión; se harán validaciones estáticas y harnesses aislados, sin afirmar validación visual real ni medición física de RAM.
+
+
+### Hallazgo adicional durante la revisión del handler de borrado
+- `handleDeleteReplacedImage()` realiza y verifica primero el traslado a Drive Trash y la eliminación de la fila; después llama a `recordImageAdministrationActivity()` fuera del bloque protegido, sin capturar excepciones. Si falla únicamente el registro secundario de actividad, ADMIN devuelve error aunque el archivo y la fila ya se hayan eliminado. El frontend anterior interpreta el error como fallo y conserva la tarjeta, produciendo exactamente el síntoma de que el botón actúa pero la imagen sigue visible.
+- Ajuste añadido al plan antes de modificar este bloque: la escritura del log de actividad debe ser best-effort y no invalidar el recibo de una eliminación ya confirmada. Los errores del log se registrarán como advertencia secundaria, manteniendo la respuesta de éxito con `driveTrashed=true` y `inventoryRowRemoved=true`.
