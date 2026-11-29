@@ -11428,7 +11428,7 @@ function getReplacedImagesReadSchema_(){
         ) || null;
     }
     const requiredHeaders=["origen_registro","tipo_mime","ubicacion_original","fecha_creacion_drive","fecha_deteccion","url_visualizacion","ubicacion_actual","ultima_auditoria_id","tipo_registro","estado_organizacion","error_organizacion","fecha_organizacion","estado_previo_papelera","ultima_operacion_inventario_id","resultado_inventario","detalle_resultado_inventario","drive_folder_id","formato_archivo","tamano_bytes","fecha_modificacion_drive","referencias_catalogo_json","asociacion_estado","asociacion_confianza","asociacion_candidatos_json"];
-    if(!sheet)return {sheet:null,headers:[],missingHeaders:requiredHeaders};
+    if(!sheet)return {sheet:null,headers:[],missingHeaders:requiredHeaders,availableSheetNames:spreadsheet.getSheets().map(candidate=>candidate.getName())};
     const baseHeaders=["id_reemplazo","fecha_reemplazo","tipo_contenido","registro_id","campo","archivo_drive_id","nombre_archivo","url_anterior","sustituida_por_url","referencia_texto","estado"];
     const headers=sheet.getRange(1,1,1,Math.max(sheet.getLastColumn(),baseHeaders.length)).getDisplayValues()[0].map(value=>String(value||"").trim());
     if(baseHeaders.some((header,index)=>headers[index]!==header))throw new Error("La estructura base de «Imagenes_Reemplazadas» no coincide con el esquema esperado.");
@@ -12263,7 +12263,7 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
 
 function handleGetReplacedImages(payload, logMessage) {
     const schema = getReplacedImagesReadSchema_();
-    if (!schema.sheet) return { status: "success", data: [], review: [], schemaStatus: "not_initialized", missingHeaders: schema.missingHeaders, referenceCheckStatus: "unavailable", duplicateDriveIdCount: 0 };
+    if (!schema.sheet) return { status: "success", data: [], review: [], schemaStatus: "not_initialized", missingHeaders: schema.missingHeaders, availableSheetNames: schema.availableSheetNames || [], referenceCheckStatus: "unavailable", duplicateDriveIdCount: 0 };
     let candidateInventorySync = { status: "skipped", created: 0, updated: 0, skipped: 0 };
     if (!schema.missingHeaders.length && Array.isArray(payload && payload.imageInventoryCandidates)) {
         try {
