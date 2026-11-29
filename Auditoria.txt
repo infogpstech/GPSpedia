@@ -3082,3 +3082,13 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 
 ### Hallazgo fuera del alcance — GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13
 - El botón UI \`createFolderBtn\` envía \`name\` y \`parentFolderId\`, mientras \`handleCreateCortesImageFolder\` exige \`category\`, \`brand\` y \`model\`. La creación de carpeta desde esa barra no comparte el contrato del handler. No se modificó por estar fuera del alcance de restauración/borrado/movimiento; registrada como tarea separada en Tareas_Activas.md.
+
+
+### GP-IMAGE-LIBRARY-STORAGE-DIAGNOSTIC-14 — auditoría previa (2026-11-29)
+- Síntoma: Biblioteca presenta `schemaStatus=not_initialized` y mensaje genérico de pestaña `Imagenes_Reemplazadas` inexistente, incluso después de actualizar y desplegar ADMIN.
+- Auditoría focal: `JS/Services/admin.js` (getSpreadsheet, getReplacedImagesReadSchema_, handleGetReplacedImages, router doPostInternal_), `JS/Frontend/api-config.js` (ruteo getReplacedImages), `JS/Frontend/ui.js` (carga y cache del modal Biblioteca, diagnóstico de salud) e `index.html` (panel Diagnóstico de desarrollador).
+- El lector devuelve `availableSheetNames` cuando la pestaña no se resuelve, pero la interfaz Biblioteca no presenta actualmente esa lista en el aviso genérico. El endpoint de health debug informa identidad/versión/status, sin validar la identidad del documento o el esquema.
+- Plan: añadir acción ADMIN de diagnóstico read-only y mostrarla en Diagnóstico del panel desarrollador. La respuesta contendrá fingerprint no reversible del ID Spreadsheet, nombre de documento, pestañas, resolución exacta/normalizada, encabezados/filas, faltantes, versión/identidad/build y recuentos de registros/inventario; no incluir valores de celdas, ID completo, Drive IDs, datos personales ni escrituras.
+- Comparación: incluir fingerprint del documento también en respuesta `getReplacedImages` y en resultado del guardado `saveUnusedImagesInventory` solo si las dependencias y contrato permiten hacerlo sin alterar comportamiento; los campos deberán ser seguros y no sensibles.
+- Restricciones: no crear hojas, migrar esquema, alterar registros, consultar Drive, mutar Spreadsheet ni desplegar ADMIN. Beta continúa cerrada. Diagnóstico remoto y navegador real quedan pendientes.
+- `contexto_personal.md` no existe en la rama; se consultó tree del repositorio. `NORMAS_DESAROLLO.md`, README, checkpoint, backlog, auditoría, ChangesLogs y Tareas_Beta revisados.
