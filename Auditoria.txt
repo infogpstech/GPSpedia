@@ -2987,3 +2987,31 @@ No se ejecutaron navegador real, Android/escritorio, Apps Script, Drive ni Sprea
 - **GitHub Pages:** run `46219279617` sobre commit `0c975cd24fc3974b281dcd7bb18d15c76cf5e200`: SUCCESS.
 - **No verificado:** no se ejecutó navegador real ni dispositivo Android/escritorio; no se borraron archivos reales ni se consultó Drive/Spreadsheet real; no se desplegó Apps Script ADMIN. Beta sigue cerrada. Para usar el nuevo recibo se debe actualizar el deployment ADMIN después de autorizar validación aislada; Pages solo valida la publicación frontend y no despliega ADMIN.
 - **Límite de eliminación:** el archivo se mueve a la papelera recuperable de Drive y la fila se retira de la Biblioteca. No se realiza borrado permanente.
+
+
+## GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11 — auditoría focal (2026-11-28)
+
+### Alcance
+Continuidad de GP-IMAGE-LIBRARY-DELETE-VIEW-METADATA-10. Se auditan únicamente la eliminación individual/masiva de Biblioteca, la reconciliación de su resultado, el tamaño de candidatos y la presentación grid/list existente.
+
+### Hallazgos verificados en fuente
+1. `JS/Services/admin.js`: `handleDeleteReplacedImage()` ya mueve el archivo a Drive Trash, comprueba `isTrashed()`, elimina la fila de `Imagenes_Reemplazadas`, verifica que la fila no exista y devuelve `driveTrashed=true` / `inventoryRowRemoved=true`. El registro secundario de actividad está protegido con `try/catch`; un fallo del logger no debe invalidar el recibo en esta versión fuente.
+2. `JS/Frontend/ui.js`: las acciones individual y masiva solo retiran la tarjeta cuando reciben el recibo completo. Si el ADMIN remoto devuelve un error después de completar Drive + Spreadsheet (por ejemplo, una versión anterior del logger), el frontend conserva la tarjeta. La fuente del repositorio ya incluye la corrección del logger, pero no hay evidencia de que ese Apps Script esté desplegado; Pages no actualiza ADMIN.
+3. La caché local se actualiza tras la mutación confirmada. En aperturas posteriores, si falla la lectura ADMIN, la UI puede mostrar el snapshot anterior con un aviso de datos guardados; por tanto, un error remoto puede hacer parecer que la imagen no fue retirada aunque el estado remoto haya cambiado.
+4. El fallback directo de candidatos CATALOG asigna explícitamente `tamano_bytes: 0`. Ese cero no procede de Drive y no representa el tamaño real. Los registros válidos consultan `DriveApp.getFileById().getSize()` para valores ausentes, de forma secuencial y limitada; no se descargan bytes. Las filas `review` no verificables no deben recibir un tamaño inventado.
+5. La estructura DOM actual de tarjetas es toolbar → miniatura → información; los overrides CSS actuales establecen miniatura antes de información en grid y fila horizontal en list. No se reescribirá esta maquetación sin evidencia nueva.
+
+### Riesgos y dependencias
+- No se puede confirmar desde GitHub si el deployment ADMIN remoto contiene el recibo y el manejo no bloqueante del logger. No ejecutar mutaciones remotas ni despliegue porque Beta permanece cerrada en los registros vigentes.
+- No ocultar una tarjeta basándose solo en un error de borrado. La recuperación debe exigir evidencia de solo lectura: ID ausente en el inventario ADMIN y mismo archivo presente en la papelera de Drive dentro del árbol Cortes.
+- Mantener operación secuencial, una recuperación de lectura solo tras error, sin descarga de blobs, sin consultas paralelas y sin modificar permisos/RBAC.
+
+### Plan aprobado para implementación local
+1. Respaldar exactamente `JS/Frontend/ui.js` antes de editar.
+2. Añadir recuperación post-error para borrado individual/masivo: consultar inventario y papelera en modo solo lectura; aceptar como completada únicamente si el ID de registro ya no existe y el archivo Drive correspondiente aparece en papelera. En cualquier otro caso conservar tarjeta y registrar el error.
+3. Sustituir el cero artificial de candidatos CATALOG por valor no disponible explícito; no presentar 0 bytes.
+4. Validar sintaxis, ramas de recibo, recuperación por estado remoto, rechazo si la fila sigue presente, rechazo si no aparece en Trash, tamaño ausente y preservación de grid/list/lazy-load. No crear suites permanentes.
+5. Actualizar ChangesLogs, Tareas_Activas y checkpoint; revisar diff y retirar backup después de Code Review.
+
+### Límites
+Auditoría estática de fuentes GitHub. No se ejecutaron navegador real, Android, ADMIN Apps Script, Drive, Spreadsheet, mutaciones ni deployment. No se declara verificado el comportamiento remoto ni la memoria física del teléfono.
