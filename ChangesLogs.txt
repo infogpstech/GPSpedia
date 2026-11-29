@@ -2567,3 +2567,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — probe ping y errores localizados
 - ADMIN `0a59713c`: función de ping compartida por el dispatcher y diagnóstico.
 - UI `658d3b44`: ubicación de error y trace con redacción para comandos nuevos.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — catálogo por servicio
+- UI `5bccf569`: `functions list [servicio]`.
+- ADMIN `fcb0409c` y corrección `01f5bc7f`: filtro por servicio, funciones con propietario y estado Images catalogued.
+- Revisión de diffs y corrección de bloque con saltos escapados literales.
