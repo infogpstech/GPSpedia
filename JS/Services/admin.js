@@ -2010,6 +2010,9 @@ function doPostInternal_(e) {
             case 'diagnoseReplacedImagesStorage':
                 response = handleDiagnoseReplacedImagesStorage_(payload);
                 break;
+            case 'diagnoseDeveloperConsoleBackend':
+                response = handleDiagnoseDeveloperConsoleBackend_(payload, developerContext);
+                break;
             case 'getReplacedImages':
                 response = handleGetReplacedImages(payload, logMessage);
                 break;
@@ -12261,6 +12264,26 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
         permanentlyDeleted: true,
         activityLogWarning: activityLogWarning,
         message: "Imagen eliminada permanentemente de Google Drive."
+    };
+}
+
+function handleDiagnoseDeveloperConsoleBackend_(payload, developerContext) {
+    const startedAt = Date.now();
+    const stages = [{ stage: "dispatcher", status: "completed", message: "Acción recibida y enrutada." }];
+    if (!developerContext || developerContext.role !== "Desarrollador") {
+        throw new Error("El diagnóstico de backend requiere una sesión de Desarrollador.");
+    }
+    stages.push({ stage: "session-validation", status: "completed", message: "Contexto de Desarrollador validado." });
+    return {
+        status: "success",
+        diagnostic: "GP-DEV-CONSOLE-DIAGNOSTICS-15",
+        service: "GPSpedia-Admin",
+        version: ADMIN_SERVICE_VERSION,
+        timestamp: new Date().toISOString(),
+        stages,
+        capabilities: { readOnly: true, spreadsheetAccessTested: false, driveAccessTested: false },
+        durationMs: Date.now() - startedAt,
+        message: "Diagnóstico básico de dispatcher y sesión completado; no se consultaron Drive ni Spreadsheet."
     };
 }
 
