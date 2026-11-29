@@ -12279,15 +12279,15 @@ function handleDiagnoseDeveloperConsoleBackend_(payload, developerContext) {
     const services = [
         { name: "ADMIN", description: "Servicio administrativo y dispatcher de acciones", status: "available", readOnly: true },
         { name: "Frontend/API", description: "Ruteo de acciones, transportes y captura de errores", status: "catalogued", readOnly: true },
-        { name: "Images", description: "Diagnóstico de almacenamiento de imágenes sustituidas", status: "available", readOnly: true }
+        { name: "Images", description: "Diagnóstico de almacenamiento de imágenes sustituidas", status: "catalogued", readOnly: true }
     ];
     const functions = [
-        { name: "ping", description: "Comprueba respuesta básica del servicio ADMIN", probe: "safe" },
-        { name: "diagnoseDeveloperConsoleBackend", description: "Valida sesión y catálogo de diagnóstico", probe: "safe" },
-        { name: "diagnoseReplacedImagesStorage", description: "Inspecciona esquema y registros de almacenamiento de imágenes", probe: "read-only", requiresDataAccess: true }
+        { name: "ping", service: "ADMIN", description: "Comprueba respuesta básica del servicio ADMIN", probe: "safe" },
+        { name: "diagnoseDeveloperConsoleBackend", service: "ADMIN", description: "Valida sesión y catálogo de diagnóstico", probe: "safe" },
+        { name: "diagnoseReplacedImagesStorage", service: "ADMIN", description: "Inspecciona esquema y registros de almacenamiento de imágenes", probe: "read-only", requiresDataAccess: true }
     ];
     const mode = String(payload && payload.mode || "summary"), name = String(payload && payload.name || "").trim();
-    if (mode === "catalog") return { status: "success", services, functions, stages, readOnly: true, durationMs: Date.now() - startedAt };
+    if (mode === "catalog") {\n        const serviceFilter = String(payload && payload.service || "").trim().toLowerCase();\n        const listedFunctions = serviceFilter ? functions.filter(item => item.service.toLowerCase() === serviceFilter) : functions;\n        return { status: "success", services, functions: listedFunctions, selectedService: serviceFilter || null, stages, readOnly: true, durationMs: Date.now() - startedAt };\n    }
     if (mode === "service" || mode === "function") {
         const isService = mode === "service";
         const list = isService ? services : functions;
