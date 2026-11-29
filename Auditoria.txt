@@ -2848,3 +2848,33 @@ No se ejecutaron navegador real, Android/escritorio, Apps Script, Drive ni Sprea
 - Beta sigue cerrada. No ejecutar mutaciones reales en Drive/Spreadsheet, Apps Script ni despliegues.
 - No hay navegador Android/escritorio conectado ni medición de RAM del teléfono; solo pruebas estáticas/harness de bajo consumo. No afirmar validación visual o de memoria real.
 - `contexto_personal.md` y `Lista_Pruebas_Beta.txt` no existen en la rama consultada; `Tareas.txt` tampoco existe, por lo que `Tareas_Activas.md` es el registro equivalente vigente.
+
+
+### GP-IMAGE-LIBRARY-TRASH-UX-08 — implementación y Code Review estático (2026-11-28)
+
+#### Cambios aplicados
+- UI: normalizador local compatible con el convertidor del catálogo para Drive y Drive User Content; convierte query/path a ID y lo entrega a `setOptimizedImage()`, preservando el contrato cache-first, lazy-load, IndexedDB y lightbox.
+- UI: acción individual sin disabled por `canTrash`; toolbar masivo activo cuando existe selección; handler masivo opera sobre todos los seleccionados sin filtro de capacidad ni confirmación.
+- ADMIN: retirado `collectActiveDriveReferences()` del handler de borrado para tipos ya clasificados. Se mantienen estados permitidos, bloqueo de candidatas no canceladas, identidad de registro/archivo, MIME imagen, ScriptLock, revalidación concurrente y retirada de fila solo después de confirmar Drive Trash. Añadida validación de padre único dentro de Cortes.
+- CSS: barra de selección compacta, una fila sin wrap, botones agrupados y dimensiones adaptadas a pantallas pequeñas.
+
+#### Code Review — Safety & Side Effects
+- UI: `setOptimizedImage()` y `getImageUrl()` globales no se modificaron; normalización encapsulada en el modal de Biblioteca. La carga diferida conserva observer, rootMargin, guard de sesión y caché.
+- UI: se verificó que `canTrash` ya no controla la visibilidad/disabled del borrado individual ni masivo; la selección masiva no descarta elementos. La Papelera continúa sin acción destructiva.
+- ADMIN: el router conserva `assertDeveloperSession` y `withSharedReplacedImagesInventoryGuard_`; el handler conserva lock y trabajo Drive fuera del lock con revalidación posterior. Se verifican tipo/estado/ID antes de operación y tipo/estado/ID de nuevo tras operación. MIME y pertenencia a Cortes se validan antes de setTrashed. La fila se elimina únicamente después de confirmación de Drive Trash.
+- Alcance: los tres commits funcionales modifican únicamente los tres archivos auditados; no se detectaron cambios en API-config, offline.js, IndexedDB, permisos ni otras rutas.
+- Decisión: Code Review estático PASS. La supresión del barrido global de referencias es intencional y autorizada para imágenes ya clasificadas como sin uso/reemplazadas; se conserva la frontera de carpeta Cortes y la validación del recurso.
+
+#### Validaciones ejecutadas
+- Parseo sintáctico V8 aislado de `ui.js` y `admin.js`: PASS.
+- Harness del normalizador: 8/8 casos PASS (Drive file URL, uc download, Drive User Content download/path, lh3 URL, URL externa, ID y vacío).
+- Comprobaciones estáticas: selección masiva sin filtro; toolbar habilitado con selección; acción individual sin gate; confirmación vacía; ausencia de barrido de referencias; MIME; padre único Cortes; revalidación de tipo/estado/ID; confirmación Drive Trash; orden de borrado de fila después de Drive; lazy-load preservado: 12/12 PASS.
+- Balance de llaves CSS: 0, sin desbalance.
+- Backups byte-exactos originales confirmados por SHA: ui.js `99c34f9d08c76e8dd1002c15d1b63bb044f1f712`; admin.js `730643cb78698883fdcf4f142041a1b20c27583c`; style.css `3ddf2a9919d035d860c8767a61e9c9158c8d23e9`.
+- Diff de commits funcionales: ui.js 26 adiciones/10 eliminaciones; admin.js 8 adiciones/25 eliminaciones; style.css 70 adiciones/0 eliminaciones. Cada diff contiene solo el archivo correspondiente.
+- GitHub Pages build/deploy SUCCESS para `c920b11e79bac760c651b4b2614464def4722cfb` y para HEAD `ca5c2709e488a59f06e811f8ef875a28ceb3e01b`. No prueba el runtime de Apps Script.
+
+#### Limitaciones y cierre
+- No se ejecutaron pruebas reales Drive/Spreadsheet/Apps Script, navegador, Android/escritorio ni medición cuantitativa de RAM; Beta permanece cerrada.
+- Los archivos se envían a la Papelera nativa de Drive y se retira su fila de inventario; esta tarea no añade eliminación definitiva de Drive Trash.
+- Respaldos temporales se retirarán después de la comparación y Code Review. Rama protegida continúa en `d9acc68d889985c2e2f42fe3a02e502efc86ead1`.
