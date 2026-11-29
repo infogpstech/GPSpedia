@@ -1631,3 +1631,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 ### FAST-OPS-03 — revisión preventiva R1
 - La revisión del primer diff detectó que la comprobación `latestSchema.sheet !== sheet` depende de identidad de objetos de servicio. Se reinicia el ciclo de esa corrección: auditar, registrar, respaldar, modificar y volver a revisar.
 - No se considera cerrada la revisión ni se elimina el backup original.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-03 (implementación revisada, 2026-11-28)
+- Código: `JS/Services/admin.js`; backup inicial exacto blob `bada0bf2466345629bc18bdf76d8aadc918f6f80`, commit `70bf94c0`. Backup R1 exacto del estado previo a corrección: blob `253c9e52c34584938a5c6edf32a0680aeb18a518`, commit `a01ef13a`.
+- Commits funcionales: `46ac703935384a886d28d00016a26358fd694ada` y corrección R1 `dfec9ff484e46dceb6b74a544bba61b197014a1f`.
+- Optimización: lectura única de encabezados; append de encabezados faltantes en bloque; backfill con cuatro rangos en vez de siete; no flush/verificación redundante en esquema estable sin cambios; revalidación de movimiento usa lectura de esquema sin backfill; batch de las tres columnas consecutivas de organización y fallback individual.
+- Code Review estático y harness simulado PASS. Parseo V8 PASS. Compare funcional limitado a `JS/Services/admin.js` (103 adiciones/50 eliminaciones).
+- GitHub no reportó status checks ni workflow runs para el commit funcional final. Esto no representa fallo de código; no hubo ejecución de CI asociada.
+- Sin runtime Apps Script, Drive/Spreadsheet reales, navegador, Android físico, despliegue ADMIN ni medición real de latencia. Beta cerrada.
+- Siguiente: retirar backups temporales tras revisión; después mantener pendientes P1 para cuando se autorice entorno Beta aislado y validación visual física.

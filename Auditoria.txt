@@ -2557,3 +2557,26 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 - Al revisar la revalidación posterior a Drive se detectó que comparar objetos `Sheet` mediante identidad estricta (`!==`) puede depender de la identidad del wrapper devuelto por Apps Script, no del identificador estable de la hoja.
 - Decisión: reiniciar el ciclo de edición de ese punto. La comparación deberá usar `getSheetId()` y comprobar explícitamente hoja existente/encabezados faltantes. No se alterará el resto de la optimización.
 - Antes de corregir se generará un segundo respaldo exacto del estado funcional actual; después se repetirá parseo, diff y revisión.
+
+
+### FAST-OPS-03 — Code Review final (2026-11-28)
+
+**Resultado: PASS en revisión estática y harness simulado; sin despliegue ni validación remota.**
+
+**Safety & Side Effects:**
+- La validación de encabezados base y dinámicos ahora parte de una sola lectura de encabezado. Los encabezados faltantes se agregan en un solo rango y conservan estilo; la verificación posterior de persistencia se mantiene cuando hubo migración.
+- El backfill conserva los criterios originales y reduce siete lecturas de columnas a cuatro rangos: A:H para ID/tipo de contenido/ID Drive/URL original, más las columnas de tipo, origen y URL visual. Solo escribe columnas que cambiaron y ejecuta `flush()` cuando hubo cambios reales.
+- La segunda fase de `handleMoveReplacedImage()` ya no vuelve a ejecutar el backfill global. Lee el esquema actual con `getReplacedImagesReadSchema_()`, verifica hoja por `getSheetId()` y rechaza encabezados faltantes antes de revalidar ID, estado, identidad, metadata y referencias. Se corrigió durante revisión el riesgo de comparar wrappers Sheet por identidad de objeto; la revisión R1 quedó registrada y respaldada antes de corregir.
+- Las escrituras de `estado_organizacion`, `error_organizacion` y `fecha_organizacion` se agrupan solo cuando sus columnas son contiguas; si el esquema no mantiene esa disposición, se conserva la escritura individual. La restauración de rollback aplica la misma protección. No se escriben columnas intermedias ni rangos amplios que puedan contener fórmulas/celdas ajenas.
+- Se preservan lock, revalidación concurrente, autenticación/rol, validación Drive/MIME/carpeta, verificación de referencias, rollback de movimiento, restauración de metadata, actividad y logging.
+- Diff funcional desde el backup inicial: solo `JS/Services/admin.js`; 103 adiciones y 50 eliminaciones. No se detectaron cambios funcionales ajenos al alcance.
+
+**Pruebas estáticas/harness ejecutados:**
+- Parseo V8 del archivo completo: PASS.
+- Harness simulado del helper: backfill de origen/tipo/URL visual PASS; migración de encabezados faltantes PASS; encabezado base inválido rechazado sin escrituras PASS; encabezado dinámico duplicado rechazado sin escrituras PASS.
+- Caso estable sin cambios: 5 lecturas de rango (1 encabezado + 4 datos), 0 escrituras y 0 flushes; el segundo llamado simulado no genera escrituras ni flush adicional. La ruta previa realizaba 2 lecturas de encabezado + 7 lecturas de datos + verificación final, aun sin cambios.
+- Inspección estática de movimiento: una sola llamada completa al helper, revalidación por `getSheetId()`, batch de organización y batch de restauración PASS.
+- GitHub compare del cambio funcional: únicamente `JS/Services/admin.js`, 103 insertions / 50 deletions. Los commits de documentación y los respaldos se identifican por separado.
+- Status checks y workflow runs asociados al commit funcional `dfec9ff484e46dceb6b74a544bba61b197014a1f`: ninguno reportado por GitHub.
+
+**No ejecutado / no verificado:** Apps Script runtime, Drive/Spreadsheet reales, navegador, Android físico, escritorio visual y medición real de latencia. Beta cerrada; no se ejecutaron operaciones remotas ni se desplegó ADMIN. La reducción de llamadas de servicio es estática/simulada y no se presenta como mejora medida en milisegundos.

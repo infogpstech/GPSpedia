@@ -2374,3 +2374,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Se mantuvieron la revalidación concurrente, la autenticación ADMIN, las comprobaciones de estado/identidad/referencias y las operaciones Drive/Spreadsheet existentes. No se modificaron otros archivos funcionales.
 - Commits de implementación: 9323da89, 784eca3d, 10f9fc19. Backup exacto previo: blob d4d4ee776eeee1c6d2c98edde1e2bab165d1cac3, commit 5aad15ed.
 - Revisión estática de las tres funciones y harness simulado de semántica TextFinder/duplicados/fallback: PASS. No se ejecutaron Apps Script, navegador, Drive ni Spreadsheet reales; no se midió latencia remota.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-03
+- `JS/Services/admin.js:11321-114xx`: `ensureReplacedImagesInventoryColumns()` valida encabezados base/dinámicos desde una lectura, agrega encabezados faltantes mediante un único `setValues`, agrupa la lectura de datos A:H para el backfill y evita `flush()`/verificación final cuando no hubo cambios.
+- `JS/Services/admin.js:129xx-131xx`: la revalidación posterior a Drive en `handleMoveReplacedImage()` usa `getReplacedImagesReadSchema_()`, compara el ID estable de hoja y evita repetir el backfill. Escrituras/restauraciones de los tres campos consecutivos de organización se agrupan con fallback individual si las columnas no son contiguas.
+- Se conservaron validaciones, locks, referencias, identidad Drive y rollback. Code Review estático y harness simulado PASS; no Apps Script/Drive/Spreadsheet/browser real ni latencia medida.
+- Commit funcional: `46ac7039`; ajuste de revisión R1: `dfec9ff4`.
