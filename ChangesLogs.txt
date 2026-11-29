@@ -2750,3 +2750,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `style.css` (líneas 8694–8734): estilos locales para filtros, barra de iconos expandibles, menú de tres puntos, barra superior de selección, spinner, responsive y reduced-motion; reglas previas preservadas.
 - Commits funcionales/correcciones: `598639a79120fc76bb45ecd060d6337668f432ab`, `632f60ea229e3b8574a0602a5513a4af93331890`, `7232df4a7a802293ebb8f4b95dc06f8b3e34edf2`, `7336b532bccd86c59c85f2a5ad470f0c2788bff7`, `2cd324d0ba77ee1efca55e35775d806bc80d86be`, `14831535f02d79a08d317477991db245fbc5d2d5`, `2fdad917c8613697abd563ef667d00426df197e5`.
 - Validaciones ejecutadas: parseo V8 normalizado PASS para imageLibrary/ui; harness de locks y expansión PASS; CSS 1712 llaves de apertura/cierre; diff comparativo contra backups; 38 funciones originales de imageLibrary preservadas + 5 helpers; ui 266 funciones antes/después; 11 llamadas de servicio sin cambios. No se ejecutaron pruebas browser, Apps Script, Drive/Spreadsheet reales ni deployment.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-FILTER-DEDUP-17 — registro del requerimiento
+- Auditoria.txt: se añadió el reporte de redundancia del selector de estado y la especificación de dos filtros combinables: Estado y Categoría dinámica desde carpetas hijas directas de Cortes.
+- Tareas_Activas.md: se registró la tarea pendiente de auditoría e implementación, con criterios de aceptación y restricciones de rama/Beta.
+- checkpoint.md: se registró el alcance y el siguiente paso de continuidad, enlazando la implementación previa de categorías dinámicas para evitar duplicación.
+- Se crearon backups documentales pre-edición en Olds/Backups/GP-IMAGE-LIBRARY-FILTER-DEDUP-17-20261129/.
+- No se modificó código funcional, servicios, contratos, datos Drive/Spreadsheet ni deployment. No se ejecutaron pruebas funcionales.
