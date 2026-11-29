@@ -2698,3 +2698,5 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Registrar auditoría, cambios y checkpoint. Backup retirado tras revisión.
 - [ ] Parser V8/Apps Script runtime, despliegue y validación remota: pendientes (Beta cerrada/no disponible en este entorno).
 - Commit funcional: `d0d5fd230581a1ecdfd3469de9dc884087928c81`.
+
+- Limpieza final: respaldo temporal retirado tras revisión estática; commit de limpieza `5002d3062410ec2355222947a65d122a820ad7b3`. No quedan respaldos temporales de esta reparación.
