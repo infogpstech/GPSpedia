@@ -11321,54 +11321,86 @@ function getOrCreateReplacedImagesSheet() {
 function ensureReplacedImagesInventoryColumns(sheet) {
     return withReplacedImagesSchemaLock_(function() {
         const baseHeaders = ["id_reemplazo","fecha_reemplazo","tipo_contenido","registro_id","campo","archivo_drive_id","nombre_archivo","url_anterior","sustituida_por_url","referencia_texto","estado"];
-        const actualBaseHeaders = sheet.getRange(1,1,1,baseHeaders.length).getDisplayValues()[0].map(value=>String(value||"").trim());
-        if (baseHeaders.some((header,index)=>actualBaseHeaders[index]!==header)) throw new Error("La estructura base de «Imagenes_Reemplazadas» no coincide con el esquema esperado. No se modificó el inventario.");
         const requiredHeaders = ["origen_registro","tipo_mime","ubicacion_original","fecha_creacion_drive","fecha_deteccion","url_visualizacion","ubicacion_actual","ultima_auditoria_id","tipo_registro","estado_organizacion","error_organizacion","fecha_organizacion","estado_previo_papelera","ultima_operacion_inventario_id","resultado_inventario","detalle_resultado_inventario","drive_folder_id","formato_archivo","tamano_bytes","fecha_modificacion_drive","referencias_catalogo_json","asociacion_estado","asociacion_confianza","asociacion_candidatos_json"];
-        let headers = sheet.getRange(1,1,1,Math.max(sheet.getLastColumn(),baseHeaders.length)).getDisplayValues()[0].map(value=>String(value||"").trim());
-        const duplicateRequiredHeaders=requiredHeaders.filter(header=>headers.filter(value=>value===header).length>1);
-        if(duplicateRequiredHeaders.length)throw new Error("Hay encabezados dinámicos duplicados; se detuvo la migración: "+duplicateRequiredHeaders.join(", "));
-        requiredHeaders.forEach(header=>{
-            const matches=headers.filter(value=>value===header).length;
-            if(matches>1) throw new Error("El encabezado «"+header+"» está duplicado; se detuvo la migración.");
-            if(matches===0){const col=sheet.getLastColumn()+1;sheet.getRange(1,col).setValue(header).setFontWeight("bold").setBackground("#f0f4f8");headers.push(header);}
-        });
-        const lastRow=sheet.getLastRow();
-        if(lastRow>1){
-            const typeCol=headers.indexOf("tipo_registro")+1, originCol=headers.indexOf("origen_registro")+1, visualCol=headers.indexOf("url_visualizacion")+1;
-            const typeValues=sheet.getRange(2,typeCol,lastRow-1,1).getValues();
-            const originValues=sheet.getRange(2,originCol,lastRow-1,1).getValues();
-            const visualValues=sheet.getRange(2,visualCol,lastRow-1,1).getValues();
-            const idValues=sheet.getRange(2,1,lastRow-1,1).getValues();
-            const contentValues=sheet.getRange(2,3,lastRow-1,1).getValues();
-            const driveValues=sheet.getRange(2,6,lastRow-1,1).getValues();
-            const originalValues=sheet.getRange(2,8,lastRow-1,1).getValues();
-            let typeChanged=false,originChanged=false,visualChanged=false;
-            for(let i=0;i<typeValues.length;i++){
-                const hasId=String(idValues[i][0]||"").trim()!=="";
-                let origin=String(originValues[i][0]||"").trim();
-                const contentType=String(contentValues[i][0]||"").trim();
-                if(!origin&&contentType==="inventario_sin_uso"){
-                    origin="auditoria_drive";
-                    originValues[i][0]=origin;
-                    originChanged=true;
+        const headerWidth = Math.max(sheet.getLastColumn(), baseHeaders.length);
+        let headers = sheet.getRange(1, 1, 1, headerWidth).getDisplayValues()[0].map(value => String(value || "").trim());
+        if (baseHeaders.some((header, index) => headers[index] !== header)) {
+            throw new Error("La estructura base de «Imagenes_Reemplazadas» no coincide con el esquema esperado. No se modificó el inventario.");
+        }
+
+        const duplicateRequiredHeaders = requiredHeaders.filter(header => headers.filter(value => value === header).length > 1);
+        if (duplicateRequiredHeaders.length) {
+            throw new Error("Hay encabezados dinámicos duplicados; se detuvo la migración: " + duplicateRequiredHeaders.join(", "));
+        }
+
+        const missingHeaders = requiredHeaders.filter(header => !headers.includes(header));
+        if (missingHeaders.length) {
+            const firstNewColumn = headerWidth + 1;
+            const newHeaderRange = sheet.getRange(1, firstNewColumn, 1, missingHeaders.length);
+            newHeaderRange.setValues([missingHeaders]).setFontWeight("bold").setBackground("#f0f4f8");
+            headers = headers.concat(missingHeaders);
+        }
+
+        const lastRow = sheet.getLastRow();
+        let typeChanged = false, originChanged = false, visualChanged = false;
+        if (lastRow > 1) {
+            const typeCol = headers.indexOf("tipo_registro") + 1;
+            const originCol = headers.indexOf("origen_registro") + 1;
+            const visualCol = headers.indexOf("url_visualizacion") + 1;
+
+            // Una lectura A:H cubre ID, tipo de contenido, archivo Drive y URL original.
+            const coreValues = sheet.getRange(2, 1, lastRow - 1, 8).getValues();
+            const typeValues = sheet.getRange(2, typeCol, lastRow - 1, 1).getValues();
+            const originValues = sheet.getRange(2, originCol, lastRow - 1, 1).getValues();
+            const visualValues = sheet.getRange(2, visualCol, lastRow - 1, 1).getValues();
+
+            for (let i = 0; i < coreValues.length; i++) {
+                const hasId = String(coreValues[i][0] || "").trim() !== "";
+                let origin = String(originValues[i][0] || "").trim();
+                const contentType = String(coreValues[i][2] || "").trim();
+
+                if (!origin && contentType === "inventario_sin_uso") {
+                    origin = "auditoria_drive";
+                    originValues[i][0] = origin;
+                    originChanged = true;
                 }
-                if(!typeValues[i][0]&&hasId){
-                    if(origin==="auditoria_drive"&&contentType==="inventario_sin_uso"){typeValues[i][0]="sin_uso_detectado";typeChanged=true;}
-                    else if(origin!=="auditoria_drive"&&contentType!=="inventario_sin_uso"){typeValues[i][0]="reemplazada";typeChanged=true;}
+                if (!typeValues[i][0] && hasId) {
+                    if (origin === "auditoria_drive" && contentType === "inventario_sin_uso") {
+                        typeValues[i][0] = "sin_uso_detectado";
+                        typeChanged = true;
+                    } else if (origin !== "auditoria_drive" && contentType !== "inventario_sin_uso") {
+                        typeValues[i][0] = "reemplazada";
+                        typeChanged = true;
+                    }
                 }
-                if(!String(visualValues[i][0]||"").trim()){
-                    const a=extractDriveFileIds(driveValues[i][0]),b=extractDriveFileIds(originalValues[i][0]);
-                    if(a.length===1&&b.length===1&&a[0]===b[0]){visualValues[i][0]="https://lh3.googleusercontent.com/d/"+a[0];visualChanged=true;}
+                if (!String(visualValues[i][0] || "").trim()) {
+                    const driveIds = extractDriveFileIds(coreValues[i][5]);
+                    const originalIds = extractDriveFileIds(coreValues[i][7]);
+                    if (driveIds.length === 1 && originalIds.length === 1 && driveIds[0] === originalIds[0]) {
+                        visualValues[i][0] = "https://lh3.googleusercontent.com/d/" + driveIds[0];
+                        visualChanged = true;
+                    }
                 }
             }
-            if(typeChanged)sheet.getRange(2,typeCol,lastRow-1,1).setValues(typeValues);
-            if(originChanged)sheet.getRange(2,originCol,lastRow-1,1).setValues(originValues);
-            if(visualChanged)sheet.getRange(2,visualCol,lastRow-1,1).setValues(visualValues);
+            if (typeChanged) sheet.getRange(2, typeCol, lastRow - 1, 1).setValues(typeValues);
+            if (originChanged) sheet.getRange(2, originCol, lastRow - 1, 1).setValues(originValues);
+            if (visualChanged) sheet.getRange(2, visualCol, lastRow - 1, 1).setValues(visualValues);
         }
-        SpreadsheetApp.flush();
-        const persisted=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0].map(value=>String(value||"").trim());
-        requiredHeaders.forEach(header=>{if(persisted.filter(value=>value===header).length!==1)throw new Error("No se pudo verificar la migración del encabezado «"+header+"».");});
-        return persisted;
+
+        const backfillChanged = typeChanged || originChanged || visualChanged;
+        if (missingHeaders.length || backfillChanged) SpreadsheetApp.flush();
+
+        if (missingHeaders.length) {
+            const persisted = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), baseHeaders.length))
+                .getDisplayValues()[0].map(value => String(value || "").trim());
+            requiredHeaders.forEach(header => {
+                if (persisted.filter(value => value === header).length !== 1) {
+                    throw new Error("No se pudo verificar la migración del encabezado «" + header + "».");
+                }
+            });
+            return persisted;
+        }
+        return headers;
     });
 }
 function getReplacedImagesReadSchema_(){
@@ -12944,7 +12976,11 @@ function handleMoveReplacedImage(payload, logMessage, developerContext) {
                 return {rootFolder,file,mimeType,sourceFolder,targetFolder,sourcePath,targetPath,isUnusedDestination,fileName:file.getName()};
             },
             driveResult => {
-                const latestHeaders = ensureReplacedImagesInventoryColumns(sheet);
+                const latestSchema = getReplacedImagesReadSchema_();
+                if (latestSchema.sheet !== sheet || latestSchema.missingHeaders.length) {
+                    throw new Error("El esquema del inventario cambió durante la operación; vuelve a intentar el movimiento.");
+                }
+                const latestHeaders = latestSchema.headers;
                 const latest = findReplacedImageRecordById(sheet, String(idReemplazo).trim());
                 if (!latest) throw new Error("El registro desapareció durante la verificación Drive; no se modificó el inventario.");
                 const latestRow = latest.values;
@@ -13013,10 +13049,18 @@ function handleMoveReplacedImage(payload, logMessage, developerContext) {
             if (!previousMetadata.visual) sheet.getRange(rowIndex, metadata.visual).setValue("https://lh3.googleusercontent.com/d/" + driveId);
             sheet.getRange(rowIndex, metadata.type).setValue(type);
             if (type === "sin_uso_detectado") {
-                sheet.getRange(rowIndex, metadata.organization).setValue(isUnusedDestination ? "organizada" : "movida_manual");
-                sheet.getRange(rowIndex, metadata.organizationError).setValue("");
-                if (!previousMetadata.organizationDate) {
-                    sheet.getRange(rowIndex, metadata.organizationDate).setValue(Utilities.formatDate(new Date(), "GMT-6", "yyyy-MM-dd HH:mm:ss"));
+                const organizationValues = [
+                    isUnusedDestination ? "organizada" : "movida_manual",
+                    "",
+                    previousMetadata.organizationDate || Utilities.formatDate(new Date(), "GMT-6", "yyyy-MM-dd HH:mm:ss")
+                ];
+                if (metadata.organizationError === metadata.organization + 1 &&
+                    metadata.organizationDate === metadata.organization + 2) {
+                    sheet.getRange(rowIndex, metadata.organization, 1, 3).setValues([organizationValues]);
+                } else {
+                    sheet.getRange(rowIndex, metadata.organization).setValue(organizationValues[0]);
+                    sheet.getRange(rowIndex, metadata.organizationError).setValue(organizationValues[1]);
+                    if (!previousMetadata.organizationDate) sheet.getRange(rowIndex, metadata.organizationDate).setValue(organizationValues[2]);
                 }
             }
             SpreadsheetApp.flush();
@@ -13027,9 +13071,18 @@ function handleMoveReplacedImage(payload, logMessage, developerContext) {
             sheet.getRange(rowIndex, metadata.mime).setValue(previousMetadata.mime);
             sheet.getRange(rowIndex, metadata.visual).setValue(previousMetadata.visual);
             sheet.getRange(rowIndex, metadata.type).setValue(previousMetadata.type);
-            sheet.getRange(rowIndex, metadata.organization).setValue(previousMetadata.organization);
-            sheet.getRange(rowIndex, metadata.organizationError).setValue(previousMetadata.organizationError);
-            sheet.getRange(rowIndex, metadata.organizationDate).setValue(previousMetadata.organizationDate);
+            if (metadata.organizationError === metadata.organization + 1 &&
+                metadata.organizationDate === metadata.organization + 2) {
+                sheet.getRange(rowIndex, metadata.organization, 1, 3).setValues([[
+                    previousMetadata.organization,
+                    previousMetadata.organizationError,
+                    previousMetadata.organizationDate
+                ]]);
+            } else {
+                sheet.getRange(rowIndex, metadata.organization).setValue(previousMetadata.organization);
+                sheet.getRange(rowIndex, metadata.organizationError).setValue(previousMetadata.organizationError);
+                sheet.getRange(rowIndex, metadata.organizationDate).setValue(previousMetadata.organizationDate);
+            }
             SpreadsheetApp.flush();
         };
 
