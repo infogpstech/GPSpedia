@@ -2485,3 +2485,14 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 ### Limpieza de respaldos — GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11 (2026-11-28)
 - Después de la comparación byte-exacta y Code Review estático se retiraron los dos respaldos temporales. Blob inicial `2dc7f2453696064d08fb336b0fde49bdb6813ca2`, eliminación commit `459a493beec705083677cdd860bc796c7c0a8396`; blob R1 `c170b971aabcd0d1ae3d05ccbbdd51d003fa6289`, eliminación commit `0143e36c20d24ac2b1c2b667f8618bf77f496581`.
 - La reconstrucción inversa del archivo UI final coincide byte por byte con el backup inicial; al revertir únicamente la normalización R1 coincide byte por byte con el backup R1. No quedan respaldos temporales de esta tarea.
+
+
+[2026-11-29] GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12
+- ADMIN: implemented individual Drive Trash restore and permanent deletion. Both are shared audited mutations; restore verifies original Cortes parent; permanent delete requires image MIME, Trash state, exact parent metadata, no active/unverifiable references, Advanced Drive Files.delete/remove and explicit 404 read-back.
+- UI: trash cards now expose Restore image and Delete permanently actions; card removed only on matching ADMIN receipt. Activity logging failures are non-blocking after confirmed mutation.
+- Move: retained existing Drive/Spreadsheet transaction and rollback; enabled the scanner-confirmed-unused / not_required UI case, retained ADMIN reference revalidation, required destination selector to be shown before moving.
+- Categories: derive options from direct children of Cortes; resolve item folder by ID or stored path; apply category and directory filters to trash and active library. Folder and inventory loading/refresh now run sequentially.
+- HTML: removed static category list in favor of dynamic Cortes folder loading; trash cards show Drive Trash status.
+- Validation: V8 UI/ADMIN parse PASS; ADMIN harness 10/10 PASS; UI/category/static harness 15/15 PASS; category-specific harness 7/7 PASS; CSS balanced; exact backups 7/7 verified by blob SHA then removed after review. No CSS/manifest/API mapping changes; route names were already declared in api-config.
+- No real Drive/Spreadsheet/Apps Script, Android/browser runtime, or deployment test. Beta remains closed. Permanent delete requires the deployed Advanced Drive Service to support delete/remove and 404 verification.
+- Separate follow-up GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 registered: frontend create-folder payload and ADMIN handler contract do not match; not modified in this task.
