@@ -1716,7 +1716,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Virtualización evaluada y diferida: requiere diseño específico por alturas variables, revisión, selección global, foco/menús, scroll, lazy-load y lightbox. La implementación actual aún construye todas las tarjetas al cambiar filtros o vista.
 - Pendiente de limpieza: retirar el backup únicamente después de esta revisión y verificación final.
 - No ejecutados: navegador real, Android físico, escritorio visual, medición cuantitativa de RAM/latencia, Apps Script runtime, Drive/Spreadsheet reales y despliegue ADMIN. Beta permanece cerrada; no se ejecutaron operaciones remotas.
-- Siguiente paso: finalizar limpieza del backup, actualizar HEAD final y mantener abiertas las validaciones reales P1 para cuando exista Beta autorizada y dispositivos/navegador disponibles.
+- Limpieza del backup y verificación final completadas; mantener abiertas las validaciones reales P1 para cuando exista Beta autorizada y dispositivos/navegador disponibles.
 
 
 ### FAST-OPS-06 — cierre de limpieza (2026-11-28)
