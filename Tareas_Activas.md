@@ -3112,6 +3112,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Derivar categorías únicas del segmento posterior a `Cortes` en la ruta de cada imagen.
 - [ ] Aplicar el filtro por categoría derivada de metadatos en inventario, caché y papelera.
 - [ ] Preservar mover, crear carpeta, búsqueda, filtro de estado y combinación AND.
+- [ ] Revisar refresco de opciones tras restauración y eliminación definitiva individual.
 - [ ] Ejecutar parseo, harness de rutas/categorías/filtros, comparación exacta y Code Review.
 - [ ] Actualizar ChangesLogs, checkpoint y Tareas_Beta; commit solo en `GPSpedia2.2.5_work`.
 - **Límites:** no modificar ADMIN/servicios, no ejecutar Drive/Spreadsheet reales, Apps Script ni deployment mientras Beta siga cerrada.
