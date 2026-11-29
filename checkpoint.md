@@ -2092,3 +2092,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Revisión del diff detectó una expresión regular de nombre de carpeta con escape ambiguo; se reinicia el ciclo antes del cierre.
 - Próxima corrección: validación explícita de separadores y caracteres de control; clave de guardia con nombre canónico.
 - Backup exacto de ADMIN antes de corregir: blob `531a5d0c010b878b69f5d3e7c683ae91499d7187`.
+
+
+## Checkpoint FINAL — GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 (2026-11-29)
+- Rama de trabajo `GPSpedia2.2.5_work`. Commit funcional inicial `bc32eaf43f93e14ed975f052cd1c8cffe9f59548` y corrección Code Review `c12ecf967da68880e15c43ee565c297e278ed9a4`.
+- `JS/Services/admin.js`: dispatcher usa `parentFolderId + getFolderCanonicalName(name)` como clave de guardia; handler valida nombre, ID, papelera, pertenencia al árbol Cortes, cadena de padres única y duplicados equivalentes. Crea únicamente dentro del padre seleccionado y devuelve `folderId,folderPath`.
+- Revisión exacta contra backup: fuente final = fuente original con solo dispatcher y handler reemplazados (980,428 caracteres); comparación PASS. La observación de expresión regular detectada por revisión fue registrada, corregida y verificada en un nuevo commit.
+- Seguridad: mantiene `assertDeveloperSession`, acción mutante auditada y guardia local; no se modificó frontend/API mapping. Sin escritura real en Drive durante este proceso.
+- Pruebas no ejecutadas: parser/runtime Apps Script, navegador, llamada ADMIN real, creación real Drive y deployment, debido a Beta cerrada. Pendiente ejecutar la creación en entorno autorizado y confirmar recarga/selección de carpeta en Biblioteca.
+- Backups exactos en blobs Git fuera del árbol: pre-edición `2e16b9f4100b95591c8c0a922dfa8df53a2a24d5`; pre-corrección `531a5d0c010b878b69f5d3e7c683ae91499d7187`. Sin archivos temporales en la rama.

@@ -2591,3 +2591,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-29 | GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 — observación de Code Review
 - `JS/Services/admin.js`: revisión del primer cambio identificó una expresión regular con escape ambiguo para validar separadores y caracteres de control. Se documentó la observación y se reinició el procedimiento de corrección. No se declara aprobación hasta completar la revisión del nuevo diff.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 — implementación ADMIN
+- `JS/Services/admin.js` líneas 2084–2092: la clave de guardia de `createCortesImageFolder` utiliza el ID del padre y el nombre canónico.
+- `JS/Services/admin.js` líneas 13328–13373: el handler consume `name,parentFolderId`; valida segmento de nombre, longitud y caracteres, valida pertenencia/jerarquía de carpeta dentro de Cortes, rechaza duplicados equivalentes y devuelve `folderId,folderPath`.
+- Commit funcional: `bc32eaf43f93e14ed975f052cd1c8cffe9f59548`. Corrección tras Code Review: `c12ecf967da68880e15c43ee565c297e278ed9a4`.
+- Comparación exacta contra backup: PASS. No se realizaron llamadas reales a Drive ni pruebas Browser/Apps Script/deployment por Beta cerrada.
