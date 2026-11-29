@@ -318,7 +318,12 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
     const service = serviceOverride || ACTION_TO_SERVICE_MAP[action];
     if (!service) throw new Error(`Acción no definida: ${action}`);
     const traceId = createAppsScriptTransportRequestId_();
-    const trace = requestOptions && typeof requestOptions.onDiagnosticTrace === "function" ? requestOptions.onDiagnosticTrace : emitApiDiagnosticTrace_;
+    const trace = event => {
+        emitApiDiagnosticTrace_(event);
+        if (requestOptions && typeof requestOptions.onDiagnosticTrace === "function") {
+            try { requestOptions.onDiagnosticTrace(event); } catch (diagnosticError) {}
+        }
+    };
     trace({ stage: "api-route", status: "processing", traceId, action: String(action), service: String(service) });
     const targetUrl = await getConfiguredServiceEndpoint_(service);
     trace({ stage: "api-endpoint", status: "completed", traceId, service: String(service), endpointHost: "script.google.com" });
@@ -664,7 +669,10 @@ export async function routeActionWithRetry(action, payload = {}, options = {}) {
         let timeoutId = null;
         try {
             timeoutId = schedule(() => controller.abort(), timeoutMs);
-            return await request(action, payload, null, { signal: controller.signal });
+            return await request(action, payload, null, {
+                signal: controller.signal,
+                onDiagnosticTrace: typeof settings.onDiagnosticTrace === "function" ? settings.onDiagnosticTrace : undefined
+            });
         } catch (error) {
             const kind = String(error && error.kind || "");
             const status = Number(error && error.httpStatus);
