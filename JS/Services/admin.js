@@ -1358,7 +1358,7 @@ function doGetRequest_(e) {
 
 
 function isSharedMutationAction_(action) {
-    return ["backupDatabase","backupDrive","restoreDatabase","restoreDrive","reorganizeDatabase","normalizeImages","organizePrimaryVehicleImages","restoreAllTrashedImages","addLogo","updateVehicleField","uploadAdminImage","migrateCortesOperationIds","migrateIdentifiers","rollbackIdentifiers","freezeIdentifierFormulas","reconcilePendingImageUploads","createSheet","addColumn","driveCommand","recoverReplacedImage","deleteReplacedImage","restoreReplacedImageFromTrash","permanentlyDeleteReplacedImage","markReplacedImageInUse","saveUnusedImagesInventory","applyCortesImageReconciliation","createCortesImageFolder","moveReplacedImage","getReplacedImageDownloadUrl","migrateReplacedImagesSchema","migrateVehicleContributionsSchema","resolveVehicleContributionCandidate","auditDriveImagesInCortes","applyCortesImageOrganizer","rollbackCortesImageOrganizer"].includes(action);
+    return ["backupDatabase","backupDrive","restoreDatabase","restoreDrive","reorganizeDatabase","normalizeImages","organizePrimaryVehicleImages","restoreAllTrashedImages","addLogo","updateVehicleField","uploadAdminImage","migrateCortesOperationIds","migrateIdentifiers","rollbackIdentifiers","freezeIdentifierFormulas","reconcilePendingImageUploads","createSheet","addColumn","driveCommand","recoverReplacedImage","deleteReplacedImage","markReplacedImageInUse","saveUnusedImagesInventory","applyCortesImageReconciliation","createCortesImageFolder","moveReplacedImage","getReplacedImageDownloadUrl","migrateReplacedImagesSchema","migrateVehicleContributionsSchema","resolveVehicleContributionCandidate","auditDriveImagesInCortes","applyCortesImageOrganizer","rollbackCortesImageOrganizer"].includes(action);
 }
 
 function doPostRequest_(e) {
@@ -2045,12 +2045,6 @@ function doPostInternal_(e) {
                 break;
             case 'deleteReplacedImage':
                 response = withSharedReplacedImagesInventoryGuard_(() => handleDeleteReplacedImage(payload, logMessage, developerContext));
-                break;
-            case 'restoreReplacedImageFromTrash':
-                response = withSharedReplacedImagesInventoryGuard_(() => handleRestoreReplacedImageFromTrash(payload, logMessage, developerContext));
-                break;
-            case 'permanentlyDeleteReplacedImage':
-                response = withSharedReplacedImagesInventoryGuard_(() => handlePermanentlyDeleteReplacedImage(payload, logMessage, developerContext));
                 break;
             case 'markReplacedImageInUse':
                 response = withSharedReplacedImagesInventoryGuard_(() => handleMarkReplacedImageInUse(payload, logMessage, developerContext));
