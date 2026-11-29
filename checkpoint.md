@@ -2016,3 +2016,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - API commits `0e16406a`, `91fa4a0c`: transport publica requestId real y callback enlaza eventos con trace token router.
 - UI commit `dffb4f35`: redacción URL/IDs largos en error global/unhandled rejection.
 - Revisión estática focal, no completa; index backup permanece idéntico. Próximo: Code Review global, validar diffs con exactitud y resolver cualquier defecto, luego actualizar documentación/commit/cleanup. No se ejecutó parser V8, navegador, Apps Script runtime, test suite, llamada remota, mutación o deployment.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, respuesta de servicio)
+- Commits UI `76f5d406` y API `a358edc6`: se redactan mensajes de error en comandos; trace captura status/code/message de respuestas JSON de servicio.
+- Limitación: no captura HTML/no JSON como texto completo ni logs internos Apps Script; no runtime/browser. Próximo: review focal completa, comparar respaldos, resolver hallazgos, documentación final y cleanup tras revisión.
