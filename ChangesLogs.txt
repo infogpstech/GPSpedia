@@ -2449,3 +2449,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Validación estática: parseo V8 aislado de UI y ADMIN PASS; normalizador URL 8/8; 12 comprobaciones estáticas de selección, confirmación, MIME, padre Cortes, revalidación, orden Drive/Spreadsheet y lazy-load PASS; balance CSS 0.
 - Compare con respaldos exactos: solo `ui.js`, `admin.js` y `style.css` modificados en sus commits funcionales. GitHub Pages build/deploy SUCCESS en commit `c920b11e79bac760c651b4b2614464def4722cfb` y SUCCESS en HEAD posterior `ca5c2709e488a59f06e811f8ef875a28ceb3e01b`; el workflow valida Pages/Jekyll, no el runtime ADMIN.
 - No ejecutados: navegador Android/escritorio, Drive/Spreadsheet/Apps Script reales, despliegue ADMIN ni medición RAM física. Beta permanece cerrada.
+
+2026-11-28 | GP-IMAGE-LIBRARY-TRASH-UX-08 — limpieza de respaldos
+- Retirados los tres respaldos byte-exactos y tres copias temporales duplicadas del directorio `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-08-20261128/` después de verificar SHA, diff y Code Review.
+- Commits de limpieza: `d509ad2e`, `54e1c9c6`, `8c199de6`, `dd4f40e4`, `b893208d`, `eb7d9aa3`. No se modificó el contenido funcional.
