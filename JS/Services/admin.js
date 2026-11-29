@@ -7846,9 +7846,11 @@ function findReplacedImageRecordById(sheet, replacementId) {
         .matchCase(true)
         .matchEntireCell(false)
         .findAll();
-    const matches = found
-        .filter(cell => String(cell.getValue() == null ? "" : cell.getValue()).trim() === id)
-        .map(cell => cell.getRow());
+    const matches = [];
+    found.forEach(cell => {
+        const value = cell.getValue();
+        if (String(value == null ? "" : value).trim() === id) matches.push(cell.getRow());
+    });
 
     if (matches.length > 1) {
         throw new Error("El identificador del historial de imágenes está duplicado; no se agregó otro registro.");
@@ -12170,12 +12172,15 @@ function handleRecoverReplacedImage(payload, logMessage) {
         const cortesSheet=getSpreadsheet().getSheetByName(SHEET_NAMES.CORTES);
         if(!cortesSheet||cortesSheet.getLastRow()<2)throw new Error("No se pudo localizar la hoja Cortes o no contiene vehículos.");
         const vehicleIdRange = cortesSheet.getRange(2, 1, cortesSheet.getLastRow() - 1, 1);
-        let vehicleMatches = vehicleIdRange.createTextFinder(registroId)
+        const vehicleMatchesFromSearch = vehicleIdRange.createTextFinder(registroId)
             .matchCase(true)
             .matchEntireCell(false)
-            .findAll()
-            .filter(cell => String(cell.getValue() == null ? "" : cell.getValue()).trim() === registroId)
-            .map(cell => cell.getRow());
+            .findAll();
+        let vehicleMatches = [];
+        vehicleMatchesFromSearch.forEach(cell => {
+            const value = cell.getValue();
+            if (String(value == null ? "" : value).trim() === registroId) vehicleMatches.push(cell.getRow());
+        });
         // Compatibilidad: si TextFinder no devuelve coincidencias (p. ej. una celda con formato
         // especial), conservar la búsqueda anterior como fallback antes de informar que no existe.
         if (!vehicleMatches.length) {
