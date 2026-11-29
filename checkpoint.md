@@ -2242,3 +2242,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 ## 2026-11-29 — corrección de prevalidación Inbox
 - `cb50276eeac4e7307378c59ee1a40b397a12a67e`: resolver Feedback candidata prevalidando inventario (`requiere_revision`) antes de actualizar Feedback, reduciendo riesgo de estado parcial.
 - Inspección del código actualizada; ejecución de pruebas pendiente.
+
+
+## 2026-11-29 — ampliación de plan comparativo
+- HEAD pre-documentación: dcf60a6cdb6ca0b4c21fdf185b17ed8faebc147f.
+- Se formaliza comparación función/archivo contra blobs Git pre-edición y protección de módulos no relacionados.
+- No se afirma checkout local ni pruebas; acceso local de red falla por DNS. Continuar por API GitHub con método alternativo para harness local.
