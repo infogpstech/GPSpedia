@@ -2510,3 +2510,26 @@ Riesgos y criterios:
 - Deben detectarse todos los duplicados y mantener errores actuales.
 - El rowIndex reutilizado para borrar solo es válido porque la callback de runAdminDriveWorkOutsideScriptLock_ revalida después de recuperar el mismo ScriptLock y el handler conserva ese lock hasta deleteRow().
 - Sin prueba real Apps Script/Spreadsheet, Drive ni navegador; Beta cerrada. No desplegar Apps Script ni modificar GPSpedia2.2.5.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-02 — Code Review estático
+
+Revisión del diff completo contra el backup exacto de admin.js (blob original d4d4ee776eeee1c6d2c98edde1e2bab165d1cac3): solo se modificó JS/Services/admin.js; 39 adiciones y 9 eliminaciones acumuladas. No se detectaron cambios ajenos al alcance.
+
+Safety & Side Effects:
+- findReplacedImageRecordById() usa TextFinder para evitar transferir la columna A completa al runtime; cada coincidencia candidata se valida por igualdad exacta sobre getDisplayValue().trim(), conservando el criterio anterior y el conteo de duplicados. matchCase(true) conserva sensibilidad a mayúsculas.
+- handleDeleteReplacedImage() conserva la revalidación de estado/identidad posterior a Drive y el ScriptLock; usa el rowIndex devuelto por esa revalidación y vuelve a comprobar directamente el ID de la celda antes de deleteRow(). Se mantiene la búsqueda posterior para verificar que el ID ya no exista.
+- handleRecoverReplacedImage() busca vehicleId con TextFinder sensible a mayúsculas, filtra igualdad exacta sobre getValue().trim() y conserva el fallback anterior de lectura de columna si TextFinder no devuelve una coincidencia.
+- handleMoveReplacedImage() mantiene ambas búsquedas inicial y posterior a Drive; ahora ambas usan el helper TextFinder.
+- No se cambiaron autenticación/rol, guardas, locks, comprobaciones de referencias, identidad Drive, MIME, carpetas, mutaciones remotas ni la lectura completa requerida para listar el inventario.
+- No se alteró ensureReplacedImagesInventoryColumns(); sus backfills y lecturas múltiples requieren auditoría independiente.
+
+Pruebas/inspecciones realizadas:
+- Comparación Git desde el commit de backup 5aad15ed9be2dd3aea44a41e058884c0cf2ca016 hasta 10f9fc19a61d974f98af2291da3d4ccf03e19a9e: únicamente JS/Services/admin.js, 39 adiciones y 9 eliminaciones.
+- SHA del backup verificado: d4d4ee776eeee1c6d2c98edde1e2bab165d1cac3; coincide con el blob original del archivo antes de editar.
+- Balance de delimitadores PASS en las tres funciones modificadas: findReplacedImageRecordById, handleRecoverReplacedImage y handleDeleteReplacedImage.
+- Harness efímero simulado PASS: ID exacto, espacios externos, coincidencias parciales excluidas, duplicados tras trim, sensibilidad a mayúsculas, ID inexistente, valor visual formateado, fallback de búsqueda de vehículo y comprobación de fila antes/después de deleteRow.
+- GitHub Actions para commit intermedio 784eca3d: build, report-build-status y deploy SUCCESS. El build es Jekyll/GitHub Pages; no valida ejecución de Apps Script ni los servicios ADMIN. El commit final 10f9fc19 estaba con build SUCCESS y deploy/report en curso al registrar esta revisión.
+- No se ejecutaron pruebas de navegador, Apps Script, Drive ni Spreadsheet real. No se midió latencia real; la mejora se limita a evitar la transferencia de columnas completas para búsquedas normales.
+
+Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloqueantes en el diff revisado. Las pruebas integradas siguen pendientes por Beta cerrada.
