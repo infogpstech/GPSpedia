@@ -3428,3 +3428,12 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Diffs fuente verificados por GitHub API contra blobs pre-edición: imageLibrary.js (SHA respaldado registrado) y ui.js blob 7d72e5988dda840ff8398e1ff88fa4d5c044e378. Cambios focales: 3 líneas agregadas y 1 reemplazada en Biblioteca; 1 línea agregada en UI.
 - Revisión del compare GitHub entre HEAD previo dcf60a6cdb6ca0b4c21fdf185b17ed8faebc147f y head c487c8e92223092c8f30a9fc837d08ab21837951: cambios fuente funcionales limitados a imageLibrary.js y ui.js; el resto de diferencias son documentación. No se editaron módulos ADMIN/WRITE/FEEDBACK/CATALOG, CSS, HTML, offline.js o cache de URLs en esta corrección.
 - Validación de wiring y snippets mediante inspección API: callback opcional, logger central existente, referencias exactas. No se ejecutó parseo local de los archivos completos ni navegador/runtime. Clone local falla por DNS; no se afirma test PASS.
+
+
+## 2026-11-29 — Extensión de GP-IMAGE-LIBRARY-REBUILD-01: autodiagnóstico de servicios
+- Requisito agregado: Feedback y servicios relacionados deberán emitir trazas de error/estado al panel central de desarrollador y disponer de un catálogo de comandos de diagnóstico reproducibles.
+- Auditoría inicial: WRITE, FEEDBACK y CATALOG cuentan con respuesta GET `debug=true` de estado básico; dicha respuesta no valida dependencias funcionales. ADMIN ya posee un dispatcher `diagnoseDeveloperConsoleBackend` y `diagnoseReplacedImagesStorage`, pero su catálogo de pruebas es limitado y no ejecuta verificaciones funcionales de FEEDBACK/WRITE/Inbox.
+- API-config mantiene el ruteo de acciones y trazas de transporte; debe revisarse la forma segura de consultar estado por servicio y encaminar errores sin exponer endpoints, tokens, datos de usuario ni mutaciones.
+- Hallazgo: existe una brecha entre estado nominal del servicio y autodiagnóstico de dependencias/acciones; los errores deben capturarse en las llamadas y reportarse con identificador de traza, servicio, acción, etapa, nivel y mensaje sanitizado.
+- Plan de implementación: ampliar el catálogo y dispatcher de diagnóstico del panel de desarrollador con comandos read-only por servicio, pruebas de contrato/dispatcher y un reporte centralizado; no ejecutar acciones de escritura ni tocar Drive/Spreadsheet reales mientras Beta siga cerrada.
+- Registro previo a la edición; aún no se modifican servicios funcionales en esta extensión.
