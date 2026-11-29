@@ -2399,3 +2399,14 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Validación local: parseo V8 normalizado PASS; rutas/categorías 7/7; opciones deduplicadas y selección conservada desde los tres grupos PASS; intersección de filtros 4/4; resolución de carpeta destino PASS; Code Review estático PASS. Diffs funcionales limitados a `JS/Frontend/imageLibrary.js`.
 - No se ejecutaron navegador, Android, Apps Script runtime, Drive/Spreadsheet reales, operaciones mutables ni deployment. Beta continúa cerrada; la validación visual e integrada queda en `Tareas_Beta.md`.
 - Siguiente paso: al reabrir Beta, ejecutar los casos de `GP-IMAGE-LIBRARY-CATEGORY-METADATA-01` con datos aislados y confirmar la presentación del filtro en móvil/escritorio. No modificar `GPSpedia2.2.5`.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-LIGHTBOX-LAYERS-01 (2026-11-29)
+- Repositorio `infogpstech/GPSpedia`; rama de trabajo `GPSpedia2.2.5_work`; rama protegida `GPSpedia2.2.5` sin escrituras.
+- Cambio CSS único en `style.css`, commit funcional `58e21c4b56624c19c256f7be0fafc86707f2b15d`; blob final `aceda417538438bd903326516d8eb973941df9ec`.
+- Causa corregida: overlay de detalle de Biblioteca tenía z-index 4, mientras menú de tarjeta tenía niveles 5/8. Se elevó el detalle a 20 y el lightbox a 30; el contenedor Biblioteca mantiene 3500.
+- Los botones de zoom/restablecer y el indicador de porcentaje ahora usan fondo gris sólido y texto oscuro. El botón DOM «Cerrar» conserva su texto y listener, pero se representa como círculo rojo con X blanca en la esquina superior derecha.
+- Backup exacto: `Olds/Backups/GP-IMAGE-LIBRARY-LIGHTBOX-LAYERS-01-20261129/style.css.pre-edit.backup`, blob original `e8d4f30f5c4a020d0ef4e58606d048be05d9bb1d`.
+- Comparación contra backup: original completo conservado como prefijo; 71 líneas agregadas, 0 eliminadas. Code Review estático PASS: jerarquía de overlays, contraste, X de cierre, balance CSS y conservación de handlers/archivos JS/HTML verificados. Blobs sin cambios: `imageLibrary.js 5bf22ddaaecca2d42fa8366fe3fb992e30998886`, `lightbox.js da28a546d170d201e9c91a7530119997dc737361`, `index.html 73fb0c3f962245d4ca587957548287ba5a6dbacc`.
+- No se ejecutaron navegador ni pruebas visuales reales; Beta sigue cerrada. No se ejecutaron Apps Script, Drive/Spreadsheet, mutaciones ni deployment. La lista de pruebas visuales está en `Tareas_Beta.md`.
+- Siguiente paso: al reabrir Beta, validar superposición del modal, menús y lightbox, contraste en PNG transparentes y control de cierre en Android/escritorio y ambos temas. No modificar `GPSpedia2.2.5`.
