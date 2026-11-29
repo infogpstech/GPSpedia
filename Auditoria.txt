@@ -3166,3 +3166,8 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 
 ## GP-DEV-CONSOLE-DIAGNOSTICS-15 — auditoría incremental (2026-11-29)
 - Auditoría incremental (continuidad 29-11): revisión focal parser UI, ruteo API, dispatcher ADMIN y terminal HTML. El parser actual no incluye lista/diagnóstico de funciones. ADMIN diagnose solo reporta dispatcher/sesión; no ejecuta probes individuales. Riesgos: evitar ejecución arbitraria/mutaciones, redacción, límite de buffer y Beta cerrada. No se inició edición ni pruebas remotas; audit focal, no integral.
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — implementación parcial (2026-11-29)
+- Backups exactos pre-edición de `JS/Frontend/ui.js` y `JS/Services/admin.js` creados bajo `backups/GP-DEV-CONSOLE-DIAGNOSTICS-15/` (pendientes de cleanup tras review).
+- UI agrega comandos `services`, `functions list`, `service diagnose <nombre>` y `function diagnose <nombre>` a la consola read-only. ADMIN incorpora catálogo estático (ADMIN, Frontend/API, Images) y catálogo limitado de 3 funciones; la inspección de nombre informa disponibilidad catalogada y etapas, sin ejecutar arbitrariamente.
+- Revisión pendiente: el catálogo aún no es inventario dinámico completo de servicios/funciones ni diagnóstico real de función por ejecución. No se ejecutó runtime/browser/Apps Script. Hallazgo/limitación explícitos.
