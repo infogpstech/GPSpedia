@@ -89,3 +89,12 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - [ ] Verificar tacto fuera, accesibilidad, menús, filas/cuadrícula, selección múltiple y reduced-motion en navegador real.
 - [ ] Verificar papelera/restauración/movimiento/eliminación con Drive y Spreadsheet aislados.
 - No ejecutar pruebas Beta ni deployment mientras la fase permanezca cerrada.
+
+
+## GP-IMAGE-LIBRARY-FILTER-DEDUP-17 — validación pendiente
+- [ ] Confirmar visualmente que solo se muestran dos filtros: Estado y Categoría.
+- [ ] Confirmar que el selector Estado no está duplicado y contiene Sin uso, Reemplazada y Candidata.
+- [ ] Confirmar que Categoría carga todas las carpetas hijas directas de Cortes, incluidas No identificados y No confirmados.
+- [ ] Crear una carpeta de categoría de prueba en entorno aislado y verificar que aparezca sin modificar código.
+- [ ] Probar combinaciones Estado + Categoría, cambio individual, limpieza y resultado vacío.
+- [ ] Repetir en Android y escritorio; no ejecutar sobre Drive/Spreadsheet de producción ni desplegar sin autorización.
