@@ -8578,6 +8578,25 @@ export async function openReplacedImagesModal(options = {}) {
     // Una instantánea local nunca habilita operaciones privilegiadas hasta revalidar referencias con ADMIN.
     let referenceCheckStatus = "unavailable";
     let schemaWarnings = Array.isArray(ownerCache?.warnings) ? ownerCache.warnings : [];
+    const traceImageLibraryRequest_ = event => {
+        if (!isCurrentRequest()) return;
+        const item = event && typeof event === "object" ? event : {};
+        const parts = [
+            item.stage || "api",
+            String(item.status || "info").toUpperCase(),
+            item.action ? "acción=" + item.action : "",
+            item.service ? "servicio=" + item.service : "",
+            item.code ? "código=" + item.code : "",
+            item.kind ? "tipo=" + item.kind : "",
+            item.message ? "detalle=" + String(item.message).slice(0, 260) : "",
+            Number.isFinite(Number(item.durationMs)) ? "duración=" + Number(item.durationMs) + "ms" : "",
+            Number.isFinite(Number(item.requestBytes)) ? "solicitud=" + Number(item.requestBytes) + "B" : "",
+            Number.isFinite(Number(item.responseBytes)) ? "respuesta=" + Number(item.responseBytes) + "B" : ""
+        ].filter(Boolean);
+        const level = String(item.status || "").toLowerCase() === "error" ? "error" :
+            String(item.status || "").toLowerCase() === "warning" ? "warning" : "info";
+        logDeveloperDiagnostic_("[IMÁGENES API] " + parts.join(" | "), level);
+    };
     let storageDiagnosticPromise = null;
     const diagnoseImageStorageProblem_ = (stage, reason, responseContext = {}) => {
         if (storageDiagnosticPromise) return storageDiagnosticPromise;
@@ -8586,7 +8605,8 @@ export async function openReplacedImagesModal(options = {}) {
             try {
                 const diagnostic = await routeActionWithRetry("diagnoseReplacedImagesStorage",
                     getDeveloperSessionPayload(), {
-                        timeoutMs: 30000, maxAttempts: 1, shouldContinue: isCurrentRequest
+                        timeoutMs: 30000, maxAttempts: 1, shouldContinue: isCurrentRequest,
+                        onDiagnosticTrace: traceImageLibraryRequest_
                     });
                 if (!isCurrentRequest()) return null;
                 const resolution = diagnostic && diagnostic.resolution || {};
@@ -8934,7 +8954,8 @@ export async function openReplacedImagesModal(options = {}) {
         }
         try {
             let response = await routeActionWithRetry('getReplacedImages', getDeveloperSessionPayload(), {
-                timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest
+                timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest,
+                onDiagnosticTrace: traceImageLibraryRequest_
             });
             if (!isCurrentRequest()) return;
             if (!response || response.status !== "success" || !Array.isArray(response.data)) {
@@ -8952,7 +8973,8 @@ export async function openReplacedImagesModal(options = {}) {
                 try {
                     const candidateSnapshot = await routeActionWithRetry("getContributionCandidates", {
                         ...getDeveloperSessionPayload(), limit: 500, includeImageInventoryCandidates: true
-                    }, { timeoutMs: 30000, maxAttempts: 2, retryDelayMs: 400, shouldContinue: isCurrentRequest });
+                    }, { timeoutMs: 30000, maxAttempts: 2, retryDelayMs: 400, shouldContinue: isCurrentRequest,
+                        onDiagnosticTrace: traceImageLibraryRequest_ });
                     if (!candidateSnapshot || candidateSnapshot.status !== "success" ||
                         !Array.isArray(candidateSnapshot.imageInventoryCandidates)) {
                         throw new Error(candidateSnapshot && candidateSnapshot.message || "CATALOG no confirmó los candidatos de inventario.");
@@ -8962,7 +8984,8 @@ export async function openReplacedImagesModal(options = {}) {
                         response = await routeActionWithRetry("getReplacedImages", {
                             ...getDeveloperSessionPayload(),
                             imageInventoryCandidates: candidateSnapshot.imageInventoryCandidates
-                        }, { timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest });
+                        }, { timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest,
+                            onDiagnosticTrace: traceImageLibraryRequest_ });
                         if (!isCurrentRequest()) return;
                     }
                 } catch (catalogError) {
