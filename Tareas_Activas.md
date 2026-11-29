@@ -2744,3 +2744,9 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Redactar URLs/IDs largos en captura global de errores JS y promesas.
 - [x] Revisión estática focal de bloques y backup index sin cambios.
 - [ ] Code Review completo y limpieza de backups una vez revisados todos los bloques; parser/browser/runtime no ejecutados.
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — respuesta server
+- [x] Trazar status/code/message de respuesta JSON de servicio con redacción.
+- [x] Redactar mensajes de errores de los comandos antes de imprimirlos.
+- [ ] Review final, diff/backups, cleanup y checkpoint de cierre de implementación local. Captura HTML/HTTP fuera JSON y logs Apps Script runtime siguen limitados.
