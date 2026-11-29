@@ -2925,3 +2925,45 @@ No se ejecutaron navegador real, Android/escritorio, Apps Script, Drive ni Sprea
 - **Validaciones ejecutadas:** balance de llaves CSS PASS; presencia de no-wrap para contenedor y acciones PASS; selector y botones de tamaño fijo PASS; breakpoints 420/360 px PASS; contador con overflow/truncado PASS. Comparación Git entre checkpoint previo y commit funcional: un archivo (`style.css`), 80 adiciones/0 eliminaciones.
 - **Limitaciones:** no se ejecutó parser CSS de navegador, test visual, Android/escritorio, ni medición RAM. GitHub Pages build/deploy del commit funcional quedó en ejecución al consultar Actions; pendiente confirmar su resultado. Pages no valida Apps Script. No se realizaron operaciones remotas.
 - Los backups permanecen temporalmente hasta confirmar el Code Review y la comparación; se retirarán después de esta revisión.
+
+
+## GP-IMAGE-LIBRARY-DELETE-VIEW-METADATA-10 — auditoría y plan (2026-11-28)
+
+### Estado real y continuidad
+- Rama de trabajo: `GPSpedia2.2.5_work`; HEAD auditado: `e6a880e289fe1f25000c8ff5e9a1b32fa2088b2e`.
+- Rama base: `GPSpedia2.2.5`; HEAD: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`; no se escribe en ella. API informa `protected=false`; se mantiene la exclusión expresa del propietario.
+- Archivos auditados: `JS/Frontend/ui.js`, `JS/Services/admin.js`, `JS/Frontend/offline.js` (solo lectura), `style.css`, `index.html`, `JS/Frontend/api-config.js`; apoyo: `NORMAS_DESAROLLO.md`, `README.md`, `checkpoint.md`, `Tareas_Activas.md`, `Tareas_Beta.md`, `ChangesLogs.txt`.
+- `contexto_personal.md` no existe en la rama. `Tareas_Activas.md` es el backlog equivalente vigente. `Tareas_Beta.md` confirma Beta cerrada por instrucción del propietario; no se harán escrituras remotas ni despliegues Apps Script.
+
+### Hallazgos confirmados
+1. **Eliminación no acreditada por UI:** `ui.js` llama `deleteReplacedImage`, elimina el registro de `cachedReplaced` y persiste la caché al recibir cualquier respuesta resuelta; no exige un recibo explícito que confirme el traslado del archivo a Drive Trash y la retirada de la fila del inventario. Si el servicio desplegado está desactualizado o devuelve éxito sin completar ambas operaciones, la UI puede dar por terminada una acción que no quedó demostrada. El handler actual de ADMIN sí intenta `file.setTrashed(true)`, verifica `file.isTrashed()`, elimina la fila y comprueba que el ID ya no exista; debe exponer esos resultados explícitamente. El router y `api-config.js` ya registran `deleteReplacedImage`; no se detecta ausencia de mapeo en la fuente.
+2. **Alcance del borrado:** el comportamiento actual mueve el archivo a la Papelera nativa de Drive (recuperable), retira la fila de `Imagenes_Reemplazadas` y deja la Papelera interna como vista separada. No equivale a borrado permanente; no se cambia esta semántica ni se añade purga definitiva.
+3. **Orden de tarjetas:** el DOM genera toolbar, miniatura y bloque de información. En CSS, el toolbar y la información tienen orden flex 0, mientras que `.replaced-image-preview` tiene `order:1`; la información queda antes de la miniatura. La tarjeta usa `min-height:238px`, grid rows mínimos y `overflow:visible`, lo que facilita que contenido que excede el alto de fila se solape visualmente con la siguiente tarjeta.
+4. **Vista de filas:** el selector base `#replaced-images-modal #replaced-images-list-container > .replaced-image-card` tiene dos IDs y establece `flex-direction:column`. La regla de lista `.replaced-images-list.view-list .replaced-image-card-list` tiene menor especificidad y no puede sobrescribirla. Por ello la miniatura no queda alineada al inicio con información a continuación. El DOM sí añade la clase `replaced-image-card-list`.
+5. **Visor ampliado:** `index.html` cierra `#replaced-images-modal` antes de declarar `#replaced-image-lightbox`; no es descendiente del modal. Las reglas actuales `#replaced-images-modal .replaced-image-lightbox...` no coinciden con el DOM real. El visor solo contiene imagen y título, no un panel de propiedades. La acción del thumbnail llama a `openLightbox(rep)`, por lo que se puede ampliar sin duplicar el flujo de miniaturas.
+6. **Tamaño 0 bytes:** `ui.js` fuerza `Number(rep.tamano_bytes)||0`; `handleGetReplacedImages` también convierte valores vacíos a 0. `recordReplacedImage()` escribe MIME y URL pero no `tamano_bytes`; `syncContributionCandidateImageInventory_()` consulta nombre/MIME/fecha, pero tampoco persiste tamaño. Los registros históricos/candidatos existentes pueden tener la columna vacía y se presentan incorrectamente como 0 bytes. El inventario del escáner sí recibe tamaño desde `file.getSize()`/metadatos de auditoría.
+7. **Caché y recursos:** `setOptimizedImage()`, `loadLibraryThumbnail()` y `IntersectionObserver` ya realizan carga diferida y caché IndexedDB. `offline.removeThumbnail()` normaliza ID y borra claves del archivo en una transacción; no se alterará el contrato de caché ni se descargarán blobs completos para consultar tamaño.
+8. **Estado de capacidades:** el menú individual está visible sin gate UI `canTrash`, conforme al requisito anterior; ADMIN conserva validación de identidad, MIME, estado y pertenencia a `Cortes`. La eliminación masiva ya se ejecuta secuencialmente. Se conserva la ausencia de confirmación adicional para los registros elegibles.
+
+### Riesgos y dependencias
+- Un éxito del endpoint no debe quitar la tarjeta si el recibo no confirma `driveTrashed=true` y `inventoryRowRemoved=true`; se conservará la tarjeta y se mostrará el error para evitar pérdida visual falsa.
+- No cambiar la acción a borrado permanente; la Papelera de Drive sigue siendo recuperable.
+- Consultar `getSize()` es una lectura de metadatos, no descargar el archivo. Usar caché de servidor con TTL y consulta secuencial para evitar repetición de llamadas; si no se puede obtener, mostrar `No disponible`, nunca inventar 0.
+- Las reglas de lista y visor deben limitarse a los IDs/clases de Biblioteca para no alterar tarjetas del catálogo ni otros modales.
+- No tocar `offline.js`, `api-config.js`, conversor, `setOptimizedImage()`, permisos ni contratos ajenos; el mapeo de la acción ya existe.
+- Beta cerrada: no ejecutar Drive/Spreadsheet reales, no borrar imágenes de producción y no desplegar ADMIN. La validación de eliminación real queda pendiente de un entorno Beta autorizado y actualización del servicio Apps Script.
+
+### Plan de implementación registrado
+1. Crear respaldos byte-exactos antes de editar: `JS/Frontend/ui.js`, `JS/Services/admin.js`, `style.css`, `index.html`.
+2. ADMIN: ampliar el recibo de `handleDeleteReplacedImage()` con ID, confirmación de archivo en Drive Trash y confirmación de fila ausente, manteniendo la validación actual y el borrado recuperable.
+3. UI: exigir ese recibo antes de retirar tarjeta/thumbnail de caché; si falta, mantener la imagen y reportar que el servicio ADMIN desplegado no confirmó la operación. Persistir la instantánea solo después de confirmación.
+4. ADMIN tamaño: poblar `tamano_bytes` en nuevos registros históricos y candidatos; enriquecer metadatos ausentes en lectura con `DriveApp.getFileById().getSize()` secuencial y `CacheService` (sin descargar contenido). Valores no verificables permanecen nulos.
+5. UI/HTML: miniatura antes de información en cuadrícula; en filas, miniatura al inicio, información al centro y controles al final. Corregir especificidad CSS y alto automático para impedir solapamiento. Añadir panel de propiedades al visor existente y corregir selectores del lightbox fuera del modal.
+6. Mostrar tamaño legible (B/KB/MB/GB) solo si es positivo y verificado; para faltante/no accesible, mostrar `No disponible`.
+7. Validar sintaxis V8 de UI/ADMIN, llaves CSS, rutas de acción, confirmaciones de borrado, DOM/CSS de ambas vistas, visor, tamaño y caché; comparar cada archivo contra su backup y ejecutar Code Review Safety & Side Effects.
+8. Actualizar `Auditoria.txt`, `Tareas_Activas.md`, `ChangesLogs.txt` y `checkpoint.md`; retirar respaldos solo tras revisión satisfactoria. Confirmar HEAD y rama base.
+
+### Límites de validación
+- La fuente permite demostrar el defecto de orden/especificidad y la pérdida de precisión del tamaño. No permite demostrar una operación real en Drive/Spreadsheet sin sesión ADMIN remota.
+- No se ejecutará borrado real ni despliegue Apps Script porque Beta está cerrada. Se exigirá recibo explícito en frontend para que un servicio desactualizado no simule éxito.
+- No se dispone de navegador Android/escritorio en esta sesión; se harán validaciones estáticas y harnesses aislados, sin afirmar validación visual real ni medición física de RAM.
