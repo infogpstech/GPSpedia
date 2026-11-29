@@ -2274,3 +2274,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 ### Verificación estática focal — GP-DEV-SERVICE-DIAGNOSTICS-01
 - Parseo aislado del fragmento nuevo: PASS. Presencia de alias, comprobaciones locales, GET health y trace comprobada por inspección.
 - No se ejecutó la plataforma ni se hicieron solicitudes health reales. Parseo completo de UI, harness y Code Review pendientes.
+
+
+## GP-DEV-SERVICE-DIAGNOSTICS-01 — corrección de regresión (2026-11-29)
+- Respaldo pre-corrección: `Olds/Backups/GP-DEV-SERVICE-DIAGNOSTICS-02-20261129/JS__Frontend__ui.js.pre-fix.backup`.
+- Corregido `executeDiagnosticCommand_`: `diagnose <servicio>` usa la rutina local; `service diagnose <servicio>` vuelve a la consulta backend anterior; `function diagnose <nombre>` conserva su dispatcher.
+- Comparación exacta contra el respaldo: cambios únicamente en la clasificación y rama del comando dentro de la misma función; 263 declaraciones de funciones antes y después.
+- Parseo aislado de la función: PASS. Browser/backend integration y endpoints reales pendientes. No se modificó la rama protegida ni se desplegó.
