@@ -2884,3 +2884,34 @@ No se ejecutaron navegador real, Android/escritorio, Apps Script, Drive ni Sprea
 - Los tres respaldos originales byte-exactos y tres copias duplicadas de la versión modificada se eliminaron después de compare y Code Review. Los seis paths fueron retirados en commits `d509ad2e`, `54e1c9c6`, `8c199de6`, `dd4f40e4`, `b893208d`, `eb7d9aa3`.
 - La rama de trabajo conserva los cambios funcionales y los registros; no quedan archivos temporales de TRASH-UX-08.
 - Code Review estático cerrado. La validación real de interfaz y servicios permanece pendiente hasta una Beta autorizada.
+
+
+## GP-IMAGE-LIBRARY-TRASH-UX-09 — auditoría y plan (2026-11-28)
+
+### Estado y alcance
+- Rama auditada: `GPSpedia2.2.5_work`; HEAD observado al iniciar: `c8143782bf28930772bf96a2abe1b13f0171e997`. Rama base `GPSpedia2.2.5`: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`, sin cambios.
+- Continuidad: TRASH-UX-08 ya implementó normalización Drive, borrado sin confirmación y sin gate UI, y primer ajuste de toolbar. No se repetirá esa implementación.
+- Archivos revisados: `JS/Frontend/ui.js`, `JS/Services/admin.js`, `HTML/add_cortes.html`, `index.html`, `style.css`, además de checkpoint, backlog, auditoría y ChangesLogs.
+
+### Hallazgos confirmados
+1. **Conversión de imágenes:** `HTML/add_cortes.html:getImageUrl()` extrae el ID de enlaces Drive y genera `https://lh3.googleusercontent.com/d/{id}`. En Biblioteca, `getLibraryImageReference()` extrae el mismo ID (incluye `drive.google.com` y `drive.usercontent.google.com`) y lo entrega a `setOptimizedImage()`; este usa el `getImageUrl()` global, que genera la misma URL canónica. El flujo conserva la clave IndexedDB por ID y lazy-load. La inspección estática no demuestra por qué el usuario aún no ve imágenes: falta una ejecución real del navegador con datos actuales y lectura de errores de carga. No se alterará el contrato de caché ni se duplicará un convertidor equivalente sin evidencia del fallo.
+2. **Borrado individual:** la acción se añade en la vista normal sin gate `canTrash`; `addMenuAction` deja `disabled=false` por defecto y no solicita confirmación. La vista Papelera no muestra acciones destructivas.
+3. **Borrado masivo:** el botón queda habilitado con selección fuera de Papelera; `runBulkOperation` recibe confirmación vacía y procesa secuencialmente los seleccionados. El handler ADMIN permite estados clasificados `sin_uso_detectado` y `reemplazada` sin barrido global de referencias; mantiene identidad, MIME, padre Cortes, lock y revalidación. No se modifica este flujo ya implementado.
+4. **Barra de selección:** el contenedor `.replaced-images-selection-toolbar` y el grupo `.replaced-images-selection-actions` conservan `flex-wrap: wrap`; el grupo de acciones además usa `margin-left: auto`. Por ello los elementos pueden saltar de línea o separarse en anchuras móviles. Este es el defecto de fuente reproducible y dentro del alcance actual.
+
+### Riesgos y dependencias
+- No modificar `setOptimizedImage()`, `getImageUrl()`, IndexedDB, Blob URL, lazy-load, API, ADMIN, contratos ni permisos sin evidencia adicional; son rutas compartidas y su alteración podría romper el catálogo/offline.
+- Mantener la acción de borrado oculta dentro de Papelera; no debilitar la validación de candidatas de aporte no canceladas ni los controles de identidad/archivo del backend.
+- Forzar una única fila compacta puede reducir espacio disponible en pantallas muy estrechas; usar controles flexibles, tamaño fijo para iconos y truncado/ocultación del texto secundario, sin overflow horizontal.
+- Beta continúa cerrada; no ejecutar mutaciones Drive/Spreadsheet ni despliegues ADMIN. No se dispone de navegador/dispositivo físico ni medición real de RAM.
+
+### Plan de implementación registrado
+1. Crear respaldos byte-exactos de los archivos que se actualizarán antes de editar; realizados en `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-09-20261128/` para `style.css` y registros documentales.
+2. Modificar únicamente las reglas de `.replaced-images-selection-toolbar`, `.replaced-images-selection-menu-wrap`, `.replaced-images-selection-count` y `.replaced-images-selection-actions`: no-wrap en la fila y acciones, flexión/truncado del contador, separación compacta y botones iconográficos de tamaño fijo; breakpoint móvil para compactar el selector.
+3. Mantener sin cambios el código de conversión/caché y las acciones de borrado, ya que la auditoría confirma que el comportamiento solicitado está presente en fuente. Registrar explícitamente que el fallo visual de imágenes requiere diagnóstico en navegador real.
+4. Validar el bloque CSS, balance de llaves, ausencia de reglas globales alteradas y checks estáticos de no-wrap; comparar el archivo completo con el respaldo exacto y revisar efectos colaterales.
+5. Actualizar ChangesLogs, Tareas_Activas y checkpoint; retirar respaldos solo después de comparación y Code Review satisfactorias. Confirmar HEAD y rama base.
+
+### Limitaciones
+- La inspección del conversor y el código de carga es estática; no se declara que las imágenes ya carguen. No se han ejecutado solicitudes a Drive ni pruebas de navegador.
+- No se ejecutaron operaciones destructivas, despliegues Apps Script ni pruebas Beta reales.
