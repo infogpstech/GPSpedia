@@ -3640,3 +3640,9 @@ Se reporta redundancia en los filtros de la Biblioteca de imágenes: aparecen do
 - Riesgos: rutas vacías, ruta sin segmento `Cortes`, variaciones de separador/capitalización, imágenes en subcarpetas, selección conservada al refrescar, categorías repetidas con diferencias de mayúsculas y creación de carpetas bajo categoría seleccionada. El fallback de ubicación debe usar `ubicacion_actual` y, si falta, `ubicacion_original`; registros sin ruta no deben inventar categoría.
 - Alcance previsto: solo `JS/Frontend/imageLibrary.js`; construir categorías únicas desde metadatos, filtrar comparando categoría derivada de ruta y mantener el árbol de carpetas exclusivamente para mover/crear carpetas. Sin cambios de servicio, API, Spreadsheet ni Drive.
 - No se modificó código durante esta auditoría. Beta continúa cerrada; no ejecutar operaciones remotas, Apps Script, navegador ni deployment.
+
+
+### GP-IMAGE-LIBRARY-CATEGORY-METADATA-01 — revisión de cobertura de refrescos
+- En la revisión posterior a la implementación se detectó que las opciones deben recalcularse también cuando `loadData()` termina por sí sola (por ejemplo, restauración individual) y cuando una eliminación definitiva individual retira el último registro de una categoría de papelera. La carga principal y `loadTrash()` ya actualizan las opciones, pero esos dos caminos requieren cobertura explícita.
+- Se conserva el alcance frontend. Antes de este ajuste se generará un segundo backup exacto del estado implementado; se modificarán únicamente los puntos de refresco de opciones, sin alterar clasificación ni filtros.
+- No se ejecutaron pruebas remotas ni se modificaron servicios.
