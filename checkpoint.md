@@ -1983,3 +1983,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Backup temporal exacto se retirará después de esta revisión. Próximo paso: probar sintaxis/deployment ADMIN y ejecutar diagnóstico read-only de identidad/pestañas del Spreadsheet en entorno autorizado; sin mutaciones.
 
 - Limpieza final: respaldo temporal retirado tras revisión estática; commit de limpieza `5002d3062410ec2355222947a65d122a820ad7b3`. No quedan respaldos temporales de esta reparación.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, fase de registro/auditoría)
+- Tarea registrada; solo documentación en esta fase, sin cambios funcionales.
+- Auditados focalmente los puntos de entrada UI, transport/API y dispatcher ADMIN, junto con logger/telemetría.
+- Hallazgo preliminar: el panel posee diagnósticos específicos, no consola unificada; frontend clasifica parte del transporte pero falta trazabilidad integrada por etapa; algunos límites ADMIN responden errores genéricos.
+- Próxima fase: backups exactos de fuentes antes de modificar e instrumentación frontend local (console + trace), con allowlist, redacción y sin pruebas remotas ni suites automatizadas.
+- Beta cerrada; no deployment, escrituras ni ejecución remota.
