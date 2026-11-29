@@ -2365,3 +2365,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - index.html: botón de toolbar renombrado como acceso a Papelera de Drive; se retiró la opción Papelera del filtro de estados y se actualizó la ayuda del modal.
 - Se conservaron validación de sesión/rol Desarrollador en ADMIN y comprobación de referencias para registros no confirmados por el escáner. No se modificaron offline.js, api-config.js ni style.css.
 - Code Review estático y comprobación de delimitadores PASS. No se ejecutaron pruebas de navegador, Drive/Spreadsheet real ni deployment Apps Script.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-02
+- JS/Services/admin.js: findReplacedImageRecordById() (línea 7837) sustituye la descarga de toda la columna A por Range.createTextFinder(); filtra coincidencias candidatas por igualdad exacta después de trim() sobre el valor mostrado y mantiene la detección de duplicados.
+- JS/Services/admin.js: handleDeleteReplacedImage() reutiliza el rowIndex devuelto por la revalidación posterior a Drive, comprueba directamente el ID de la fila bajo el ScriptLock y conserva la verificación posterior a deleteRow().
+- JS/Services/admin.js: handleRecoverReplacedImage() localiza vehicleId en Cortes mediante TextFinder, filtra coincidencias exactas y conserva la lectura anterior como fallback cuando no hay resultados.
+- Se mantuvieron la revalidación concurrente, la autenticación ADMIN, las comprobaciones de estado/identidad/referencias y las operaciones Drive/Spreadsheet existentes. No se modificaron otros archivos funcionales.
+- Commits de implementación: 9323da89, 784eca3d, 10f9fc19. Backup exacto previo: blob d4d4ee776eeee1c6d2c98edde1e2bab165d1cac3, commit 5aad15ed.
+- Revisión estática de las tres funciones y harness simulado de semántica TextFinder/duplicados/fallback: PASS. No se ejecutaron Apps Script, navegador, Drive ni Spreadsheet reales; no se midió latencia remota.
