@@ -3271,3 +3271,8 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - GP-USERS-RESET-SESSIONS-ACTOR-01 completó una corrección posterior de contexto del actor para cierre de sesiones, con prueba integrada pendiente.
 - Hallazgo: el estado de UX-01 quedó desactualizado al no incorporar sus subalcances sucesores. Decisión: actualizar estado a implementación local cubierta por tareas sucesoras y mantener pendientes las pruebas integradas, visuales y despliegues. No modificar código funcional. La enumeración diferenciada de cuenta inexistente es decisión posterior explícita del propietario y prevalece sobre la regla genérica inicial.
 - Respaldos exactos pre-edición: `Tareas_Activas.md=f189052f26ffdf7ba1bdfe87264593916737840e`, `checkpoint.md=0e7c0d1c8f20dd4fcf7a33f566a0173a54bca27e`, `Auditoria.txt=b62cc90132edc72319056c312d36644ec0887ca4`, `ChangesLogs.txt=731e466c5b9cf3f561be4c66515fe04d90b0df5e`.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-DELETE-FLOW-01 — precisión de reconciliación documental
+- Revisión post-edición detectó que se añadió la nota de reconciliación, pero el encabezado inicial «AUDITORÍA REGISTRADA; implementación en curso» permaneció sin sustituir. No se modificó código y no se afectó la implementación previa; se corrige ahora el estado histórico para que no contradiga la sección de cierre.
+- Backup exacto de Tareas_Activas.md antes de esta corrección: `90ed4d7aacfe870e8ee132871695c4919b0df467`; backup exacto pre-edición de Auditoria.txt: `cc02ae28cb5949db074f7d6fa029b930c9d6bd94`.
