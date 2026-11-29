@@ -7109,11 +7109,35 @@ ${elapsedSec}s
     window.gpsepediaDiagnosticTrace = diagnosticTrace_;
     async function executeDiagnosticCommand_(raw) {
         const command = String(raw || "").trim().toLowerCase();
-        if (!command || !["help", "frontend", "trace last", "clear", "admin ping", "admin diagnose", "images diagnose"].includes(command)) return false;
+        const diagnosticCommands = ["help", "frontend", "trace last", "clear", "admin ping", "admin diagnose", "images diagnose", "services", "functions list"];
+        const isFunctionCommand = command.startsWith("function diagnose ");
+        const isServiceCommand = command.startsWith("service diagnose ");
+        if (!command || (!diagnosticCommands.includes(command) && !isFunctionCommand && !isServiceCommand)) return false;
         if (command === "clear") { consoleLog.replaceChildren(); log("[DIAGNÓSTICO] Consola limpiada."); return true; }
         if (command === "help") {
-            log("Comandos diagnósticos: help | frontend | trace last | admin ping | admin diagnose | images diagnose | clear");
+            log("Comandos diagnósticos: help | frontend | trace last | admin ping | admin diagnose | images diagnose | services | functions list | service diagnose <nombre> | function diagnose <nombre> | clear");
             log("Comandos de diagnóstico son read-only; el shell Drive existente permanece separado.");
+            return true;
+        }
+        if (command === "services" || command === "functions list") {
+            try {
+                const response = await routeActionWithRetry("diagnoseDeveloperConsoleBackend", Object.assign(getDeveloperSessionPayload(), { mode: "catalog" }), { timeoutMs: 20000, maxAttempts: 1 });
+                const items = command === "services" ? response.services : response.functions;
+                log("[CATÁLOGO] " + (command === "services" ? "Servicios" : "Funciones") + ":");
+                (items || []).forEach(item => log(" - " + (typeof item === "string" ? item : item.name + " — " + item.description)));
+                if (!items || !items.length) log("[CATÁLOGO] Sin elementos disponibles.", true);
+            } catch (error) { log("[CATÁLOGO ERROR] " + String(error && error.message || error).slice(0, 400), false, true); }
+            return true;
+        }
+        if (isServiceCommand || isFunctionCommand) {
+            const requested = command.replace(isServiceCommand ? "service diagnose " : "function diagnose ", "").trim();
+            if (!requested || requested.length > 100) { log("[DIAGNÓSTICO] Nombre inválido.", false, true); return true; }
+            const started = Date.now();
+            try {
+                const response = await routeActionWithRetry("diagnoseDeveloperConsoleBackend", Object.assign(getDeveloperSessionPayload(), { mode: isServiceCommand ? "service" : "function", name: requested }), { timeoutMs: 20000, maxAttempts: 1 });
+                pushDiagnosticTrace_({ stage: "named-diagnostic", status: response.status || "completed", durationMs: Date.now() - started, name: requested, responseSummary: JSON.stringify(response).slice(0, 500) });
+                log("[DIAGNÓSTICO " + requested + "] " + JSON.stringify(response));
+            } catch (error) { log("[DIAGNÓSTICO ERROR] " + String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").slice(0, 500), false, true); }
             return true;
         }
         if (command === "frontend") {
