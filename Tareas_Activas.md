@@ -2750,3 +2750,9 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Trazar status/code/message de respuesta JSON de servicio con redacción.
 - [x] Redactar mensajes de errores de los comandos antes de imprimirlos.
 - [ ] Review final, diff/backups, cleanup y checkpoint de cierre de implementación local. Captura HTML/HTTP fuera JSON y logs Apps Script runtime siguen limitados.
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — corrección review
+- [x] Hallazgo: escapes duplicados en regex de redacción URL.
+- [x] Corregido en UI y API (`4f06389e`, `7b9302d8`) y revisado literal textual.
+- [ ] Parser/runtime/browser sigue pendiente.
