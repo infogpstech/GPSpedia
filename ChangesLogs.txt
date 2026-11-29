@@ -2603,3 +2603,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-29 | GP-USERS-RESET-SESSIONS-ACTOR-01 — auditoría previa
 - `HTML/users.html`: se confirmó que `resetUserSessions` omite `userId` del actor aunque el middleware AUTH lo requiere para resolver el contexto de sesión. El handler mantiene `targetUserId` separado y exige actor Desarrollador.
 - Backup exacto pre-edición: blob `c7f21a9b9f8e9185774638ab438ec99b2d8bf4bf`. No se modificó código funcional durante la auditoría.
+
+
+2026-11-29 | GP-USERS-RESET-SESSIONS-ACTOR-01 — corrección de contexto de actor
+- `HTML/users.html`: en el payload de `resetUserSessions` se añadió `userId` de `currentUser` para que AUTH resuelva el actor autenticado. Se conservaron `targetUserId` y `sessionToken`.
+- Comparación exacta contra backup PASS; commit `3186de80eaf9df9c50aa52ad0f8ccc5d88df0d80`. No se ejecutó AUTH remoto ni se modificaron sesiones reales.

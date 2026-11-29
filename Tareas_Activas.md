@@ -1652,13 +1652,13 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 ## GP-USERS-RESET-SESSIONS-ACTOR-01 — contexto de actor en cierre remoto de sesiones (2026-11-27)
 
-**Estado: AUDITORÍA REGISTRADA; IMPLEMENTACIÓN PENDIENTE.**
+**Estado: IMPLEMENTACIÓN LOCAL COMPLETADA; VALIDACIÓN INTEGRADA PENDIENTE.**
 
 - [x] Auditar HTML/users.html, API mapping, middleware AUTH, actor compartido y handler.
-- [x] Confirmar que UI omite userId del actor, aunque AUTH lo requiere para resolver __sharedSessionActor.
+- [x] Confirmar que UI omitía userId del actor, aunque AUTH lo requiere para resolver __sharedSessionActor.
 - [x] Registrar hallazgos y alcance en Auditoria.txt antes de editar.
 - [x] Crear backup exacto de HTML/users.html.
-- [ ] Añadir userId del actor sin alterar targetUserId ni sessionToken; revisar diff y pruebas estáticas.
+- [x] Añadir userId del actor sin alterar targetUserId ni sessionToken; comparación exacta contra backup PASS.
 - [ ] Validación integrada AUTH/navegador: pendiente de entorno autorizado; no revocar sesiones reales con Beta cerrada.
 
 

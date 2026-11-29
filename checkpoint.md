@@ -2108,3 +2108,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Handler AUTH ya exige rol Desarrollador y mantiene separados `actor.userId` y `targetUserId`; no se requiere cambio backend.
 - Próximo paso: añadir el ID de la sesión actual como `userId` al payload UI, preservando la cuenta destino.
 - Backup exacto de `HTML/users.html`: blob `c7f21a9b9f8e9185774638ab438ec99b2d8bf4bf`.
+
+
+## Checkpoint FINAL — GP-USERS-RESET-SESSIONS-ACTOR-01 (2026-11-29)
+- `HTML/users.html`: la acción `resetUserSessions` envía ahora `userId` del actor autenticado junto con `targetUserId` de la cuenta seleccionada y `sessionToken`.
+- `JS/Services/Auth.js` conserva el middleware de actor compartido y la autorización Desarrollador; handler sin cambios.
+- Comparación exacta contra backup PASS: solo se agregó `userId` al payload de la acción.
+- Commit: `3186de80eaf9df9c50aa52ad0f8ccc5d88df0d80`. Backup blob: `c7f21a9b9f8e9185774638ab438ec99b2d8bf4bf`.
+- Prueba AUTH/browser real no ejecutada por Beta cerrada; no se revocaron sesiones.

@@ -3233,3 +3233,11 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Cambio previsto: añadir `userId: currentUser.ID || currentUser.id` al payload de la UI, preservando `targetUserId` y `sessionToken`. No cambiar permisos, lógica de revocación ni comportamiento de otras acciones.
 - Riesgos/regresión: usar siempre ID del actor actual, no el ID de la fila destino; no sustituir ni eliminar `targetUserId`; evitar exponer tokens en logs; no llamar AUTH real ni modificar sesiones con Beta cerrada.
 - Backup exacto pre-edición de `HTML/users.html` guardado como blob Git `c7f21a9b9f8e9185774638ab438ec99b2d8bf4bf`, fuera del árbol de la rama.
+
+
+### GP-USERS-RESET-SESSIONS-ACTOR-01 — implementación y revisión final (2026-11-29)
+- `HTML/users.html`: el payload de `resetUserSessions` ahora incluye `userId: currentUser.ID || currentUser.id` como actor autenticado y conserva `targetUserId: userId` como cuenta objetivo, además de `sessionToken`.
+- AUTH y API mapping no fueron modificados. El middleware puede resolver `__sharedSessionActor`; el handler sigue exigiendo rol Desarrollador, impide el cierre de la propia sesión y conserva las verificaciones de cuenta activa, unicidad y revocación compartida.
+- Comparación exacta contra backup: fuente final = fuente original con una única línea agregada en el payload; PASS. Diff del commit limitado a esa línea.
+- No se ejecutó llamada AUTH real ni se revocaron sesiones; prueba de integración/navegador pendiente por Beta cerrada.
+- Commit funcional: `3186de80eaf9df9c50aa52ad0f8ccc5d88df0d80`. Backup exacto conservado como blob Git fuera del árbol: `c7f21a9b9f8e9185774638ab438ec99b2d8bf4bf`.
