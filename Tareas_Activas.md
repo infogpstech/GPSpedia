@@ -2667,6 +2667,8 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 **Hallazgos principales:** el menú está vacío porque los elementos `drive_trash` no tienen capacidades ni acciones específicas; dos rutas ya mapeadas en frontend no existen en ADMIN; el filtro dinámico de carpetas raíz ya existe, pero ignora categoría en Trash y no resuelve IDs ausentes por ruta. Ver Auditoria.txt.
 
 
+
+**Cierre local:** Code Review completado; los siete respaldos exactos se verificaron por SHA y se eliminaron. Commits de limpieza: `68e464e4`, `ce6a806c`, `e9a02acd`, `c18e5c3a`, `43c1dd0b`, `a81d0185`, `fac5faf5`. Commits funcionales y pruebas en `Auditoria.txt` / `ChangesLogs.txt`. Pages/ADMIN remoto siguen pendientes; Beta cerrada.
 ## GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 (P2 — 2026-11-29)
 **Estado: PENDIENTE DE AUDITORÍA/IMPLEMENTACIÓN.**
 - Corregir el contrato entre el botón UI de creación de carpetas y ADMIN: el frontend envía `name,parentFolderId`, pero `handleCreateCortesImageFolder` espera `category,brand,model`.
