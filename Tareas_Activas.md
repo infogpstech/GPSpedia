@@ -2338,7 +2338,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-FAST-OPS-02 — 2026-11-28
-**Prioridad P0 | Estado: AUDITORÍA COMPLETADA; implementación pendiente.**
+**Prioridad P0 | Estado: IMPLEMENTACIÓN COMPLETADA; pruebas reales y latencia pendientes.**
 
 - [x] Verificar rama/HEAD y leer normas, README, checkpoint, tareas, auditoría, ChangesLogs y Tareas_Beta.
 - [x] Confirmar que contexto_personal.md y Lista_Pruebas_Beta.txt no están presentes; Beta permanece cerrada.
@@ -2382,7 +2382,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-FAST-OPS-03 (P0 — 2026-11-28)
-**Estado: auditoría completada; implementación pendiente.**
+**Estado: IMPLEMENTACIÓN COMPLETADA; validación visual, integración y latencia reales pendientes.**
 - [x] Verificar rama/HEAD, normas, README, checkpoint, auditoría, ChangesLogs y backlog Beta.
 - [x] Confirmar que `contexto_personal.md` y `Lista_Pruebas_Beta.txt` no están presentes; Beta permanece cerrada.
 - [x] Auditar `ensureReplacedImagesInventoryColumns()`, sus lecturas/backfill y la doble invocación en movimiento.
@@ -2428,7 +2428,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-FAST-OPS-04 (P1 — 2026-11-28)
-**Estado: auditoría completada; implementación pendiente.**
+**Estado: IMPLEMENTACIÓN COMPLETADA; validación remota y latencia pendientes.**
 - [x] Confirmar HEAD de trabajo y rama base protegida; revisar normas, checkpoint y backlog vigente.
 - [x] Auditar `syncContributionCandidateImageInventory_()` y dependencias/caller.
 - [x] Registrar hallazgos, riesgos y alcance antes de editar.
@@ -2459,7 +2459,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-FAST-OPS-05 (P1 — 2026-11-28)
-**Estado: auditoría completada; implementación pendiente.**
+**Estado: IMPLEMENTACIÓN COMPLETADA; validación visual y métricas reales pendientes.**
 - [x] Verificar HEAD y rama base; leer normas y documentación de arquitectura/rendimiento.
 - [x] Auditar render de Biblioteca, miniaturas, scroll, IndexedDB y ciclo de vida de Blob URLs.
 - [x] Registrar hallazgos y alcance antes de editar.
