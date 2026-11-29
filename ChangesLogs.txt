@@ -2436,3 +2436,6 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `index.html`: añadido el filtro Papelera y actualizadas las etiquetas del acceso interno.
 - `style.css`: ajustada la distribución horizontal y responsive de la barra de selección y el estado visual de acciones deshabilitadas.
 - Validación estática: parseo ADMIN/UI/API PASS; condiciones de ruta, alcance, filtro y botones PASS; harness lógico toolbar 4/4 PASS; balance CSS PASS. Sin pruebas reales de Drive/Spreadsheet/Apps Script ni navegador.
+
+2026-11-28 | GP-IMAGE-LIBRARY-TRASH-UX-07 — limpieza de respaldos
+- Retirados los nueve respaldos temporales de `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-07-20261128/` después de la revisión estática y la comparación contra los originales.
