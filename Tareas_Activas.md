@@ -2843,3 +2843,16 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Code Review detectó expresión regular ambigua; observación registrada y ciclo reiniciado antes de cierre.
 - [ ] Prueba real de creación en Drive: pendiente de autorización y reapertura de Beta.
 
+
+
+## GP-IMAGE-LIBRARY-CONSOLE-ERROR-LOG-01 (P0 — 2026-11-29)
+**Estado: AUDITORÍA COMPLETADA; IMPLEMENTACIÓN PENDIENTE.**
+- [x] Verificar rama de trabajo y recuperar continuidad desde la consola de diagnóstico.
+- [x] Auditar UI de Biblioteca, logger/cola/trazas, mapeo API y handlers ADMIN de lectura/diagnóstico.
+- [x] Registrar hallazgos en `Auditoria.txt` (commit `8dec0610a8719bee1f61340905731065f20929a8`).
+- [ ] Crear backups exactos de cada fuente antes de editar.
+- [ ] Registrar en consola los errores de carga de Biblioteca, respuestas `not_initialized`, errores de esquema, consultas CATALOG y fallos de caché relevantes.
+- [ ] Ejecutar diagnóstico read-only automático cuando la hoja no se resuelva o el esquema no sea válido; mostrar Spreadsheet/fingerprint, nombre esperado, hojas disponibles, coincidencias, encabezados y causa por etapa.
+- [ ] Mantener límites de privacidad, evitar duplicados por re-render y no inicializar/modificar la hoja automáticamente.
+- [ ] Comparación exacta con backups, Code Review, validaciones estáticas disponibles y documentación/checkpoint/commit.
+- **Límites:** Beta cerrada; sin navegador real, Apps Script runtime, llamadas ADMIN/Spreadsheet/Drive ni deployment.
