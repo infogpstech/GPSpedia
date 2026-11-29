@@ -2538,3 +2538,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — fase 3
 - ADMIN: acción read-only `diagnoseDeveloperConsoleBackend` con verificación de contexto Desarrollador y resumen dispatcher/sesión/version/tiempo, sin consultar Drive/Spreadsheet. API mapping y comando UI `admin diagnose`.
 - Commits: `a526b09e`, `dd925c79`, `eb36b2f6`. Runtime Apps Script y browser no probados; no deployment ni mutaciones.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — trace correlacionado
+- API: se expone el requestId real del iframe y se correlaciona con el trace token local. UI: mensajes de errores globales y promesas redactan URL/IDs largos. Commits `0e16406a`, `91fa4a0c`, `dffb4f35`. Revisión focal, sin validación runtime.
