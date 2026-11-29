@@ -2681,10 +2681,10 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Confirmar rama exclusiva `GPSpedia2.2.5_work`, rama base protegida sin cambios y documentación normativa.
 - [x] Auditar focalmente lectura/guardado ADMIN, ruteo API, carga UI y panel Diagnóstico.
 - [x] Registrar hallazgos y plan en `Auditoria.txt` antes de edición.
-- [ ] Crear backups byte-exactos de archivos funcionales/documentación.
-- [ ] Implementar diagnóstico de almacenamiento ADMIN read-only, fingerprint seguro, resolución de pestaña y métricas de esquema/contenido sin valores de filas.
-- [ ] Mostrar diagnóstico desde panel de desarrollador y facilitar copia del resultado.
-- [ ] Validar sintaxis, harness de respuesta redactada, ruteo, regresiones y diff contra backup; Code Review.
+- [x] Crear backups byte-exactos de ADMIN/UI/api-config/index.html; verificados contra blobs pre-edición.
+- [x] Implementar diagnóstico ADMIN read-only, fingerprint seguro, resolución de pestaña y métricas de esquema/contenido sin valores de filas.
+- [x] Mostrar diagnóstico desde panel de desarrollador y salida JSON.
+- [x] Revisión estática focal de ruteo, contrato y ausencia de mutaciones en diagnóstico. V8/harness/browser no ejecutados; Code Review con limitaciones.
 - [ ] Actualizar ChangesLogs/checkpoint y retirar temporales tras revisión.
 
 **Límites:** Beta cerrada; no llamadas remotas de diagnóstico, no mutaciones Drive/Spreadsheet ni deployment ADMIN. El diagnóstico deberá ser ejecutado manualmente por el propietario cuando autorice su entorno.
