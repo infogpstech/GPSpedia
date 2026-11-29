@@ -22,3 +22,12 @@ Blob original archivado: `a62bc5ac581d7ed7ce5da7287ee76dc3f35c5151` (317000 cara
 - Se reemplazaron los selectores Origen y Estado por un único selector Estado de imagen con Sin uso, Candidata, Reemplazada, Histórica y No determinada.
 - Se reemplazó el selector Carpeta por Categoría, poblado desde las carpetas hijas directas de Cortes mediante el contrato getCortesImageFolders; las imágenes en subcarpetas se asignan a su categoría antecesora.
 - Se aplican ambos filtros en conjunto; se conserva la selección de categoría para la creación de carpetas y se usa la raíz Cortes cuando no hay categoría seleccionada.
+
+
+[2026-11-29] GP-IMAGE-LIBRARY-CATEGORY-METADATA-01
+- Archivo: JS/Frontend/imageLibrary.js (helpers de categoría, carga de caché/inventario/papelera, filtrado y creación de carpetas).
+- Se sustituyó la clasificación de categorías basada en IDs/jerarquía de carpetas por la extracción del segmento posterior a `Cortes` desde `ubicacion_actual`, con respaldo en `ubicacion_original`.
+- Las opciones del filtro se generan desde metadatos de registros activos, revisión y papelera; el predicado compara la ruta de categoría derivada.
+- Se conserva el árbol de carpetas para mover y crear carpetas; la categoría seleccionada se traduce a su ID de carpeta al crear una subcarpeta.
+- Se añadieron refrescos de opciones después de cargar datos/caché/papelera y tras eliminación definitiva individual.
+- Commits funcionales: 5d7c4da8dbc7baaf3fa42d6d1ae8f8d77ed476e1, 4afbd6086c0f08eb74721cda841d46405b2606f3.
