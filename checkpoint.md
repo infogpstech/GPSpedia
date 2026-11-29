@@ -2041,3 +2041,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - UI commit `51b8a4a8`; ADMIN commit `11ef66aa`. Comandos de catálogo y diagnóstico de nombres incorporados; el backend usa catálogo estático y no ejecuta probes arbitrarios.
 - Audit actualizado (commit 12ef57ea0689240655d872fa3dfa16349da73532). `contexto_personal.md` no está disponible en la rama.
 - Implementación aún parcial: inventario estático limitado, no diagnóstico funcional real por función. Pendiente ampliar catalogación/probes seguros, code review, comparación exacta, validación y cleanup.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, probes seguros)
+- UI commands commit `81764108`; ADMIN catalog/probes commit `8f470dc9`.
+- `services` y `functions list` consultan catálogo backend; `service diagnose ADMIN` y `function diagnose ping` realizan probe local de respuesta `pong`; `function diagnose diagnoseDeveloperConsoleBackend` valida contexto sin acceso a datos.
+- `diagnoseReplacedImagesStorage` se identifica como lectura que requiere Spreadsheet/Drive y queda `not_run`; no se habilitó acceso remoto ni ejecución arbitraria.
+- Auditoría actualizada en commit 47ecff32ebe29e7843c276075b2fa836c41f8c39. Pendiente revisión por diff, validación estática y cierre documental. UI >1 MB: el conector no devuelve contenido al fetch tras la actualización, pero el blob previo fue respaldado íntegramente.
