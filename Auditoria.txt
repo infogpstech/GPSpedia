@@ -3297,3 +3297,14 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Hallazgo de revisión: el detalle de errores por lote incluía el identificador de registro truncado. Aunque se redactan IDs largos, se elimina ese dato y se conserva únicamente un indicador booleano para cumplir minimización de identificadores en logs.
 - No se detectaron modificaciones de permisos, escritura de hojas, inicialización automática, reintentos de acciones ni cambios en contratos API/ADMIN.
 - Antes de corregir: backup exacto de la versión fase 1 conservado como blob Git `7550f3cfa2f1f1b3e51ea73061296a7d5b274f05`; no se modifica el backup.
+
+
+### GP-IMAGE-LIBRARY-CONSOLE-ERROR-LOG-01 — revisión final (2026-11-29)
+- Implementación en `JS/Frontend/ui.js`: el helper `logImageLibraryDiagnostic_` registra eventos estructurados en la consola de desarrollador y en `gpsepediaDiagnosticTrace`, con límite de 120 entradas, ubicación, etapa, tipo/código y redacción de URLs e identificadores largos.
+- La apertura de Biblioteca registra fallos de lectura/escritura de caché, consulta de carpetas, carga del inventario, consulta CATALOG, papelera, acciones individuales, operaciones por lote y reconciliación de eliminación.
+- Cuando ADMIN devuelve `schemaStatus` distinto de `ready`, la UI inicia como máximo un diagnóstico read-only por apertura. El resumen identifica Spreadsheet/fingerprint, nombre esperado y resuelto, coincidencia exacta/normalizada, pestañas disponibles, encabezados base, columnas faltantes y duplicadas. Si la carga falla por excepción, también solicita el diagnóstico y conserva el error original.
+- Code Review del diff: PASS tras retirar identificadores de registro de los detalles de operaciones por lote; se conserva solo `hasRecordId`. Sin cambios en ADMIN, API mapping, permisos, escritura ni inicialización automática.
+- Backup exacto original de `JS/Frontend/ui.js`: blob `18720834d0f51f02a7a32f1986e4d264144a5219`. Backup de la fase 1 previo a corrección de privacidad: blob `7550f3cfa2f1f1b3e51ea73061296a7d5b274f05`. Ambos fuera del árbol de trabajo.
+- Validación: parseo sintáctico V8 del módulo completo tras normalizar únicamente sintaxis ESM: PASS. Harness aislado del logger: traza agregada, estado error, redacción de secreto/URL, envío a consola y límite de 120 entradas: PASS. Revisión de diffs de ambos commits funcionales: PASS.
+- No ejecutados: navegador real, Apps Script runtime, consultas ADMIN/Spreadsheet/Drive ni deployment; Beta cerrada. No se modificaron datos ni se creó/migró la hoja.
+- Commits funcionales: `9ecd78b450f733aea48db55b84c0d2123f69c648` y corrección de Code Review `d666ef6d2abf7d1bef883eab482f03f114aff58b`. Fuente final blob `98dab81f57a9b9552689ea6de0762c5c4dbb8251` (18839 líneas).
