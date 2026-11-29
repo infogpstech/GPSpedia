@@ -2425,3 +2425,19 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] P1 — Medición real de tiempos de respuesta antes/después: pendiente; sin ejecución ADMIN remota no se atribuirán cifras de latencia a estos cambios.
 - Backups temporales retirados después de Code Review: commits `01800ada` y `e4b5677a`. No quedan archivos temporales de FAST-OPS-03.
 - Estado de FAST-OPS-03: P0 de código completados con validación estática/harness simulado; P1 diferidos y NO VERIFICADOS.
+
+
+## GP-IMAGE-LIBRARY-FAST-OPS-04 (P1 — 2026-11-28)
+**Estado: auditoría completada; implementación pendiente.**
+- [x] Confirmar HEAD de trabajo y rama base protegida; revisar normas, checkpoint y backlog vigente.
+- [x] Auditar `syncContributionCandidateImageInventory_()` y dependencias/caller.
+- [x] Registrar hallazgos, riesgos y alcance antes de editar.
+- [ ] Crear backup exacto de `JS/Services/admin.js`.
+- [ ] Acumular cambios de estado y agrupar únicamente filas consecutivas de columna 11.
+- [ ] Evitar `SpreadsheetApp.flush()` cuando no hubo escrituras; conservar flush si hubo append/update.
+- [ ] Harness efímero de escenarios contiguos/no contiguos, filas no modificadas, duplicados, append y no-op.
+- [ ] Parseo V8, diff completo contra backup y Code Review.
+- [ ] Actualizar Auditoria, ChangesLogs, Tareas_Activas y checkpoint; retirar backup tras Code Review y verificar HEAD.
+- [ ] Pruebas reales de Apps Script/Drive/Spreadsheet y latencia: diferidas por Beta cerrada y ausencia de entorno aislado autorizado.
+
+**Archivo funcional previsto:** `JS/Services/admin.js` únicamente. No cambiar esquema, contratos, lecturas, permisos, locks ni operaciones Drive. No añadir suites/workflows persistentes ni modificar `GPSpedia2.2.5`.

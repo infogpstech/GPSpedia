@@ -2585,3 +2585,26 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 ### FAST-OPS-03 — cierre de temporales y estado de validación
 - Tras Code Review PASS y comparación del archivo funcional, se eliminaron los dos respaldos exactos. Commits: `01800ada3c0320415bc022681b0d6129e00bcced` y `e4b5677a291e8558493548353001f74fafaff0be`.
 - No quedan temporales de esta tarea. Las validaciones P1 reales continúan diferidas; no se ejecutaron Drive/Spreadsheet, navegador Android/escritorio ni mediciones remotas.
+
+
+## 2026-11-28 — GP-IMAGE-LIBRARY-FAST-OPS-04 (P1) — auditoría previa
+
+**Alcance:** reducir llamadas Spreadsheet al sincronizar estados de candidatos existentes en `syncContributionCandidateImageInventory_()`, sin alterar la identidad de candidatos, clasificación, permisos, lock, lecturas ni estrategia de inserción.
+
+**Archivo auditado:** `JS/Services/admin.js`, función `syncContributionCandidateImageInventory_()` (aprox. líneas 11803–11989) y dependencias directas `getReplacedImagesReadSchema_()`, `ensureReplacedImagesInventoryColumns()`, `withReplacedImagesSchemaLock_()`, `getContributionCandidateImageUrl_()`, `getContributionCandidateInventoryId_()`, `getSpreadsheet()`, `extractDriveFileIds()` y caller `handleGetReplacedImages()` (aprox. 11991–12090).
+
+**Flujo actual auditado:** lee el ledger de contribuciones una vez; construye mapas por evento/resolución; prepara metadata Drive fuera del lock; adquiere lock de esquema; valida/asegura encabezados; lee el inventario una vez; detecta IDs duplicados; valida identidad existente; escribe cada cambio de estado con `sheet.getRange(rowNumber, 11).setValue(status)` dentro del bucle; agrupa altas nuevas en un único `setValues()`; ejecuta `SpreadsheetApp.flush()` siempre al final.
+
+**Hallazgos:**
+- Las actualizaciones de estado existentes pueden generar una llamada Spreadsheet individual por cada candidato actualizado. Las filas pueden no ser contiguas, por lo que no es seguro reemplazarlas con un único rango amplio.
+- Las actualizaciones se limitan a columna 11 (`estado`) y solo ocurren cuando la fila existente coincide con la identidad esperada, el estado actual es `requiere_revision` y el nuevo estado es distinto.
+- Las altas nuevas ya se agrupan por bloque y no deben alterarse.
+- `flush()` se ejecuta incluso si no se actualizó ninguna fila y no se agregó ninguna fila nueva. En ese escenario no hay escrituras propias pendientes de confirmar en esta función.
+- El trabajo Drive se prepara antes del lock; la lectura del inventario, validación de identidad y cambios de estado ocurren bajo `withReplacedImagesSchemaLock_()`. El lock no se debe acortar ni mover.
+- El caller `handleGetReplacedImages()` solo invoca la sincronización cuando recibe explícitamente `imageInventoryCandidates`; el primer GET de Biblioteca no debe cambiar su contrato ni provocar sincronizaciones adicionales.
+
+**Dependencias y riesgos:** `rowById` y `duplicateInventoryIds` dependen del snapshot `getDataRange().getValues()`; la unicidad del ID y cotejo de campos (tipo, vehículo, campo, Drive ID, URL, origen, auditoría y operación) deben permanecer intactos. Los estados `cancelada`/`en_uso` solo se escriben sobre la fila candidata inequívoca. No agrupar rangos que incluyan filas intermedias sin cambios. Si los números de fila no son consecutivos, escribir por grupos contiguos independientes. Preservar contadores `created/updated/skipped`, errores, append de nuevas filas y flush después de cualquier escritura real.
+
+**Plan limitado:** acumular actualizaciones por rowNumber durante el mismo bucle; ordenar filas y agrupar solo secuencias estrictamente consecutivas de la columna 11 en llamadas `setValues()`; conservar el append de filas nuevas; ejecutar `flush()` solo si hubo actualizaciones o altas. No cambiar lecturas, contratos, Drive, lock, validación de identidad ni reglas de estado.
+
+**Validación prevista:** harness efímero con filas contiguas/no contiguas, filas intermedias sin cambios, duplicados, estado no elegible, append y escenario sin mutaciones; parseo V8; compare exacto contra backup; Code Review Safety & Side Effects. No ejecutar Apps Script, Drive/Spreadsheet reales, browser ni Beta: la fase Beta está cerrada y no hay entorno aislado autorizado.

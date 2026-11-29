@@ -1646,3 +1646,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 ### Limpieza y estado de pendientes FAST-OPS-03
 - Backups exactos retirados tras Code Review y comparación: commit `01800ada3c0320415bc022681b0d6129e00bcced` (backup inicial) y `e4b5677a291e8558493548353001f74fafaff0be` (backup R1).
 - Plan: P0 ensure/backfill y P0 metadata move completados en código. P1 visual Android/escritorio, integración Drive/Spreadsheet y medición real de latencia permanecen pendientes/no verificadas por Beta cerrada y falta de entorno aislado.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-04 (auditoría, 2026-11-28)
+- HEAD de partida: `03fa56f4c945075a29e91ea0348dd18695d1aee7`; base protegida `GPSpedia2.2.5`: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`, intacta.
+- FAST-OPS-01/02/03: optimizaciones de refresco, búsqueda TextFinder, helper de esquema/backfill y metadata move constan implementadas estáticamente. Validaciones visuales/servicios reales siguen pendientes por Beta cerrada.
+- Nueva auditoría FAST-OPS-04: `syncContributionCandidateImageInventory_()` escribe cada actualización de estado existente con un `setValue()` separado y ejecuta `SpreadsheetApp.flush()` incluso si no hay cambios. Las altas nuevas ya usan un único `setValues()`.
+- Próximo paso exacto: backup byte-exacto de `JS/Services/admin.js`; agrupar solo actualizaciones de filas consecutivas en columna 11 y omitir flush únicamente en no-op. Mantener identity/duplicate checks, lock, preparación Drive, contadores, errores y append.
+- Beta cerrada: no ejecutar Apps Script/Drive/Spreadsheet reales, navegador, deployment ni medición remota.
