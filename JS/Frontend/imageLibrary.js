@@ -736,33 +736,66 @@ export async function openImageLibraryModal({
         const chosen = (inTrash ? trashRecords : records).filter(item => selectedIds.has(recordKey_(item)));
         if (!chosen.length) return;
         if (action === "permanent" && !window.confirm("Se eliminarán definitivamente " + chosen.length + " archivo(s) de Drive y sus registros. ¿Continuar?")) return;
+
         bulkActionInProgress = true;
+        const failedKeys = new Set();
+        let succeeded = 0;
         try {
             for (const item of chosen) {
-                const recordKey = recordKey_(item);
+                const key = recordKey_(item);
                 const itemAction = action === "permanent" ? "delete-permanent" : action;
-                const completed = await runLockedAction_(null, itemAction, recordKey, async () => {
+                const completed = await runLockedAction_(null, itemAction, key, async () => {
                     try {
-                        if (action === "trash") await trashItem_(item);
-                        else if (action === "restore") await restoreItem_(item);
-                        else if (action === "permanent") {
+                        if (action === "trash") {
+                            const response = await call_("deleteReplacedImage", { id_reemplazo: item.id_reemplazo });
+                            if (!response || response.status !== "success" || response.driveTrashed !== true ||
+                                response.inventoryRowRetained !== true || response.inventoryStatus !== "en_papelera") {
+                                throw new Error(response && response.message || "ADMIN no confirmó el envío a papelera con fila conservada.");
+                            }
+                            records = records.filter(record => recordKey_(record) !== key);
+                            reviewRecords = reviewRecords.filter(record => recordKey_(record) !== key);
+                            trashRecords = uniqueRecords_([Object.assign({}, item, {
+                                estado: "en_papelera", estado_previo_papelera: item.estado || "historica",
+                                inventoryRecord: true, driveTrashVerified: true
+                            })].concat(trashRecords));
+                        } else if (action === "restore") {
                             const id = fileId_(item);
+                            if (!id) throw new Error("No se encontró el ID de Drive para restaurar la imagen.");
+                            const response = await call_("restoreReplacedImageFromTrash", { fileId: id });
+                            if (!response || response.status !== "success" || response.driveRestored !== true) {
+                                throw new Error(response && response.message || "ADMIN no confirmó la restauración.");
+                            }
+                            trashRecords = trashRecords.filter(record => recordKey_(record) !== key);
+                        } else if (action === "permanent") {
+                            const id = fileId_(item);
+                            if (!id) throw new Error("No se encontró el ID de Drive para eliminar la imagen.");
                             const response = await call_("permanentlyDeleteReplacedImage", { fileId: id });
                             if (!response || response.status !== "success" || response.permanentlyDeleted !== true ||
                                 (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
-                                throw new Error(response && response.message || "No se confirmó la eliminación permanente.");
+                                throw new Error(response && response.message || "ADMIN no confirmó la eliminación definitiva del archivo y su registro.");
                             }
-                            trashRecords = trashRecords.filter(record => recordKey_(record) !== recordKey_(item));
+                            trashRecords = trashRecords.filter(record => recordKey_(record) !== key);
                             if (typeof offline.removeThumbnail === "function") await offline.removeThumbnail(id).catch(() => {});
+                        } else {
+                            throw new Error("Acción por lote no reconocida: " + action);
                         }
-                    } catch (error) { logStage_("bulk." + action, error); }
+                        succeeded++;
+                    } catch (error) {
+                        failedKeys.add(key);
+                        logStage_("bulk." + action + ".item", error);
+                    }
                 });
-                if (completed === false) logStage_("bulk." + action + ".already-running", new Error("La misma acción ya está en ejecución para este registro."), "warn");
+                if (completed === false) {
+                    failedKeys.add(key);
+                    logStage_("bulk." + action + ".already-running", new Error("La misma acción ya está en ejecución para este registro."), "warn");
+                }
             }
         } finally {
             bulkActionInProgress = false;
         }
+
         selectedIds.clear();
+        failedKeys.forEach(key => selectedIds.add(key));
         try {
             if (!inTrash) await loadData();
             else await loadTrash();
@@ -770,6 +803,11 @@ export async function openImageLibraryModal({
         } catch (error) {
             logStage_("bulk.refresh", error);
         }
+        setStatus_(
+            succeeded + " de " + chosen.length + " imágenes procesadas correctamente" +
+            (failedKeys.size ? "; " + failedKeys.size + " requieren reintento." : "."),
+            failedKeys.size ? "warning" : "success"
+        );
         render();
     }
     function close() {
