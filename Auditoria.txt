@@ -3137,3 +3137,11 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Commits API: `bc3bdf6c` y `461288c1` (redacción).
 - Limitación: el trace token es correlación interna del ciclo de router, no el requestId real de iframe; el transport aún no expone el ID iframe. La traza requiere que la consola haya inicializado el buffer; fuera de sesión del panel no persiste.
 - No se realizó parse V8, browser, llamada real, test suite, mutación ni deployment. Fase 2 aún requiere code review focal y checkpoint documental.
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — fase 3, ADMIN read-only (2026-11-29)
+- `JS/Services/admin.js`: añadida acción `diagnoseDeveloperConsoleBackend`, protegida por el contexto Desarrollador; reporta dispatcher, validación de sesión, versión, fecha, duración y alcance explícito (no realiza lecturas Drive/Spreadsheet). No hace mutaciones.
+- `JS/Frontend/api-config.js`: mapeo de la nueva acción a ADMIN. `JS/Frontend/ui.js`: comando `admin diagnose` añadido al allowlist.
+- Commits: API mapping `a526b09e`; ADMIN `dd925c79`; UI `eb36b2f6`.
+- Diagnóstico se limita a dispatcher/sesión; no afirmar verificación de Spreadsheet/Drive ni deployment. No se ejecutó runtime, browser, parse V8, suites, llamadas remotas ni mutaciones.
+- Siguiente paso: revisión focal de seguridad, diff de backups y cleanup; completar requestId real del iframe/trace y diagnóstico de errores servidor antes de cerrar tarea.
