@@ -339,7 +339,7 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
     try {
         text = await requestAppsScriptViaIframe_(targetUrl, requestBody, {
             signal: requestOptions && requestOptions.signal ? requestOptions.signal : undefined,
-            onDiagnosticTrace: trace
+            onDiagnosticTrace: event => trace(Object.assign({ traceId }, event || {}))
         });
         trace({ stage: "api-transport", status: "completed", traceId, responseBytes: measureBytes(text) });
     } catch (transportError) {
