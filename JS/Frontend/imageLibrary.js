@@ -700,7 +700,7 @@ export async function openImageLibraryModal({
     async function createFolder() {
         const name = window.prompt("Nombre de la nueva carpeta:");
         if (!name || !name.trim()) return;
-        const parentFolderId = currentFolderId !== "all" ? currentFolderId : (folders[0] && folders[0].id);
+        const parentFolderId = currentCategoryId !== "all" ? currentCategoryId : rootFolderId;
         if (!parentFolderId) { logStage_("folder.parent.missing", new Error("No se encontró una carpeta principal.")); return; }
         try {
             const response = await call_("createCortesImageFolder", { name: name.trim(), parentFolderId });
