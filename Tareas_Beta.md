@@ -98,3 +98,11 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - [ ] Crear una carpeta de categoría de prueba en entorno aislado y verificar que aparezca sin modificar código.
 - [ ] Probar combinaciones Estado + Categoría, cambio individual, limpieza y resultado vacío.
 - [ ] Repetir en Android y escritorio; no ejecutar sobre Drive/Spreadsheet de producción ni desplegar sin autorización.
+
+
+## GP-IMAGE-LIBRARY-BULK-DELETE-01 — validación Beta pendiente
+- [ ] En un inventario aislado, seleccionar 2 o más imágenes y comprobar papelera, restauración y eliminación definitiva por lote.
+- [ ] Incluir un fallo intermedio y confirmar que las demás imágenes se procesan, que las fallidas permanecen seleccionadas y que pueden reintentarse.
+- [ ] Confirmar una sola autorización para el borrado definitivo y comprobar la reconciliación de inventario/caché.
+- [ ] Repetir en Android y escritorio.
+- No ejecutar mientras Beta permanezca cerrada; no usar inventario Drive/Spreadsheet de producción ni desplegar sin autorización.
