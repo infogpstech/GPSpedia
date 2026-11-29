@@ -2116,3 +2116,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Comparación exacta contra backup PASS: solo se agregó `userId` al payload de la acción.
 - Commit: `3186de80eaf9df9c50aa52ad0f8ccc5d88df0d80`. Backup blob: `c7f21a9b9f8e9185774638ab438ec99b2d8bf4bf`.
 - Prueba AUTH/browser real no ejecutada por Beta cerrada; no se revocaron sesiones.
+
+
+## Checkpoint — reconciliación documental GP-IMAGE-LIBRARY-DRIVE-TRASH-04 (2026-11-29)
+- Se detectó una contradicción histórica: la entrada inicial de Tareas_Activas.md conservaba «implementación pendiente», aunque la sección de implementación posterior, Auditoria.txt y ChangesLogs.txt registraban el cierre local.
+- Se revisaron los registros: ADMIN usa DriveApp.setTrashed(true) y retira la fila de Imagenes_Reemplazadas tras confirmar; UI sincroniza snapshot y purga miniaturas; la Biblioteca enlaza a la papelera nativa. Code Review estático PASS según la evidencia previa.
+- Se actualizó el estado/checklist histórico para indicar implementación local completada. No se modificó código funcional.
+- Pendientes preservados: prueba integrada real Drive/Spreadsheet, validación visual Android/escritorio y despliegue coordinado de ADMIN. Beta cerrada; no ejecutar operaciones reales ni deployment.
+- Auditoría de reconciliación: `39d549ee830969bcdc6cb7c83be4dbde2d426836`. Tareas reconciliadas: `39d56ce603db2a74364ab4610c1579b1ad6eb3d1`.
+- Rama de trabajo exclusiva: GPSpedia2.2.5_work. La rama protegida GPSpedia2.2.5 permanece fuera de este cambio.
