@@ -2800,3 +2800,51 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 
 ### Límites
 No se ejecutaron navegador real, Android/escritorio, Apps Script, Drive ni Spreadsheet. No se desplegó el código ADMIN. Beta permanece cerrada; la consulta real de la Papelera y la visualización de miniaturas quedan pendientes de validación integrada autorizada.
+
+
+## GP-IMAGE-LIBRARY-TRASH-UX-08 — auditoría inicial y plan de implementación (2026-11-28)
+**Prioridad P0 | Estado: auditoría completada; plan registrado; implementación pendiente.**
+
+### Estado Git
+- Rama de trabajo: `GPSpedia2.2.5_work`; HEAD verificado: `dfa605011a0640211146dc2ec0a09b526027991b`.
+- Rama base protegida `GPSpedia2.2.5`: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`; no se modificará.
+- FAST-OPS-01..06 y TRASH-UX-07 constan implementadas en fuente. Se continúa desde el HEAD real y no se repiten.
+
+### Archivos y dependencias auditados
+- `JS/Frontend/ui.js`: `getImageUrl()`, `setOptimizedImage()`, `getReplacedImageCapabilities_()`, `loadLibraryThumbnail()`, `openLightbox()`, `updateSelectionToolbar()`, acciones individuales/masivas, `renderList()` y caché local.
+- `JS/Services/admin.js`: router ADMIN, `handleDeleteReplacedImage()`, identificación estable del registro/archivo, ScriptLock, `runAdminDriveWorkOutsideScriptLock_()`, hoja `Imagenes_Reemplazadas`, validación MIME, Drive Trash y auditoría de operación.
+- `HTML/add_cortes.html`: convertidor local de URL usado por el catálogo; admite `drive.google.com` y `drive.usercontent.google.com`, extrae ID desde query/path y genera `https://lh3.googleusercontent.com/d/{id}`.
+- `index.html`: toolbar ya agrupa selector, contador y acciones en un contenedor; no requiere cambio estructural si CSS resuelve alineación.
+- `style.css`: reglas actuales permiten wrap y el selector conserva texto/espacio separado de las acciones; en anchuras estrechas los elementos pueden pasar a líneas distintas.
+- `JS/Frontend/api-config.js`: la acción `deleteReplacedImage` ya está registrada en ADMIN; no requiere cambio.
+
+### Hallazgos confirmados
+1. `ui.js:getImageUrl()` solo extrae IDs de enlaces cuyo host contiene `drive.google.com`. A diferencia del convertidor de `add_cortes.html`, no reconoce `drive.usercontent.google.com`; esos enlaces se devuelven sin normalización y pueden no ser aptos para mostrar la imagen embebida.
+2. La Biblioteca prioriza `url_visualizacion || url_anterior || archivo_drive_id` y pasa el valor a `setOptimizedImage()`. Se necesita normalizar enlaces Drive antes de pasar el valor, conservando el ID como clave de caché y evitando alterar la carga/caché global.
+3. `getReplacedImageCapabilities_()` deriva `canTrash` de evidencia de escáner o de `referenceSafe`; el estado histórico/reemplazado puede quedar bloqueado por esquema o consulta de referencias aunque el registro ya esté clasificado.
+4. `updateSelectionToolbar()` deshabilita el borrado masivo con `!allCanDelete`; el handler masivo filtra otra vez por `canTrash`. El menú individual también queda deshabilitado por la misma capacidad.
+5. `handleDeleteReplacedImage()` evita `collectActiveDriveReferences()` solo para registros sin uso con evidencia completa del escáner. Los registros tipo `reemplazada` ejecutan el barrido global y se bloquean si hay referencias activas/no interpretables.
+6. El handler ADMIN valida ID, tipo/estado, MIME y revalida identidad bajo lock, pero el bloque de Drive no comprueba expresamente que el archivo pertenezca al árbol `Cortes`. Se añadirá esta comprobación de alcance antes de enviarlo a papelera.
+7. El handler conserva la restricción de candidatas de aporte no canceladas y los estados conocidos; no se eliminarán esas reglas de clasificación. La confirmación de interfaz no es necesaria y se mantendrá vacía.
+8. El toolbar HTML ya tiene un único padre. El problema de alineación se resolverá con CSS compacto: selector/contador/acciones en una sola fila cuando el ancho lo permita, acciones sin wrap, controles de tamaño fijo y overflow controlado en móvil; sin tocar otros toolbars.
+
+### Riesgos y efectos colaterales evaluados
+- `setOptimizedImage()`/IndexedDB/ObjectURL es zona segura: no se cambiará su contrato ni la caché global; la normalización se limitará a la Biblioteca y devolverá ID para conservar la clave existente.
+- ADMIN es zona segura y destructiva: se conserva sesión Desarrollador, ScriptLock, ID estable, tipos/estados admitidos, MIME de imagen, ubicación dentro de Cortes, revalidación concurrente y retirada de fila solo después de confirmar Drive Trash.
+- Para registros clasificados `sin_uso_detectado` o `reemplazada`, se eliminará el barrido global de referencias como condición de borrado, tal como solicita el propietario del proyecto. Las candidatas no canceladas seguirán bloqueadas.
+- No se tocarán endpoints, permisos, API-config, sincronización, filtros, IndexedDB, offline.js ni acciones de restauración.
+- El listado de Papelera seguirá siendo solo lectura; esta tarea no añade borrado definitivo ni restauración.
+
+### Plan de implementación registrado
+1. Crear respaldo exacto de `JS/Frontend/ui.js`, `JS/Services/admin.js` y `style.css` en `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-08-20261128/` antes de editar.
+2. En `ui.js`, añadir normalizador de URL local a la Biblioteca compatible con el convertidor del catálogo (dos hosts Drive, query ID y ruta /d/), usarlo para miniatura y lightbox y conservar el ID para cache key.
+3. En `ui.js`, habilitar la acción individual/masiva cuando exista selección, sin filtrar por `canTrash` ni mostrar confirmación; mantener ocultas las acciones destructivas dentro de Papelera. El servidor rechazará tipos/estados no admitidos.
+4. En `admin.js`, permitir el borrado de tipos `sin_uso_detectado` y `reemplazada` sin barrido de referencias; conservar estados conocidos y bloqueo de candidatas activas; verificar MIME y padre único dentro del árbol Cortes antes de `setTrashed(true)`; mantener lock y revalidación de identidad.
+5. En `style.css`, ajustar únicamente la barra `.replaced-images-selection-toolbar` para mantener selector, contador y botones juntos y compactos en móvil/escritorio.
+6. Ejecutar parseo sintáctico aislado, harness pequeño de conversión de URLs y reglas de toolbar/capacidades, revisión estática del flujo ADMIN y diff completo contra backups. Sin navegador/Drive/Spreadsheet real ni despliegue por Beta cerrada.
+7. Completar Code Review Safety & Side Effects, actualizar ChangesLogs/Tareas_Activas/checkpoint y retirar backups solo después de revisión y comparación satisfactorias.
+
+### Limitaciones
+- Beta sigue cerrada. No ejecutar mutaciones reales en Drive/Spreadsheet, Apps Script ni despliegues.
+- No hay navegador Android/escritorio conectado ni medición de RAM del teléfono; solo pruebas estáticas/harness de bajo consumo. No afirmar validación visual o de memoria real.
+- `contexto_personal.md` y `Lista_Pruebas_Beta.txt` no existen en la rama consultada; `Tareas.txt` tampoco existe, por lo que `Tareas_Activas.md` es el registro equivalente vigente.
