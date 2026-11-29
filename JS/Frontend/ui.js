@@ -8424,6 +8424,8 @@ export async function openReplacedImagesModal(options = {}) {
         ? replacedImagesLibraryCache_ : null;
     let cachedReplaced = Array.isArray(ownerCache?.data) ? ownerCache.data : [];
     let cachedReview = Array.isArray(ownerCache?.review) ? ownerCache.review : [];
+    let cachedTrash = [];
+    let isTrashView = false;
     let schemaReady = ownerCache?.schemaStatus === "ready";
     let schemaStatus = ownerCache?.schemaStatus || "not_initialized";
     // Una instantánea local nunca habilita operaciones privilegiadas hasta revalidar referencias con ADMIN.
@@ -8825,13 +8827,13 @@ export async function openReplacedImagesModal(options = {}) {
         if (clearVisibleButton) clearVisibleButton.disabled = !someVisibleSelected;
         if (bulkMoveButton) { bulkMoveButton.hidden = !allCanMove; bulkMoveButton.disabled = !folderSelect || !folderSelect.value; }
         if (bulkActionButton) {
-            bulkActionButton.hidden = !allCanDelete;
-            bulkActionButton.disabled = !allCanDelete;
-            bulkActionButton.title = "Borrar seleccionadas a la papelera de Drive";
+            bulkActionButton.hidden = selected.length === 0 || isTrashView;
+            bulkActionButton.disabled = !allCanDelete || isTrashView;
+            bulkActionButton.title = allCanDelete ? "Borrar seleccionadas a la papelera de Drive" : "No disponible: una o más imágenes no cumplen las validaciones de seguridad";
             bulkActionButton.setAttribute("aria-label", "Borrar seleccionadas a la papelera de Google Drive");
             bulkActionButton.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
         }
-        if (bulkRestoreButton) { bulkRestoreButton.hidden = !allCanRestore; bulkRestoreButton.disabled = false; }
+        if (bulkRestoreButton) { bulkRestoreButton.hidden = !allCanRestore || isTrashView; bulkRestoreButton.disabled = false; }
         if (clearSelectionButton) clearSelectionButton.hidden = selected.length === 0;
     };
 
@@ -8913,9 +8915,9 @@ export async function openReplacedImagesModal(options = {}) {
     // Se invalida explícitamente cuando una acción modifica campos usados por búsqueda u orden.
     let libraryRecordIndex = null;
     const invalidateLibraryRecordIndex = () => { libraryRecordIndex = null; };
-    const getLibraryRecordIndex = () => {
-        if (libraryRecordIndex && libraryRecordIndex.source === cachedReplaced) return libraryRecordIndex.records;
-        const records = cachedReplaced.map(item => ({
+    const getLibraryRecordIndex = (source = cachedReplaced) => {
+        if (libraryRecordIndex && libraryRecordIndex.source === source) return libraryRecordIndex.records;
+        const records = source.map(item => ({
             item,
             searchable: [
                 item.nombre_archivo, item.referencia_texto, item.campo, item.archivo_drive_id,
@@ -8939,6 +8941,23 @@ export async function openReplacedImagesModal(options = {}) {
         return records;
     };
 
+    const loadTrashData = async () => {
+        if (!isCurrentRequest()) return;
+        if (listContainer) listContainer.innerHTML = '<div class="replaced-images-empty"><i class="fa-solid fa-spinner fa-spin"></i> Consultando papelera de imágenes...</div>';
+        try {
+            const response = await routeActionWithRetry("getCortesImageTrash", getDeveloperSessionPayload(), { timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 600, shouldContinue: isCurrentRequest });
+            if (!isCurrentRequest()) return;
+            if (!response || response.status !== "success" || !Array.isArray(response.data)) throw new Error(response && response.message || "ADMIN no devolvió una lista válida de la papelera.");
+            cachedTrash = response.data;
+            invalidateLibraryRecordIndex();
+            if (response.truncated) schemaWarnings = schemaWarnings.concat(["La papelera contiene más de 1,000 imágenes; se muestran las primeras 1,000."]);
+            renderList(filterInput ? filterInput.value : "");
+        } catch (error) {
+            if (!isCurrentRequest()) return;
+            if (listContainer) listContainer.textContent = "No se pudo consultar la papelera de imágenes: " + String(error && error.message || error);
+        }
+    };
+
     const renderList = (filterText = "") => {
         if (!isCurrentRequest() || !listContainer) return;
         disconnectLibraryThumbnailObserver();
@@ -8959,28 +8978,29 @@ export async function openReplacedImagesModal(options = {}) {
         }
         const query = String(filterText || "").toLowerCase().trim();
         const statusMode = statusFilter ? statusFilter.value : "all";
+        isTrashView = statusMode === "trash";
         if (trashViewButton) {
-            trashViewButton.setAttribute("aria-pressed", "false");
-            trashViewButton.setAttribute("aria-label", "Abrir papelera de Google Drive");
-            trashViewButton.title = "Papelera de Drive";
+            trashViewButton.setAttribute("aria-pressed", String(isTrashView));
+            trashViewButton.setAttribute("aria-label", isTrashView ? "Volver a la biblioteca" : "Ver papelera de imágenes");
+            trashViewButton.title = isTrashView ? "Volver a Biblioteca" : "Papelera de imágenes";
         }
         const categoryMode = categoryFilter ? categoryFilter.value : "all";
         const sectionMode = sectionFilter ? sectionFilter.value : "all";
         const folderMode = directoryFilter ? directoryFilter.value : "all";
         const filtered = [];
-        getLibraryRecordIndex().forEach(record => {
+        getLibraryRecordIndex(isTrashView ? cachedTrash : cachedReplaced).forEach(record => {
             const item = record.item;
             const searchable = record.searchable;
             const status = record.status;
             const inTrash = status === "en_papelera" || status === "eliminacion_pendiente";
             const type = record.type;
-            const statusMatch = statusMode === "all" ? !inTrash && status !== "eliminada" :
+            const statusMatch = statusMode === "trash" ? inTrash : statusMode === "all" ? !inTrash && status !== "eliminada" :
                 (statusMode === "unused" && !inTrash && (type.includes("sin_uso") || status.includes("sin_uso"))) ||
                 (statusMode === "replaced" && type === "reemplazada" && !inTrash && status !== "eliminada") ||
                 (statusMode === "candidate" && type.includes("candidata") && !inTrash) ||
                 (statusMode === "unconfirmed" && !inTrash &&
                     (status.includes("requiere_revision") || status.includes("no_confirm") || status.includes("pendiente")));
-            const categoryMatch = categoryMode === "all" || (categoryMode.startsWith("drive-category:") ? (() => {
+            const categoryMatch = isTrashView || categoryMode === "all" || (categoryMode.startsWith("drive-category:") ? (() => {
                 const targetCategoryId = categoryMode.slice("drive-category:".length);
                 let currentFolderId = String(item.drive_folder_id || "").trim();
                 const visitedFolders = new Set();
@@ -8996,8 +9016,8 @@ export async function openReplacedImagesModal(options = {}) {
                 : categoryMode === "sedan"
                     ? (value.includes("sedan") || value.includes("sedán"))
                     : value.includes("suv")));
-            const sectionMatch = sectionMode === "all" || searchable.some(value => value.includes(sectionMode));
-            const folderMatch = folderMode === "all" || String(item.drive_folder_id || "").trim() === folderMode;
+            const sectionMatch = isTrashView || sectionMode === "all" || searchable.some(value => value.includes(sectionMode));
+            const folderMatch = isTrashView || folderMode === "all" || String(item.drive_folder_id || "").trim() === folderMode;
             if (statusMatch && categoryMatch && sectionMatch && folderMatch &&
                 (!query || searchable.some(value => value.includes(query)))) filtered.push(item);
         });
@@ -9037,8 +9057,8 @@ export async function openReplacedImagesModal(options = {}) {
             menuPanel.setAttribute("role", "menu"); menuPanel.setAttribute("aria-label", "Acciones para " + (rep.nombre_archivo || "imagen")); menuButton.setAttribute("aria-controls", menuPanel.id);
             menuButton.onclick = event => { event.stopPropagation(); const shouldOpen = menuPanel.hidden; closeMenus(); if (shouldOpen) { menuPanel.hidden = false; menuButton.setAttribute("aria-expanded", "true"); const firstAction = menuPanel.querySelector("button"); if (firstAction) firstAction.focus(); } };
             menuWrapper.append(menuButton, menuPanel); cardToolbar.appendChild(menuWrapper);
-            const addMenuAction = (icon, label, busyLabel, handler, danger = false) => {
-                const button = document.createElement("button"); button.type = "button"; button.className = "replaced-image-menu-item" + (danger ? " is-danger" : ""); button.setAttribute("role", "menuitem");
+            const addMenuAction = (icon, label, busyLabel, handler, danger = false, disabled = false, disabledTitle = "") => {
+                const button = document.createElement("button"); button.type = "button"; button.disabled = Boolean(disabled); button.title = disabledTitle || label; button.className = "replaced-image-menu-item" + (danger ? " is-danger" : ""); button.setAttribute("role", "menuitem");
                 const iconNode = document.createElement("i"); iconNode.className = "fa-solid " + icon; iconNode.setAttribute("aria-hidden", "true");
                 const textNode = document.createElement("span"); textNode.textContent = label; button.append(iconNode, textNode);
                 button.onclick = event => { event.stopPropagation(); closeMenus(); void runButtonAction(button, busyLabel, handler); }; menuPanel.appendChild(button);
@@ -9070,7 +9090,7 @@ export async function openReplacedImagesModal(options = {}) {
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
-            if (capabilities.canTrash) addMenuAction("fa-trash", "Borrar", "Borrando...", async () => {
+            if (!isTrashView) addMenuAction("fa-trash", "Borrar", "Borrando...", async () => {
                 const response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
                 const cachedIndex = cachedReplaced.findIndex(item => String(item.id_reemplazo || "") === String(rep.id_reemplazo || ""));
@@ -9080,7 +9100,7 @@ export async function openReplacedImagesModal(options = {}) {
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a la papelera de Drive."), "success");
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
-            }, true);
+            }, true, !capabilities.canTrash, capabilities.canTrash ? "Borrar imagen" : "No disponible: las referencias, el estado o la identidad de esta imagen no permiten enviarla a la papelera.");
             if (capabilities.canMarkInUse) addMenuAction("fa-shield-halved", "Marcar en uso", "Protegiendo...", async () => {
                 const response = await routeAction("markReplacedImageInUse", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
@@ -9240,12 +9260,15 @@ export async function openReplacedImagesModal(options = {}) {
     };
     if (filtersPanel && filtersToggle) { filtersPanel.hidden = true; filtersToggle.setAttribute('aria-expanded','false'); filtersToggle.onclick = () => { const expanded = filtersPanel.hidden; filtersPanel.hidden = !expanded; filtersToggle.setAttribute('aria-expanded',String(expanded)); filtersToggle.setAttribute('aria-label',expanded?'Ocultar filtros':'Mostrar filtros'); if(expanded) (statusFilter||categoryFilter)?.focus(); }; }
     if (filterInput) filterInput.oninput = () => { selectedIds.clear(); renderList(filterInput.value); };
-    if (statusFilter) statusFilter.onchange = () => { selectedIds.clear(); renderList(filterInput ? filterInput.value : ""); };
+    if (statusFilter) statusFilter.onchange = () => { selectedIds.clear(); if (statusFilter.value === "trash") { isTrashView = true; void loadTrashData(); } else { isTrashView = false; renderList(filterInput ? filterInput.value : ""); } };
     if (categoryFilter) categoryFilter.onchange = () => { if (directoryFilter) directoryFilter.value = "all"; if (sectionFilter) sectionFilter.value = "all"; selectedIds.clear(); renderList(filterInput ? filterInput.value : ""); };
     [sectionFilter,directoryFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
-    if (refreshBtn) refreshBtn.onclick = () => { loadData(); loadFolders(); };
+    if (refreshBtn) refreshBtn.onclick = () => { if (statusFilter && statusFilter.value === "trash") void loadTrashData(); else void loadData(); void loadFolders(); };
     if (trashViewButton) trashViewButton.onclick = () => {
-        window.open("https://drive.google.com/drive/trash", "_blank", "noopener,noreferrer");
+        if (statusFilter) statusFilter.value = statusFilter.value === "trash" ? "all" : "trash";
+        selectedIds.clear();
+        if (statusFilter && statusFilter.value === "trash") { isTrashView = true; if (categoryFilter) categoryFilter.value = "all"; if (sectionFilter) sectionFilter.value = "all"; if (directoryFilter) directoryFilter.value = "all"; void loadTrashData(); }
+        else { isTrashView = false; renderList(filterInput ? filterInput.value : ""); }
     };
     if (listViewBtn) listViewBtn.onclick = () => setView('list');
     if (gridViewBtn) gridViewBtn.onclick = () => setView('grid');
