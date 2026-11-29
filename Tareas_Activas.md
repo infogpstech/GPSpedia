@@ -2766,3 +2766,12 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Implementar catálogo de servicios/probes read-only, lista de funciones y diagnóstico individual con etapas, errores y tiempos; interfaz de comandos allowlist.
 - [ ] Review comparativa exacta, validación estática focal, ChangesLogs/checkpoint/commit y cleanup.
 - **Límites:** Beta cerrada; sin runtime real, navegador, deployment ni mutaciones. No ejecutar comandos arbitrarios. Proceso de lectura/actualización secuencial para limitar carga.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — implementación inicial
+- [x] Backups exactos de UI y ADMIN.
+- [x] Añadir comandos read-only para catálogo/consulta por nombre.
+- [x] Añadir catálogo estático inicial en ADMIN.
+- [ ] Ampliar diagnóstico por función con probes reales seguros y estado/timing/error.
+- [ ] Auditoría/code review/comparación y validación estática, cleanup y commit de cierre.
+- **Restricciones:** Beta cerrada, no runtime ni acciones remotas; alcance read-only.
