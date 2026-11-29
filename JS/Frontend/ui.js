@@ -8843,8 +8843,8 @@ export async function openReplacedImagesModal(options = {}) {
 
     const removeConfirmedLibraryImage = async (item) => {
         const recordId = String(item && item.id_reemplazo || "").trim();
-        const driveId = String(item && item.archivo_drive_id ||
-            getLibraryImageReference(item && (item.url_visualizacion || item.url_anterior)) || "").trim();
+        const driveId = String(getLibraryImageReference(item &&
+            (item.archivo_drive_id || item.url_visualizacion || item.url_anterior)) || "").trim();
         if (!recordId || !/^[A-Za-z0-9_-]+$/.test(driveId)) return false;
         cachedReplaced = cachedReplaced.filter(record => String(record.id_reemplazo || "") !== recordId);
         cachedReview = cachedReview.filter(record => String(record.id_reemplazo || "") !== recordId);
@@ -8859,8 +8859,8 @@ export async function openReplacedImagesModal(options = {}) {
     // Nunca se oculta la tarjeta sin dos pruebas de solo lectura concordantes.
     const reconcileImageDeletionAfterError = async (item) => {
         const recordId = String(item && item.id_reemplazo || "").trim();
-        const driveId = String(item && item.archivo_drive_id ||
-            getLibraryImageReference(item && (item.url_visualizacion || item.url_anterior)) || "").trim();
+        const driveId = String(getLibraryImageReference(item &&
+            (item.archivo_drive_id || item.url_visualizacion || item.url_anterior)) || "").trim();
         if (!recordId || !/^[A-Za-z0-9_-]+$/.test(driveId) || !isCurrentRequest()) return false;
         try {
             const inventory = await routeActionWithRetry("getReplacedImages", getDeveloperSessionPayload(), {
