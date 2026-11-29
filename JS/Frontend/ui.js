@@ -8879,10 +8879,9 @@ export async function openReplacedImagesModal(options = {}) {
         const query = String(filterText || "").toLowerCase().trim();
         const statusMode = statusFilter ? statusFilter.value : "all";
         if (trashViewButton) {
-            const trashActive = statusMode === "trash";
-            trashViewButton.setAttribute("aria-pressed", String(trashActive));
-            trashViewButton.setAttribute("aria-label", trashActive ? "Cerrar vista de papelera" : "Ver papelera");
-            trashViewButton.title = trashActive ? "Volver al inventario" : "Papelera";
+            trashViewButton.setAttribute("aria-pressed", "false");
+            trashViewButton.setAttribute("aria-label", "Abrir papelera de Google Drive");
+            trashViewButton.title = "Papelera de Drive";
         }
         const categoryMode = categoryFilter ? categoryFilter.value : "all";
         const sectionMode = sectionFilter ? sectionFilter.value : "all";
@@ -8892,7 +8891,7 @@ export async function openReplacedImagesModal(options = {}) {
             const type = String(item.tipo_registro || (item.origen_registro === "auditoria_drive" ? "sin_uso_detectado" : "reemplazada")).toLowerCase();
             const status = String(item.estado||"").toLowerCase();
             const inTrash = status === "en_papelera" || status === "eliminacion_pendiente";
-            const statusMatch = statusMode==="all" ? !inTrash && status !== "eliminada" : (statusMode==="unused" && !inTrash && (type.includes("sin_uso")||status.includes("sin_uso"))) || (statusMode==="replaced" && type==="reemplazada" && !inTrash && status !== "eliminada") || (statusMode==="candidate" && type.includes("candidata") && !inTrash) || (statusMode==="unconfirmed" && !inTrash && (status.includes("requiere_revision")||status.includes("no_confirm")||status.includes("pendiente"))) || (statusMode==="trash" && (status==="en_papelera" || status==="eliminacion_pendiente"));
+            const statusMatch = statusMode==="all" ? !inTrash && status !== "eliminada" : (statusMode==="unused" && !inTrash && (type.includes("sin_uso")||status.includes("sin_uso"))) || (statusMode==="replaced" && type==="reemplazada" && !inTrash && status !== "eliminada") || (statusMode==="candidate" && type.includes("candidata") && !inTrash) || (statusMode==="unconfirmed" && !inTrash && (status.includes("requiere_revision")||status.includes("no_confirm")||status.includes("pendiente")));
             const categoryMatch = categoryMode === "all" || (categoryMode.startsWith("drive-category:") ? (() => {
                 const targetCategoryId = categoryMode.slice("drive-category:".length);
                 let currentFolderId = String(item.drive_folder_id || "").trim();
