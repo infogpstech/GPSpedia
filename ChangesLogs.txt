@@ -2704,3 +2704,6 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 
 2026-11-29 | GP-DEV-SERVICE-DIAGNOSTICS-01 | Validación estática focal: comprobada presencia de aliases, suite local, health GET y trace; parseo aislado del bloque insertado PASS. No equivale a parseo completo de ui.js ni a pruebas de integración.
+
+
+2026-11-29 | GP-DEV-SERVICE-DIAGNOSTICS-01-FIX | JS/Frontend/ui.js: separa `diagnose <servicio>` (health local) de `service diagnose <servicio>` (dispatcher backend histórico); conserva `function diagnose` en backend. Parseo aislado de `executeDiagnosticCommand_` PASS; 263 declaraciones de funciones antes/después. Pruebas de navegador/backend real pendientes.
