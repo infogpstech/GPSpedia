@@ -275,7 +275,7 @@ export async function openImageLibraryModal({
         return String(item && (item.id_reemplazo || item.archivo_drive_id) || "");
     }
     function typeOf_(item) {
-        const type = String(item && item.tipo_registro || "").trim().toLowerCase();
+        const type = String(item && (item.tipo_registro || item.origen_registro) || "").trim().toLowerCase();
         const origin = String(item && item.origen_registro || "").trim().toLowerCase();
         if (origin === "aporte_vehiculo") return "aporte_vehiculo";
         if (type === "candidata_aporte" && origin === "feedback_suggestion") return "candidata_aporte";
