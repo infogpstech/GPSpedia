@@ -2317,3 +2317,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commit de ajuste visual contextual: `7232df4a7a802293ebb8f4b95dc06f8b3e34edf2`.
 - Parseo imageLibrary.js/ui.js PASS; CSS con llaves balanceadas (1712/1712). El harness confirmó spinner visible, lock same-action y acción independiente, y lock liberado; se detectó retorno normal no explícito (undefined).
 - Siguiente paso: backup exacto del blob actual, corregir contrato de retorno y repetir harness.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — ajuste final de lote
+- Commit anterior de locks: `7336b532bccd86c59c85f2a5ad470f0c2788bff7`.
+- Harness unitario de lock PASS; revisión adicional detectó que los renders intermedios de handlers individuales desmontan el botón de lote y ocultan el spinner durante el resto del lote.
+- Siguiente paso: backup exacto del blob `cb6e8ec3872d4f38ee88bb5dd6a2f2003037b5bf`, añadir supresión de render durante lotes y repetir pruebas.

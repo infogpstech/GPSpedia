@@ -3026,3 +3026,9 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Harness mock confirmó bloqueo de repetición, independencia entre acciones y liberación de lock.
 - [ ] Corregir valor de retorno de runLockedAction_ para devolver true tras operación completada y false si ya estaba bloqueada.
 - [ ] Repetir harness, parseo y review final.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — corrección final de indicador en lote
+- [x] Contrato de retorno del lock normalizado (true completado / false ya bloqueado); harness de lock PASS.
+- [ ] Mantener botón de lote y spinner durante toda la secuencia, evitando renders intermedios en handlers invocados por lote.
+- [ ] Repetir parseo, harness y Code Review final.

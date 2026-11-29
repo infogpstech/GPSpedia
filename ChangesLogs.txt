@@ -2734,3 +2734,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — hallazgo harness de locks
 - El mock DOM confirmó exclusión de repetición y ejecución concurrente de acción distinta. Se detectó que el retorno de la operación no señalaba explícitamente finalización por el return dentro de try; se ajustará el contrato para devolver true/false de forma consistente.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — revisión de lote
+- Se detectó que el render de cada elemento en papelera/restauración desmonta el botón de lote y oculta el spinner antes de terminar toda la secuencia. Se documentó suprimir render intermedio solo durante lotes y renderizar al cierre.

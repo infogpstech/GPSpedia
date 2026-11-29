@@ -3511,3 +3511,9 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - El harness con mock de DOM confirmó que una segunda invocación con la misma clave queda bloqueada y una acción distinta sobre el mismo registro sí se ejecuta; el spinner se activa y el lock se libera.
 - El harness detectó que `runLockedAction_()` devuelve el valor de `operation()` (normalmente undefined) debido al `return await` dentro del try, por lo que el `return true` posterior al finally es inalcanzable. No afecta al lock, pero impide distinguir de forma explícita una acción completada en el flujo por lote.
 - Se registra antes de corregir y se reinicia el ciclo focal; backup exacto del blob actual obligatorio.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — revisión de concurrencia en lote (2026-11-29)
+- La revisión del flujo confirmó que los handlers individuales llaman `render()` tras cada elemento. Durante una operación por lote, esto desmonta el botón de lote que mantiene el spinner y crea otro botón visual mientras el lock global sigue activo; la repetición queda bloqueada internamente, pero el indicador deja de ser visible y el nuevo control no refleja el estado ocupado.
+- Corrección prevista: suprimir únicamente los renders intermedios de los handlers papelera/restauración mientras `bulkAction_()` está procesando y renderizar una sola vez al finalizar; conservar los renders normales para acciones individuales. La persistencia/cache y llamadas de servicio permanecen iguales.
+- Reinicio del ciclo antes de editar: backup exacto del estado actual de imageLibrary.js requerido. No tocar servicios/API.
