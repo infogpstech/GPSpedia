@@ -12772,7 +12772,10 @@ function getReplacedImageRecordType(row, headers) {
     if (!["sin_uso_detectado", "reemplazada", "candidata_aporte"].includes(type)) {
         throw new Error("La clasificación del registro de imagen no es válida.");
     }
-    if (type === "candidata_aporte" && (origin !== "aporte_vehiculo" || contentType !== "aporte_candidato")) {
+    if (type === "candidata_aporte" && !(
+        (origin === "aporte_vehiculo" && contentType === "aporte_candidato") ||
+        (origin === "feedback_suggestion" && contentType === "aporte_candidato")
+    )) {
         throw new Error("La clasificación de candidato no coincide con el origen y tipo de contenido registrados.");
     }
     if (type === "sin_uso_detectado" && (origin !== "auditoria_drive" || contentType !== "inventario_sin_uso")) {
