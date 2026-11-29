@@ -29,7 +29,7 @@ export async function openImageLibraryModal({
     let warnings = [], currentView = "grid", inTrash = false;
     let selectedIds = new Set(), currentCategoryId = "all";
     let currentQuery = String(options.search || "").trim().toLowerCase(), currentImageState = "all";
-    let rootFolderId = "", categoryByFolderId = new Map();
+    let rootFolderId = "";
     let detailOverlay = null, lightboxOverlay = null;
     const ownerId = String(requestContext.userId || requestContext.id || "developer");
     const root = document.createElement("div");
@@ -83,6 +83,7 @@ export async function openImageLibraryModal({
         if (inTrash) {
             try { await loadTrash(); } catch (error) { logStage_("library.trash.read", error); }
         }
+        refreshCategoryOptions_();
         render();
     }));
     const refreshButton = makeActionButton_("fa-rotate", "Actualizar", () => runLockedAction_(refreshButton, "refresh", "library", loadAll));
@@ -288,8 +289,40 @@ export async function openImageLibraryModal({
         if (type === "reemplazada" || origin === "reemplazo") return "reemplazada";
         return "no_determinada";
     }
-    function categoryIdForFolder_(folderId) {
-        return categoryByFolderId.get(String(folderId || "")) || "";
+    function categoryPathForRecord_(item) {
+        const rawPath = String(item && (item.ubicacion_actual || item.ubicacion_original) || "").trim();
+        if (!rawPath) return "";
+        const segments = rawPath.split(/[\\/]+/).map(segment => segment.trim()).filter(Boolean);
+        const rootIndex = segments.findIndex(segment => segment.toLocaleLowerCase() === "cortes");
+        if (rootIndex < 0 || !segments[rootIndex + 1]) return "";
+        return ("Cortes/" + segments[rootIndex + 1]).toLocaleLowerCase();
+    }
+    function refreshCategoryOptions_() {
+        const selected = currentCategoryId;
+        const categories = new Map();
+        [records, reviewRecords, trashRecords].forEach(collection => {
+            (Array.isArray(collection) ? collection : []).forEach(item => {
+                const rawPath = String(item && (item.ubicacion_actual || item.ubicacion_original) || "").trim();
+                if (!rawPath) return;
+                const segments = rawPath.split(/[\\/]+/).map(segment => segment.trim()).filter(Boolean);
+                const rootIndex = segments.findIndex(segment => segment.toLocaleLowerCase() === "cortes");
+                if (rootIndex < 0 || !segments[rootIndex + 1]) return;
+                const name = segments[rootIndex + 1];
+                const key = ("Cortes/" + name).toLocaleLowerCase();
+                if (!categories.has(key)) categories.set(key, name);
+            });
+        });
+        categorySelect.replaceChildren();
+        const all = document.createElement("option");
+        all.value = "all"; all.textContent = "Todas las categorías";
+        categorySelect.appendChild(all);
+        Array.from(categories.entries()).sort((a, b) => a[1].localeCompare(b[1])).forEach(([key, name]) => {
+            const option = document.createElement("option");
+            option.value = key; option.textContent = name;
+            categorySelect.appendChild(option);
+        });
+        categorySelect.value = categories.has(selected) ? selected : "all";
+        currentCategoryId = categorySelect.value;
     }
     function isInTrash_(item) { return ["en_papelera", "eliminacion_pendiente"].includes(statusOf_(item)); }
     function imageSource_(item) {
@@ -311,6 +344,7 @@ export async function openImageLibraryModal({
             if (!snapshot || !ensureActive_()) return;
             records = Array.isArray(snapshot.data) ? snapshot.data.filter(item => !isVehicleContributionImage_(item)) : [];
             reviewRecords = Array.isArray(snapshot.review) ? snapshot.review.filter(item => !isVehicleContributionImage_(item)) : [];
+            refreshCategoryOptions_();
             schemaStatus = String(snapshot.schemaStatus || "cached");
             warnings = Array.isArray(snapshot.warnings) ? snapshot.warnings : [];
             reportWarnings_();
@@ -367,6 +401,7 @@ export async function openImageLibraryModal({
             throw new Error(response && response.message || "ADMIN no pudo consultar la papelera.");
         }
         trashRecords = uniqueRecords_(response.data);
+        refreshCategoryOptions_();
         setStatus_(trashRecords.length + " imágenes en papelera.", "success");
     }
     async function loadFolders() {
@@ -379,35 +414,9 @@ export async function openImageLibraryModal({
         if (!rootFolderId || !folders.some(folder => String(folder.id) === rootFolderId)) {
             throw new Error("La respuesta de carpetas no identifica la raíz de Cortes.");
         }
-        const selected = currentCategoryId;
-        categoryByFolderId = new Map();
-        const folderById = new Map(folders.map(folder => [String(folder.id), folder]));
-        folders.forEach(folder => {
-            let current = folder;
-            const visited = new Set();
-            while (current && String(current.id) !== rootFolderId) {
-                const id = String(current.id || "");
-                if (!id || visited.has(id)) break;
-                visited.add(id);
-                if (String(current.parentId || "") === rootFolderId) {
-                    categoryByFolderId.set(String(folder.id), id);
-                    break;
-                }
-                current = folderById.get(String(current.parentId || "")) || null;
-            }
-        });
-        const categories = folders.filter(folder => String(folder.parentId || "") === rootFolderId);
-        categorySelect.replaceChildren();
-        const all = document.createElement("option");
-        all.value = "all"; all.textContent = "Todas las categorías";
-        categorySelect.appendChild(all);
-        categories.forEach(folder => {
-            const option = document.createElement("option");
-            option.value = String(folder.id);
-            option.textContent = String(folder.name || folder.path || folder.id);
-            categorySelect.appendChild(option);
-        });
-        categorySelect.value = Array.from(categorySelect.options).some(option => option.value === selected) ? selected : "all";
+        // La jerarquía se conserva para mover/crear carpetas; las categorías del filtro
+        // se obtienen exclusivamente de la ruta registrada en cada imagen.
+        refreshCategoryOptions_();
     }
     async function loadAll() {
         if (!ensureActive_()) return;
@@ -423,7 +432,7 @@ export async function openImageLibraryModal({
         return source.filter(item => {
             if (!inTrash && isInTrash_(item)) return false;
             if (!inTrash && currentImageState !== "all" && imageStateOf_(item) !== currentImageState) return false;
-            if (currentCategoryId !== "all" && categoryIdForFolder_(item.drive_folder_id || "") !== currentCategoryId) return false;
+            if (currentCategoryId !== "all" && categoryPathForRecord_(item) !== currentCategoryId) return false;
             if (currentQuery) {
                 const text = [
                     item.nombre_archivo, item.referencia_texto, item.registro_id, item.campo,
@@ -700,8 +709,11 @@ export async function openImageLibraryModal({
     async function createFolder() {
         const name = window.prompt("Nombre de la nueva carpeta:");
         if (!name || !name.trim()) return;
-        const parentFolderId = currentCategoryId !== "all" ? currentCategoryId : rootFolderId;
-        if (!parentFolderId) { logStage_("folder.parent.missing", new Error("No se encontró una carpeta principal.")); return; }
+        const selectedParent = currentCategoryId !== "all"
+            ? folders.find(folder => String(folder.path || "").split(/[\\/]+/).filter(Boolean).join("/").toLocaleLowerCase() === currentCategoryId)
+            : null;
+        const parentFolderId = currentCategoryId !== "all" ? String(selectedParent && selectedParent.id || "") : rootFolderId;
+        if (!parentFolderId) { logStage_("folder.parent.missing", new Error("No se encontró la carpeta de la categoría seleccionada.")); return; }
         try {
             const response = await call_("createCortesImageFolder", { name: name.trim(), parentFolderId });
             if (!response || response.status !== "success") throw new Error(response && response.message || "No se pudo crear la carpeta.");
