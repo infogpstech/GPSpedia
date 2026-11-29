@@ -661,17 +661,8 @@ function getCortesColumnMap(sheet) {
     const vinIndex = headers.findIndex(value => String(value || "").trim().toLowerCase() === "vin");
     if (vinIndex >= 0) columnMap.vin = vinIndex + 1;
     ['activaTestigo1', 'activaTestigo2', 'activaTestigo3'].forEach(headerName => {
-        const matches = [];
-        headers.forEach((value, index) => {
-            if (String(value || '').trim().toLowerCase() === headerName.toLowerCase()) {
-                matches.push(index + 1);
-            }
-        });
-        if (matches.length > 1) {
-            throw new Error("La hoja «Cortes» contiene encabezados " + headerName +
-                " duplicados en las columnas " + matches.join(", ") + ".");
-        }
-        if (matches.length === 1) columnMap[headerName] = matches[0];
+        const headerIndex = headers.findIndex(value => String(value || '').trim() === headerName);
+        if (headerIndex !== -1) columnMap[headerName] = headerIndex + 1;
     });
     return columnMap;
 }
