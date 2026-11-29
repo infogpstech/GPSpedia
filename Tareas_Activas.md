@@ -2975,3 +2975,13 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Comparar el archivo corregido contra su respaldo: cambios limitados a `executeDiagnosticCommand_`; 263 declaraciones de funciones en ambas versiones.
 - [x] Parseo aislado de la función completa: PASS.
 - [ ] Pruebas integradas en navegador y backend; no ejecutadas por mantener Beta cerrada y evitar llamadas remotas.
+
+
+## GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01 — visibilidad en Contribuciones (2026-11-29)
+- [x] Auditar filtro de secciones y contrato de elementos FEEDBACK con suggestionData.
+- [x] Crear respaldo exacto pre-edición de `JS/Frontend/ui.js`.
+- [x] Mostrar las sugerencias FEEDBACK en la sección Contribuciones para roles Desarrollador/Jefe/Supervisor, reutilizando el detalle y la resolución existentes.
+- [x] Comparar archivo modificado contra respaldo: una línea; 263 funciones conservadas.
+- [x] Registrar Code Review estático, auditoría y ChangesLogs.
+- [ ] Verificar visualmente la pestaña Contribuciones y probar aprobación/rechazo en entorno Beta autorizado.
+- **Límites:** no se ejecutaron Apps Script, Drive/Spreadsheet ni deployment. La rama protegida no se modificó.
