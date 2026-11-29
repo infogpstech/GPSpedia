@@ -12177,10 +12177,12 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
         const folderPath = getFolderPathInsideCortes(parent, rootFolder.getId());
         const fileName = String(file.getName() || fileId);
         const metadata = Drive.Files.get(fileId, { fields: "id,mimeType,trashed,parents", supportsAllDrives: true });
+        const metadataParents = metadata && Array.isArray(metadata.parents) ? metadata.parents.map(String) : [];
         if (!metadata || String(metadata.id || "") !== fileId ||
             String(metadata.mimeType || "").toLowerCase().indexOf("image/") !== 0 ||
-            metadata.trashed !== true) {
-            throw new Error("La metadata de Drive no confirma identidad, MIME de imagen y estado en papelera.");
+            metadata.trashed !== true || metadataParents.length !== 1 ||
+            metadataParents[0] !== String(parent.getId())) {
+            throw new Error("La metadata de Drive no confirma identidad, MIME de imagen, papelera y carpeta padre única.");
         }
         const references = collectActiveDriveReferences(false);
         if (Number(references.unverifiableReferenceCount || 0) > 0) {
@@ -12191,19 +12193,24 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
         }
         const deleteMethod = typeof Drive.Files.delete === "function" ? Drive.Files.delete : Drive.Files.remove;
         deleteMethod.call(Drive.Files, fileId, { supportsAllDrives: true });
-        let stillExists = false;
+        let absenceConfirmed = false;
         try {
             const afterDelete = Drive.Files.get(fileId, { fields: "id,trashed", supportsAllDrives: true });
-            stillExists = Boolean(afterDelete && String(afterDelete.id || "") === fileId);
+            if (!afterDelete || String(afterDelete.id || "") !== fileId) {
+                throw new Error("La lectura posterior devolvió una respuesta vacía o con otra identidad.");
+            }
+            throw new Error("Drive todavía devuelve el archivo después de solicitar su eliminación permanente.");
         } catch (verificationError) {
             const code = Number(verificationError && (verificationError.code || verificationError.status ||
                 verificationError.details && verificationError.details.code) || 0);
             const message = String(verificationError && verificationError.message || verificationError);
-            if (code !== 404 && !/(?:file|resource).*not found|notfound|\b404\b/i.test(message)) {
+            if (code === 404 || (!code && /(?:file|resource).*not found|notfound|\b404\b/i.test(message))) {
+                absenceConfirmed = true;
+            } else {
                 throw new Error("Drive ejecutó la solicitud, pero la lectura posterior no pudo confirmar el borrado: " + message);
             }
         }
-        if (stillExists) throw new Error("Drive todavía devuelve el archivo después de solicitar su eliminación permanente.");
+        if (!absenceConfirmed) throw new Error("Drive no confirmó la ausencia permanente del archivo.");
         result = { fileId: fileId, fileName: fileName, folderPath: folderPath, mimeType: mimeType };
     } finally {
         if (typeof lock.hasLock !== "function" || lock.hasLock()) lock.releaseLock();
