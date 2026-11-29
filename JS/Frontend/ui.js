@@ -7126,7 +7126,11 @@ ${elapsedSec}s
                 log("[CATÁLOGO] " + (command === "services" ? "Servicios" : "Funciones") + ":");
                 (items || []).forEach(item => log(" - " + (typeof item === "string" ? item : item.name + " — " + item.description)));
                 if (!items || !items.length) log("[CATÁLOGO] Sin elementos disponibles.", true);
-            } catch (error) { log("[CATÁLOGO ERROR] " + String(error && error.message || error).slice(0, 400), false, true); }
+            } catch (error) {
+                const message = String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").slice(0, 400);
+                pushDiagnosticTrace_({ stage: "catalog-command", status: "error", location: "executeDiagnosticCommand_ > catalog", message });
+                log("[CATÁLOGO ERROR] " + message + " | Ubicación: executeDiagnosticCommand_ > catalog", false, true);
+            }
             return true;
         }
         if (isServiceCommand || isFunctionCommand) {
@@ -7137,7 +7141,11 @@ ${elapsedSec}s
                 const response = await routeActionWithRetry("diagnoseDeveloperConsoleBackend", Object.assign(getDeveloperSessionPayload(), { mode: isServiceCommand ? "service" : "function", name: requested }), { timeoutMs: 20000, maxAttempts: 1 });
                 pushDiagnosticTrace_({ stage: "named-diagnostic", status: response.status || "completed", durationMs: Date.now() - started, name: requested, responseSummary: JSON.stringify(response).slice(0, 500) });
                 log("[DIAGNÓSTICO " + requested + "] " + JSON.stringify(response));
-            } catch (error) { log("[DIAGNÓSTICO ERROR] " + String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").slice(0, 500), false, true); }
+            } catch (error) {
+                const message = String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500);
+                pushDiagnosticTrace_({ stage: "named-diagnostic", status: "error", durationMs: Date.now() - started, name: requested, location: "executeDiagnosticCommand_ > named-diagnostic", message });
+                log("[DIAGNÓSTICO ERROR] " + message + " | Ubicación: executeDiagnosticCommand_ > named-diagnostic", false, true);
+            }
             return true;
         }
         if (command === "frontend") {
