@@ -1714,7 +1714,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Validaciones ejecutadas: compilación sintáctica V8 aislada PASS; harness efímero de 14 escenarios de filtros/orden PASS; prueba de invalidación de clave de orden PASS; inspección de los nueve puntos de mutación 9/9 invalidan; revisión estática de selección, menús, lazy-load y lightbox PASS; Code Review Safety & Side Effects PASS.
 - GitHub no reportó status checks ni workflow runs consultables para el commit funcional. No se afirma CI.
 - Virtualización evaluada y diferida: requiere diseño específico por alturas variables, revisión, selección global, foco/menús, scroll, lazy-load y lightbox. La implementación actual aún construye todas las tarjetas al cambiar filtros o vista.
-- Pendiente de limpieza: retirar el backup únicamente después de esta revisión y verificación final.
+- Limpieza del backup completada después de Code Review y comparación; commit `7f00a19df4a5cd12cc54e4c6072835c4e1f8ffd6`.
 - No ejecutados: navegador real, Android físico, escritorio visual, medición cuantitativa de RAM/latencia, Apps Script runtime, Drive/Spreadsheet reales y despliegue ADMIN. Beta permanece cerrada; no se ejecutaron operaciones remotas.
 - Limpieza del backup y verificación final completadas; mantener abiertas las validaciones reales P1 para cuando exista Beta autorizada y dispositivos/navegador disponibles.
 
