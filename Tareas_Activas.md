@@ -2171,7 +2171,7 @@ La proyección ahora lee únicamente A:C y F de FeedbackLikes, conservando actor
 
 
 ## Prioridad P0 — GP-IMAGE-LIBRARY-FILTER-DELETE-03 (2026-11-28)
-**Estado: AUDITORÍA COMPLETADA; planificación registrada; implementación iniciada después del commit documental.**
+**Estado actual: ALCANCE FUNCIONAL CUBIERTO POR TAREAS SUCESORAS; VALIDACIÓN VISUAL E INTEGRADA PENDIENTE.**
 
 ### Objetivo
 Corregir filtros, barra de selección y eliminación de Biblioteca de Imágenes, confiando en el escaneo confirmado para los registros sin uso y evitando repetir su comprobación global de referencias.
@@ -2241,6 +2241,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [ ] Pruebas reales con Drive/Spreadsheet y UI, Code Review integral, verificación de latencia y validación Beta.
 - No se declaran pruebas de integración realizadas.
 
+
+### Reconciliación de alcance — 2026-11-29
+- El alcance de esta tarea paraguas quedó distribuido y cubierto por implementaciones posteriores: `GP-IMAGE-LIBRARY-FAST-OPS-01/02` (optimización condicionada por evidencia del escáner y búsquedas/sincronización), `GP-IMAGE-LIBRARY-TRASH-UX-07/08/09` (toolbar, selección, filtros/acciones y presentación responsive) y `GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12` (categorías desde hijas directas de Cortes y filtro en Biblioteca/papelera).
+- No duplicar implementación bajo el ID histórico. Las casillas pendientes de los registros intermedios se consideran supersedidas por los cierres específicos posteriores.
+- Pendiente exclusivamente: validación visual Android/escritorio y pruebas autorizadas con Drive/Spreadsheet/Apps Script; Beta cerrada, no ejecutar operaciones reales ni deployment.
+- Auditoría de reconciliación: `9139f336d0baeb85fd42e6250783187f6aa41f34`.
 
 ## GP-IMAGE-LIBRARY-FAST-OPS-01 (P0 — en curso)
 - [x] Diseño del plan y auditoría inicial de flujo/caché/sincronización/backend.
