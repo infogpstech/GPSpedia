@@ -3027,3 +3027,8 @@ Auditoría estática de fuentes GitHub. No se ejecutaron navegador real, Android
 - Commits funcionales: `e12b261597d90b4fb373032f441421e9707412e2` y corrección R1 de normalización `a438b5334bcb6c122ddb03d013e364dc9f9e9d8f`. El único archivo funcional modificado fue `JS/Frontend/ui.js`.
 - No se ejecutaron navegador real, dispositivo Android/escritorio, Drive/Spreadsheet/Apps Script reales, borrados reales ni deployment ADMIN. Beta permanece cerrada. La prueba remota de eliminación continúa pendiente y no se afirma que el servicio desplegado esté actualizado.
 - Los respaldos inicial y R1 se conservarán hasta confirmar su limpieza posterior a Code Review.
+
+
+### Limpieza de respaldos — GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11 (2026-11-28)
+- Después de la comparación byte-exacta y Code Review estático se retiraron los dos respaldos temporales. Blob inicial `2dc7f2453696064d08fb336b0fde49bdb6813ca2`, eliminación commit `459a493beec705083677cdd860bc796c7c0a8396`; blob R1 `c170b971aabcd0d1ae3d05ccbbdd51d003fa6289`, eliminación commit `0143e36c20d24ac2b1c2b667f8618bf77f496581`.
+- La reconstrucción inversa del archivo UI final coincide byte por byte con el backup inicial; al revertir únicamente la normalización R1 coincide byte por byte con el backup R1. No quedan respaldos temporales de esta tarea.
