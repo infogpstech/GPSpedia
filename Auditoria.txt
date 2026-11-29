@@ -2736,3 +2736,39 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 - Backup temporal retirado después de Code Review y comparación exacta; commit de limpieza `7f00a19df4a5cd12cc54e4c6072835c4e1f8ffd6`. El blob del backup se verificó antes de eliminarlo.
 - No quedan archivos temporales de FAST-OPS-06.
 - Fuente completada; validaciones de navegador Android/escritorio, memoria/latencia real e integración Drive/Spreadsheet/Apps Script permanecen pendientes/no verificadas. La fase Beta sigue cerrada en `Tareas_Beta.md`; esta tarea no la reabre ni ejecuta mutaciones remotas.
+
+
+## GP-IMAGE-LIBRARY-TRASH-UX-07 — auditoría inicial (2026-11-28)
+**Prioridad P0 | Estado: auditoría completada; implementación pendiente.**
+
+### Estado Git verificado
+- Rama de trabajo: `GPSpedia2.2.5_work`; HEAD inicial observado: `617f7fe7d70e0da92175113626e1790580ca43f6`.
+- Rama base protegida: `GPSpedia2.2.5`; HEAD observado: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`. No se escribirán cambios en ella.
+- La rama de trabajo contiene commits posteriores al checkpoint FAST-OPS-06, incluido el ajuste de endpoint ADMIN. Se continúa desde el HEAD real, no desde el SHA histórico del checkpoint.
+
+### Documentación y restricciones
+- Leídos `NORMAS_DESAROLLO.md` y `README.md`; revisados checkpoint, tareas activas, auditoría, ChangesLogs y Tareas_Beta.
+- `contexto_personal.md` y `Lista_Pruebas_Beta.txt` no aparecen en el árbol de la rama. Beta permanece cerrada; no se ejecutarán mutaciones reales de Drive/Spreadsheet ni despliegues Apps Script.
+- Último checkpoint de optimización: FAST-OPS-06 completada en código; validación real Android/escritorio, RAM/latencia e integración Drive/Spreadsheet siguen pendientes.
+
+### Hallazgos de la incidencia
+1. `JS/Frontend/ui.js`: el botón `btn-replaced-trash-view` abre directamente `https://drive.google.com/drive/trash`, causando salida de GPSpedia y solicitud de sesión Google. La acción `btn-admin-restore-trash` sí abre el modal interno con filtro inicial `trash`.
+2. `JS/Frontend/ui.js`: el predicado de `renderList()` excluye estados `en_papelera` y `eliminacion_pendiente` de las vistas normales, pero no define una rama positiva para `statusMode === "trash"`; por tanto, el filtro interno no puede mostrar esos registros.
+3. `JS/Services/admin.js`: `handleDeleteReplacedImage()` mueve el archivo a Drive Trash y después elimina su fila de `Imagenes_Reemplazadas`. Por ello, los elementos enviados a papelera por el flujo actual dejan de estar disponibles en `handleGetReplacedImages()`; filtrar únicamente el Spreadsheet no basta para listar la papelera real.
+4. No existe acción ADMIN dedicada para consultar archivos de imagen en papelera. El router expone `getReplacedImages`, pero no una consulta de archivos trashed.
+5. `index.html`: el toolbar de selección ya contiene `btn-replaced-bulk-action`; `ui.js` lo oculta por completo cuando `allCanDelete` es falso. Esto impide distinguir entre acción no disponible por seguridad y botón inexistente. El menú individual también omite la acción Borrar cuando `capabilities.canTrash` es falso. La elegibilidad se basa en esquema, estado, verificación de referencias y evidencia del escáner; no se debe eludir esa protección.
+6. `style.css`: la barra de selección usa flex-wrap, pero en móvil sus acciones pasan a una fila completa; se revisará para mantener controles compactos y visibles sin solapamiento.
+
+### Alcance previsto
+- `JS/Services/admin.js`: añadir una acción de solo lectura para listar imágenes que realmente estén en Drive Trash y validar que cada archivo pertenece al árbol Cortes; devolver metadatos mínimos y ubicación.
+- `JS/Frontend/api-config.js`: registrar la nueva acción bajo ADMIN.
+- `JS/Frontend/ui.js`: consultar la papelera mediante sesión de Desarrollador, presentar los resultados dentro del modal, corregir filtro/toggle y conservar controles de elegibilidad; mostrar la acción de borrar seleccionadas cuando hay selección, deshabilitada con explicación si alguna no es elegible, y exponer la acción contextual sin permitir omitir validaciones.
+- `index.html`: ajustar etiquetas accesibles del botón para indicar papelera interna.
+- `style.css`: ajustar distribución responsive de la barra de selección si el diff confirma necesidad.
+- No se modificará la lógica de borrado ADMIN ni se añadirá restauración/eliminación definitiva de archivos de la papelera en esta tarea.
+
+### Riesgos y validación
+- La consulta de papelera debe limitarse a imágenes con un padre único verificable dentro de Cortes; no exponer papelera global de Drive ni archivos de otras ubicaciones.
+- No mostrar botones destructivos en tarjetas de papelera; solo lectura/visualización en esta etapa.
+- Verificar búsqueda, filtros normales, selección individual/múltiple, estados bloqueados, toolbar móvil/escritorio, navegación entre Biblioteca/Papelera y ausencia de apertura externa de Google Drive.
+- Se crearán respaldos exactos antes de editar. Las validaciones serán estáticas y harness simulado; no se afirmarán pruebas reales de Drive, Apps Script ni navegador por Beta cerrada.
