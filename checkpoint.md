@@ -2054,3 +2054,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - ADMIN commit `0a59713c`: probe ping compartido con dispatcher `ping`, y error de nombre inexistente informa ubicación.
 - UI commit `658d3b44`: errores de catálogo/diagnóstico agregan ubicación y trace redactado.
 - Auditoría actualizada en `46be5c4bab73985c403d9264dd4f9cf858cb27b4`. Pendiente revisar todos los diffs, ampliar catálogo solo con acciones seguras, validar sintaxis estática si disponible y cierre.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, catálogo por servicio)
+- UI commit `5bccf569`: `functions list` acepta servicio opcional (`functions list ADMIN`).
+- ADMIN commit `fcb0409c` + corrección `01f5bc7f`: funciones asociadas a ADMIN y filtro de catálogo por servicio; Images se etiqueta `catalogued` para no insinuar probe ejecutado.
+- Revisión de diffs de commits: parser UI y handler ADMIN; bloque de saltos escapados detectado y corregido. Sin runtime, Apps Script ni pruebas remotas por Beta cerrada.
+- Auditoría actualizada en `06dc44eee6d084f26128cbdea0246b1c4eb16a1b`. Próximo: revisar estado final, cerrar registros, cleanup de backups después de review y commit/checkpoint final.
