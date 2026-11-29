@@ -2620,8 +2620,11 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Corregir selectores del lightbox (fuera de `#replaced-images-modal`) y añadir panel de propiedades a la vista ampliada.
 - [x] Validar sintaxis UI/ADMIN, CSS, recibos, estructura DOM, tamaños y caché; harness aislado 10/10 PASS.
 - [x] Comparar contra backups exactos y Code Review Safety & Side Effects PASS; Pages run `46219279617` SUCCESS.
-- [x] Actualizar Auditoria y Tareas; ChangesLogs y checkpoint final en curso.
-- [ ] Retirar respaldos temporales tras Code Review y comparación; confirmar commits y rama base.
+- [x] Actualizar Auditoria, ChangesLogs y Tareas.
+- [x] Retirar los cuatro respaldos temporales después del Code Review y comparar; los cuatro paths se verificaron ausentes.
+- [x] Confirmar commits y mantener la rama base sin cambios.
 - [ ] Actualizar deployment ADMIN y ejecutar prueba de eliminación en entorno aislado; revisar visualmente Android/escritorio y medir RAM: pendiente por Beta cerrada y sin dispositivo conectado.
 
 **Decisiones:** eliminar significa mover a la Papelera recuperable de Google Drive y retirar el registro de la Biblioteca; no realizar eliminación permanente. No cambiar IndexedDB ni el cargador lazy existente. El nuevo recibo requiere actualizar el deployment ADMIN de Apps Script; GitHub Pages no lo despliega.
+
+**Commits funcionales:** ADMIN `f0240eea`, `f873059a`, `bfd54a93`; UI `4fed44dc`, `df40947e`, `0c975cd2`; CSS `91820770`, `c813ab51`; HTML `c6a2e737`. Commits de limpieza de backups: `aeb86a2c`, `efa49031`, `bdc6837e`, `ac20fa58`.
