@@ -1962,3 +1962,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - No ejecutar operaciones reales Drive/Spreadsheet ni despliegues mientras Beta esté cerrada.
 - La eliminación permanente es irreversible y solo debe mostrarse como completada con recibo y ausencia verificada de Drive.
 - Mantener llamadas secuenciales, sin descargas de imágenes ni procesos paralelos añadidos.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-STORAGE-DIAGNOSTIC-14 (2026-11-29)
+- Rama de trabajo: `GPSpedia2.2.5_work`; rama base protegida `GPSpedia2.2.5` no modificada. Implementación local registrada.
+- `JS/Services/admin.js`: acción read-only `diagnoseReplacedImagesStorage` protegida por sesión Desarrollador; identifica Spreadsheet con nombre/fingerprint parcial, pestañas, resolución de hoja, encabezados, filas, columnas, recuentos agregados y versión. No presenta valores de filas ni ID completo y no realiza escrituras.
+- `getReplacedImages` añade `storageIdentity` con nombre/fingerprint del documento a las respuestas ready/not_initialized.
+- API mapping y panel Diagnóstico del desarrollador incorporan botón y salida JSON de la acción. Retry limitado, UI no presenta éxito antes de recibir respuesta.
+- Auditoría y Tareas registradas. Backups byte-exactos pre-edición creados para ADMIN/UI/api-config/index.html y comparados contra las fuentes originales pre-edición.
+- Validación estática focal: acción/router, mapping, button/handler, panel, fingerprint y ausencia de métodos de mutación en handler PASS. No se ejecutó prueba sintáctica V8/browser, Apps Script/Spreadsheet real ni deployment; Beta permanece cerrada.
+- Próximo paso: obtener el resultado desde el panel tras una ejecución autorizada/manual, comparar fingerprint con el resultado de lectura y revisar pestañas/esquema; no realizar mutaciones.
