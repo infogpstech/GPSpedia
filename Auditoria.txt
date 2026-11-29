@@ -2703,3 +2703,30 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 **Plan acotado propuesto:** preparar una representación derivada de registros (texto de búsqueda normalizado, tipo/estado y claves de orden) y ordenar una sola vez por snapshot; filtrar recorriendo esa secuencia ya ordenada sin volver a normalizar ni ordenar en cada render. Invalidar el índice al sustituir la instantánea o mutar/eliminar registros/campos que intervienen en búsqueda/orden. Evitar modificar contratos, backend, IndexedDB, permisos, acciones, semántica de selección o comportamiento de filtros. La reconstrucción DOM seguirá completa en esta fase; no afirmar que se eliminó ese coste. Evaluar con harness efímero que la búsqueda/orden coinciden con el algoritmo actual y que la invalidación refleja movimiento, cambio de estado, eliminación y snapshot nuevo.
 
 **Validaciones previstas:** parseo V8 del módulo, harness efímero de equivalencia de filtros/orden, comprobación de invalidación y preservación de selección/handlers/lazy-load/lightbox por inspección; backup exacto y comparación completa; Code Review Safety & Side Effects. No navegador real, Android/escritorio, Drive/Spreadsheet ni despliegue ADMIN: Beta cerrada.
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-06 — implementación y Code Review (2026-11-28)
+
+**Implementación en `JS/Frontend/ui.js`:**
+- Se añadió un índice derivado por snapshot. Cada registro conserva su referencia original, campos de búsqueda normalizados, tipo/estado y claves de orden.
+- El índice ordena una sola vez el inventario completo con los mismos tres criterios y opciones `localeCompare` del flujo anterior. Cada render filtra esa secuencia ya ordenada, preservando el orden relativo sin volver a ordenar el subconjunto.
+- Se sustituyó la normalización repetida de hasta 18 campos por el arreglo precomputado. Los criterios de estado, categoría, sección, carpeta y texto permanecen equivalentes.
+- Se invalida el índice al mover un registro (individual/masivo), cambiar su estado a `en_uso`, retirar un registro por borrado/restauración (individual/masivo) o recibir un nuevo array de snapshot. Inspección de los nueve puntos de mutación encontrados: todos los cambios in-place que afectan búsqueda/orden invalidan el índice.
+- Las tarjetas de inventario reciben `data-replaced-image-id`. Seleccionar visibles, limpiar visibles y limpiar toda la selección sincroniza clases/checkboxes existentes y la toolbar sin volver a crear las tarjetas. Los filtros y cambios de vista conservan su render completo existente.
+- Se mantuvieron `selectedIds`, `visibleItems`, el criterio actual que depura selección al cambiar filtros, las acciones, menús, lazy-load/IntersectionObserver, lightbox, caché y estado de scroll. No se cambió la lógica de datos ni los servicios.
+
+**Validaciones ejecutadas:**
+- Backup exacto: `JS/Frontend/ui.js`, blob original `60d319e18c4b0927c669bdd59cc6e3d79fb788c2`; backup en `Olds/Backups/GP-IMAGE-LIBRARY-FAST-OPS-06-20261128/JS__Frontend__ui.js.before-fast-ops-06.backup`, blob `60d319e18c4b0927c669bdd59cc6e3d79fb788c2`. Contenido recuperado coincide con el original por SHA y longitud.
+- Comparación Git entre commit de backup `2b93d4cb00b0b45681ffdef625dcc89fac222b0e` y commit funcional `2dfb79e55a9015cf6f9c8421e078ced18a19d9ac`: único archivo funcional modificado `JS/Frontend/ui.js`, 74 adiciones y 17 eliminaciones.
+- Compilación sintáctica V8 aislada del archivo completo: PASS, retirando únicamente declaraciones ES-module `import/export` para compilar el cuerpo con el parser V8.
+- Harness efímero de equivalencia con 14 combinaciones de filtros (estado, categoría, carpeta jerárquica, sección y texto): 14/14 PASS; los IDs y el orden coinciden con el algoritmo anterior.
+- Harness efímero de invalidación tras mutación de clave de orden: PASS. Inspección estática de los nueve puntos de mutación: 9/9 invalidan.
+- Inspección de selección: los tres controles masivos llaman `syncRenderedSelection()`; no invocan `renderList()`. El helper actualiza checkboxes/clases y toolbar sobre tarjetas existentes. La carga diferida y lightbox permanecen en sus rutas originales.
+- Code Review Safety & Side Effects: PASS estático; no se detectaron cambios en permisos, endpoints, contratos, IndexedDB, operaciones remotas ni lógica de acciones.
+- GitHub no reportó status checks ni workflow runs consultables para el commit funcional. No se atribuye CI ni build a esta implementación.
+
+**Evaluación de virtualización:** diferida. La estructura de tarjetas de altura variable, la sección de revisión, selección global sobre todos los filtrados, foco de menús, lazy-load y lightbox requieren un diseño específico y mediciones de navegador. La implementación actual no virtualiza ni limita el número de nodos creados en un render de filtro.
+
+**No ejecutado / no verificado:** navegador real, Android físico, escritorio visual, memoria RAM/latencia cuantitativa, Apps Script runtime, Drive/Spreadsheet reales y despliegue ADMIN. Beta permanece cerrada; no se ejecutaron mutaciones externas.
+
+**Commits funcionales:** `14bc40f353c76a5c72585579c54172ee9e7743fe` (índice de búsqueda/orden) y `2dfb79e55a9015cf6f9c8421e078ced18a19d9ac` (sincronización de selección sin reconstrucción). El backup permanece hasta completar la documentación y limpieza final.
