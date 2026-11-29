@@ -11418,8 +11418,8 @@ function getReplacedImagesReadSchema_(){
     // Resuelve pequeñas variaciones invisibles del nombre (espacios Unicode,
     // BOM o diferencias de espaciado); no crea ni modifica hojas.
     const normalizeSheetName_ = value => String(value || "")
-        .normalize("NFKC").replace(/[\\u200B-\\u200D\\uFEFF]/g, "")
-        .replace(/\\s+/g, "").toLowerCase();
+        .normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .replace(/\s+/g, "").toLowerCase();
     let sheet = spreadsheet.getSheetByName(expectedName);
     if (!sheet) {
         const target = normalizeSheetName_(expectedName);
