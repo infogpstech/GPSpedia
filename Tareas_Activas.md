@@ -2929,3 +2929,12 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 - [x] Prevalidar estado del inventario antes de registrar resolución de sugerencia en Feedback.
 - [ ] Pruebas efímeras y casos de resolución repetida/conflicto de estado.
+
+
+## GP-IMAGE-LIBRARY-REBUILD-01 — extensión auditoría comparativa (2026-11-29)
+- [ ] Registrar todos los hallazgos nuevos en auditoría y plan.
+- [ ] Auditar operaciones/cache/UI/WRITE/ADMIN/FEEDBACK/CATALOG y diagnóstico central.
+- [ ] Construir método local alternativo para validación sin clone de red.
+- [ ] Respaldo Git exacto por archivo antes de cada edición y comparación post-edición.
+- [ ] Verificar y revertir cambios incidentales en funciones ajenas.
+- [ ] Code Review final, parseo y harnesses efímeros sin mutaciones remotas.
