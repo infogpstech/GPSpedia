@@ -2249,7 +2249,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [x] Diseño del plan y auditoría inicial de flujo/caché/sincronización/backend.
 - [x] Backup exacto de `JS/Frontend/ui.js` previo a edición.
 - [x] Primera optimización: quitar reload completo tras recuperación individual y lote de restauración histórica, usando snapshot local confirmado.
-- [ ] Auditar/optimizar búsqueda de registros/rangos Spreadsheet y otros flujos de mover/papelera/restauración.
+- [x] Auditar/optimizar búsqueda de registros/rangos Spreadsheet y otros flujos de mover/papelera/restauración (continuado en FAST-OPS-02).
 - [ ] Revisión y pruebas adicionales de funciones compartidas; pruebas navegador/Drive/Sheets real pendientes.
 - [ ] Completar documentación, checkpoint y revisión final de commits.
 - Estado: primera optimización implementada y revisión estática limitada PASS; no test runtime ejecutado.
@@ -2262,8 +2262,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [x] Omitir para esos registros comprobaciones previas redundantes de MIME/papelera/carpeta Drive y escaneo global de referencias.
 - [x] Mantener confirmación de resultado de borrado en Drive (HTTP 404) antes de marcar `eliminada`.
 - [x] Guardar backup exacto y realizar parseo/revisión estática del handler.
-- [ ] Revisar UI/capacidades para que la acción esté disponible en `sin_uso_detectado`.
-- [ ] Optimizar búsqueda de registros por ID y lecturas Spreadsheet en mover/restaurar/papelera.
+- [x] Revisar UI/capacidades para que la acción esté disponible en `sin_uso_detectado`.
+- [x] Optimizar búsqueda de registros por ID y lecturas Spreadsheet en mover/restaurar/papelera (FAST-OPS-02).
 - [ ] Revisión integral y pruebas reales en entorno autorizado; navegador/Drive/Sheets no ejecutados.
 - Commit funcional actual: `3e02af1752b3c2178458a71c83c8ff7a23b96547`.
 
@@ -2277,7 +2277,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [x] Retirar mensajes UI que describían verificaciones de referencias que ya no se repiten en este flujo.
 - [x] Parseo V8 estático ADMIN/UI PASS y comprobaciones estáticas de las condiciones.
 - [ ] Prueba visual Android/escritorio y prueba integrada autorizada con Drive/Spreadsheet.
-- [ ] Continuar optimización de búsqueda por ID y lecturas Spreadsheet para mover/restaurar/papelera.
+- [x] Continuar optimización de búsqueda por ID y lecturas Spreadsheet para mover/restaurar/papelera (FAST-OPS-02).
 - Commits funcionales más recientes: `3c5dde5a3b0ab903c7106e7c0d65353513f4a816` (ADMIN), `b26f990950a64771386bfbf07cc49185357edc0e` (UI).
 
 
@@ -2344,13 +2344,13 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Confirmar que contexto_personal.md y Lista_Pruebas_Beta.txt no están presentes; Beta permanece cerrada.
 - [x] Auditar helper de búsqueda por ID y rutas de consulta, restauración histórica, movimiento y borrado en ADMIN.
 - [x] Registrar hallazgos y alcance antes de editar en Auditoria.txt.
-- [ ] Crear backup exacto de JS/Services/admin.js.
-- [ ] Usar TextFinder del lado de Sheets para localizar IDs sin transferir toda la columna al runtime; conservar igualdad exacta, trim y detección de duplicados.
-- [ ] Reutilizar rowIndex revalidado en borrado con comprobación directa de ID bajo el mismo lock; conservar verificación posterior de ausencia.
-- [ ] Optimizar búsqueda de vehicleId en Cortes durante restauración histórica sin alterar validación de duplicados.
-- [ ] Comparar el archivo completo con el backup y realizar Code Review de los cambios.
-- [ ] Ejecutar verificaciones estáticas disponibles; no afirmar pruebas reales de Apps Script/Drive/Sheets/browser.
-- [ ] Actualizar Auditoria.txt, ChangesLogs.txt, Tareas_Activas.md y checkpoint.md; eliminar backup solo tras Code Review y comparación satisfactorios; verificar commit/HEAD.
+- [x] Crear backup exacto de JS/Services/admin.js.
+- [x] Usar TextFinder del lado de Sheets para localizar IDs sin transferir toda la columna al runtime; conservar igualdad exacta, trim y detección de duplicados.
+- [x] Reutilizar rowIndex revalidado en borrado con comprobación directa de ID bajo el mismo lock; conservar verificación posterior de ausencia.
+- [x] Optimizar búsqueda de vehicleId en Cortes durante restauración histórica sin alterar validación de duplicados.
+- [x] Comparar el archivo completo con el backup y realizar Code Review de los cambios.
+- [x] Ejecutar verificaciones estáticas disponibles; no afirmar pruebas reales de Apps Script/Drive/Sheets/browser.
+- [x] Actualizar Auditoria.txt, ChangesLogs.txt, Tareas_Activas.md y checkpoint.md; eliminar backup solo tras Code Review y comparación satisfactorios; verificar commit/HEAD.
 
 **Archivo funcional previsto:** JS/Services/admin.js exclusivamente. No cambiar ui.js, offline.js, api-config.js, estilos ni servicios remotos salvo necesidad demostrada por auditoría. Beta cerrada; no ejecutar operaciones reales ni añadir suites/workflows persistentes. La optimización de ensureReplacedImagesInventoryColumns() queda fuera de alcance y requiere tarea independiente.
 
@@ -2388,12 +2388,12 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Auditar `ensureReplacedImagesInventoryColumns()`, sus lecturas/backfill y la doble invocación en movimiento.
 - [x] Auditar `handleMoveReplacedImage()`, metadata, verificación concurrente, referencias y rollback.
 - [x] Registrar hallazgos y plan en `Auditoria.txt` antes de editar.
-- [ ] Crear backup exacto de `JS/Services/admin.js`.
-- [ ] Reducir lecturas repetidas y escrituras de encabezados/backfill sin cambiar criterios de migración.
-- [ ] Evitar repetir backfill global en la revalidación de movimiento, conservando lectura y validación de esquema.
-- [ ] Agrupar escrituras/restauraciones únicamente en las tres columnas consecutivas de organización.
-- [ ] Comparar archivo completo contra backup; revisión estática y Code Review del diff.
-- [ ] Actualizar auditoría, ChangesLogs, tareas y checkpoint; retirar backup después de revisión; verificar commit/HEAD.
+- [x] Crear backup exacto de `JS/Services/admin.js`.
+- [x] Reducir lecturas repetidas y escrituras de encabezados/backfill sin cambiar criterios de migración.
+- [x] Evitar repetir backfill global en la revalidación de movimiento, conservando lectura y validación de esquema.
+- [x] Agrupar escrituras/restauraciones únicamente en las tres columnas consecutivas de organización.
+- [x] Comparar archivo completo contra backup; revisión estática y Code Review del diff.
+- [x] Actualizar auditoría, ChangesLogs, tareas y checkpoint; retirar backup después de revisión; verificar commit/HEAD.
 - [ ] Validaciones visuales Android/escritorio, integración Drive/Spreadsheet y medición real de latencia: diferidas hasta Beta autorizada y entorno aislado.
 
 **Archivo funcional previsto:** `JS/Services/admin.js` únicamente. No modificar frontend, API, despliegues ni datos remotos. No añadir suites/workflows persistentes. No tocar `GPSpedia2.2.5`.
@@ -2432,12 +2432,12 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Confirmar HEAD de trabajo y rama base protegida; revisar normas, checkpoint y backlog vigente.
 - [x] Auditar `syncContributionCandidateImageInventory_()` y dependencias/caller.
 - [x] Registrar hallazgos, riesgos y alcance antes de editar.
-- [ ] Crear backup exacto de `JS/Services/admin.js`.
-- [ ] Acumular cambios de estado y agrupar únicamente filas consecutivas de columna 11.
-- [ ] Evitar `SpreadsheetApp.flush()` cuando no hubo escrituras; conservar flush si hubo append/update.
-- [ ] Harness efímero de escenarios contiguos/no contiguos, filas no modificadas, duplicados, append y no-op.
-- [ ] Parseo V8, diff completo contra backup y Code Review.
-- [ ] Actualizar Auditoria, ChangesLogs, Tareas_Activas y checkpoint; retirar backup tras Code Review y verificar HEAD.
+- [x] Crear backup exacto de `JS/Services/admin.js`.
+- [x] Acumular cambios de estado y agrupar únicamente filas consecutivas de columna 11.
+- [x] Evitar `SpreadsheetApp.flush()` cuando no hubo escrituras; conservar flush si hubo append/update.
+- [x] Harness efímero de escenarios contiguos/no contiguos, filas no modificadas, duplicados, append y no-op.
+- [x] Parseo V8, diff completo contra backup y Code Review.
+- [x] Actualizar Auditoria, ChangesLogs, Tareas_Activas y checkpoint; retirar backup tras Code Review y verificar HEAD.
 - [ ] Pruebas reales de Apps Script/Drive/Spreadsheet y latencia: diferidas por Beta cerrada y ausencia de entorno aislado autorizado.
 
 **Archivo funcional previsto:** `JS/Services/admin.js` únicamente. No cambiar esquema, contratos, lecturas, permisos, locks ni operaciones Drive. No añadir suites/workflows persistentes ni modificar `GPSpedia2.2.5`.
@@ -2463,12 +2463,12 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Verificar HEAD y rama base; leer normas y documentación de arquitectura/rendimiento.
 - [x] Auditar render de Biblioteca, miniaturas, scroll, IndexedDB y ciclo de vida de Blob URLs.
 - [x] Registrar hallazgos y alcance antes de editar.
-- [ ] Crear backup exacto de `JS/Frontend/ui.js`.
-- [ ] Implementar carga diferida de miniaturas normales y de revisión mediante IntersectionObserver con root en el contenedor de scroll.
-- [ ] Desconectar observer al re-render y al cerrar modal; conservar fallback inmediato sin IntersectionObserver.
-- [ ] Harness efímero de carga diferida, una carga por imagen, re-render, cierre, fallback y tarjetas de revisión.
-- [ ] Parseo V8, diff completo contra backup y Code Review Safety & Side Effects.
-- [ ] Actualizar Auditoria, ChangesLogs, Tareas_Activas y checkpoint; retirar backup después de revisión; verificar HEAD.
+- [x] Crear backup exacto de `JS/Frontend/ui.js`.
+- [x] Implementar carga diferida de miniaturas normales y de revisión mediante IntersectionObserver con root en el contenedor de scroll.
+- [x] Desconectar observer al re-render y al cerrar modal; conservar fallback inmediato sin IntersectionObserver.
+- [x] Harness efímero de carga diferida, una carga por imagen, re-render, cierre, fallback y tarjetas de revisión.
+- [x] Parseo V8, diff completo contra backup y Code Review Safety & Side Effects.
+- [x] Actualizar Auditoria, ChangesLogs, Tareas_Activas y checkpoint; retirar backup después de revisión; verificar HEAD.
 - [ ] Validación visual Android/escritorio y medición real de memoria/latencia: pendientes hasta disponer de navegador y entorno autorizado.
 
 **Archivos funcionales previstos:** `JS/Frontend/ui.js` exclusivamente. No modificar `offline.js`, IndexedDB, caché de Blob, contratos, filtros, permisos ni backend. No añadir suites/workflows persistentes ni modificar la rama base.
@@ -2477,8 +2477,8 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 ### FAST-OPS-05 — revisión preventiva R1
 - [x] Harness detectó fallback prematuro sin DOM y posible doble carga por callback repetido.
 - [x] Registrar hallazgos y crear backup exacto R1 antes de corregir.
-- [ ] Corregir fallback desconectado y garantizar carga única por elemento.
-- [ ] Repetir harness, parseo, compare y Code Review.
+- [x] Corregir fallback desconectado y garantizar carga única por elemento.
+- [x] Repetir harness, parseo, compare y Code Review.
 
 
 ### GP-IMAGE-LIBRARY-FAST-OPS-05 — implementación y revisión (2026-11-28)

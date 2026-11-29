@@ -1692,7 +1692,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Carga de previews de tarjetas normales/revisión solo al acercarse al viewport del contenedor scroll; rootMargin 240px; carga única; fallback inmediato; observer desconectado en re-render/cierre. Lightbox conserva su carga directa al abrir.
 - Parseo V8 PASS; harness IntersectionObserver PASS para intersección, callback repetido, nodo desconectado, observer obsoleto, request invalidada y fallback; compare con backups PASS; Code Review Safety & Side Effects PASS.
 - Sin navegador real ni medición cuantitativa de RAM/latencia; impacto real NO MEDIDO. Sin Apps Script/Drive/Spreadsheet ni deployment (Beta cerrada).
-- Siguiente: retirar ambos backups tras revisión, actualizar HEAD final y continuar con el siguiente hallazgo independiente de rendimiento. Validación visual/métrica real queda pendiente hasta entorno autorizado.
+- Siguiente: auditar el coste de reconstrucción/filtrado del DOM en `renderList()` para bibliotecas grandes; no implementar virtualización sin analizar selección, scroll, accesibilidad y lightbox. Validación visual/métrica real queda pendiente hasta entorno autorizado.
 
 
 ### Cierre y limpieza FAST-OPS-05
