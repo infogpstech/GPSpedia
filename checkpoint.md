@@ -1598,3 +1598,14 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Siguiente paso exacto: crear backup íntegro de JS/Services/admin.js; implementar TextFinder filtrando igualdad exacta/trim y duplicados; reutilizar rowIndex validado para borrado con lectura directa de la celda; optimizar vehicleId en Cortes. No tocar otras rutas/archivos.
 - Mantener controles de identidad, estado, referencias, lock y autenticación. No cambiar la lectura completa de handleGetReplacedImages ni el backfill ensureReplacedImagesInventoryColumns en esta tarea.
 - No Apps Script runtime, Drive/Spreadsheet real ni navegador; Beta cerrada. No desplegar ni modificar GPSpedia2.2.5.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-02 (implementación, 2026-11-28)
+- Rama GPSpedia2.2.5_work; base GPSpedia2.2.5 permanece en d9acc68d889985c2e2f42fe3a02e502efc86ead1. No se modificó la base.
+- Backup exacto de JS/Services/admin.js: blob d4d4ee776eeee1c6d2c98edde1e2bab165d1cac3; commit de respaldo 5aad15ed9be2dd3aea44a41e058884c0cf2ca016.
+- Implementación: commits 9323da89b0601a2b23757365b08be2b6198024d5, 784eca3d598b7dd77f7bfd79fcedc3a596d57b4d y 10f9fc19a61d974f98af2291da3d4ccf03e19a9e.
+- Solo se modificó JS/Services/admin.js. findReplacedImageRecordById() utiliza TextFinder y filtra igualdad exacta sobre getDisplayValue().trim(); handleDeleteReplacedImage() reutiliza rowIndex revalidado y verifica la celda antes de deleteRow(); handleRecoverReplacedImage() usa TextFinder para vehicleId y mantiene fallback de lectura.
+- Comparación contra backup: únicamente admin.js, 39 adiciones y 9 eliminaciones. Code Review estático PASS. Delimitadores balanceados en las tres funciones modificadas. Harness simulado PASS para coincidencia exacta, trim, parcial, duplicados, mayúsculas, formato visible, fallback y borrado de fila.
+- GitHub Actions en commit intermedio 784eca3d: build, report-build-status y deploy SUCCESS; el build es Jekyll/Pages y no valida Apps Script. En commit final 10f9fc19 el build concluyó SUCCESS; despliegue/report estaban en curso al registrar la revisión.
+- Limitaciones: sin runtime Apps Script, navegador, Drive/Spreadsheet real ni medición de latencia. Beta cerrada; no desplegar ADMIN ni ejecutar mutaciones reales.
+- Siguiente paso del plan: auditoría específica de ensureReplacedImagesInventoryColumns() (lecturas y backfills repetidos) y batch seguro de metadata en mover, con backup/revisión separados.
