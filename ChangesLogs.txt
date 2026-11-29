@@ -2562,3 +2562,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - UI commit `81764108`: catálogo/consultas por nombre en consola de desarrollador.
 - ADMIN commit `8f470dc9`: catálogo ampliado; probes locales permitidos ADMIN/ping y validación de sesión; acceso a datos queda explícitamente no ejecutado.
 - Sin ejecución de código arbitrario, Drive, Spreadsheet, runtime ni deployment.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — probe ping y errores localizados
+- ADMIN `0a59713c`: función de ping compartida por el dispatcher y diagnóstico.
+- UI `658d3b44`: ubicación de error y trace con redacción para comandos nuevos.
