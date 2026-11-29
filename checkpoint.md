@@ -2311,3 +2311,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commit de corrección inicial: `632f60ea229e3b8574a0602a5513a4af93331890`.
 - Parseo sintáctico normalizado: imageLibrary.js PASS, ui.js PASS. Code Review pendiente por visibilidad del spinner de menú y compatibilidad del icono permanente.
 - Se reinicia el ciclo; siguiente paso: nuevo backup exacto del estado actual y corrección focal.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — harness de concurrencia
+- Commit de ajuste visual contextual: `7232df4a7a802293ebb8f4b95dc06f8b3e34edf2`.
+- Parseo imageLibrary.js/ui.js PASS; CSS con llaves balanceadas (1712/1712). El harness confirmó spinner visible, lock same-action y acción independiente, y lock liberado; se detectó retorno normal no explícito (undefined).
+- Siguiente paso: backup exacto del blob actual, corregir contrato de retorno y repetir harness.

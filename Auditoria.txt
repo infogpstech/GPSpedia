@@ -3505,3 +3505,9 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Se reemplazará el icono de borrado definitivo por un glifo garantizado en Font Awesome 6.4 (`fa-trash`), manteniendo `fa-trash-can` para papelera y `fa-rotate-left` para restauración.
 - El harness inicial de lock no pudo completarse porque el entorno no define `document`; se repetirá con un mock explícito de `document.createElement`. El parseo V8 normalizado de los módulos sigue PASS.
 - Reinicio del ciclo: hallazgos registrados antes de corrección y nuevo backup exacto del estado actual obligatorio. No se modifican servicios ni contratos.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — hallazgo del harness de concurrencia (2026-11-29)
+- El harness con mock de DOM confirmó que una segunda invocación con la misma clave queda bloqueada y una acción distinta sobre el mismo registro sí se ejecuta; el spinner se activa y el lock se libera.
+- El harness detectó que `runLockedAction_()` devuelve el valor de `operation()` (normalmente undefined) debido al `return await` dentro del try, por lo que el `return true` posterior al finally es inalcanzable. No afecta al lock, pero impide distinguir de forma explícita una acción completada en el flujo por lote.
+- Se registra antes de corregir y se reinicia el ciclo focal; backup exacto del blob actual obligatorio.

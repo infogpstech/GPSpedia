@@ -2730,3 +2730,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — segunda observación de Code Review
 - Se detectó que el menú contextual se desmonta antes de que el spinner sea visible; se documentó mostrar la carga en el botón de tres puntos. Se ajustará el icono de borrado permanente a `fa-trash` para compatibilidad con Font Awesome 6.4.
 - Harness de lock pendiente de repetición con mock DOM; no se declara aprobado.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — hallazgo harness de locks
+- El mock DOM confirmó exclusión de repetición y ejecución concurrente de acción distinta. Se detectó que el retorno de la operación no señalaba explícitamente finalización por el return dentro de try; se ajustará el contrato para devolver true/false de forma consistente.

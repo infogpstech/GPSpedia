@@ -3019,3 +3019,10 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Parseo sintáctico de imageLibrary.js y ui.js: PASS.
 - [ ] Corregir spinner visible del menú de tarjeta y asegurar glifos compatibles con Font Awesome 6.4.
 - [ ] Repetir harness de locks con DOM mock, Code Review y comparación exacta.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — ajuste de contrato del lock
+- [x] Spinner visible en botón de tres puntos y iconos FA 6.4 compatibles; scanner Drive conserva entrada independiente.
+- [x] Harness mock confirmó bloqueo de repetición, independencia entre acciones y liberación de lock.
+- [ ] Corregir valor de retorno de runLockedAction_ para devolver true tras operación completada y false si ya estaba bloqueada.
+- [ ] Repetir harness, parseo y review final.
