@@ -2237,3 +2237,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Corrección de ADMIN en `f41c94f699243b6f1031303a6963d38c2bd296ab`: el clasificador `getReplacedImageRecordType()` admite candidatas `aporte_candidato` procedentes tanto de `aporte_vehiculo` como de `feedback_suggestion`, según el sincronizador Feedback existente.
 - No se realizaron operaciones Drive/Sheets ni deployment. Validación por lectura/inspección, pruebas integradas pendientes.
 - Continuar con auditoría y corrección de resolución Inbox, permisos, sincronización de estados y cachés.
+
+
+## 2026-11-29 — corrección de prevalidación Inbox
+- `cb50276eeac4e7307378c59ee1a40b397a12a67e`: resolver Feedback candidata prevalidando inventario (`requiere_revision`) antes de actualizar Feedback, reduciendo riesgo de estado parcial.
+- Inspección del código actualizada; ejecución de pruebas pendiente.
