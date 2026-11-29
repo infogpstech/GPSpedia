@@ -7099,11 +7099,11 @@ ${elapsedSec}s
         window.gpsepediaDiagnosticListenersAttached = true;
         window.addEventListener("error", event => {
             const msg = String(event && event.message || "Error de ventana");
-            pushDiagnosticTrace_({ stage: "frontend-window", status: "error", message: msg.slice(0, 500), source: String(event && event.filename || "").slice(-160), line: Number(event && event.lineno || 0) });
+            pushDiagnosticTrace_({ stage: "frontend-window", status: "error", message: msg.replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500), source: String(event && event.filename || "").replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").slice(-160), line: Number(event && event.lineno || 0) });
         });
         window.addEventListener("unhandledrejection", event => {
             const reason = event && event.reason;
-            pushDiagnosticTrace_({ stage: "frontend-unhandled-rejection", status: "error", message: String(reason && reason.message || reason || "Promesa rechazada").slice(0, 500) });
+            pushDiagnosticTrace_({ stage: "frontend-unhandled-rejection", status: "error", message: String(reason && reason.message || reason || "Promesa rechazada").replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500) });
         });
     }
     window.gpsepediaDiagnosticTrace = diagnosticTrace_;
