@@ -2413,3 +2413,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-28 | Limpieza FAST-OPS-05
 - Eliminados los respaldos temporales inicial y R1 tras Code Review y comparación del archivo funcional. Commit: `f8113bea`. Se verificó que ambos paths ya no existen en GPSpedia2.2.5_work.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-06
+- JS/Frontend/ui.js: openReplacedImagesModal() incorpora un índice derivado por snapshot con campos de búsqueda normalizados, tipo/estado y claves de orden; renderList() reutiliza la secuencia ordenada y filtra sin recalcular cadenas ni ordenar el subconjunto en cada llamada.
+- JS/Frontend/ui.js: se invalida el índice al sustituir el snapshot y después de movimientos, cambios de estado y retiradas individuales/múltiples que modifican registros.
+- JS/Frontend/ui.js: las tarjetas del inventario exponen data-replaced-image-id; seleccionar visibles, limpiar visibles y limpiar selección actualiza checkbox/clase/toolbar sin reconstruir tarjetas.
+- Se mantienen filtros, criterios de orden, semántica de selección, menús, lazy-load, lightbox, caché y acciones existentes. No se implementó virtualización.
+- Commits funcionales: 14bc40f353c76a5c72585579c54172ee9e7743fe y 2dfb79e55a9015cf6f9c8421e078ced18a19d9ac. Backup exacto previo: blob 60d319e18c4b0927c669bdd59cc6e3d79fb788c2.
+- Validación local efímera: compilación sintáctica V8 PASS; equivalencia de 14 escenarios de filtro/orden PASS; nueve puntos de mutación inspeccionados e invalidados; Code Review estático PASS. GitHub no reportó checks consultables.
+- No se ejecutaron navegador real, Android/escritorio, medición RAM/latencia, Apps Script, Drive/Spreadsheet ni despliegue ADMIN. La fase Beta permanece cerrada.
