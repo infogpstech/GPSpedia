@@ -1991,3 +1991,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Hallazgo preliminar: el panel posee diagnósticos específicos, no consola unificada; frontend clasifica parte del transporte pero falta trazabilidad integrada por etapa; algunos límites ADMIN responden errores genéricos.
 - Próxima fase: backups exactos de fuentes antes de modificar e instrumentación frontend local (console + trace), con allowlist, redacción y sin pruebas remotas ni suites automatizadas.
 - Beta cerrada; no deployment, escrituras ni ejecución remota.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, fase 1)
+- Tarea registrada y auditoría ampliada. Se constató que ya existe terminal Drive; los comandos diagnósticos se interceptan antes del shell Drive y son allowlist/read-only.
+- Backups pre-edición de UI/API/ADMIN/index creados en carpeta temporal de tarea.
+- UI commit `0ffb0aa0`: comandos `help`, `frontend`, `trace last`, `admin ping`, `images diagnose`, `clear`, captura global de errores y buffer 120 entradas. Fix `3f5bfa3e` conserva el buffer entre sesiones del panel.
+- Próximo paso: revisión focal y comparación con backups; después fase 2 API transport tracing. No se ejecutó browser, runtime Apps Script, test suite, llamada remota, mutación ni deployment. Beta cerrada.
