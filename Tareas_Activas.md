@@ -2581,3 +2581,21 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 **Commits funcionales:** UI `18e28f8a7d1bbc222f9ea97469a13fe02f73d93b`; ADMIN `b9be62b69b6dd3836a0b2a88adad8a40097deca0`; CSS `c920b11e79bac760c651b4b2614464def4722cfb`.
 **Límites:** no modificar `GPSpedia2.2.5`; no ejecutar mutaciones reales Drive/Spreadsheet; no desplegar ADMIN ni reabrir Beta. La acción envía a Drive Trash; no elimina definitivamente el archivo.
+
+
+## GP-IMAGE-LIBRARY-TRASH-UX-09 (P0 — 2026-11-28)
+**Estado: AUDITORÍA Y PLAN REGISTRADOS; ajuste de toolbar pendiente.**
+- [x] Recuperar checkpoint, tarea anterior TRASH-UX-08 y decisiones del propietario.
+- [x] Verificar HEAD real de rama de trabajo y SHA de rama base; mantener intacta `GPSpedia2.2.5`.
+- [x] Leer completamente `NORMAS_DESAROLLO.md`, `README.md` y `checkpoint.md`; revisar backlog, auditoría y ChangesLogs.
+- [x] Confirmar que `contexto_personal.md` y `Lista_Pruebas_Beta.txt` no están presentes; `Tareas_Activas.md` es el backlog vigente.
+- [x] Auditar conversor de catálogo, normalizador de Biblioteca, `setOptimizedImage()`, acciones individuales/masivas, handler ADMIN y toolbar CSS.
+- [x] Registrar hallazgos y plan en `Auditoria.txt` antes de editar.
+- [x] Crear respaldos byte-exactos de `style.css` y registros documentales en `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-09-20261128/`.
+- [ ] Corregir únicamente la distribución responsive de la barra para mantener selector, contador y botones juntos en una fila compacta.
+- [ ] Validar CSS, diff completo y Code Review Safety & Side Effects.
+- [ ] Actualizar ChangesLogs, auditoría, tarea y checkpoint; retirar respaldos tras revisión satisfactoria.
+- [ ] Confirmar commit/HEAD y verificar que la rama base permanece intacta.
+- [ ] Validación real de imágenes en navegador Android/escritorio, Drive/Apps Script y medición RAM: pendiente por Beta cerrada y ausencia de dispositivo/sesión conectados.
+
+**Decisiones preservadas:** el conversor actual ya genera indirectamente la URL canónica `https://lh3.googleusercontent.com/d/{id}` mediante `setOptimizedImage() → getImageUrl()`; no duplicar ni alterar caché/lazy-load sin evidencia. El borrado individual/masivo ya está habilitado sin confirmación para los registros admitidos; no modificar ADMIN ni desplegar Apps Script. No ejecutar mutaciones reales ni tocar `GPSpedia2.2.5`.
