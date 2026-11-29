@@ -2758,3 +2758,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - checkpoint.md: se registró el alcance y el siguiente paso de continuidad, enlazando la implementación previa de categorías dinámicas para evitar duplicación.
 - Se crearon backups documentales pre-edición en Olds/Backups/GP-IMAGE-LIBRARY-FILTER-DEDUP-17-20261129/.
 - No se modificó código funcional, servicios, contratos, datos Drive/Spreadsheet ni deployment. No se ejecutaron pruebas funcionales.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-BULK-DELETE-01
+- `JS/Frontend/imageLibrary.js`, función `bulkAction_()`: el procesamiento por lote ejecuta y valida individualmente cada imagen para papelera, restauración y eliminación definitiva; continúa después de fallos, conserva seleccionados los registros fallidos/bloqueados y consolida lectura, caché y render al cierre.
+- Se conserva la confirmación única para eliminación definitiva y los contratos/payloads ADMIN existentes. Los handlers de acciones individuales no fueron modificados.
+- Validación local: parseo V8 PASS; harness efímero para 1 y 5 imágenes, fallo intermedio en cada modalidad, lock ocupado, cancelación y fallo de refresco. Comparación contra backup: cambios limitados a `bulkAction_()`; 43 funciones antes/después. No se ejecutaron operaciones remotas ni navegador.
