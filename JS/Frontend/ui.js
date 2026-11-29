@@ -8977,16 +8977,6 @@ export async function openReplacedImagesModal(options = {}) {
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
-            if (capabilities.canRestoreFromTrash) addMenuAction("fa-trash-arrow-up", "Restaurar de papelera", "Restaurando...", async () => {
-                const previousStatus = String(rep.estado_previo_papelera || (isUnused ? "sin_uso_detectado" : "historica"));
-                const response = await routeAction("restoreReplacedImageFromTrash", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
-                if (!isCurrentRequest()) return;
-                rep.estado = previousStatus;
-                rep.estado_previo_papelera = "";
-                logDeveloperOperation_("[IMÁGENES] " + (response.message || "Archivo restaurado desde papelera."), "success");
-                await syncLibraryCacheSnapshot();
-                renderList(filterInput ? filterInput.value : "");
-            });
             if (capabilities.canTrash) addMenuAction("fa-trash", "Borrar", "Borrando...", async () => {
                 const response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
@@ -9198,25 +9188,12 @@ export async function openReplacedImagesModal(options = {}) {
         }, false);
     };
     if (bulkRestoreButton) bulkRestoreButton.onclick = () => {
-        const items = getSelectedItems();
-        const historicalItems = items.filter(item =>
+        const items = getSelectedItems().filter(item =>
             getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canRecover);
-        const eligible = items.filter(item => {
-            const capabilities = getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
-            return capabilities.canRestoreFromTrash || capabilities.canRecover;
-        });
-        void runBulkOperation(bulkRestoreButton, "Restaurando...", eligible, "", async item => {
-            const capabilities = getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
-            if (capabilities.canRestoreFromTrash) {
-                const previousStatus = String(item.estado_previo_papelera || (capabilities.isUnused ? "sin_uso_detectado" : "historica"));
-                await routeAction("restoreReplacedImageFromTrash", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-                item.estado = previousStatus;
-                item.estado_previo_papelera = "";
-            } else {
-                await routeAction("recoverReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-                const recoveredIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
-                if (recoveredIndex >= 0) cachedReplaced.splice(recoveredIndex, 1);
-            }
+        void runBulkOperation(bulkRestoreButton, "Restaurando...", items, "", async item => {
+            await routeAction("recoverReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            const recoveredIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
+            if (recoveredIndex >= 0) cachedReplaced.splice(recoveredIndex, 1);
         }, false);
     };
 
