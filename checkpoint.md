@@ -1640,7 +1640,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Code Review estático y harness simulado PASS. Parseo V8 PASS. Compare funcional limitado a `JS/Services/admin.js` (103 adiciones/50 eliminaciones).
 - GitHub no reportó status checks ni workflow runs para el commit funcional final. Esto no representa fallo de código; no hubo ejecución de CI asociada.
 - Sin runtime Apps Script, Drive/Spreadsheet reales, navegador, Android físico, despliegue ADMIN ni medición real de latencia. Beta cerrada.
-- Siguiente: retirar backups temporales tras revisión; después mantener pendientes P1 para cuando se autorice entorno Beta aislado y validación visual física.
+- Siguiente: atender validaciones P1 cuando se autorice entorno Beta aislado y se disponga de dispositivos/sesiones reales para validación visual; los backups ya fueron retirados.
 
 
 ### Limpieza y estado de pendientes FAST-OPS-03
