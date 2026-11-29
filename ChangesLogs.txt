@@ -2453,3 +2453,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-28 | GP-IMAGE-LIBRARY-TRASH-UX-08 — limpieza de respaldos
 - Retirados los tres respaldos byte-exactos y tres copias temporales duplicadas del directorio `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-08-20261128/` después de verificar SHA, diff y Code Review.
 - Commits de limpieza: `d509ad2e`, `54e1c9c6`, `8c199de6`, `dd4f40e4`, `b893208d`, `eb7d9aa3`. No se modificó el contenido funcional.
+
+2026-11-28 | GP-IMAGE-LIBRARY-TRASH-UX-09
+- `style.css`: añadidas reglas específicas de `#replaced-images-modal .replaced-images-selection-toolbar` y sus controles para mantener selector, contador y acciones en una fila sin wrap; grupo de acciones y botones iconográficos con dimensiones compactas; breakpoints de 420 px y 360 px para reducir selector y tipografía en móvil.
+- No se modificaron `JS/Frontend/ui.js`, `JS/Services/admin.js`, `HTML/add_cortes.html`, `index.html`, API, IndexedDB ni contratos. La conversión de Biblioteca ya usa ID y `getImageUrl()` para generar `https://lh3.googleusercontent.com/d/{id}`, equivalente al conversor del catálogo; el fallo visual de carga queda sin verificar en navegador real.
+- El borrado individual/masivo sin confirmación y la elegibilidad ADMIN para registros clasificados permanecen sin cambios.
+- Validación estática: comparación exacta con backup (contenido original intacto y 2,222 caracteres añadidos); diff Git limitado a `style.css` (80 adiciones, 0 eliminaciones); balance de llaves CSS; comprobaciones de no-wrap, acciones compactas y breakpoints 420/360 px: PASS.
+- No se ejecutaron pruebas visuales Android/escritorio, solicitudes reales Drive, mutaciones Spreadsheet/Drive, despliegue ADMIN ni medición física de RAM. Beta permanece cerrada.
