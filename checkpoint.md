@@ -2085,3 +2085,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - API mapping y sesión Desarrollador ya están configurados; ADMIN ya protege la acción con guardia de operación local.
 - Próximo paso: modificar solo `handleCreateCortesImageFolder` para validar nombre y padre dentro de Cortes, rechazar duplicados y devolver el contrato esperado.
 - Backup exacto pre-edición de ADMIN: blob 2e16b9f4100b95591c8c0a922dfa8df53a2a24d5. Sin cambios funcionales todavía.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 (2026-11-29, Code Review y corrección requerida)
+- Commit inicial del handler: `bc32eaf43f93e14ed975f052cd1c8cffe9f59548`.
+- Revisión del diff detectó una expresión regular de nombre de carpeta con escape ambiguo; se reinicia el ciclo antes del cierre.
+- Próxima corrección: validación explícita de separadores y caracteres de control; clave de guardia con nombre canónico.
+- Backup exacto de ADMIN antes de corregir: blob `531a5d0c010b878b69f5d3e7c683ae91499d7187`.

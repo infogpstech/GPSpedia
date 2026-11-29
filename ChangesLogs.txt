@@ -2587,3 +2587,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-29 | GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 — auditoría previa
 - `Auditoria.txt`: se registró la incompatibilidad entre el payload UI `name,parentFolderId` y el handler ADMIN `category,brand,model`, junto con controles de jerarquía, permisos, duplicidad y límites de validación.
 - `Tareas_Activas.md` y `checkpoint.md`: tarea registrada como auditada, sin modificación funcional en esta fase.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 — observación de Code Review
+- `JS/Services/admin.js`: revisión del primer cambio identificó una expresión regular con escape ambiguo para validar separadores y caracteres de control. Se documentó la observación y se reinició el procedimiento de corrección. No se declara aprobación hasta completar la revisión del nuevo diff.

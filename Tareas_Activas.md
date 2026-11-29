@@ -2817,5 +2817,6 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Crear respaldo exacto pre-edición del archivo ADMIN (blob Git, fuera del árbol de trabajo).
 - [ ] Adaptar handler ADMIN al contrato `name,parentFolderId`.
 - [ ] Revisión estática, comparación contra respaldo, Code Review y actualización documental.
+- [x] Code Review detectó expresión regular ambigua; observación registrada y ciclo reiniciado antes de cierre.
 - [ ] Prueba real de creación en Drive: pendiente de autorización y reapertura de Beta.
 

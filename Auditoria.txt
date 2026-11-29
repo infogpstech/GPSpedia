@@ -3208,3 +3208,9 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Cambio previsto: adaptar exclusivamente el handler ADMIN al contrato actual del frontend; validar nombre como un único segmento, limitar longitud, resolver el padre dentro de Cortes, verificar su cadena/parent único y estado no eliminado, rechazar duplicados canónicos, crear solo dentro del padre confirmado y devolver `folderId,folderPath`. Mantener guardas de sesión, auditoría y lock existentes.
 - Dependencias/regresión: no modificar `loadFolders`, selectores, movimiento de imágenes, filtros, árbol de carpetas ni API mapping. No se ejecutarán operaciones Drive reales ni despliegues con Beta cerrada; la validación remota queda pendiente.
 - Backup exacto pre-edición de ADMIN guardado como blob Git ``2e16b9f4100b95591c8c0a922dfa8df53a2a24d5` (sin añadir archivos temporales a la rama).
+
+### GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 — observación de revisión y reinicio de corrección (2026-11-29)
+- Code Review del commit `bc32eaf43f93e14ed975f052cd1c8cffe9f59548` detectó que la expresión regular de separadores/control quedó demasiado escapada en el texto fuente. No se declara la revisión aprobada hasta corregirla y revisar nuevamente el diff.
+- Se reinicia el ciclo para esta observación conforme a NORMAS_DESAROLLO.md: revisión del handler y dispatcher afectados, registro previo, backup exacto del ADMIN actual y corrección mínima.
+- Corrección prevista: reemplazar la expresión ambigua por comprobaciones explícitas de `/`, barra invertida y caracteres de control mediante códigos de carácter; normalizar el nombre en la clave de guardia con `getFolderCanonicalName` para que variantes de mayúsculas/acentos compartan exclusión mutua.
+- No se cambia el contrato UI, la jerarquía Cortes, el endpoint ni otras acciones. Backup exacto pre-corrección: blob Git `531a5d0c010b878b69f5d3e7c683ae91499d7187`.
