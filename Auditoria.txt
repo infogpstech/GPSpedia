@@ -3197,3 +3197,14 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Code Review estático de diffs focales UI/ADMIN completado; se corrigió bloque de catálogo con escapes de salto de línea. Backups eliminados después de revisión. Sin runtime/browser/Apps Script por Beta cerrada.
 - Limitación funcional: el catálogo expone únicamente servicios y funciones de diagnóstico registrados en este módulo, no enumera automáticamente todas las funciones internas del repositorio. `Images` y `Frontend/API` aparecen catalogados, no probados.
 - El checkpoint previo contenía referencia histórica incorrecta al commit de auditoría `f7c043...`; la entrada correcta de auditoría de esta continuidad se registra en el checkpoint de cierre.
+
+
+### GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 — auditoría previa (2026-11-29)
+- Alcance: creación de subcarpetas desde la barra de organización de la Biblioteca.
+- Frontend `JS/Frontend/ui.js`: `loadFolders` obtiene únicamente carpetas listadas por `getCortesImageFolders`, rellena el selector con `id` y `path`, y el botón envía `name` + `parentFolderId` a `createCortesImageFolder`. Tras crear, espera `folderId` y recarga la jerarquía.
+- API `JS/Frontend/api-config.js`: ambas acciones están asignadas a ADMIN. No requiere cambios de transporte ni de mapping.
+- ADMIN `JS/Services/admin.js`: la acción exige sesión Desarrollador, está catalogada como mutación compartida y utiliza `withAdminLocalOperationGuard_`. El lector de carpetas devuelve el árbol bajo la raíz Cortes; `getSingleParentFolderInsideCortes` valida que el padre tenga una única ubicación dentro del árbol. El handler actual ignora `name,parentFolderId` y exige `category,brand,model`, luego crea una jerarquía de vehículo con `findOrCreateVehicleFolder`; contrato incompatible.
+- Riesgos identificados: aceptar IDs de carpetas arbitrarios permitiría crear fuera de Cortes; aceptar padre multi-parent o en papelera rompería la jerarquía; nombres vacíos, con separadores/rutas, excesivos o equivalentes pueden producir ubicaciones ambiguas; la duplicidad debe comprobarse en el padre elegido y no renombrar ni fusionar carpetas existentes.
+- Cambio previsto: adaptar exclusivamente el handler ADMIN al contrato actual del frontend; validar nombre como un único segmento, limitar longitud, resolver el padre dentro de Cortes, verificar su cadena/parent único y estado no eliminado, rechazar duplicados canónicos, crear solo dentro del padre confirmado y devolver `folderId,folderPath`. Mantener guardas de sesión, auditoría y lock existentes.
+- Dependencias/regresión: no modificar `loadFolders`, selectores, movimiento de imágenes, filtros, árbol de carpetas ni API mapping. No se ejecutarán operaciones Drive reales ni despliegues con Beta cerrada; la validación remota queda pendiente.
+- Backup exacto pre-edición de ADMIN guardado como blob Git ``2e16b9f4100b95591c8c0a922dfa8df53a2a24d5` (sin añadir archivos temporales a la rama).

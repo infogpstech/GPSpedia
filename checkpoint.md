@@ -2072,3 +2072,16 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Limitación: inventario diagnóstico acotado y mantenido explícitamente; no introspección dinámica de todas las funciones del proyecto. Pruebas de datos quedan `not_run`.
 - Corrección de trazabilidad: la entrada de auditoría de esta continuidad es el commit `c6223f21fbb0e1ff28ce8bb8c0690f04d68ff8a7`, no la referencia anterior `f7c043...`.
 - Próximo paso: ejecutar pruebas autorizadas en entorno de Beta cuando se reabra; no desplegar sin aprobación.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-STORAGE-DIAGNOSTIC-14 (2026-11-29, cierre documental local)
+- Se verificó el HEAD real de `GPSpedia2.2.5_work` (`2b55acdddc740d4d0a737efb13acce3ac280b549`) y la rama protegida `GPSpedia2.2.5` (`d9acc68d889985c2e2f42fe3a02e502efc86ead1`); no se modificó la rama base.
+- Implementación de diagnóstico read-only y reparación del dispatcher permanecen registradas en commits previos. Se cierra el registro local/documental; el diagnóstico real, parser/runtime Apps Script y despliegue siguen pendientes por Beta cerrada.
+- Se recuperó `JS/Frontend/ui.js` mediante `fetch_blob` tras respuesta vacía de `fetch_file`.
+- No se ejecutaron lecturas/escrituras reales de Drive/Spreadsheet ni llamadas remotas.
+
+## Checkpoint — GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 (2026-11-29, auditoría)
+- Hallazgo confirmado: UI envía `name,parentFolderId`; ADMIN espera `category,brand,model`. El botón espera `folderId` y registra `folderPath`.
+- API mapping y sesión Desarrollador ya están configurados; ADMIN ya protege la acción con guardia de operación local.
+- Próximo paso: modificar solo `handleCreateCortesImageFolder` para validar nombre y padre dentro de Cortes, rechazar duplicados y devolver el contrato esperado.
+- Backup exacto pre-edición de ADMIN: blob 2e16b9f4100b95591c8c0a922dfa8df53a2a24d5. Sin cambios funcionales todavía.

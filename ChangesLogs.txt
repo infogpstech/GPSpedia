@@ -2579,3 +2579,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Consola: `services`, `functions list [servicio]`, `service diagnose <nombre>`, `function diagnose <nombre>`; errores con ubicación y trace redactado.
 - ADMIN: catálogo filtrable, ping compartido con dispatcher, validación de sesión y estados `not_run` para probes con acceso a datos.
 - Code Review estático focal completado; backups eliminados. Sin pruebas runtime/Browser/Apps Script por Beta cerrada. Catálogo de alcance diagnóstico, no introspección dinámica global.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-STORAGE-DIAGNOSTIC-14 — cierre documental local
+- `Tareas_Activas.md` y `checkpoint.md`: se registró el cierre de la implementación local del diagnóstico de almacenamiento y se conservaron explícitamente pendientes las pruebas V8/Apps Script, diagnóstico remoto y deployment debido a Beta cerrada.
+
+2026-11-29 | GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 — auditoría previa
+- `Auditoria.txt`: se registró la incompatibilidad entre el payload UI `name,parentFolderId` y el handler ADMIN `category,brand,model`, junto con controles de jerarquía, permisos, duplicidad y límites de validación.
+- `Tareas_Activas.md` y `checkpoint.md`: tarea registrada como auditada, sin modificación funcional en esta fase.

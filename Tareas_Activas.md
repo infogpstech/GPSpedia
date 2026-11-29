@@ -2677,7 +2677,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-STORAGE-DIAGNOSTIC-14 (P0 — 2026-11-29)
-**Estado: AUDITORÍA REGISTRADA; IMPLEMENTACIÓN EN CURSO.**
+**Estado: IMPLEMENTACIÓN LOCAL COMPLETADA; VALIDACIÓN REMOTA PENDIENTE (Beta cerrada).**
 - [x] Confirmar rama exclusiva `GPSpedia2.2.5_work`, rama base protegida sin cambios y documentación normativa.
 - [x] Auditar focalmente lectura/guardado ADMIN, ruteo API, carga UI y panel Diagnóstico.
 - [x] Registrar hallazgos y plan en `Auditoria.txt` antes de edición.
@@ -2685,7 +2685,8 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Implementar diagnóstico ADMIN read-only, fingerprint seguro, resolución de pestaña y métricas de esquema/contenido sin valores de filas.
 - [x] Mostrar diagnóstico desde panel de desarrollador y salida JSON.
 - [x] Revisión estática focal de ruteo, contrato y ausencia de mutaciones en diagnóstico. V8/harness/browser no ejecutados; Code Review con limitaciones.
-- [ ] Actualizar ChangesLogs/checkpoint y retirar temporales tras revisión.
+- [x] Actualizar ChangesLogs/checkpoint y retirar temporales tras revisión.
+- [ ] Parser V8/Apps Script runtime, diagnóstico remoto del Spreadsheet y deployment: pendientes por Beta cerrada.
 
 **Límites:** Beta cerrada; no llamadas remotas de diagnóstico, no mutaciones Drive/Spreadsheet ni deployment ADMIN. El diagnóstico deberá ser ejecutado manualmente por el propietario cuando autorice su entorno.
 
@@ -2807,3 +2808,14 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Backups temporales eliminados tras review.
 - [x] Auditoría, ChangesLogs y checkpoint de cierre.
 - **Limitaciones verificables:** no runtime ni pruebas browser/Apps Script/Drive/Spreadsheet por Beta cerrada; catálogo no es introspección dinámica de todas las funciones. Las pruebas que requieren datos permanecen `not_run`.
+
+
+## GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 (P2 — 2026-11-29)
+**Estado: AUDITORÍA REGISTRADA; IMPLEMENTACIÓN PENDIENTE.**
+- [x] Auditar UI, API mapping, ADMIN, permisos, árbol Cortes, jerarquía y duplicados.
+- [x] Registrar hallazgos y alcance en `Auditoria.txt` antes de editar.
+- [x] Crear respaldo exacto pre-edición del archivo ADMIN (blob Git, fuera del árbol de trabajo).
+- [ ] Adaptar handler ADMIN al contrato `name,parentFolderId`.
+- [ ] Revisión estática, comparación contra respaldo, Code Review y actualización documental.
+- [ ] Prueba real de creación en Drive: pendiente de autorización y reapertura de Beta.
+
