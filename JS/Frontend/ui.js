@@ -8937,7 +8937,7 @@ export async function openReplacedImagesModal(options = {}) {
             left.sortLocation.localeCompare(right.sortLocation, "es") ||
             left.sortCategory.localeCompare(right.sortCategory, "es") ||
             left.sortName.localeCompare(right.sortName, "es", { numeric: true, sensitivity: "base" }));
-        libraryRecordIndex = { source: cachedReplaced, records };
+        libraryRecordIndex = { source, records };
         return records;
     };
 
