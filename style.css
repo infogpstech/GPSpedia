@@ -7794,6 +7794,11 @@ textarea.rich-text-source[hidden] { display:none !important; }
 #replaced-images-modal .replaced-image-menu-item:hover {
     background: var(--hover-bg, rgba(128,128,128,.12));
 }
+#replaced-images-modal .replaced-image-menu-item:disabled {
+    opacity: .42;
+    cursor: not-allowed;
+    background: transparent;
+}
 #replaced-images-modal .replaced-image-menu-item.is-danger {
     color: var(--danger-color, #c83d4d);
 }
