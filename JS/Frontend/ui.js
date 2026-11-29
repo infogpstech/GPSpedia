@@ -8896,6 +8896,36 @@ export async function openReplacedImagesModal(options = {}) {
         } finally { if (button.isConnected && isCurrentRequest()) { button.disabled = false; button.innerHTML = original; updateSelectionToolbar(); } }
     };
 
+    // Índice derivado por snapshot: evita normalizar campos y ordenar registros en cada filtro/render.
+    // Se invalida explícitamente cuando una acción modifica campos usados por búsqueda u orden.
+    let libraryRecordIndex = null;
+    const invalidateLibraryRecordIndex = () => { libraryRecordIndex = null; };
+    const getLibraryRecordIndex = () => {
+        if (libraryRecordIndex && libraryRecordIndex.source === cachedReplaced) return libraryRecordIndex.records;
+        const records = cachedReplaced.map(item => ({
+            item,
+            searchable: [
+                item.nombre_archivo, item.referencia_texto, item.campo, item.archivo_drive_id,
+                item.drive_folder_id, item.formato_archivo, item.registro_id, item.ubicacion_actual,
+                item.ubicacion_original, item.origen_registro, item.estado, item.estado_organizacion,
+                item.error_organizacion, item.asociacion_candidatos_json, item.categoria,
+                item.tipo_vehiculo, item.seccion, item.modulo
+            ].map(value => String(value || "").toLowerCase()),
+            type: String(item.tipo_registro || (item.origen_registro === "auditoria_drive"
+                ? "sin_uso_detectado" : "reemplazada")).toLowerCase(),
+            status: String(item.estado || "").toLowerCase(),
+            sortLocation: String(item.ubicacion_actual || item.ubicacion_original || item.drive_folder_id || ""),
+            sortCategory: String(item.categoria || item.tipo_vehiculo || ""),
+            sortName: String(item.nombre_archivo || item.referencia_texto || "")
+        }));
+        records.sort((left, right) =>
+            left.sortLocation.localeCompare(right.sortLocation, "es") ||
+            left.sortCategory.localeCompare(right.sortCategory, "es") ||
+            left.sortName.localeCompare(right.sortName, "es", { numeric: true, sensitivity: "base" }));
+        libraryRecordIndex = { source: cachedReplaced, records };
+        return records;
+    };
+
     const renderList = (filterText = "") => {
         if (!isCurrentRequest() || !listContainer) return;
         disconnectLibraryThumbnailObserver();
@@ -8924,12 +8954,19 @@ export async function openReplacedImagesModal(options = {}) {
         const categoryMode = categoryFilter ? categoryFilter.value : "all";
         const sectionMode = sectionFilter ? sectionFilter.value : "all";
         const folderMode = directoryFilter ? directoryFilter.value : "all";
-        const filtered = cachedReplaced.filter(item => {
-            const searchable = [item.nombre_archivo,item.referencia_texto,item.campo,item.archivo_drive_id,item.drive_folder_id,item.formato_archivo,item.registro_id,item.ubicacion_actual,item.ubicacion_original,item.origen_registro,item.estado,item.estado_organizacion,item.error_organizacion,item.asociacion_candidatos_json,item.categoria,item.tipo_vehiculo,item.seccion,item.modulo].map(value=>String(value||"").toLowerCase());
-            const type = String(item.tipo_registro || (item.origen_registro === "auditoria_drive" ? "sin_uso_detectado" : "reemplazada")).toLowerCase();
-            const status = String(item.estado||"").toLowerCase();
+        const filtered = [];
+        getLibraryRecordIndex().forEach(record => {
+            const item = record.item;
+            const searchable = record.searchable;
+            const status = record.status;
             const inTrash = status === "en_papelera" || status === "eliminacion_pendiente";
-            const statusMatch = statusMode==="all" ? !inTrash && status !== "eliminada" : (statusMode==="unused" && !inTrash && (type.includes("sin_uso")||status.includes("sin_uso"))) || (statusMode==="replaced" && type==="reemplazada" && !inTrash && status !== "eliminada") || (statusMode==="candidate" && type.includes("candidata") && !inTrash) || (statusMode==="unconfirmed" && !inTrash && (status.includes("requiere_revision")||status.includes("no_confirm")||status.includes("pendiente")));
+            const type = record.type;
+            const statusMatch = statusMode === "all" ? !inTrash && status !== "eliminada" :
+                (statusMode === "unused" && !inTrash && (type.includes("sin_uso") || status.includes("sin_uso"))) ||
+                (statusMode === "replaced" && type === "reemplazada" && !inTrash && status !== "eliminada") ||
+                (statusMode === "candidate" && type.includes("candidata") && !inTrash) ||
+                (statusMode === "unconfirmed" && !inTrash &&
+                    (status.includes("requiere_revision") || status.includes("no_confirm") || status.includes("pendiente")));
             const categoryMatch = categoryMode === "all" || (categoryMode.startsWith("drive-category:") ? (() => {
                 const targetCategoryId = categoryMode.slice("drive-category:".length);
                 let currentFolderId = String(item.drive_folder_id || "").trim();
@@ -8941,12 +8978,16 @@ export async function openReplacedImagesModal(options = {}) {
                     currentFolderId = parentFolder ? String(parentFolder.parentId || "") : "";
                 }
                 return false;
-            })() : searchable.some(value => categoryMode === "logo" ? (value.includes("logo") || value.includes("marca")) : categoryMode === "sedan" ? (value.includes("sedan") || value.includes("sedán")) : value.includes("suv")));
-            const sectionMatch = sectionMode==="all" || searchable.some(value=>value.includes(sectionMode));
+            })() : searchable.some(value => categoryMode === "logo"
+                ? (value.includes("logo") || value.includes("marca"))
+                : categoryMode === "sedan"
+                    ? (value.includes("sedan") || value.includes("sedán"))
+                    : value.includes("suv")));
+            const sectionMatch = sectionMode === "all" || searchable.some(value => value.includes(sectionMode));
             const folderMatch = folderMode === "all" || String(item.drive_folder_id || "").trim() === folderMode;
-            return statusMatch && categoryMatch && sectionMatch && folderMatch && (!query || searchable.some(value=>value.includes(query)));
+            if (statusMatch && categoryMatch && sectionMatch && folderMatch &&
+                (!query || searchable.some(value => value.includes(query)))) filtered.push(item);
         });
-        filtered.sort((left,right)=>String(left.ubicacion_actual||left.ubicacion_original||left.drive_folder_id||'').localeCompare(String(right.ubicacion_actual||right.ubicacion_original||right.drive_folder_id||''), 'es') || String(left.categoria||left.tipo_vehiculo||'').localeCompare(String(right.categoria||right.tipo_vehiculo||''),'es') || String(left.nombre_archivo||left.referencia_texto||'').localeCompare(String(right.nombre_archivo||right.referencia_texto||''),'es',{numeric:true,sensitivity:'base'}));
         visibleItems = filtered;
         const visibleIds = new Set(filtered.map(item => String(item.id_reemplazo || "")));
         selectedIds.forEach(id => { if (!visibleIds.has(id)) selectedIds.delete(id); });
@@ -9002,6 +9043,7 @@ export async function openReplacedImagesModal(options = {}) {
                 rep.drive_folder_id = targetFolderId;
                 const folder = folderById.get(String(targetFolderId));
                 rep.ubicacion_actual = folder && folder.path ? folder.path : targetName;
+                invalidateLibraryRecordIndex();
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen movida correctamente."), "success");
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
@@ -9010,7 +9052,7 @@ export async function openReplacedImagesModal(options = {}) {
                 const response = await routeAction("recoverReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
                 const recoveredIndex = cachedReplaced.findIndex(item => String(item.id_reemplazo || "") === String(rep.id_reemplazo || ""));
-                if (recoveredIndex >= 0) cachedReplaced.splice(recoveredIndex, 1);
+                if (recoveredIndex >= 0) { cachedReplaced.splice(recoveredIndex, 1); invalidateLibraryRecordIndex(); }
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen histórica restablecida."), "success");
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
@@ -9019,7 +9061,7 @@ export async function openReplacedImagesModal(options = {}) {
                 const response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
                 const cachedIndex = cachedReplaced.findIndex(item => String(item.id_reemplazo || "") === String(rep.id_reemplazo || ""));
-                if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
+                if (cachedIndex >= 0) { cachedReplaced.splice(cachedIndex, 1); invalidateLibraryRecordIndex(); }
                 selectedIds.delete(String(rep.id_reemplazo || ""));
                 await offline.removeThumbnail(rep.archivo_drive_id || rep.url_visualizacion || rep.url_anterior).catch(() => {});
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a la papelera de Drive."), "success");
@@ -9030,6 +9072,7 @@ export async function openReplacedImagesModal(options = {}) {
                 const response = await routeAction("markReplacedImageInUse", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
                 rep.estado = "en_uso";
+                invalidateLibraryRecordIndex();
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen marcada en uso."), "success");
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
@@ -9208,6 +9251,7 @@ export async function openReplacedImagesModal(options = {}) {
             item.drive_folder_id = targetFolderId;
             const folder = folderById.get(String(targetFolderId));
             item.ubicacion_actual = folder && folder.path ? folder.path : targetName;
+            invalidateLibraryRecordIndex();
         }, false);
     };
     if (bulkActionButton) bulkActionButton.onclick = () => {
@@ -9216,7 +9260,7 @@ export async function openReplacedImagesModal(options = {}) {
         void runBulkOperation(bulkActionButton, "Borrando...", items, "", async item => {
             await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
             const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
-            if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
+            if (cachedIndex >= 0) { cachedReplaced.splice(cachedIndex, 1); invalidateLibraryRecordIndex(); }
             await offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
         }, false);
     };
@@ -9226,7 +9270,7 @@ export async function openReplacedImagesModal(options = {}) {
         void runBulkOperation(bulkRestoreButton, "Restaurando...", items, "", async item => {
             await routeAction("recoverReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
             const recoveredIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
-            if (recoveredIndex >= 0) cachedReplaced.splice(recoveredIndex, 1);
+            if (recoveredIndex >= 0) { cachedReplaced.splice(recoveredIndex, 1); invalidateLibraryRecordIndex(); }
         }, false);
     };
 
