@@ -3100,3 +3100,11 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Alcance: reemplazar únicamente ese fragmento por el mismo bloque con saltos de línea reales; preservar handlers, acciones, orden y comportamiento.
 - No se realizarán operaciones Drive/Spreadsheet, deployment Apps Script ni pruebas Beta reales (Beta cerrada).
 - Evidencia: fuente de rama `GPSpedia2.2.5_work`, línea 2010; sha blob pre-edición `b62ce2b271b382959f1cb72c666f01262a07e411`.
+
+
+### GP-ADMIN-DIAGNOSTIC-14 — reparación de sintaxis (2026-11-29)
+- Corregido exclusivamente el dispatcher `diagnoseReplacedImagesStorage`: se reemplazaron las secuencias `\\n` literales por separadores de línea reales entre `case`, llamada y `break`.
+- Se conservó intacto el caso adyacente `getReplacedImages` y el resto del dispatcher.
+- Verificación post-edición: fragmento recuperado en líneas 2009–2015 con formato normal; una sola ocurrencia del case; no contiene `\\n` literal en el fragmento. Archivo completo recuperado (16,011 líneas). Diff de fuente esperado limitado a reemplazo de ese fragmento.
+- Revisión estática Safety & Side Effects: PASS focal, no se alteraron handlers ni operaciones de datos. Limitación: no se ejecutó parser V8/Node ni Apps Script runtime desde este entorno; prueba remota/deployment permanece pendiente y Beta cerrada.
+- Commit funcional: `d0d5fd230581a1ecdfd3469de9dc884087928c81`. Backup pre-edición exacto creado temporalmente en `__task_backups__/GP-ADMIN-DIAGNOSTIC-14-20261129/JS__Services__admin.js.backup` (commit `ff60b28d2496a3a0261c30701aa3f04d968ebf12`); se retirará después de revisión.
