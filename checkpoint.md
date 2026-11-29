@@ -2101,3 +2101,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Seguridad: mantiene `assertDeveloperSession`, acción mutante auditada y guardia local; no se modificó frontend/API mapping. Sin escritura real en Drive durante este proceso.
 - Pruebas no ejecutadas: parser/runtime Apps Script, navegador, llamada ADMIN real, creación real Drive y deployment, debido a Beta cerrada. Pendiente ejecutar la creación en entorno autorizado y confirmar recarga/selección de carpeta en Biblioteca.
 - Backups exactos en blobs Git fuera del árbol: pre-edición `2e16b9f4100b95591c8c0a922dfa8df53a2a24d5`; pre-corrección `531a5d0c010b878b69f5d3e7c683ae91499d7187`. Sin archivos temporales en la rama.
+
+
+## Checkpoint — GP-USERS-RESET-SESSIONS-ACTOR-01 (2026-11-29, auditoría)
+- Hallazgo: UI envía `targetUserId,sessionToken`; AUTH necesita además `userId` del actor para resolver la sesión compartida.
+- Handler AUTH ya exige rol Desarrollador y mantiene separados `actor.userId` y `targetUserId`; no se requiere cambio backend.
+- Próximo paso: añadir el ID de la sesión actual como `userId` al payload UI, preservando la cuenta destino.
+- Backup exacto de `HTML/users.html`: blob `c7f21a9b9f8e9185774638ab438ec99b2d8bf4bf`.
