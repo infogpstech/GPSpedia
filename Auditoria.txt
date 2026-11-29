@@ -3535,3 +3535,22 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Comparación exacta contra blobs pre-edición: `imageLibrary.js` original `18ebafa5e3b47fc2380878eb9fcc6a2c6b24bddb`, final `86f56fb313600a5b05e863bd4b4239663bf7d331`; `ui.js` original `eaf6b4e638dbd5a6d0e07dff3990af6240b5dd28`, final `77fc021b948dcc23dd4328a06046bc2a3dcca3d2`; `style.css` original `c7cd42bdf1f278965cebff9b28773c7e730392d9`, final `e8d4f30f5c4a020d0ef4e58606d048be05d9bb1d`. CSS original conservado íntegramente como prefijo; ui mantiene 266 funciones y elimina únicamente la inyección `onScan`; imageLibrary conserva las 38 funciones originales y agrega 5 helpers sin eliminar funciones existentes. Las 11 acciones de servicio en `imageLibrary.js` permanecen idénticas.
 - No se modificaron servicios, `api-config.js`, `index.html`, contratos de ADMIN, operaciones remotas, ni datos Drive/Spreadsheet. No se detectaron cambios ajenos al alcance en los tres archivos comparados.
 - Límite: no se ejecutó navegador, Apps Script runtime, Drive/Spreadsheet reales ni deployment. Beta permanece cerrada; validación visual móvil/escritorio e integración remota siguen pendientes.
+
+
+## GP-IMAGE-LIBRARY-FILTER-DEDUP-17 — registro inicial del requerimiento (2026-11-29)
+
+### Reporte
+Se reporta redundancia en los filtros de la Biblioteca de imágenes: aparecen dos controles que representan el estado de las imágenes (por ejemplo, Sin uso, Reemplazada y Candidata), cuando debe existir un solo filtro de estado. El segundo control debe ser exclusivamente el filtro de categoría.
+
+### Comportamiento requerido
+1. Mantener un único selector de Estado, con las opciones de clasificación existentes (incluidas Sin uso, Reemplazada y Candidata, además de la opción general que corresponda).
+2. Mantener un único selector de Categoría, cuyas opciones se obtengan dinámicamente de las carpetas hijas directas de la carpeta raíz de Drive Cortes. No mantener una lista fija de categorías.
+3. Incluir todas las carpetas de categoría existentes, también nombres como No identificados y No confirmados, sin excluirlas por su nombre.
+4. Aplicar ambos filtros simultáneamente mediante intersección: el resultado debe cumplir el estado seleccionado y pertenecer a la categoría seleccionada. Cambiar o limpiar uno no debe borrar ni alterar el otro.
+5. Eliminar el control redundante y cualquier lógica/estado/listener duplicado que lo alimente, preservando los demás controles que no formen parte de esta duplicidad.
+
+### Contexto y límites de auditoría
+- GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12 ya registra categorías dinámicas desde carpetas hijas directas de Cortes y su aplicación a Biblioteca/papelera. Esta tarea no debe duplicar esa implementación: primero se comprobará el estado real del código y se identificará si el problema está en HTML, renderizado, estado, listeners o composición de filtros.
+- Este registro documenta el requerimiento comunicado por el propietario; todavía no constituye una auditoría funcional ni confirma la causa técnica.
+- No se modificó código funcional, servicios, datos Drive/Spreadsheet ni deployment. La auditoría de archivos y la implementación quedan pendientes.
+- Backups documentales pre-edición: Olds/Backups/GP-IMAGE-LIBRARY-FILTER-DEDUP-17-20261129/.
