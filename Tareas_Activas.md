@@ -2584,7 +2584,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-TRASH-UX-09 (P0 — 2026-11-28)
-**Estado: AUDITORÍA Y PLAN REGISTRADOS; ajuste de toolbar pendiente.**
+**Estado: IMPLEMENTACIÓN CSS COMPLETADA; validación visual y diagnóstico real de imágenes pendientes.**
 - [x] Recuperar checkpoint, tarea anterior TRASH-UX-08 y decisiones del propietario.
 - [x] Verificar HEAD real de rama de trabajo y SHA de rama base; mantener intacta `GPSpedia2.2.5`.
 - [x] Leer completamente `NORMAS_DESAROLLO.md`, `README.md` y `checkpoint.md`; revisar backlog, auditoría y ChangesLogs.
@@ -2592,10 +2592,13 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Auditar conversor de catálogo, normalizador de Biblioteca, `setOptimizedImage()`, acciones individuales/masivas, handler ADMIN y toolbar CSS.
 - [x] Registrar hallazgos y plan en `Auditoria.txt` antes de editar.
 - [x] Crear respaldos byte-exactos de `style.css` y registros documentales en `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-09-20261128/`.
-- [ ] Corregir únicamente la distribución responsive de la barra para mantener selector, contador y botones juntos en una fila compacta.
-- [ ] Validar CSS, diff completo y Code Review Safety & Side Effects.
-- [ ] Actualizar ChangesLogs, auditoría, tarea y checkpoint; retirar respaldos tras revisión satisfactoria.
-- [ ] Confirmar commit/HEAD y verificar que la rama base permanece intacta.
+- [x] Corregir la distribución responsive de la barra para mantener selector, contador y botones juntos en una fila compacta.
+- [x] Validar balance de llaves, no-wrap, tamaños de botones, contador y breakpoints; comparar el archivo completo contra backup.
+- [x] Code Review estático Safety & Side Effects PASS; diff funcional limitado a `style.css` (80 adiciones/0 eliminaciones).
+- [x] Actualizar ChangesLogs, auditoría, tarea y checkpoint; retirar respaldos tras revisión satisfactoria.
+- [x] Confirmar commit/HEAD y verificar que la rama base permanece intacta.
 - [ ] Validación real de imágenes en navegador Android/escritorio, Drive/Apps Script y medición RAM: pendiente por Beta cerrada y ausencia de dispositivo/sesión conectados.
+- Estado de conversión: la fuente actual produce la misma URL canónica que el catálogo; no se afirma corregida la falta de imágenes hasta probarla con datos/permisos reales.
+- Commit funcional CSS: `9ba30893a251d2705b56d74897110398c47dfad6`.
 
 **Decisiones preservadas:** el conversor actual ya genera indirectamente la URL canónica `https://lh3.googleusercontent.com/d/{id}` mediante `setOptimizedImage() → getImageUrl()`; no duplicar ni alterar caché/lazy-load sin evidencia. El borrado individual/masivo ya está habilitado sin confirmación para los registros admitidos; no modificar ADMIN ni desplegar Apps Script. No ejecutar mutaciones reales ni tocar `GPSpedia2.2.5`.
