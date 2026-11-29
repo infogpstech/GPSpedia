@@ -8362,3 +8362,83 @@ textarea.rich-text-source[hidden] { display:none !important; }
         font-size: .7rem;
     }
 }
+
+
+/* TRASH-UX-09: mantener la selección de Biblioteca agrupada en una sola fila,
+   incluso en móviles estrechos, sin provocar scroll horizontal. */
+#replaced-images-modal .replaced-images-selection-toolbar {
+    flex-wrap: nowrap !important;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+#replaced-images-modal .replaced-images-selection-menu-wrap {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+#replaced-images-modal .replaced-images-select-toggle {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+#replaced-images-modal .replaced-images-selection-count {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#replaced-images-modal .replaced-images-selection-actions {
+    flex: 0 0 auto;
+    flex-wrap: nowrap !important;
+    gap: 4px;
+    min-width: 0;
+    margin-left: auto;
+    white-space: nowrap;
+}
+#replaced-images-modal .replaced-images-selection-actions .btn,
+#replaced-images-modal .replaced-images-selection-actions .replaced-images-icon-button {
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+}
+@media (max-width: 420px) {
+    #replaced-images-modal .replaced-images-selection-toolbar {
+        gap: 5px;
+        min-height: 42px;
+        padding: 6px;
+    }
+    #replaced-images-modal .replaced-images-select-toggle {
+        min-height: 34px;
+        padding: 5px 7px;
+        gap: 5px;
+        font-size: .72rem;
+    }
+    #replaced-images-modal .replaced-images-selection-count {
+        font-size: .68rem;
+    }
+    #replaced-images-modal .replaced-images-selection-actions .btn,
+    #replaced-images-modal .replaced-images-selection-actions .replaced-images-icon-button {
+        flex-basis: 32px;
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+        min-height: 32px;
+    }
+}
+@media (max-width: 360px) {
+    #replaced-images-modal .replaced-images-select-toggle span {
+        display: none;
+    }
+    #replaced-images-modal .replaced-images-select-toggle {
+        width: 34px;
+        min-width: 34px;
+        height: 34px;
+        padding: 0;
+    }
+    #replaced-images-modal .replaced-images-selection-count {
+        font-size: .65rem;
+    }
+}
