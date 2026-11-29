@@ -8540,14 +8540,31 @@ export async function openReplacedImagesModal(options = {}) {
         libraryThumbnailObserver.disconnect();
         libraryThumbnailObserver = null;
     };
+    // Adapta los enlaces de Drive al mismo formato embebible que usa el catálogo.
+    // Devuelve el ID, no la URL, para conservar la clave de caché IndexedDB existente.
+    const getLibraryImageReference = (value) => {
+        const source = String(value == null ? "" : value).trim().replace(/&amp;/gi, "&");
+        if (!source) return "";
+        if (/^(?:blob:|data:image\/)/i.test(source)) return source;
+        if (/^https?:\/\//i.test(source)) {
+            const isDriveUrl = /^https?:\/\/(?:drive\.google\.com|drive\.usercontent\.google\.com)(?:[:/?#])/i.test(source);
+            if (!isDriveUrl) return source;
+            const queryMatch = source.match(/[?&]id=([A-Za-z0-9_-]+)/i);
+            const pathMatch = source.match(/\/(?:file\/)?d\/([A-Za-z0-9_-]+)/i);
+            return queryMatch ? queryMatch[1] : (pathMatch ? pathMatch[1] : "");
+        }
+        return /^[A-Za-z0-9_-]+$/.test(source) ? source : "";
+    };
+
     const loadLibraryThumbnail = (image, fileId, size) => {
+        const imageReference = getLibraryImageReference(fileId);
         image.loading = 'lazy';
         image.decoding = 'async';
         const load = () => {
             if (!isCurrentRequest()) return;
-            void setOptimizedImage(image, fileId, size, { cacheFirst: true });
+            void setOptimizedImage(image, imageReference, size, { cacheFirst: true });
         };
-        if (!fileId || !listContainer || typeof IntersectionObserver !== 'function') {
+        if (!imageReference || !listContainer || typeof IntersectionObserver !== 'function') {
             load();
             return;
         }
@@ -8570,7 +8587,7 @@ export async function openReplacedImagesModal(options = {}) {
             }, { root: listContainer, rootMargin: '240px 0px', threshold: 0.01 });
             libraryThumbnailObserver = observer;
         }
-        image.dataset.gpLibraryImageSource = String(fileId);
+        image.dataset.gpLibraryImageSource = String(imageReference);
         image.dataset.gpLibraryImageSize = String(size);
         libraryThumbnailObserver.observe(image);
     };
@@ -8589,7 +8606,7 @@ export async function openReplacedImagesModal(options = {}) {
         closeMenus();
         lightboxImage.alt = rep.nombre_archivo || 'Imagen de Google Drive';
         void setOptimizedImage(lightboxImage,
-            rep.url_visualizacion || rep.url_anterior || rep.archivo_drive_id,
+            getLibraryImageReference(rep.url_visualizacion || rep.url_anterior || rep.archivo_drive_id),
             IMG_SIZE_LARGE, { cacheFirst: true });
         lightboxImage.classList.remove('is-zoomed');
         if (lightboxTitle) lightboxTitle.textContent = rep.nombre_archivo || 'Vista ampliada';
@@ -8815,7 +8832,7 @@ export async function openReplacedImagesModal(options = {}) {
         const selected = getSelectedItems();
         const capabilities = selected.map(item => getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role));
         const allCanMove = selected.length > 0 && capabilities.every(item => item.canMove);
-        const allCanDelete = selected.length > 0 && capabilities.every(item => item.canTrash);
+        // La elegibilidad se valida en ADMIN; una selección nunca oculta ni bloquea el botón.
         const allCanRestore = selected.length > 0 && capabilities.every(item => item.canRecover);
         const allVisibleSelected = visibleItems.length > 0 && visibleItems.every(item => selectedIds.has(String(item.id_reemplazo || "")));
         const someVisibleSelected = visibleItems.some(item => selectedIds.has(String(item.id_reemplazo || "")));
@@ -8828,8 +8845,8 @@ export async function openReplacedImagesModal(options = {}) {
         if (bulkMoveButton) { bulkMoveButton.hidden = !allCanMove; bulkMoveButton.disabled = !folderSelect || !folderSelect.value; }
         if (bulkActionButton) {
             bulkActionButton.hidden = selected.length === 0 || isTrashView;
-            bulkActionButton.disabled = !allCanDelete || isTrashView;
-            bulkActionButton.title = allCanDelete ? "Borrar seleccionadas a la papelera de Drive" : "No disponible: una o más imágenes no cumplen las validaciones de seguridad";
+            bulkActionButton.disabled = selected.length === 0 || isTrashView;
+            bulkActionButton.title = "Borrar seleccionadas a la papelera de Drive";
             bulkActionButton.setAttribute("aria-label", "Borrar seleccionadas a la papelera de Google Drive");
             bulkActionButton.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
         }
@@ -9100,7 +9117,7 @@ export async function openReplacedImagesModal(options = {}) {
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a la papelera de Drive."), "success");
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
-            }, true, !capabilities.canTrash, capabilities.canTrash ? "Borrar imagen" : "No disponible: las referencias, el estado o la identidad de esta imagen no permiten enviarla a la papelera.");
+            }, true);
             if (capabilities.canMarkInUse) addMenuAction("fa-shield-halved", "Marcar en uso", "Protegiendo...", async () => {
                 const response = await routeAction("markReplacedImageInUse", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
@@ -9291,8 +9308,7 @@ export async function openReplacedImagesModal(options = {}) {
         }, false);
     };
     if (bulkActionButton) bulkActionButton.onclick = () => {
-        const items = getSelectedItems().filter(item =>
-            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canTrash);
+        const items = getSelectedItems();
         void runBulkOperation(bulkActionButton, "Borrando...", items, "", async item => {
             await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
             const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
