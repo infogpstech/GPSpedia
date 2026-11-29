@@ -1725,3 +1725,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Estado final de fuente: FAST-OPS-06 COMPLETADA EN CÓDIGO. Commits funcionales `14bc40f353c76a5c72585579c54172ee9e7743fe` y `2dfb79e55a9015cf6f9c8421e078ced18a19d9ac`.
 - Pendiente: validación visual Android/escritorio, medición real de RAM/latencia e integración Drive/Spreadsheet/Apps Script. Beta sigue cerrada; no se ejecutaron operaciones remotas ni despliegues.
 - Virtualización: diferida a tarea independiente con mediciones previas.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-TRASH-UX-07 (auditoría, 2026-11-28)
+- HEAD real de inicio: `617f7fe7d70e0da92175113626e1790580ca43f6` en `GPSpedia2.2.5_work`. Rama base protegida `GPSpedia2.2.5`: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`, sin escrituras.
+- FAST-OPS-06 es el último checkpoint técnico de optimización: fuente completada; pruebas reales de navegador/Drive/Spreadsheet y métricas RAM/latencia pendientes. Beta cerrada.
+- Hallazgos confirmados: el botón de papelera del modal abre Drive externo; el filtro `trash` carece de condición positiva; el borrado ADMIN retira la fila Spreadsheet después de mover el archivo a Drive Trash, así que la vista interna requiere consulta directa y segura de archivos trashed; no existe acción ADMIN de listado.
+- El toolbar tiene botón de borrado, pero `ui.js` lo oculta si todos los seleccionados no cumplen `canTrash`; el menú individual también omite la acción si no es elegible. No se deben relajar las validaciones de referencias/identidad/estado.
+- Auditoría registrada en `Auditoria.txt` antes de editar. Respaldos exactos previos creados bajo `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-07-20261128/` para ui.js, admin.js, api-config.js, index.html, style.css, Auditoria.txt, Tareas_Activas.md, ChangesLogs.txt y checkpoint.md.
+- Siguiente paso exacto: implementar en ADMIN una consulta de solo lectura de imágenes en papelera, restringida a archivos cuyo padre sea único y pertenezca al árbol Cortes; registrar acción en api-config; consumirla desde el modal interno y corregir filtro/toggle/visibilidad del botón de selección.
+- Límites: no cambiar rama base; no ejecutar Drive/Spreadsheet/Apps Script reales ni despliegue; no reabrir Beta. Pruebas estáticas/harness simulado únicamente; validación visual real sigue pendiente.
