@@ -2538,3 +2538,22 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Cambios de fuente y registros documentales verificados en la rama de trabajo.
 - [ ] Prueba visual Android/escritorio, medición cuantitativa de RAM/latencia e integración real Drive/Spreadsheet/Apps Script: NO VERIFICADAS; requieren navegador/dispositivo y entorno Beta aislado autorizado. No se ejecutaron operaciones remotas.
 - Estado: FAST-OPS-06 COMPLETADA EN CÓDIGO; validación real pendiente. Virtualización diferida.
+
+
+## GP-IMAGE-LIBRARY-TRASH-UX-07 (P0 — 2026-11-28)
+**Estado: AUDITORÍA COMPLETADA; implementación pendiente.**
+- [x] Verificar HEAD real de rama de trabajo y rama base protegida.
+- [x] Leer normas/README y revisar checkpoint, tareas, auditoría, ChangesLogs y Tareas_Beta.
+- [x] Confirmar ausencia de contexto_personal.md y Lista_Pruebas_Beta.txt; Beta sigue cerrada.
+- [x] Auditar flujo del botón de papelera, filtro de estados, menú contextual, toolbar de selección, capabilities y borrado ADMIN.
+- [x] Registrar hallazgos y alcance en Auditoria.txt antes de editar.
+- [x] Crear respaldos exactos de ui.js, admin.js, api-config.js, index.html, style.css y los registros que se actualizarán.
+- [ ] Implementar consulta ADMIN de solo lectura para imágenes reales en Drive Trash, limitada al árbol Cortes.
+- [ ] Sustituir apertura externa de Google Drive por papelera interna y corregir filtro trash.
+- [ ] Hacer visible la acción de eliminación en toolbar/menú contextual cuando exista selección; mantenerla deshabilitada si las reglas de seguridad bloquean la operación.
+- [ ] Revisar y ajustar distribución responsive de toolbar sin alterar otras vistas.
+- [ ] Ejecutar parseo V8, harness de filtros/acciones, inspección de permisos/alcance y Code Review Safety & Side Effects.
+- [ ] Comparar todos los archivos funcionales con sus respaldos; retirar temporales solo tras Code Review satisfactorio.
+- [ ] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; verificar commit/HEAD.
+
+**Límites:** no modificar GPSpedia2.2.5; no ejecutar mutaciones reales Drive/Spreadsheet; no desplegar Apps Script ni reabrir Beta. La papelera nueva será de consulta y no añadirá restauración ni eliminación definitiva.
