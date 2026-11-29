@@ -3092,3 +3092,11 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Comparación: incluir fingerprint del documento también en respuesta `getReplacedImages` y en resultado del guardado `saveUnusedImagesInventory` solo si las dependencias y contrato permiten hacerlo sin alterar comportamiento; los campos deberán ser seguros y no sensibles.
 - Restricciones: no crear hojas, migrar esquema, alterar registros, consultar Drive, mutar Spreadsheet ni desplegar ADMIN. Beta continúa cerrada. Diagnóstico remoto y navegador real quedan pendientes.
 - `contexto_personal.md` no existe en la rama; se consultó tree del repositorio. `NORMAS_DESAROLLO.md`, README, checkpoint, backlog, auditoría, ChangesLogs y Tareas_Beta revisados.
+
+
+### GP-ADMIN-DIAGNOSTIC-14 — corrección sintáctica dispatcher (2026-11-29)
+- Auditoría estática del archivo completo `JS/Services/admin.js` (16,008 líneas): el dispatcher en línea 2010 contiene un fragmento insertado con escapes `\\n` literales entre instrucciones, en vez de separadores de línea reales. El fragmento afecta a `diagnoseReplacedImagesStorage`, `handleDiagnoseReplacedImagesStorage_` y al `case getReplacedImages` contiguo.
+- Riesgo: tokenización/sintaxis inválida del módulo ADMIN; impide ejecutar correctamente la fuente y validar el diagnóstico de almacenamiento.
+- Alcance: reemplazar únicamente ese fragmento por el mismo bloque con saltos de línea reales; preservar handlers, acciones, orden y comportamiento.
+- No se realizarán operaciones Drive/Spreadsheet, deployment Apps Script ni pruebas Beta reales (Beta cerrada).
+- Evidencia: fuente de rama `GPSpedia2.2.5_work`, línea 2010; sha blob pre-edición `b62ce2b271b382959f1cb72c666f01262a07e411`.
