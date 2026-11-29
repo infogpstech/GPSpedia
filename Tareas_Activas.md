@@ -2456,3 +2456,19 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 ### FAST-OPS-04 — limpieza final
 - [x] Retirar backup temporal después de Code Review y verificar que no permanece en el árbol (commit `e9c1f279`).
+
+
+## GP-IMAGE-LIBRARY-FAST-OPS-05 (P1 — 2026-11-28)
+**Estado: auditoría completada; implementación pendiente.**
+- [x] Verificar HEAD y rama base; leer normas y documentación de arquitectura/rendimiento.
+- [x] Auditar render de Biblioteca, miniaturas, scroll, IndexedDB y ciclo de vida de Blob URLs.
+- [x] Registrar hallazgos y alcance antes de editar.
+- [ ] Crear backup exacto de `JS/Frontend/ui.js`.
+- [ ] Implementar carga diferida de miniaturas normales y de revisión mediante IntersectionObserver con root en el contenedor de scroll.
+- [ ] Desconectar observer al re-render y al cerrar modal; conservar fallback inmediato sin IntersectionObserver.
+- [ ] Harness efímero de carga diferida, una carga por imagen, re-render, cierre, fallback y tarjetas de revisión.
+- [ ] Parseo V8, diff completo contra backup y Code Review Safety & Side Effects.
+- [ ] Actualizar Auditoria, ChangesLogs, Tareas_Activas y checkpoint; retirar backup después de revisión; verificar HEAD.
+- [ ] Validación visual Android/escritorio y medición real de memoria/latencia: pendientes hasta disponer de navegador y entorno autorizado.
+
+**Archivos funcionales previstos:** `JS/Frontend/ui.js` exclusivamente. No modificar `offline.js`, IndexedDB, caché de Blob, contratos, filtros, permisos ni backend. No añadir suites/workflows persistentes ni modificar la rama base.

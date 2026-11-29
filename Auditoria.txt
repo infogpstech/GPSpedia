@@ -2635,3 +2635,20 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 
 ### FAST-OPS-04 — limpieza de respaldo
 - Eliminado el respaldo exacto tras Code Review y comparación: commit `e9c1f27958d2625172b7a0465a94d848585f1148`. No quedan temporales de esta tarea.
+
+
+## 2026-11-28 — GP-IMAGE-LIBRARY-FAST-OPS-05 (P1) — auditoría previa
+
+**Alcance:** reducir consumo de memoria/red y trabajo de IndexedDB al renderizar la Biblioteca, cargando miniaturas solo cuando las tarjetas se aproximan al viewport del contenedor desplazable. No modificar persistencia, compresión, tamaño de caché, reglas de negocio, filtros, permisos ni datos remotos.
+
+**Archivos auditados:** `JS/Frontend/ui.js` (modal `openReplacedImagesModal()`, `renderList()`, tarjetas válidas y tarjetas de revisión; aprox. líneas 8414–9280), `JS/Frontend/imageObjectUrlCache.js`, `JS/Frontend/offline.js`, `index.html` (modal Biblioteca) y `style.css` (scroll de `#replaced-images-list-container`).
+
+**Hallazgo:** cada ejecución de `renderList()` reconstruye todas las tarjetas filtradas y llama inmediatamente a `setOptimizedImage()` para cada preview válido y cada preview de revisión. La función inicia lectura de miniatura IndexedDB con timeout individual y puede iniciar la descarga remota incluso para tarjetas fuera de pantalla. La lista es un contenedor de scroll independiente (`overflow-y:auto`). El usuario móvil puede mantener cientos de nodos `img`, solicitudes/lecturas y superficies decodificadas aunque solo vea unas pocas tarjetas.
+
+**Protecciones existentes:** `thumbnailObjectUrls` libera Blob URLs cuando sus elementos salen del DOM y mantiene un presupuesto de Blob activos; IndexedDB limita el almacén de miniaturas a 500 entradas. Esas medidas no evitan las lecturas y descargas anticipadas de cada imagen durante el render.
+
+**Plan acotado:** crear un `IntersectionObserver` local al modal con `root: listContainer` y margen de precarga moderado; registrar las miniaturas de tarjetas normales y de revisión sin llamar aún a `setOptimizedImage()`; al intersectar, desobservar y cargar una sola vez con la ruta existente `cacheFirst`. Si `IntersectionObserver` no está disponible, conservar fallback de carga inmediata. Desconectar y recrear el observer al reconstruir la lista; desconectarlo también al cerrar modal/overlay para no retener nodos. Mantener `thumbnailObjectUrls` y sus mecanismos actuales sin cambios. No introducir virtualización ni modificar la paginación en esta fase.
+
+**Riesgos a controlar:** modal oculto, render repetido por filtros, tarjetas removidas antes de intersectar, doble callback, fallback sin IntersectionObserver, lightbox y tarjetas de revisión. No cambiar IDs, selección, orden, filtros, acciones, atributos accesibles ni lógica de permisos. Mantener `setOptimizedImage()` y `cacheFirst: true` para imágenes visibles.
+
+**Validación prevista:** parseo V8 del módulo, harness DOM/IntersectionObserver simulado para confirmar que no se inicia carga antes de intersectar, una carga por imagen, re-render desconecta observador anterior, close invalida observer, fallback inmediato cuando API no existe, y tarjetas de revisión/candidatas; diff completo contra backup y Code Review. No ejecutar navegador real, Apps Script, Drive/Spreadsheet ni despliegues: Beta cerrada.

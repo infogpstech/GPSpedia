@@ -1667,3 +1667,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 ### Limpieza final FAST-OPS-04
 - Backup temporal eliminado tras Code Review/compare en commit `e9c1f27958d2625172b7a0465a94d848585f1148`; no quedan temporales de FAST-OPS-04.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-05 (auditoría, 2026-11-28)
+- HEAD de trabajo al iniciar esta auditoría: `fa53897b030b3d74c1d0a2b2547a117425deef4e`; rama base `GPSpedia2.2.5`: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`, intacta.
+- FAST-OPS-01/02/03/04: las optimizaciones de refresco, TextFinder, esquema/backfill, metadata move y escrituras de candidatos constan implementadas con pruebas estáticas/harness. Las pruebas reales y medición de latencia siguen pendientes por Beta cerrada.
+- Hallazgo FAST-OPS-05: `renderList()` inicia lectura IndexedDB/descarga de cada miniatura de todas las tarjetas filtradas, incluidas las fuera de pantalla; el listado tiene scroll propio. La caché de Object URLs libera nodos retirados, pero no evita esas cargas anticipadas.
+- Próximo paso exacto: backup byte-exacto de `JS/Frontend/ui.js`; usar IntersectionObserver con root en `#replaced-images-list-container`, carga al aproximarse al viewport, fallback inmediato, y disconnect en cada render/cierre. Aplicar tanto a tarjetas normales como a revisión.
+- No tocar offline.js/IndexedDB, permisos, contratos, backend, Drive/Spreadsheet ni rama protegida. Beta cerrada: sin navegador real, despliegue ni operaciones remotas.

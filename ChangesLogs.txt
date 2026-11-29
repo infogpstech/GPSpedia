@@ -2395,3 +2395,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-04 — limpieza
 - Retirado el backup temporal de `JS/Services/admin.js` después de revisión y comparación (commit `e9c1f279`).
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-05 — auditoría e implementación prevista
+- Archivo auditado: JS/Frontend/ui.js, función openReplacedImagesModal/renderList; apoyo: imageObjectUrlCache.js, offline.js, index.html y style.css.
+- Hallazgo: todas las miniaturas filtradas inician setOptimizedImage inmediatamente, provocando lecturas IndexedDB y descargas aunque la tarjeta no esté visible.
+- Se documenta implementar IntersectionObserver limitado al contenedor de scroll, con fallback y limpieza en re-render/cierre. Sin cambios funcionales aplicados todavía.
