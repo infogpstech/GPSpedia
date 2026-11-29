@@ -2132,3 +2132,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Estado local: implementación completada. No se alteró código funcional durante esta reconciliación.
 - Pendientes: validación visual móvil/escritorio y prueba integrada autorizada Drive/Spreadsheet. Beta cerrada; no ejecutar operaciones reales ni deployment.
 - Auditoría: `3848178c0c2b1cf1d7e69e37ab156e9d93bfe3d8`. Tareas: `cc664be4160a7c59b375dc154444e38a32105813`.
+
+
+## Checkpoint — reconciliación GP-IMAGE-LIBRARY-FILTER-DELETE-03 (2026-11-29)
+- Se constató que la tarea paraguas histórica fue cubierta por implementaciones sucesoras: FAST-OPS-01/02, TRASH-UX-07/08/09 y TRASH-ACTIONS-CATEGORY-FILTER-12.
+- Tareas_Activas.md identifica los cierres sucesores para optimización con evidencia del escáner, filtros/toolbar responsive, categorías derivadas de Cortes y aplicación del filtro a Biblioteca/papelera. Se evita repetir implementación.
+- No se declaran pruebas integradas ni visuales nuevas. Drive/Spreadsheet/Apps Script reales, navegador Android/escritorio y deployment ADMIN siguen pendientes por Beta cerrada.
+- Auditoría: `9139f336d0baeb85fd42e6250783187f6aa41f34`. Tareas: `327b04952dd1eaca9f7214e128df9e841889c422`.
