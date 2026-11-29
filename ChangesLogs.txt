@@ -2692,3 +2692,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 
 2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 | JS/Frontend/imageLibrary.js: logStage_ reenvía mensajes al callback diagnóstico opcional sin retirar el registro console/status. JS/Frontend/ui.js: openReplacedImagesModal conecta callback a logDeveloperOperation_(). Verificación estática por fragmentos/API; parseo local y runtime pendientes.
+
+
+## 2026-11-29 — Registro de alcance: autodiagnóstico transversal (planificación)
+- Añadido al plan de reconstrucción un catálogo de comandos read-only/mock para FEEDBACK/Inbox, WRITE, CATALOG, ADMIN y frontend/API.
+- Registrada auditoría de las respuestas `debug=true` nominales y dispatcher de diagnóstico ADMIN existente; la implementación y pruebas quedan pendientes.
+- No se modificó código funcional ni se ejecutaron operaciones externas.
