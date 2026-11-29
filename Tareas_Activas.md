@@ -2925,3 +2925,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Respaldo temporal exacto de cada archivo antes de nuevas ediciones (usar snapshot Git previo como comparación y registrar SHA).
 - [ ] Pruebas efímeras aisladas de sincronización/clasificación, sin Drive/Sheets reales.
 - [ ] Validación integrada en Apps Script aislado, deployment y revisión final.
+
+
+- [x] Prevalidar estado del inventario antes de registrar resolución de sugerencia en Feedback.
+- [ ] Pruebas efímeras y casos de resolución repetida/conflicto de estado.
