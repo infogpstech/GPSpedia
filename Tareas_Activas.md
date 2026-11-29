@@ -2293,7 +2293,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 
 ## Prioridad P0 — GP-IMAGE-LIBRARY-DRIVE-TRASH-04 (2026-11-28)
-**Estado: AUDITORÍA INICIAL REGISTRADA; implementación pendiente.**
+**Estado: IMPLEMENTACIÓN LOCAL COMPLETADA; VALIDACIÓN INTEGRADA, VISUAL Y DESPLIEGUE ADMIN PENDIENTES.**
 
 ### Requisito definitivo
 - El botón normal «Borrar» traslada el archivo original a la papelera nativa de Google Drive (DriveApp.setTrashed(true)). No usar files.delete, no eliminar definitivamente y no crear carpeta de reciclaje propia.
@@ -2313,16 +2313,21 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - [x] Leer NORMAS_DESAROLLO.md, README.md, checkpoint.md, Tareas_Activas.md, Auditoria.txt, ChangesLogs.txt y Tareas_Beta.md.
 - [x] Verificar HEAD, rama de trabajo y relación con la rama base.
 - [x] Auditar funciones ADMIN/UI directamente relacionadas con borrar, restaurar, papelera y capacidades.
-- [ ] Crear backups exactos de todos los archivos funcionales que se editarán.
-- [ ] Implementar traslado a Drive Trash + eliminación de la fila Spreadsheet tras confirmación.
-- [ ] Sustituir la papelera ficticia por acceso a la papelera nativa de Drive.
-- [ ] Sincronizar snapshot/caché y selección individual/múltiple tras éxito remoto.
-- [ ] Ejecutar parseo, harness estático/contractual y Code Review.
-- [ ] Comparar cambios con backups exactos y retirar temporales solo después de Code Review.
-- [ ] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; commit y verificar HEAD.
+- [x] Crear backups exactos de los tres archivos funcionales editados (ADMIN, UI e index.html).
+- [x] Implementar traslado a Drive Trash + eliminación de la fila Spreadsheet tras confirmación.
+- [x] Sustituir la papelera ficticia por acceso a la papelera nativa de Drive.
+- [x] Sincronizar snapshot/caché y selección individual/múltiple tras éxito remoto.
+- [x] Ejecutar revisión estática de los bloques afectados y Code Review estático (PASS); parser/runtime y pruebas de integración no ejecutados.
+- [x] Comparar cambios con backups exactos y retirar temporales después de Code Review.
+- [x] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; commit y verificar HEAD.
 
 ### Límites
 Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no desplegar Apps Script y no modificar GPSpedia2.2.5.
+
+### Reconciliación de estado (2026-11-29)
+- La implementación local y el Code Review estático ya estaban documentados en la sección de implementación posterior y en el checkpoint; se corrigió este encabezado/checklist histórico que permanecía desactualizado.
+- Pendiente: validación visual Android/escritorio, prueba integrada autorizada Drive Trash + Spreadsheet y despliegue coordinado del fuente ADMIN. Beta cerrada; no ejecutar operaciones reales ni despliegue sin autorización.
+- Auditoría de reconciliación: commit `39d549ee830969bcdc6cb7c83be4dbde2d426836`.
 
 
 ### GP-IMAGE-LIBRARY-DRIVE-TRASH-04 — implementación (2026-11-28)
