@@ -2631,10 +2631,18 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11 — continuidad (2026-11-28)
-**Estado: IMPLEMENTACIÓN LOCAL PENDIENTE.**
+**Estado: IMPLEMENTADA EN CÓDIGO; VALIDACIÓN REMOTA PENDIENTE.**
 - Continuar GP-IMAGE-LIBRARY-DELETE-VIEW-METADATA-10 sin repetir su implementación.
 - Corregir la reconciliación UI cuando ADMIN devuelve error después de una operación ya confirmada físicamente: solo reconocer eliminación si una lectura ADMIN confirma que el ID de inventario está ausente y una lectura de papelera confirma que el mismo Drive ID está en Trash dentro de Cortes. Si falta cualquiera de las dos evidencias, conservar la tarjeta.
 - Corregir el fallback de candidatos CATALOG que actualmente asigna `tamano_bytes: 0`; usar valor no disponible y no inferir tamaño. Mantener consulta de tamaño por metadatos en ADMIN, secuencial, limitada y cacheada; no descargar archivos.
 - Preservar grid/list, miniatura prioritaria, lightbox, lazy-load, selección, cache e IndexedDB. No tocar permisos, rutas, conversor de imagen ni Service Worker.
 - Beta sigue cerrada: no mutar Drive/Spreadsheet reales ni desplegar Apps Script. Pruebas efímeras/estáticas únicamente; no crear suites persistentes.
 - Auditoría focal registrada en `Auditoria.txt`. Próximo paso: backup exacto de `JS/Frontend/ui.js`, implementación, validación y Code Review.
+
+
+### GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11 — cierre de implementación local (2026-11-28)
+- UI individual y masiva reconcilian respuestas incompletas mediante dos lecturas ADMIN: el registro debe estar ausente de `data/review` y el mismo Drive ID debe aparecer en la papelera de Cortes. Sin ambas pruebas, la tarjeta se conserva.
+- Se corrigió la referencia Drive para aceptar ID o URL verificable y se eliminó el tamaño cero artificial del fallback CATALOG. El valor faltante queda como no disponible.
+- Parseo V8 UI/ADMIN PASS; harness efímero 4/4; CSS balanceado; comparación byte-exacta de backups inicial/R1 PASS; Code Review estático PASS. Único archivo funcional: `JS/Frontend/ui.js`.
+- Commits funcionales: `e12b2615`, `a438b533`. Sin pruebas remotas ni deployment ADMIN. Beta sigue cerrada; no se mutó Drive/Spreadsheet.
+- Pendiente: confirmar Pages Actions del HEAD final y validación integrada en entorno aislado autorizado; actualizar/deploy ADMIN únicamente con autorización expresa. La eliminación sigue siendo recuperable en Drive Trash, no permanente.
