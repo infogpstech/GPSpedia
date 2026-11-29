@@ -204,6 +204,11 @@ export async function openImageLibraryModal({
                 button.disabled = false;
                 button.classList.remove("is-loading");
                 button.innerHTML = previous;
+                if (button.classList.contains("gpi-library-card-menu-toggle")) {
+                    button.classList.remove("is-expanded");
+                    button.setAttribute("aria-expanded", "false");
+                    if (expandedActionButton === button) expandedActionButton = null;
+                }
             }
         }
         return true;
@@ -424,7 +429,7 @@ export async function openImageLibraryModal({
             if (inTrash) {
                 bulkBar.appendChild(makeActionButton_("fa-rotate-left", "Recuperar seleccionadas", () => runLockedAction_(bulkRestoreButton, "bulk-restore", "selection", () => bulkAction_("restore"))));
                 var bulkRestoreButton = bulkBar.lastElementChild;
-                bulkBar.appendChild(makeActionButton_("fa-trash-can-arrow-up", "Eliminar definitivamente", () => runLockedAction_(bulkPermanentButton, "bulk-permanent", "selection", () => bulkAction_("permanent")), "is-danger"));
+                bulkBar.appendChild(makeActionButton_("fa-trash", "Eliminar definitivamente", () => runLockedAction_(bulkPermanentButton, "bulk-permanent", "selection", () => bulkAction_("permanent")), "is-danger"));
                 var bulkPermanentButton = bulkBar.lastElementChild;
             } else {
                 bulkBar.appendChild(makeActionButton_("fa-folder-open", "Mover seleccionadas", () => openMoveDialog_(visible.filter(item => selectedIds.has(recordKey_(item))))));
@@ -508,7 +513,7 @@ export async function openImageLibraryModal({
         const addMenuAction = (icon, label, action, kind = "") => {
             const button = makeActionButton_(icon, label, () => {
                 closeCardMenu_();
-                runLockedAction_(button, action, key, () => action === "details" ? showDetails_(item) : action === "move" ? openMoveDialog_([item]) : action === "trash" ? trashItem_(item) : action === "restore" ? restoreItem_(item) : action === "delete-permanent" ? permanentlyDeleteItem_(item) : markInUse_(item));
+                runLockedAction_(menuToggle, action, key, () => action === "details" ? showDetails_(item) : action === "move" ? openMoveDialog_([item]) : action === "trash" ? trashItem_(item) : action === "restore" ? restoreItem_(item) : action === "delete-permanent" ? permanentlyDeleteItem_(item) : markInUse_(item));
             }, kind);
             button.classList.add("gpi-library-menu-item");
             button.setAttribute("role", "menuitem");
@@ -517,7 +522,7 @@ export async function openImageLibraryModal({
         addMenuAction("fa-circle-info", "Detalles", "details");
         if (inTrash) {
             addMenuAction("fa-rotate-left", "Recuperar", "restore");
-            addMenuAction("fa-trash-can-arrow-up", "Eliminar definitivamente", "delete-permanent", "is-danger");
+            addMenuAction("fa-trash", "Eliminar definitivamente", "delete-permanent", "is-danger");
         } else {
             addMenuAction("fa-folder-open", "Mover", "move");
             addMenuAction("fa-trash-can", "Enviar a papelera", "trash", "is-danger");
