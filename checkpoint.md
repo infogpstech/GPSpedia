@@ -2290,3 +2290,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Backup: `Olds/Backups/GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01-20261129/JS__Frontend__ui.js.pre-edit.backup`, blob `28c5f043311a83163b9800714a66aab9d7126d73`.
 - Comparación: una línea modificada; 17,803 líneas y 263 declaraciones de funciones antes/después. Code Review estático PASS.
 - Pendiente: navegador, prueba integrada de aprobación/rechazo, verificación de estados y roles en Beta. No se ejecutaron servicios remotos ni deployment.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-UX-TOOLBAR-01 (2026-11-29)
+- HEAD auditado: `05687f60ea86a8e5d1f58fb6b6c5138284812adf`; árbol base: `e1d324076973e52279d3609cd5fb392f61691aaf`. Rama de trabajo `GPSpedia2.2.5_work`; merge-base con rama protegida `d9acc68d889985c2e2f42fe3a02e502efc86ead1`; no se realizaron escrituras en `GPSpedia2.2.5`.
+- NORMAS_DESAROLLO.md leído completo; README y checkpoint leídos; contexto_personal.md no existe; Tareas_Activas y Tareas_Beta consultados. Beta cerrada.
+- Auditoría focal: imageLibrary.js blob `18ebafa5e3b47fc2380878eb9fcc6a2c6b24bddb`; ui.js blob `eaf6b4e638dbd5a6d0e07dff3990af6240b5dd28`; style.css blob `c7cd42bdf1f278965cebff9b28773c7e730392d9`; index.html blob `73fb0c3f962245d4ca587957548287ba5a6dbacc`.
+- Hallazgos y plan en `Auditoria.txt` y `PLAN_BIBLIOTECA_IMAGENES_PRESENTACION-01.md`. Cambios funcionales aún no iniciados.
+- Siguiente paso exacto: crear backups exactos de los tres archivos focales, después implementar por bloques pequeños en frontend; mantener servicios/API sin cambios.
+- Límites: sin navegador real, Drive/Spreadsheet remotos, Apps Script runtime ni deployment mientras Beta siga cerrada.

@@ -66,3 +66,14 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - [ ] Probar aprobación y rechazo con sugerencias de prueba; comprobar estados Feedbacks/Imagenes_Reemplazadas y reintento idempotente.
 - [ ] Confirmar que Técnico y Técnico exterior no ven controles de aprobación.
 - No ejecutar hasta reabrir Beta y contar con datos/recursos aislados y limpieza autorizada.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — pruebas visuales y funcionales pendientes (Beta cerrada)
+- [ ] Verificar en móvil y escritorio que las imágenes aparecen tras consultar inventario, sin pulsar fila/cuadrícula.
+- [ ] Comprobar expansión exclusiva de botones, contracción al tocar fuera y accesibilidad por teclado.
+- [ ] Confirmar que escaneo Drive no aparece en Biblioteca y su entrada independiente sigue disponible.
+- [ ] Confirmar que errores/advertencias solo aparecen en consola de desarrollador.
+- [ ] Probar menú contextual en tarjetas, barra contextual superior de selección y cierre por clic fuera/Escape.
+- [ ] Probar spinner y bloqueo de doble clic para papelera, eliminación definitiva, restauración, movimiento y acciones de lote; comprobar que otra acción independiente sigue disponible.
+- [ ] Verificar sin regresiones filtros, búsqueda, papelera, detalles, lightbox, caché y sesión/roles.
+- No ejecutar hasta reapertura explícita de Beta y disponibilidad de datos/recursos de prueba aislados.

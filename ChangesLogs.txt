@@ -2712,3 +2712,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-29 | GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01
 - `JS/Frontend/ui.js`, función `renderInboxList()`, filtro de sección Contribuciones: se añadió `Boolean(item.suggestionData)` a la condición de elementos visibles para incluir sugerencias de corte provenientes de FEEDBACK. Se conservaron las condiciones de rol y los tipos `video_approval` / `image_candidate`.
 - Comparación contra backup exacto: una línea modificada; 263 declaraciones de funciones antes/después. Validación de navegador e integración remota pendientes.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — auditoría y planificación
+- Auditoría focal de `JS/Frontend/imageLibrary.js`, `JS/Frontend/ui.js`, `style.css` e `index.html`; hallazgos registrados en `Auditoria.txt`.
+- Añadido `PLAN_BIBLIOTECA_IMAGENES_PRESENTACION-01.md` con etapas, alcance frontend, criterios de aceptación y pruebas previstas.
+- Registrada tarea en `Tareas_Activas.md` y controles de validación Beta en `Tareas_Beta.md`.
+- No se modificó código funcional ni se realizaron operaciones Drive/Spreadsheet o deployment.

@@ -2985,3 +2985,22 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Registrar Code Review estático, auditoría y ChangesLogs.
 - [ ] Verificar visualmente la pestaña Contribuciones y probar aprobación/rechazo en entorno Beta autorizado.
 - **Límites:** no se ejecutaron Apps Script, Drive/Spreadsheet ni deployment. La rama protegida no se modificó.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — UX de Biblioteca de imágenes (P1, 2026-11-29)
+**Estado: PLANIFICADA / auditoría focal registrada; implementación pendiente.**
+- [x] Leer NORMAS_DESAROLLO.md, README.md, checkpoint.md, Tareas_Activas.md y Tareas_Beta.md; confirmar que contexto_personal.md no existe.
+- [x] Verificar HEAD real de rama y base protegida; revisar imageLibrary.js, ui.js, style.css e index.html.
+- [x] Registrar hallazgos en Auditoria.txt y plan de implementación.
+- [ ] Crear backups exactos de imageLibrary.js, ui.js y style.css antes de editar.
+- [ ] Render inicial automático de imágenes sin pulsar vista fila/cuadrícula.
+- [ ] Barra de herramientas con iconos, expansión exclusiva y contracción por selección/clic fuera en móvil y escritorio.
+- [ ] Retirar escaneo de Drive de Biblioteca y conservar entrada independiente en panel.
+- [ ] Centralizar errores en consola; eliminar errores/advertencias del contenido de Biblioteca.
+- [ ] Menú contextual de tres puntos en esquina superior derecha de tarjetas.
+- [ ] Barra contextual superior con iconografía para selección múltiple.
+- [ ] Locks/spinner por acción y registro; evitar doble intento sin bloquear acciones independientes.
+- [ ] Diferenciar iconos/acciones de papelera y eliminación definitiva.
+- [ ] Validación estática, harness efímero, comparación contra backups y Code Review.
+- [ ] Actualizar ChangesLogs, checkpoint y documentación; commit de implementación.
+- **Restricciones:** frontend únicamente; no servicios/API, no mutaciones remotas ni deployment; Beta cerrada. Ver `PLAN_BIBLIOTECA_IMAGENES_PRESENTACION-01.md`.
