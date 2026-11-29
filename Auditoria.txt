@@ -3491,3 +3491,10 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Alcance aprobado: frontend `imageLibrary.js`, integración `ui.js`, estilos `style.css`, y documentación. `index.html` solo se editaría si el análisis demuestra que falta una dependencia de iconografía; por ahora no se prevé. No tocar servicios ni API.
 - Requisito de registro de errores: mantener consola central y `console`, quitar errores/advertencias visibles del cuerpo de Biblioteca; estados de progreso y confirmaciones no relacionados con errores podrán permanecer discretos.
 - Code review de esta auditoría: diagnóstica, sin modificaciones funcionales en esta fase.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — observaciones de Code Review inicial (2026-11-29)
+- La primera revisión estática de los cambios funcionales detectó asuntos que requieren corrección antes del cierre: el mensaje de error de carga todavía se agrega al contenido; `sourceLabel` expone el literal del estado de esquema; advertencias provenientes de caché no se reenvían al logger central; las acciones por lote usan locks distintos a los de acciones individuales y podrían competir por el mismo registro; la creación de carpeta y el cambio a papelera no tienen bloqueo propio.
+- Se verificó que `imageLibrary.js` y `ui.js` pasan parseo V8 tras normalizar imports/exports; no equivale a ejecución DOM. El bloque de iconos utiliza Font Awesome 6.4 ya enlazado por `index.html` línea 15.
+- Decisión: no aprobar todavía. Reiniciar ciclo focal conforme a NORMAS_DESAROLLO.md: documentar hallazgos (esta entrada), crear backup exacto del estado post-implementación antes de corregir y limitar las correcciones a los defectos enumerados.
+- Sin navegador, Drive/Spreadsheet, Apps Script o deployment por Beta cerrada.

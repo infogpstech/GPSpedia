@@ -2719,3 +2719,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Añadido `PLAN_BIBLIOTECA_IMAGENES_PRESENTACION-01.md` con etapas, alcance frontend, criterios de aceptación y pruebas previstas.
 - Registrada tarea en `Tareas_Activas.md` y controles de validación Beta en `Tareas_Beta.md`.
 - No se modificó código funcional ni se realizaron operaciones Drive/Spreadsheet o deployment.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — Code Review inicial
+- Parseo V8 normalizado de `JS/Frontend/imageLibrary.js` y `JS/Frontend/ui.js`: PASS.
+- Revisión estática detectó mensaje de error residual en contenido, literal de esquema expuesto, warning de caché sin forward y locks inconsistentes entre acciones individuales/lote; se reinició el ciclo para corregir.
+- No se ejecutó navegador ni servicios reales. No se declara aprobación de Code Review.

@@ -3004,3 +3004,11 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Validación estática, harness efímero, comparación contra backups y Code Review.
 - [ ] Actualizar ChangesLogs, checkpoint y documentación; commit de implementación.
 - **Restricciones:** frontend únicamente; no servicios/API, no mutaciones remotas ni deployment; Beta cerrada. Ver `PLAN_BIBLIOTECA_IMAGENES_PRESENTACION-01.md`.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — correcciones tras Code Review
+- [x] Implementación inicial frontend en commit `598639a79120fc76bb45ecd060d6337668f432ab`.
+- [x] Parseo V8 normalizado de imageLibrary.js y ui.js: PASS.
+- [x] Code Review detectó mensajes residuales de error, warning de caché no reenviado y locks no compartidos entre lote/acción individual.
+- [ ] Registrar backup exacto del estado post-implementación.
+- [ ] Corregir observaciones y repetir parseo, comparación y Code Review.

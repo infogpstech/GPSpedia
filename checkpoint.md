@@ -2299,3 +2299,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Hallazgos y plan en `Auditoria.txt` y `PLAN_BIBLIOTECA_IMAGENES_PRESENTACION-01.md`. Cambios funcionales aún no iniciados.
 - Siguiente paso exacto: crear backups exactos de los tres archivos focales, después implementar por bloques pequeños en frontend; mantener servicios/API sin cambios.
 - Límites: sin navegador real, Drive/Spreadsheet remotos, Apps Script runtime ni deployment mientras Beta siga cerrada.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — revisión inicial
+- Commit funcional inicial: `598639a79120fc76bb45ecd060d6337668f432ab`.
+- Parseo sintáctico normalizado: imageLibrary.js PASS, ui.js PASS. Code Review no aprobado: errores residuales visibles y protección de concurrencia incompleta. Ver Auditoria.txt.
+- Siguiente paso: backup exacto del estado actual, corrección focal, nueva revisión y comparación contra snapshot inicial y snapshot de revisión.
