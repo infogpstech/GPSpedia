@@ -2946,3 +2946,12 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Obtener ejecución local de parseo/tests completos por método alternativo.
 - [ ] Auditar caché, flujo de papelera/restauración/lote, persistencia y write paths restantes.
 - [ ] Code Review comparativo final contra respaldos exactos.
+
+
+## GP-IMAGE-LIBRARY-REBUILD-01 — autodiagnóstico transversal de servicios (2026-11-29)
+- [ ] Auditar captura/registro de errores de FEEDBACK, WRITE, CATALOG, ADMIN y api-config; incluir Inbox y persistencia de candidatas.
+- [ ] Diseñar un catálogo de comandos de autodiagnóstico read-only, con pruebas por servicio/función, dependencias y etapas, resultados PASS/WARN/FAIL/SKIPPED y traza.
+- [ ] Enviar diagnósticos y fallos al panel central de desarrollador sin modal adicional, con sanitización y clasificación de nivel.
+- [ ] Implementar comandos aislados: ping/health de transporte; contrato/ruteo; validación de acceso y dispatcher; lectura simulada de estados Inbox/candidatas; verificación de disponibilidad/esquema solo en pruebas mock/locales; caché/consistencia de inventario de imágenes en simulación.
+- [ ] Harness efímero (mock) para comandos, fallos de transporte, errores parciales, permisos, sanitización y regresiones; sin escrituras Drive/Sheets ni deployment.
+- [ ] Comparar blobs exactos antes/después, revisar funciones ajenas y actualizar plan, auditoría, ChangesLogs y checkpoint.
