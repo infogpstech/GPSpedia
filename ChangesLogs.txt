@@ -2533,3 +2533,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — fase 2
 - `JS/Frontend/api-config.js`: trace local por etapas de ruteo, endpoint, transporte iframe y parseo de respuesta; clasifica error y registra acción/servicio/bytes sin payload; redacta URLs y cadenas ID largas.
 - Commits API: `bc3bdf6c`, `461288c1`. Limitación: trace token interno, no el ID de iframe; sin pruebas browser, parser runtime, llamadas remotas o deployment.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — fase 3
+- ADMIN: acción read-only `diagnoseDeveloperConsoleBackend` con verificación de contexto Desarrollador y resumen dispatcher/sesión/version/tiempo, sin consultar Drive/Spreadsheet. API mapping y comando UI `admin diagnose`.
+- Commits: `a526b09e`, `dd925c79`, `eb36b2f6`. Runtime Apps Script y browser no probados; no deployment ni mutaciones.
