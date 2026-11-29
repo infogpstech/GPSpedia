@@ -12337,8 +12337,8 @@ export function renderInboxList(items) {
             if (item.type !== 'problem_report' && !item.suggestionData) return false;
             return true;
         }
-        if (section === 'contributions') return context.role === 'desarrollador' && item.type === 'video_approval';
-        if (section === 'contact') return item.type !== 'problem_report' && item.type !== 'video_approval' && !item.suggestionData;
+        if (section === 'contributions') return ['desarrollador', 'jefe', 'supervisor'].includes(normalizeUiRole_(context.role)) && (item.type === 'video_approval' || item.type === 'image_candidate');
+        if (section === 'contact') return item.type !== 'problem_report' && item.type !== 'video_approval' && item.type !== 'image_candidate' && !item.suggestionData;
         return true;
     });
     items = visibleItems;
@@ -12363,6 +12363,9 @@ export function renderInboxList(items) {
         } else if (item.type === 'problem_report') {
             iconClass = 'fa-triangle-exclamation';
             tipoLabel = 'Reporte de problema';
+        } else if (item.type === 'image_candidate') {
+            iconClass = 'fa-image';
+            tipoLabel = 'Imagen candidata pendiente';
         } else if (item.type === 'video_approval') {
             iconClass = 'fa-brands fa-youtube';
             const statusText = item.approvalStatus === 'approved' ? 'Aprobado' :
@@ -12494,6 +12497,7 @@ export function renderInboxDetail(item) {
     }
 
     const isVideoItem = item.type === 'video_approval';
+    const isImageCandidateItem = item.type === 'image_candidate';
     const userRole = context.role;
     const canApprove = canApproveInboxVideo_(userRole);
     const reportMetadata = item.type === 'problem_report' && item.reportMetadata ? item.reportMetadata : null;
@@ -12598,6 +12602,54 @@ export function renderInboxDetail(item) {
             panel.appendChild(imageParagraph);
         }
         detailContainer.appendChild(panel);
+        if (suggestionData.imageFileId && suggestionData.status === 'pendiente_revision' &&
+            inboxCanManageRequests_(userRole)) {
+            const approvalRow = makeElement('div', 'inbox-actions');
+            const approveImageButton = makeElement('button', 'btn btn-primary', 'Aprobar imagen candidata');
+            approveImageButton.id = 'inbox-approve-feedback-image-btn';
+            approveImageButton.type = 'button';
+            const rejectImageButton = makeElement('button', 'btn btn-danger', 'Rechazar imagen candidata');
+            rejectImageButton.id = 'inbox-reject-feedback-image-btn';
+            rejectImageButton.type = 'button';
+            approvalRow.append(approveImageButton, rejectImageButton);
+            panel.appendChild(approvalRow);
+        }
+    }
+
+    if (isImageCandidateItem) {
+        const panel = makePanel('0 0 12px 0');
+        panel.appendChild(makeElement('strong', '', 'Revisión de imagen candidata'));
+        appendLabeledValue(panel, 'Tipo de aporte', item.candidateKindLabel || item.candidateKind || 'Corte');
+        appendLabeledValue(panel, 'Vehículo/modelo', item.candidateVehicleLabel || ('ID: ' + String(item.vehicleId || '')));
+        appendLabeledValue(panel, 'Archivo', item.candidateImageName || 'Imagen candidata');
+        appendLabeledValue(panel, 'Evento', item.candidateEventId || '');
+        const imageUrl = String(item.candidateImageUrl || '');
+        if (imageUrl) {
+            const image = makeElement('img');
+            image.src = getImageUrl(imageUrl, IMG_SIZE_MEDIUM);
+            image.alt = 'Imagen candidata para revisión';
+            image.loading = 'lazy';
+            image.referrerPolicy = 'no-referrer';
+            image.style.cssText = 'display:block;max-width:100%;max-height:280px;object-fit:contain;margin:8px auto;border-radius:8px;';
+            panel.appendChild(image);
+            const link = makeElement('a', '', 'Abrir imagen original');
+            link.href = imageUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            panel.appendChild(link);
+        }
+        detailContainer.appendChild(panel);
+        if (inboxCanManageRequests_(userRole)) {
+            const approvalRow = makeElement('div', 'inbox-actions');
+            const approveButton = makeElement('button', 'btn btn-primary', 'Aprobar imagen');
+            approveButton.id = 'inbox-approve-image-candidate-btn';
+            approveButton.type = 'button';
+            const rejectButton = makeElement('button', 'btn btn-danger', 'Rechazar imagen');
+            rejectButton.id = 'inbox-reject-image-candidate-btn';
+            rejectButton.type = 'button';
+            approvalRow.append(approveButton, rejectButton);
+            actionToolbar.appendChild(approvalRow);
+        }
     }
 
     if (isVideoItem && item.videoUrl) {
@@ -12804,6 +12856,55 @@ export function renderInboxDetail(item) {
         });
     }
 
+
+    const resolveInboxImageCandidate_ = async (button, decision, isFeedbackSuggestion) => {
+        if (!button || !isCurrentInboxDetail()) return;
+        button.disabled = true;
+        const originalText = button.textContent;
+        button.textContent = decision === "accept" ? "Aprobando..." : "Rechazando...";
+        try {
+            let response;
+            if (isFeedbackSuggestion) {
+                response = await routeAction("resolveFeedbackImageCandidate", {
+                    ...getSessionPayload_(),
+                    suggestionOperationId: suggestionData && suggestionData.suggestionOperationId,
+                    decision
+                });
+            } else {
+                const requestId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+                    ? crypto.randomUUID().replace(/-/g, "")
+                    : "REQ" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+                response = await routeAction("resolveVehicleContributionCandidate", {
+                    ...getSessionPayload_(),
+                    eventId: item.candidateEventId,
+                    requestId,
+                    decision
+                });
+            }
+            if (!isCurrentInboxDetail()) return;
+            if (!response || response.status !== "success") throw new Error(response && response.message || "No se pudo resolver la imagen candidata.");
+            invalidateInboxCache_(context);
+            mostrarNotificacion(decision === "accept" ? "Imagen candidata aprobada." : "Imagen candidata rechazada.", "success");
+            loadAndRenderInbox({ context, reset: true });
+        } catch (error) {
+            if (!isCurrentInboxDetail()) return;
+            showGlobalError("No se pudo resolver la imagen candidata: " + String(error && error.message || error));
+            button.disabled = false;
+            button.textContent = originalText;
+        }
+    };
+    const approveInboxImageCandidateBtn = document.getElementById("inbox-approve-image-candidate-btn");
+    if (approveInboxImageCandidateBtn) approveInboxImageCandidateBtn.addEventListener("click", () =>
+        resolveInboxImageCandidate_(approveInboxImageCandidateBtn, "accept", false));
+    const rejectInboxImageCandidateBtn = document.getElementById("inbox-reject-image-candidate-btn");
+    if (rejectInboxImageCandidateBtn) rejectInboxImageCandidateBtn.addEventListener("click", () =>
+        resolveInboxImageCandidate_(rejectInboxImageCandidateBtn, "discard", false));
+    const approveFeedbackImageBtn = document.getElementById("inbox-approve-feedback-image-btn");
+    if (approveFeedbackImageBtn) approveFeedbackImageBtn.addEventListener("click", () =>
+        resolveInboxImageCandidate_(approveFeedbackImageBtn, "accept", true));
+    const rejectFeedbackImageBtn = document.getElementById("inbox-reject-feedback-image-btn");
+    if (rejectFeedbackImageBtn) rejectFeedbackImageBtn.addEventListener("click", () =>
+        resolveInboxImageCandidate_(rejectFeedbackImageBtn, "discard", true));
 
     const toolbarContainer = document.getElementById('inbox-toolbar-container');
     if (toolbarContainer) {
@@ -18692,6 +18793,61 @@ export async function loadAndRenderInbox(options = {}) {
         if (!isCurrentInboxRequest()) return;
         if (!result || result.status !== 'success' || !Array.isArray(result.data)) {
             throw new Error(result && result.message ? result.message : 'El servidor devolvió una página de Inbox inválida.');
+        }
+        if (!ownReportsOnly && String(cursor == null ? "0" : cursor) === "0" &&
+            ["desarrollador", "jefe", "supervisor"].includes(normalizeUiRole_(requestContext.role))) {
+            try {
+                const sessionPayload = getSessionPayload_();
+                const contributionResponse = await routeAction("getContributionCandidates", {
+                    ...sessionPayload, limit: 500, includeImageInventoryCandidates: true
+                });
+                if (isCurrentInboxRequest() && contributionResponse && contributionResponse.status === "success" &&
+                    Array.isArray(contributionResponse.candidates)) {
+                    const inventoryResponse = await routeAction("getReplacedImages", {
+                        ...sessionPayload,
+                        imageInventoryCandidates: Array.isArray(contributionResponse.imageInventoryCandidates)
+                            ? contributionResponse.imageInventoryCandidates : []
+                    });
+                    if (isCurrentInboxRequest() && inventoryResponse && inventoryResponse.status === "success" &&
+                        Array.isArray(inventoryResponse.data)) {
+                        const candidatesByEvent = new Map(contributionResponse.candidates.map(candidate =>
+                            [String(candidate.eventId || ""), candidate]));
+                        const pendingImages = inventoryResponse.data.filter(record =>
+                            record && record.tipo_registro === "candidata_aporte" &&
+                            record.origen_registro === "aporte_vehiculo" &&
+                            String(record.estado || "") === "requiere_revision" &&
+                            String(record.ultima_auditoria_id || "").trim());
+                        const inboxCandidates = pendingImages.map(record => {
+                            const eventId = String(record.ultima_auditoria_id || "").trim();
+                            const candidate = candidatesByEvent.get(eventId) || {};
+                            const kind = String(candidate.kind || record.campo || "").toLowerCase();
+                            const kindLabel = kind === "opening" ? "Apertura" : kind === "feed" ? "Alimentación" : "Corte";
+                            return {
+                                type: "image_candidate",
+                                id: "image-candidate:" + String(record.id_reemplazo || eventId),
+                                subject: "Imagen candidata · " + kindLabel,
+                                category: "contenido",
+                                content: "Un usuario aportó una imagen para revisión de " + kindLabel.toLowerCase() + ".",
+                                user: "Aporte de usuario",
+                                vehicleId: String(record.registro_id || candidate.vehicleId || ""),
+                                isResolved: false,
+                                candidateRecordId: String(record.id_reemplazo || ""),
+                                candidateEventId: eventId,
+                                candidateKind: kind,
+                                candidateKindLabel: kindLabel,
+                                candidateVehicleLabel: String(candidate.vehicleLabel || record.referencia_texto || ("Vehículo " + record.registro_id)),
+                                candidateImageUrl: String(record.url_visualizacion || record.url_anterior || ""),
+                                candidateImageName: String(record.nombre_archivo || "Imagen candidata"),
+                                candidatePayload: candidate.payload && typeof candidate.payload === "object" ? candidate.payload : {}
+                            };
+                        });
+                        result.data = result.data.concat(inboxCandidates);
+                        result.total = Number(result.total || 0) + inboxCandidates.length;
+                    }
+                }
+            } catch (candidateInboxError) {
+                console.warn("No se pudieron cargar las candidatas de imágenes en Inbox:", candidateInboxError && candidateInboxError.message || candidateInboxError);
+            }
         }
         inboxPageCache_.set(requestContext, cursor, result, INBOX_PAGE_SIZE_, cacheFilterKey);
         renderInboxList(result.data);
