@@ -12287,7 +12287,11 @@ function handleDiagnoseDeveloperConsoleBackend_(payload, developerContext) {
         { name: "diagnoseReplacedImagesStorage", service: "ADMIN", description: "Inspecciona esquema y registros de almacenamiento de imágenes", probe: "read-only", requiresDataAccess: true }
     ];
     const mode = String(payload && payload.mode || "summary"), name = String(payload && payload.name || "").trim();
-    if (mode === "catalog") {\n        const serviceFilter = String(payload && payload.service || "").trim().toLowerCase();\n        const listedFunctions = serviceFilter ? functions.filter(item => item.service.toLowerCase() === serviceFilter) : functions;\n        return { status: "success", services, functions: listedFunctions, selectedService: serviceFilter || null, stages, readOnly: true, durationMs: Date.now() - startedAt };\n    }
+    if (mode === "catalog") {
+        const serviceFilter = String(payload && payload.service || "").trim().toLowerCase();
+        const listedFunctions = serviceFilter ? functions.filter(item => item.service.toLowerCase() === serviceFilter) : functions;
+        return { status: "success", services, functions: listedFunctions, selectedService: serviceFilter || null, stages, readOnly: true, durationMs: Date.now() - startedAt };
+    }
     if (mode === "service" || mode === "function") {
         const isService = mode === "service";
         const list = isService ? services : functions;
