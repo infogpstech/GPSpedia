@@ -3089,3 +3089,14 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Actualizar ChangesLogs y checkpoint; commits solo en `GPSpedia2.2.5_work`.
 - [ ] Prueba visual y operación integrada con recursos Drive/Spreadsheet aislados al reabrir Beta.
 - **Límites:** Beta cerrada; no ejecutar mutaciones reales Drive/Spreadsheet, Apps Script, navegador remoto ni deployment. No modificar `GPSpedia2.2.5`.
+
+
+## GP-IMAGE-LIBRARY-CANDIDATE-SOURCE-02 — separar aportes nuevos de candidatas de reemplazo (P1, 2026-11-29)
+- [x] Registrar el requerimiento y auditar la clasificación de Biblioteca, caché, Inbox, CATALOG, ADMIN y FEEDBACK.
+- [x] Confirmar que los formularios Agregar cortes y botón + generan aportes `addOrUpdateCut`, mientras `suggest-cut-form` genera sugerencias vinculadas a reportes y a un corte existente.
+- [ ] Crear backup exacto de `JS/Frontend/imageLibrary.js` antes de editar.
+- [ ] Clasificar como candidata solo `feedback_suggestion`; excluir aportes `aporte_vehiculo` de la vista activa y revisión de Biblioteca, incluida la caché.
+- [ ] Preservar el flujo Inbox de aportes nuevos y la recuperabilidad de filas ya enviadas a papelera.
+- [ ] Ejecutar validación sintáctica y harness efímero de clasificación/caché/listado; revisar diff y efectos colaterales.
+- [ ] Registrar ChangesLogs o documentar la rotación necesaria, actualizar checkpoint y mantener la validación Beta diferida.
+- **Límites:** Beta cerrada; no ejecutar operaciones Drive/Spreadsheet, Apps Script, navegador remoto ni deployment. Trabajar solo en `GPSpedia2.2.5_work`; no modificar `GPSpedia2.2.5`.
