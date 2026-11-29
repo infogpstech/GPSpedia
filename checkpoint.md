@@ -1902,3 +1902,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - No se ejecutaron navegador Android/escritorio, medición RAM física, Apps Script runtime, Drive/Spreadsheet reales, borrados reales ni deployment ADMIN. Beta permanece cerrada.
 - La acción normal sigue moviendo el archivo a la papelera recuperable de Drive y retirando su fila; no es eliminación permanente.
 - Próximo paso: confirmar el resultado del workflow Pages; retirar backups exactos después de Code Review y actualizar este checkpoint con commits de limpieza. Para verificar la incidencia real, se necesita entorno aislado autorizado y confirmar que el deployment ADMIN corresponda a la fuente; no borrar imágenes de producción.
+
+
+### Cierre de revisión y limpieza — GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11
+- Code Review estático y comparación exacta completados. La reconstrucción inversa de los cambios devuelve byte por byte el backup inicial; la reversión de la corrección R1 devuelve byte por byte el backup R1.
+- Backups retirados: inicial blob `2dc7f2453696064d08fb336b0fde49bdb6813ca2`, commit de eliminación `459a493beec705083677cdd860bc796c7c0a8396`; R1 blob `c170b971aabcd0d1ae3d05ccbbdd51d003fa6289`, commit de eliminación `0143e36c20d24ac2b1c2b667f8618bf77f496581`. No quedan temporales de esta tarea.
+- Pages workflow run `46220479721` estaba queued para el commit de limpieza `459a493b...`; el run del commit funcional `a438b533...` fue cancelado por commits posteriores. No se declara CI aprobado; consultar el workflow final cuando termine.
+- No se desplegó ADMIN ni se realizaron operaciones reales Drive/Spreadsheet. Beta continúa cerrada.
