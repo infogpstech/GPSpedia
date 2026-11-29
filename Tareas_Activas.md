@@ -2353,3 +2353,22 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Actualizar Auditoria.txt, ChangesLogs.txt, Tareas_Activas.md y checkpoint.md; eliminar backup solo tras Code Review y comparación satisfactorios; verificar commit/HEAD.
 
 **Archivo funcional previsto:** JS/Services/admin.js exclusivamente. No cambiar ui.js, offline.js, api-config.js, estilos ni servicios remotos salvo necesidad demostrada por auditoría. Beta cerrada; no ejecutar operaciones reales ni añadir suites/workflows persistentes. La optimización de ensureReplacedImagesInventoryColumns() queda fuera de alcance y requiere tarea independiente.
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-02 — implementación y Code Review (2026-11-28)
+- [x] Backup exacto de JS/Services/admin.js (blob d4d4ee776eeee1c6d2c98edde1e2bab165d1cac3; commit 5aad15ed).
+- [x] Búsqueda de registros de Imagenes_Reemplazadas con TextFinder, filtro exacto trim/case y detección de duplicados.
+- [x] Borrado reutiliza rowIndex revalidado bajo ScriptLock y comprueba directamente la celda antes de eliminar; mantiene verificación posterior.
+- [x] Restauración histórica localiza vehicleId en Cortes con TextFinder y conserva fallback anterior.
+- [x] Diff contra backup: solo JS/Services/admin.js, 39 adiciones/9 eliminaciones.
+- [x] Code Review estático y harness simulado PASS.
+- [x] Backup retirado después de la revisión y comparación satisfactorias.
+- [ ] Pruebas integradas autorizadas con Apps Script/Spreadsheet/Drive y validación de navegador móvil/escritorio.
+- [ ] Medición de latencia real antes/después; el repositorio no permite atribuir una reducción numérica sin ejecución remota.
+- Estado: implementación de código completada; integración remota no verificada por Beta cerrada.
+- Commits: 9323da89, 784eca3d, 10f9fc19. Backup: 5aad15ed.
+
+### Siguiente actividad del plan FAST-OPS
+- [ ] Auditar por separado el coste de ensureReplacedImagesInventoryColumns(): lecturas repetidas de columnas y backfill que se ejecuta en varias rutas de Biblioteca.
+- [ ] Evaluar batch seguro de escrituras de metadata en handleMoveReplacedImage(), sin sobrescribir fórmulas ni celdas ajenas.
+- [ ] Mantener pruebas integradas diferidas hasta Beta autorizada; no desplegar ADMIN ni tocar la rama base.
