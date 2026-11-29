@@ -8568,6 +8568,7 @@ export async function openReplacedImagesModal(options = {}) {
         getSessionPayload: getDeveloperSessionPayload,
         isCurrentSession: () => isCurrentUiSessionContext_(requestContext),
         getImageUrl,
+        onDiagnostic: (message, level) => logDeveloperOperation_(message, level),
         onScan: () => openAuditDriveModal(options)
     });
 }
