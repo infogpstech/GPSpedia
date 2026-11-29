@@ -2010,6 +2010,9 @@ function doPostInternal_(e) {
             case 'getReplacedImages':
                 response = handleGetReplacedImages(payload, logMessage);
                 break;
+            case 'getCortesImageTrash':
+                response = handleGetCortesImageTrash_(payload, logMessage);
+                break;
             case 'previewCortesImageReconciliation':
                 response = handlePreviewCortesImageReconciliation_(payload, logMessage, developerContext);
                 break;
@@ -11997,6 +12000,58 @@ function syncContributionCandidateImageInventory_(currentCandidates) {
         if (statusUpdates.size || appendRows.length) SpreadsheetApp.flush();
     });
     return result;
+}
+
+/**
+ * Consulta de solo lectura para la papelera interna de la Biblioteca.
+ * Solo devuelve imágenes trashed cuyo único padre verificable pertenece al árbol Cortes.
+ */
+function handleGetCortesImageTrash_(payload, logMessage) {
+    const rootFolder = getCortesRootFolder();
+    const rootFolderId = String(rootFolder.getId());
+    const results = [];
+    const skipped = { outsideTree: 0, invalidParent: 0 };
+    const query = "trashed = true and mimeType contains 'image/'";
+    const files = DriveApp.searchFiles(query);
+    while (files.hasNext() && results.length < 1000) {
+        const file = files.next();
+        try {
+            const parent = getSingleParentFolderInsideCortes(file, rootFolderId);
+            const folderPath = getFolderPathInsideCortes(parent, rootFolderId);
+            const fileId = String(file.getId() || "").trim();
+            const mimeType = String(file.getMimeType() || "").toLowerCase();
+            if (!fileId || !mimeType.startsWith("image/")) continue;
+            results.push({
+                id_reemplazo: "TRASH:" + fileId,
+                archivo_drive_id: fileId,
+                nombre_archivo: String(file.getName() || "Imagen sin nombre").slice(0, 180),
+                tipo_mime: mimeType,
+                tamano_bytes: Number(file.getSize() || 0),
+                fecha_modificacion_drive: file.getLastUpdated() ? file.getLastUpdated().toISOString() : "",
+                fecha_deteccion: file.getDateCreated() ? file.getDateCreated().toISOString() : "",
+                estado: "en_papelera",
+                tipo_registro: "papelera_drive",
+                origen_registro: "drive_trash",
+                drive_folder_id: String(parent.getId()),
+                ubicacion_actual: folderPath,
+                url_visualizacion: fileId
+            });
+        } catch (error) {
+            const message = String(error && error.message || error);
+            if (/fuera del árbol|única carpeta principal/i.test(message)) skipped.outsideTree++;
+            else skipped.invalidParent++;
+        }
+    }
+    results.sort((a, b) => String(b.fecha_modificacion_drive).localeCompare(String(a.fecha_modificacion_drive)));
+    logMessage && logMessage("Papelera de imágenes", "Se consultaron " + results.length + " imágenes de la papelera pertenecientes al árbol Cortes.");
+    return {
+        status: "success",
+        data: results,
+        truncated: results.length >= 1000,
+        warnings: skipped.outsideTree || skipped.invalidParent
+            ? ["Se omitieron archivos trashed sin una única ubicación verificable dentro de Cortes."]
+            : []
+    };
 }
 
 function handleGetReplacedImages(payload, logMessage) {
