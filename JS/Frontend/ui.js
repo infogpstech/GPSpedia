@@ -7109,10 +7109,10 @@ ${elapsedSec}s
     window.gpsepediaDiagnosticTrace = diagnosticTrace_;
     async function executeDiagnosticCommand_(raw) {
         const command = String(raw || "").trim().toLowerCase();
-        if (!command || !["help", "frontend", "trace last", "clear", "admin ping", "images diagnose"].includes(command)) return false;
+        if (!command || !["help", "frontend", "trace last", "clear", "admin ping", "admin diagnose", "images diagnose"].includes(command)) return false;
         if (command === "clear") { consoleLog.replaceChildren(); log("[DIAGNÓSTICO] Consola limpiada."); return true; }
         if (command === "help") {
-            log("Comandos diagnósticos: help | frontend | trace last | admin ping | images diagnose | clear");
+            log("Comandos diagnósticos: help | frontend | trace last | admin ping | admin diagnose | images diagnose | clear");
             log("Comandos de diagnóstico son read-only; el shell Drive existente permanece separado.");
             return true;
         }
@@ -7140,6 +7140,19 @@ ${elapsedSec}s
             } catch (error) {
                 pushDiagnosticTrace_({ stage: "admin-ping", status: "error", durationMs: Date.now() - started, code: String(error && error.code || ""), kind: String(error && error.kind || ""), message: String(error && error.message || error).slice(0, 500) });
                 log("[ADMIN ERROR] " + String(error && error.message || error), false, true);
+            }
+            return true;
+        }
+        if (command === "admin diagnose") {
+            const started = Date.now();
+            pushDiagnosticTrace_({ stage: "admin-backend-diagnostic", status: "processing", message: "Diagnóstico backend read-only iniciado" });
+            try {
+                const response = await routeActionWithRetry("diagnoseDeveloperConsoleBackend", getDeveloperSessionPayload(), { timeoutMs: 20000, maxAttempts: 1 });
+                pushDiagnosticTrace_({ stage: "admin-backend-diagnostic", status: "completed", durationMs: Date.now() - started, responseSummary: JSON.stringify(response).slice(0, 700) });
+                log("[ADMIN DIAGNOSTIC] " + JSON.stringify(response));
+            } catch (error) {
+                pushDiagnosticTrace_({ stage: "admin-backend-diagnostic", status: "error", durationMs: Date.now() - started, code: String(error && error.code || ""), kind: String(error && error.kind || ""), message: String(error && error.message || error).replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").slice(0, 500) });
+                log("[ADMIN DIAGNOSTIC ERROR] " + String(error && error.message || error), false, true);
             }
             return true;
         }
