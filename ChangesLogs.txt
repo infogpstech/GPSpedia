@@ -2550,3 +2550,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — corrección regex de redacción
 - Corregidas las regex de redacción URL con escapes duplicados en UI/API. Commits `4f06389e`, `7b9302d8`. Verificación textual focal; no parser/runtime.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — implementación inicial
+- UI: comandos `services`, `functions list`, `service diagnose <nombre>`, `function diagnose <nombre>`.
+- ADMIN: catálogo read-only limitado, inspección de catálogo por nombre, etapas y duración. No ejecuta funciones arbitrarias; implementación parcial y review pendiente.
+- Backups exactos creados para UI y ADMIN. Commits UI `51b8a4a8`, ADMIN `11ef66aa`; registro audit/checkpoint/tareas actualizado. No runtime ni pruebas remotas.
