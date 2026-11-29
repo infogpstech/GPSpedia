@@ -305,10 +305,22 @@ function requestAppsScriptViaIframe_(endpoint, requestBody, options = {}) {
 }
 
 // 2. LÓGICA DE RUTEO CENTRAL
+function emitApiDiagnosticTrace_(event) {
+    try {
+        const trace = typeof window !== "undefined" && Array.isArray(window.gpsepediaDiagnosticTrace) ? window.gpsepediaDiagnosticTrace : null;
+        if (!trace) return;
+        trace.push(Object.assign({ timestamp: new Date().toISOString(), stage: "api", status: "info" }, event || {}));
+        if (trace.length > 120) trace.splice(0, trace.length - 120);
+    } catch (error) {}
+}
 async function routeActionInternal_(action, payload = {}, serviceOverride = null, requestOptions = {}) {
     const service = serviceOverride || ACTION_TO_SERVICE_MAP[action];
     if (!service) throw new Error(`Acción no definida: ${action}`);
+    const traceId = createAppsScriptTransportRequestId_();
+    const trace = requestOptions && typeof requestOptions.onDiagnosticTrace === "function" ? requestOptions.onDiagnosticTrace : emitApiDiagnosticTrace_;
+    trace({ stage: "api-route", status: "processing", traceId, action: String(action), service: String(service) });
     const targetUrl = await getConfiguredServiceEndpoint_(service);
+    trace({ stage: "api-endpoint", status: "completed", traceId, service: String(service), endpointHost: "script.google.com" });
     let httpStatus = null;
     let text;
     const requestBody = JSON.stringify({ action, payload });
@@ -322,11 +334,14 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
     if (typeof requestOptions.onTrafficMetrics === "function") {
         requestOptions.onTrafficMetrics({ requestBytes: measureBytes(requestBody), responseBytes: null });
     }
+    trace({ stage: "api-transport", status: "processing", traceId, requestBytes: measureBytes(requestBody) });
     try {
         text = await requestAppsScriptViaIframe_(targetUrl, requestBody, {
             signal: requestOptions && requestOptions.signal ? requestOptions.signal : undefined
         });
+        trace({ stage: "api-transport", status: "completed", traceId, responseBytes: measureBytes(text) });
     } catch (transportError) {
+        trace({ stage: "api-transport", status: "error", traceId, code: String(transportError && transportError.code || ""), kind: String(transportError && transportError.kind || ""), message: String(transportError && transportError.message || transportError).slice(0, 400) });
         const aborted = Boolean(requestOptions && requestOptions.signal && requestOptions.signal.aborted) ||
             Boolean(transportError && transportError.name === "AbortError");
         throw createRouteActionError_(
@@ -341,7 +356,9 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
     let result;
         try {
             result = JSON.parse(text);
+            trace({ stage: "api-response-parse", status: "completed", traceId, responseType: typeof result, responseStatus: String(result && result.status || "") });
         } catch (parseError) {
+            trace({ stage: "api-response-parse", status: "error", traceId, code: "INVALID_JSON", message: String(parseError && parseError.message || parseError).slice(0, 300) });
             throw createRouteActionError_("La respuesta del servidor no tiene un formato JSON válido.", {
                 kind: "invalid_response", code: "INVALID_JSON", httpStatus, cause: parseError
             });
