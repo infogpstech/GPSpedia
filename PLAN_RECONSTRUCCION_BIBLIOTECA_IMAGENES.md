@@ -162,3 +162,13 @@ Cada etapa funcional requiere auditoría focal, comparación contra backup, vali
 
 ## 8. Límites
 Beta está cerrada. Se permiten auditoría y pruebas locales no mutables; no se harán escrituras reales Drive/Sheets, despliegues Apps Script ni pruebas remotas mutables sin entorno aislado, cleanup y autorización. No crear suites/archivos de prueba; usar harnesses efímeros en memoria. No existe contexto_personal.md en la rama. No modificar GPSpedia2.2.5.
+
+
+## 9. Ampliación de auditoría comparativa y salvaguarda
+La revisión final deberá comparar el snapshot pre-edición de cada archivo contra la versión final. Registrar todos los diffs, identificar funciones ajenas a biblioteca, verificar estructura y comportamiento, revisar efectos de cambios en dependencias compartidas y revertir cambios incidentales. Los SHA de blobs de GitHub antes de cada edición servirán como respaldos exactos inmutables. Si la transferencia de fuentes al entorno local no resulta viable, explorar API de blobs, harnesses efímeros y validación estática por fragmentos, documentando límites y no afirmando pruebas no ejecutadas.
+
+### Hallazgos adicionales en continuidad
+- Confirmar que la consola central reciba diagnóstico de cada etapa y no genere modal adicional.
+- Comprobar invalidación de caché/object URL en operaciones individuales y por lote, además de restauración/movimiento.
+- Validar la consistencia transaccional parcial entre Drive y Sheet, errores/reintentos y reconciliación.
+- Comparar contra snapshot funciones ajenas, incluidos los consumidores de datos y la integración con el editor.
