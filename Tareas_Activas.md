@@ -2961,8 +2961,17 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Crear snapshots exactos de UI y registros antes de editar.
 - [x] Añadir comando `diagnose <servicio>` como alias de `service diagnose <servicio>`.
 - [x] Ejecutar comprobaciones locales read-only (contexto, traza, dispatcher, lista permitida) y health check GET debug por servicio, con resumen/traza.
-- [ ] Parseo/syntax validation de UI, harness efímero, revisión de diff y Code Review.
+- [x] Parseo aislado de executeDiagnosticCommand_ y revisión de diff contra respaldo; Code Review y harness completo pendientes.
 - [ ] Ampliar catálogo backend a comprobaciones de función/Inbox/candidatas mock; validar sanitización y cobertura de etapas.
 - [ ] Confirmar en navegador y entorno aislado; sin Drive/Sheets reales ni deployment mientras Beta cerrada.
 
 - [x] Parseo aislado del bloque nuevo y comprobación estática de alias, health check y trace (sin ejecutar endpoints).
+
+
+## GP-DEV-SERVICE-DIAGNOSTICS-01 — corrección de regresión (2026-11-29)
+- [x] Crear respaldo exacto de `ui.js` inmediatamente antes de la corrección.
+- [x] Separar el comando corto `diagnose <servicio>` del comando histórico `service diagnose <servicio>`.
+- [x] Preservar el despacho backend de `service diagnose` y `function diagnose`.
+- [x] Comparar el archivo corregido contra su respaldo: cambios limitados a `executeDiagnosticCommand_`; 263 declaraciones de funciones en ambas versiones.
+- [x] Parseo aislado de la función completa: PASS.
+- [ ] Pruebas integradas en navegador y backend; no ejecutadas por mantener Beta cerrada y evitar llamadas remotas.
