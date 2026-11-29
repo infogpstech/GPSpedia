@@ -2004,3 +2004,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `JS/Frontend/api-config.js` commits `bc3bdf6c` y `461288c1`: traces de ruteo/endpoint/transporte/parse JSON, acción/servicio/bytes/error clasificado; sin payloads; redacción básica de URLs/IDs.
 - Limitación identificada: token trace interno no corresponde al request ID de iframe; el transport no expone actualmente ese ID. La traza solo se registra si el buffer frontend ya está inicializado.
 - Próximo: revisión focal de cambios y backups, luego extender ADMIN con diagnóstico read-only y errores por etapas redactados. No se ejecutaron suites, runtime browser/Apps Script, solicitudes remotas, mutaciones ni deployment.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, fase 3 ADMIN)
+- ADMIN acción read-only `diagnoseDeveloperConsoleBackend` y comando UI `admin diagnose`; mapeo API.
+- Reporta dispatcher/session/version/duración; no consulta Spreadsheet ni Drive. Session Desarrollador exigida. Commits `a526b09e`, `dd925c79`, `eb36b2f6`.
+- Próximo: code review de todas las partes, comparación backup, instrumentación del ID real iframe y traces servidor; después checkpoint final de fase y limpieza. Sin browser/runtime/test suite/llamada remota/deployment ni mutaciones; Beta cerrada.
