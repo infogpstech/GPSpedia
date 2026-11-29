@@ -2281,3 +2281,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Corregido `executeDiagnosticCommand_`: `diagnose <servicio>` usa la rutina local; `service diagnose <servicio>` vuelve a la consulta backend anterior; `function diagnose <nombre>` conserva su dispatcher.
 - Comparación exacta contra el respaldo: cambios únicamente en la clasificación y rama del comando dentro de la misma función; 263 declaraciones de funciones antes y después.
 - Parseo aislado de la función: PASS. Browser/backend integration y endpoints reales pendientes. No se modificó la rama protegida ni se desplegó.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01 (2026-11-29)
+- Rama: `GPSpedia2.2.5_work`; no se realizaron escrituras en `GPSpedia2.2.5`.
+- Hallazgo: la sección Contribuciones filtraba los reportes FEEDBACK con `suggestionData`, aunque el detalle de reporte ya soportaba vista previa y aprobación/rechazo.
+- Corrección local: el filtro permite también `Boolean(item.suggestionData)` para roles Desarrollador/Jefe/Supervisor. No se duplican registros ni se cambia la ruta ADMIN.
+- Backup: `Olds/Backups/GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01-20261129/JS__Frontend__ui.js.pre-edit.backup`, blob `28c5f043311a83163b9800714a66aab9d7126d73`.
+- Comparación: una línea modificada; 17,803 líneas y 263 declaraciones de funciones antes/después. Code Review estático PASS.
+- Pendiente: navegador, prueba integrada de aprobación/rechazo, verificación de estados y roles en Beta. No se ejecutaron servicios remotos ni deployment.
