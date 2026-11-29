@@ -8399,7 +8399,8 @@ function getReplacedImageCapabilities_(rep, schemaReady, referenceCheckStatus, r
         String(rep.audit_id || rep.ultima_auditoria_id || "").trim() !== "" &&
         String(rep.inventory_operation_id || "").trim() !== "" &&
         String(rep.resultado_inventario || "").trim() !== "";
-    const referenceSafe = schemaReady && referenceCheckStatus === "verified" && Number(rep.active_reference_count || 0) === 0;
+    const referenceSafe = schemaReady && ((referenceCheckStatus === "verified" && Number(rep.active_reference_count || 0) === 0) ||
+        (referenceCheckStatus === "not_required" && scannerConfirmedUnused));
     const canManage = !isCandidate && referenceSafe && (isUnused ? status === "sin_uso_detectado" : ["historica", "restablecida"].includes(status));
     const canTrash = isCandidate
         ? candidateCancelled && referenceSafe
@@ -8435,6 +8436,7 @@ export async function openReplacedImagesModal(options = {}) {
     let schemaWarnings = Array.isArray(ownerCache?.warnings) ? ownerCache.warnings : [];
     let folders = [];
     let folderById = new Map();
+    let folderByPath = new Map();
     let rootFolderId = "";
     const selectedIds = new Set();
     let visibleItems = [];
@@ -8454,6 +8456,7 @@ export async function openReplacedImagesModal(options = {}) {
         schemaWarnings = [];
         folders = [];
         folderById = new Map();
+        folderByPath = new Map();
         rootFolderId = "";
         selectedIds.clear();
         visibleItems = [];
@@ -8672,6 +8675,7 @@ export async function openReplacedImagesModal(options = {}) {
             folders = Array.isArray(response.folders) ? response.folders : [];
             rootFolderId = String(response.rootFolderId || "");
             folderById = new Map(folders.map(folder => [String(folder.id), folder]));
+            folderByPath = new Map(folders.map(folder => [String(folder.path || "").trim().replace(/\\/g, "/").replace(/^\\/+|\\/+$/g, "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase(), folder]).filter(entry => entry[0]));
             if (categoryFilter) {
                 const previousCategory = categoryFilter.value;
                 categoryFilter.innerHTML = "";
