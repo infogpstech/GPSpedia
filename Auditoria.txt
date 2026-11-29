@@ -3162,3 +3162,7 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 ### GP-DEV-CONSOLE-DIAGNOSTICS-15 — Code Review focal regex (2026-11-29)
 - La revisión focal detectó una literal de regex de redacción URL con escapes duplicados, corregida en UI y API. Commits `4f06389e` y `7b9302d8`. Verificación de texto fuente confirmó literal `/https?:\\/\\/\\S+/gi` (slash escapado correcto), no parser/runtime.
 - Hallazgo registrado; parser V8/browser sigue sin ejecutarse, por lo que no se afirma validación sintáctica global.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — auditoría incremental (2026-11-29)
+- Auditoría incremental (continuidad 29-11): revisión focal parser UI, ruteo API, dispatcher ADMIN y terminal HTML. El parser actual no incluye lista/diagnóstico de funciones. ADMIN diagnose solo reporta dispatcher/sesión; no ejecuta probes individuales. Riesgos: evitar ejecución arbitraria/mutaciones, redacción, límite de buffer y Beta cerrada. No se inició edición ni pruebas remotas; audit focal, no integral.
