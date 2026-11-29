@@ -13279,6 +13279,12 @@ function handleResolveFeedbackImageCandidate_(payload, developerContext, logMess
     }
     const nextFeedbackStatus = decision === "accept" ? "aprobada" : "rechazada";
     const nextInventoryStatus = decision === "accept" ? "en_uso" : "cancelada";
+    // Verificar el estado del inventario antes de modificar Feedbacks para
+    // evitar una resolución parcial si la fila del inventario ya cambió.
+    const latestInventory = findReplacedImageRecordById(inventorySheet, inventoryId);
+    if (!latestInventory || String(latestInventory.values[10] || "") !== "requiere_revision") {
+        throw new Error("El estado de la imagen candidata cambió; no se modificó Feedbacks.");
+    }
     const updatedSuggestion = Object.assign({}, feedbackMatch.parsed, {
         status: nextFeedbackStatus,
         reviewedAt: new Date().toISOString(),
@@ -13290,10 +13296,6 @@ function handleResolveFeedbackImageCandidate_(payload, developerContext, logMess
     const resolvedColumn = feedbackHeaders.indexOf("Se resolvio") + 1;
     feedbackSheet.getRange(feedbackMatch.rowIndex, 4).setValue(JSON.stringify(updatedSuggestion));
     if (resolvedColumn > 0) feedbackSheet.getRange(feedbackMatch.rowIndex, resolvedColumn).setValue(true);
-    const latestInventory = findReplacedImageRecordById(inventorySheet, inventoryId);
-    if (!latestInventory || String(latestInventory.values[10] || "") !== "requiere_revision") {
-        throw new Error("El estado de la imagen candidata cambió durante la aprobación.");
-    }
     setReplacedImageHistoryStatusVerified_(inventorySheet, latestInventory.rowIndex, nextInventoryStatus);
     const resultColumn = inventoryHeaders.indexOf("resultado_inventario") + 1;
     const detailColumn = inventoryHeaders.indexOf("detalle_resultado_inventario") + 1;
