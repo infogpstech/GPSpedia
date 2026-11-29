@@ -9175,7 +9175,9 @@ export async function openReplacedImagesModal(options = {}) {
         filtered.forEach((rep, index) => {
             const capabilities = getReplacedImageCapabilities_(rep, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
             const { isUnused, isCandidate, status } = capabilities;
-            const statusLabel = isCandidate ? (status === "requiere_revision" ? "Pendiente de revisión" : status === "en_uso" ? "Aporte aceptado" : status.replace(/_/g, " ")) :
+            const isTrashRecord = isTrashView && rep.origen_registro === "drive_trash";
+            const statusLabel = isTrashRecord ? "En papelera de Google Drive" :
+                isCandidate ? (status === "requiere_revision" ? "Pendiente de revisión" : status === "en_uso" ? "Aporte aceptado" : status.replace(/_/g, " ")) :
                 isUnused ? (status === "sin_uso_detectado" ? "Sin uso detectado" : status.replace(/_/g, " ")) :
                 (status === "historica" ? "Reemplazada" : status.replace(/_/g, " "));
             const card = document.createElement("article"); card.dataset.replacedImageId = String(rep.id_reemplazo || ""); card.className = "replaced-image-card" + (isCandidate ? " is-candidate" : "") + (currentView === "list" ? " replaced-image-card-list" : "") + (selectedIds.has(String(rep.id_reemplazo || "")) ? " is-selected" : "");
@@ -9307,7 +9309,7 @@ export async function openReplacedImagesModal(options = {}) {
             previewButton.appendChild(image); previewButton.onclick = () => openLightbox(rep); card.appendChild(previewButton);
             const info = document.createElement("div"); info.className = "replaced-image-info";
             const title = document.createElement("strong"); title.className = "replaced-image-name"; title.textContent = rep.nombre_archivo || (isCandidate ? "Imagen candidata de aporte" : isUnused ? "Imagen sin uso detectado" : (rep.referencia_texto || "Imagen reemplazada"));
-            const typeLabel = document.createElement("span"); typeLabel.className = "replaced-image-type " + (isCandidate ? "is-candidate" : isUnused ? "is-unused" : "is-replaced"); typeLabel.textContent = isCandidate ? "Candidato de aporte" : isUnused ? "Sin uso detectado" : "Reemplazada";
+            const typeLabel = document.createElement("span"); typeLabel.className = "replaced-image-type " + (isCandidate ? "is-candidate" : isUnused ? "is-unused" : "is-replaced"); typeLabel.textContent = isTrashRecord ? "Papelera de Drive" : isCandidate ? "Candidato de aporte" : isUnused ? "Sin uso detectado" : "Reemplazada";
             const details = document.createElement("span"); details.className = "replaced-image-details"; details.textContent = (rep.tipo_mime || "Imagen") + " · Formato: " + (rep.formato_archivo || "No disponible") + " · Tamaño: " + formatLibraryImageSize(rep.tamano_bytes, rep.tamano_bytes_estado) + " · ID: " + (rep.archivo_drive_id || "No disponible") + " · Carpeta ID: " + (rep.drive_folder_id || "No disponible") + (rep.campo ? " · Campo: " + rep.campo : "");
             const location = document.createElement("span"); location.className = "replaced-image-details"; location.textContent = "Ubicación: " + (rep.ubicacion_actual || rep.ubicacion_original || "No disponible") + (rep.fecha_modificacion_drive ? " · Modificada: " + rep.fecha_modificacion_drive : "");
             const associationDetails = document.createElement("span"); associationDetails.className = "replaced-image-details";
@@ -9322,7 +9324,7 @@ export async function openReplacedImagesModal(options = {}) {
                         (range.from || "?") + "–" + (range.to || "?")).join(", ") : "") +
                     " · vehículo(s): " + (Array.isArray(candidate.vehicleIds) ? candidate.vehicleIds.join(", ") : "No determinado") +
                     " · fila(s): " + (Array.isArray(candidate.rows) ? candidate.rows.join(", ") : "No determinada")).join(" | ") : "");
-            const dateDetails = document.createElement("span"); dateDetails.className = "replaced-image-details"; dateDetails.textContent = (isUnused ? "Detectada: " + (rep.fecha_deteccion || "Fecha no disponible") : "Reemplazada: " + (rep.fecha_reemplazo || "Fecha no disponible"));
+            const dateDetails = document.createElement("span"); dateDetails.className = "replaced-image-details"; dateDetails.textContent = isTrashRecord ? "Modificada en Drive: " + (rep.fecha_modificacion_drive || "Fecha no disponible") : (isUnused ? "Detectada: " + (rep.fecha_deteccion || "Fecha no disponible") : "Reemplazada: " + (rep.fecha_reemplazo || "Fecha no disponible"));
             const statusText = document.createElement("span"); statusText.className = "replaced-image-status"; statusText.textContent = "Estado: " + statusLabel;
             const organizationDetails = document.createElement("span"); organizationDetails.className = "replaced-image-details";
             const organizationStatus = String(rep.estado_organizacion || ""), organizationError = String(rep.error_organizacion || "");
