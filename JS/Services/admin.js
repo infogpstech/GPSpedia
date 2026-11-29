@@ -12714,11 +12714,25 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
         if (typeof lock.hasLock !== "function" || lock.hasLock()) lock.releaseLock();
     }
 
+    let activityLogWarning = "";
     if (activity) {
         const details = "Imagen " + activity.fileName + " (" + activity.driveId +
             ") trasladada a la papelera nativa de Google Drive y fila retirada de Imagenes_Reemplazadas.";
-        recordImageAdministrationActivity(developerContext, "admin_image_trash", id, details);
-        logMessage && logMessage("Biblioteca de imágenes", details);
+        // El registro de actividad es secundario: nunca debe convertir en error una
+        // eliminación que ya fue confirmada tanto en Drive como en Spreadsheet.
+        try {
+            recordImageAdministrationActivity(developerContext, "admin_image_trash", id, details);
+        } catch (activityError) {
+            activityLogWarning = "La eliminación se confirmó, pero no se pudo registrar la actividad: " +
+                String(activityError && activityError.message || activityError);
+            console.warn("[ADMIN] " + activityLogWarning);
+        }
+        try {
+            logMessage && logMessage("Biblioteca de imágenes", details);
+        } catch (logError) {
+            console.warn("[ADMIN] No se pudo escribir el mensaje secundario de la eliminación: " +
+                String(logError && logError.message || logError));
+        }
     }
     return {
         status: "success",
@@ -12727,6 +12741,7 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
         driveTrashed: true,
         inventoryRowRemoved: true,
         alreadyTrashed: Boolean(activity && activity.alreadyTrashed),
+        activityLogWarning,
         message: "Imagen enviada a la papelera de Google Drive y registro retirado de la Biblioteca."
     };
 }
