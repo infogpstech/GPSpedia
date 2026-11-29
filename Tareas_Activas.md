@@ -3012,3 +3012,10 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Code Review detectó mensajes residuales de error, warning de caché no reenviado y locks no compartidos entre lote/acción individual.
 - [ ] Registrar backup exacto del estado post-implementación.
 - [ ] Corregir observaciones y repetir parseo, comparación y Code Review.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — segunda corrección de Code Review
+- [x] Corregir errores visibles residuales y locks compartidos entre lote/registro.
+- [x] Parseo sintáctico de imageLibrary.js y ui.js: PASS.
+- [ ] Corregir spinner visible del menú de tarjeta y asegurar glifos compatibles con Font Awesome 6.4.
+- [ ] Repetir harness de locks con DOM mock, Code Review y comparación exacta.

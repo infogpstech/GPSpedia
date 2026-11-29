@@ -2305,3 +2305,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commit funcional inicial: `598639a79120fc76bb45ecd060d6337668f432ab`.
 - Parseo sintáctico normalizado: imageLibrary.js PASS, ui.js PASS. Code Review no aprobado: errores residuales visibles y protección de concurrencia incompleta. Ver Auditoria.txt.
 - Siguiente paso: backup exacto del estado actual, corrección focal, nueva revisión y comparación contra snapshot inicial y snapshot de revisión.
+
+
+### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — segunda revisión
+- Commit de corrección inicial: `632f60ea229e3b8574a0602a5513a4af93331890`.
+- Parseo sintáctico normalizado: imageLibrary.js PASS, ui.js PASS. Code Review pendiente por visibilidad del spinner de menú y compatibilidad del icono permanente.
+- Se reinicia el ciclo; siguiente paso: nuevo backup exacto del estado actual y corrección focal.

@@ -3498,3 +3498,10 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Se verificó que `imageLibrary.js` y `ui.js` pasan parseo V8 tras normalizar imports/exports; no equivale a ejecución DOM. El bloque de iconos utiliza Font Awesome 6.4 ya enlazado por `index.html` línea 15.
 - Decisión: no aprobar todavía. Reiniciar ciclo focal conforme a NORMAS_DESAROLLO.md: documentar hallazgos (esta entrada), crear backup exacto del estado post-implementación antes de corregir y limitar las correcciones a los defectos enumerados.
 - Sin navegador, Drive/Spreadsheet, Apps Script o deployment por Beta cerrada.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — segunda observación de Code Review (2026-11-29)
+- Al simular el ciclo de acciones contextuales se identificó que el menú se desmonta antes de mostrar el spinner en su botón interno; la acción queda bloqueada pero el usuario no ve el indicador. El spinner deberá mostrarse en el botón de tres puntos de la tarjeta mientras la operación se ejecuta.
+- Se reemplazará el icono de borrado definitivo por un glifo garantizado en Font Awesome 6.4 (`fa-trash`), manteniendo `fa-trash-can` para papelera y `fa-rotate-left` para restauración.
+- El harness inicial de lock no pudo completarse porque el entorno no define `document`; se repetirá con un mock explícito de `document.createElement`. El parseo V8 normalizado de los módulos sigue PASS.
+- Reinicio del ciclo: hallazgos registrados antes de corrección y nuevo backup exacto del estado actual obligatorio. No se modifican servicios ni contratos.

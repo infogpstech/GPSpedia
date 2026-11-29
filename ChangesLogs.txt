@@ -2725,3 +2725,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Parseo V8 normalizado de `JS/Frontend/imageLibrary.js` y `JS/Frontend/ui.js`: PASS.
 - Revisión estática detectó mensaje de error residual en contenido, literal de esquema expuesto, warning de caché sin forward y locks inconsistentes entre acciones individuales/lote; se reinició el ciclo para corregir.
 - No se ejecutó navegador ni servicios reales. No se declara aprobación de Code Review.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — segunda observación de Code Review
+- Se detectó que el menú contextual se desmonta antes de que el spinner sea visible; se documentó mostrar la carga en el botón de tres puntos. Se ajustará el icono de borrado permanente a `fa-trash` para compatibilidad con Font Awesome 6.4.
+- Harness de lock pendiente de repetición con mock DOM; no se declara aprobado.
