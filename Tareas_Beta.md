@@ -126,3 +126,12 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - [ ] Confirmar que «Nueva carpeta» sigue creando dentro de la categoría seleccionada y que mover/restaurar/papelera/eliminación definitiva no pierden sincronía del filtro.
 - [ ] Repetir en Android y escritorio con datos aislados.
 - No ejecutar hasta reapertura explícita de Beta y disponibilidad de datos aislados. No usar Drive/Spreadsheet de producción, no hacer mutaciones ni deployment sin autorización.
+
+
+## GP-IMAGE-LIBRARY-LIGHTBOX-LAYERS-01 — validación visual diferida (Beta cerrada)
+- [ ] Abrir Biblioteca y abrir el menú de tres puntos de una tarjeta; elegir «Detalles» y confirmar que ningún botón/menú contextual queda visible por encima del modal.
+- [ ] Confirmar que el modal de detalles queda por encima de menús contextuales y que el visor de imagen queda por encima del modal de detalles cuando se abre.
+- [ ] Abrir imágenes JPG y PNG con transparencia; comprobar que los botones −, +, Restablecer y el porcentaje mantienen contraste y legibilidad.
+- [ ] Confirmar que Cerrar aparece arriba a la derecha como botón circular rojo con X blanca, que sigue siendo accesible como «Cerrar» y que conserva su comportamiento.
+- [ ] Probar en Android/móvil y escritorio, en tema claro/oscuro; revisar foco visible y que los controles no cubren el área útil de imagen.
+- No ejecutar hasta reapertura explícita de Beta. No usar Drive/Spreadsheet de producción ni desplegar sin autorización.
