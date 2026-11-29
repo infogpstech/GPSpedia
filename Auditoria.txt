@@ -3183,3 +3183,9 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - ADMIN comparte `runDeveloperConsolePingProbe_()` entre el caso real `ping` del dispatcher y el diagnóstico de función, evitando simular una respuesta independiente. Commit `0a59713c`.
 - UI agrega ubicación de error y trace redactado para fallos de catálogo/consulta por nombre. Commit `658d3b44`.
 - Revisión estática de diffs: cambios limitados al parser de consola y al handler de diagnóstico/acción ping. Sin prueba runtime; no se ejecuta `diagnoseReplacedImagesStorage` por requerir datos externos.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — catálogo filtrado por servicio (2026-11-29)
+- `functions list [servicio]` permite enumerar funciones globales o filtrar por servicio; las funciones registradas incluyen su servicio propietario. Commits UI `5bccf569`, ADMIN `fcb0409c` y corrección de sintaxis ADMIN `01f5bc7f`.
+- Code Review por diff de commits UI/ADMIN: cambios focalizados en parser de comandos y handler/caso ping; se detectó y corrigió bloque con saltos de línea escapados literales antes de continuar. No quedan esos escapes en el diff final.
+- Estado de imágenes: servicio `Images` queda `catalogued`, no `available`, porque el probe de almacenamiento no se ejecuta sin acceso de datos.
