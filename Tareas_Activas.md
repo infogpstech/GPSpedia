@@ -3075,3 +3075,16 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Validación visual en Android/escritorio y pruebas integradas autorizadas cuando Beta se reabra.
 - Restricciones: trabajar exclusivamente en GPSpedia2.2.5_work; no modificar GPSpedia2.2.5. No ejecutar operaciones reales Drive/Spreadsheet ni deployment mientras Beta siga cerrada.
 - Referencias: auditoría inicial en Auditoria.txt; tarea relacionada GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12.
+
+
+## GP-IMAGE-LIBRARY-BULK-DELETE-01 — eliminación múltiple (P1, 2026-11-29)
+- [x] Registrar el requerimiento: al seleccionar varias imágenes, una sola acción debe procesarlas todas.
+- [x] Auditar selección, claves, locks, handlers individuales y operación por lote en `JS/Frontend/imageLibrary.js`.
+- [x] Registrar hallazgos antes de editar en `Auditoria.txt`.
+- [ ] Crear backup exacto del archivo funcional.
+- [ ] Normalizar lote para procesar cada imagen individualmente con validación de respuesta, continuar ante fallos y consolidar caché/refresh/render al final.
+- [ ] Conservar seleccionadas las imágenes fallidas para permitir reintento; retirar de selección las procesadas correctamente.
+- [ ] Ejecutar harness efímero con 1, varias, fallo intermedio, bloqueo, confirmación única y refresh fallido; parseo y revisión estática.
+- [ ] Comparar contra backup, Code Review y revisión de efectos colaterales.
+- [ ] Actualizar ChangesLogs y checkpoint; commit solo en `GPSpedia2.2.5_work`.
+- **Límites:** Beta cerrada; no ejecutar mutaciones reales Drive/Spreadsheet, Apps Script, navegador remoto ni deployment. No modificar `GPSpedia2.2.5`.
