@@ -2656,3 +2656,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Se reprodujo una posible falsa alerta UI: respuesta ADMIN exitosa con data pero sin schemaStatus se interpreta como not_initialized. Esto podría ocurrir si el ADMIN desplegado no corresponde al contrato esperado; no se inspeccionó respuesta remota.
 - La consulta Drive getSize() de DELETE-VIEW-METADATA-10 ocurre después de resolver la hoja; puede afectar latencia, no la resolución inicial.
 - No se identificó optimización FAST-OPS causante ni se revirtió código. Sin llamadas remotas, Apps Script runtime, navegador o datos reales por Beta cerrada. Ver Auditoria.txt y checkpoint.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 — planificación y respaldos
+- Añadido PLAN_RECONSTRUCCION_BIBLIOTECA_IMAGENES.md con inventario, contrato, arquitectura, etapas y criterios de aceptación.
+- Auditoria.txt, Tareas_Activas.md y checkpoint.md actualizados con tarea y hallazgos iniciales.
+- Incorporados respaldos exactos de index.html, style.css, ui.js, api-config.js, offline.js, imageObjectUrlCache.js, admin.js, feedback.js, write.js y catalog.js en Olds/Backups/GP-IMAGE-LIBRARY-REBUILD-01-20261129.
+- No se modificó código funcional ni recursos remotos en esta fase.

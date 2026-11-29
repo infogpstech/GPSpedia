@@ -2188,3 +2188,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Respaldos documentales exactos pre-edición: Auditoria.txt ba68394665ab7c48a9ece4eb2d9ea01f645bcc98; ChangesLogs.txt db72ccbdca453f97c76d46e27ab55362e916ec98; checkpoint.md 6a2647a7d7736d52e4bfacd94cb8aeb1f3a92610; Tareas_Activas.md 2e9bce74c1a5aa075a507019751c638e58eba708.
 - Pendiente exacto: cuando Beta se reabra, ejecutar diagnóstico read-only en ADMIN desplegado y comparar schemaStatus, storageIdentity/fingerprint, sheetNames, resolvedSheetName y nombre esperado. Si la respuesta no incluye schemaStatus, registrar incompatibilidad de contrato antes de corregir.
 - Limitación: no Apps Script runtime, navegador, llamadas remotas, Drive/Spreadsheet reales ni deployment; Beta permanece cerrada.
+
+## GP-IMAGE-LIBRARY-REBUILD-01 — checkpoint de planificación (2026-11-29)
+- Rama: GPSpedia2.2.5_work. HEAD auditado antes de la planificación: 9fd98ef29c4c699500011fe8dc706bc9d3168619. Base GPSpedia2.2.5 no modificar.
+- Inventario inicial de UI, HTML, CSS, ADMIN, FEEDBACK, WRITE, CATALOG, api-config, IndexedDB y caché de object URLs registrado.
+- Contrato: Spreadsheet ID 1_BDp256L6fxmZdyCek9m4A-a_-TjeKJOt3Os; carpeta raíz Cortes 1-8QqhS-wtEFFwyBG8CmnEOp5i8rxSM-2; hoja Imagenes_Reemplazadas; 11 columnas base + 24 inventario.
+- Plan registrado en PLAN_RECONSTRUCCION_BIBLIOTECA_IMAGENES.md. Hallazgos: FEEDBACK no registra candidatas en la hoja; borrado actual elimina fila tras mover a Drive Trash; cachés requieren invalidación.
+- Backups exactos pre-edición se incorporan a Olds/Backups/GP-IMAGE-LIBRARY-REBUILD-01-20261129 y no deberán borrarse.
+- No se modificó código ni se ejecutaron operaciones Drive/Sheets, Apps Script o deployments.
+- Siguiente: completar auditoría focal de Inbox/FEEDBACK, reemplazos ADMIN/WRITE, papelera/cache y dependencias UI; después implementar por etapas con checkpoint y commit.

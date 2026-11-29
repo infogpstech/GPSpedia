@@ -2873,3 +2873,17 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 **Conclusión local:** no se encontró una optimización FAST-OPS que modifique la ruta de lectura inicial de la hoja. La hipótesis prioritaria es divergencia entre ADMIN fuente/desplegado, Spreadsheet objetivo o una respuesta ADMIN antigua sin schemaStatus. No revertir FAST-OPS-03/04/05/06 sin evidencia.
 **Límites:** harness con objetos simulados; no Apps Script runtime, navegador, Drive/Spreadsheet reales ni deployment. Beta permanece cerrada.
+
+
+## GP-IMAGE-LIBRARY-REBUILD-01 — reconstrucción integral de la Biblioteca de imágenes (2026-11-29)
+
+**Estado: PLANIFICACIÓN Y RESPALDOS REGISTRADOS; implementación pendiente.**
+
+- Reconstruir la Biblioteca conservando Spreadsheet ID, carpeta raíz Cortes, hoja Imagenes_Reemplazadas y las 35 columnas actuales (11 base + 24 inventario).
+- Fuentes: imágenes sin uso del escáner; imágenes reemplazadas al editar vehículos; candidatas de Feedback aportadas en reportes de cortes no funcionales (solo corte, apertura y alimentación), aprobadas/rechazadas desde Inbox por Desarrollador, Jefe o Supervisor.
+- UI: grid/list, miniaturas con el conversor del catálogo, Lightbox, filtros/búsqueda, detalles completos, vehículo/modelo, mover, papelera, recuperar y eliminación definitiva.
+- Borrar envía a Drive Trash y conserva fila con estado en_papelera; recuperar restaura archivo y estado previo; eliminar definitivamente retira archivo, fila y cachés.
+- Diagnóstico por etapas. FindOrCreate para hoja/columnas sin modificar estructura.
+- Plan: PLAN_RECONSTRUCCION_BIBLIOTECA_IMAGENES.md. Backups exactos pre-edición en Olds/Backups/GP-IMAGE-LIBRARY-REBUILD-01-20261129; no borrarlos.
+- Beta cerrada: sin mutaciones remotas ni deployment. No crear suites; usar harnesses efímeros.
+- No se modificó código funcional en esta fase.

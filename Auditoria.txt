@@ -3358,3 +3358,14 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - ChangesLogs.txt: blob db72ccbdca453f97c76d46e27ab55362e916ec98.
 - checkpoint.md: blob 6a2647a7d7736d52e4bfacd94cb8aeb1f3a92610.
 - Tareas_Activas.md: blob 2e9bce74c1a5aa075a507019751c638e58eba708.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 — auditoría inicial y planificación
+- HEAD auditado: 9fd98ef29c4c699500011fe8dc706bc9d3168619; rama GPSpedia2.2.5_work. Base GPSpedia2.2.5 fuera de alcance.
+- Inventario revisado: UI Biblioteca, HTML, CSS, ADMIN, FEEDBACK, WRITE, CATALOG, api-config, offline.js e imageObjectUrlCache.js; se localizaron handlers del escáner, historial, candidatas, papelera, restauración, movimiento y eliminación definitiva.
+- Contrato preservado: Spreadsheet ID 1_BDp256L6fxmZdyCek9m4A-a_-TjeKJOt3Os; raíz Cortes 1-8QqhS-wtEFFwyBG8CmnEOp5i8rxSM-2; hoja Imagenes_Reemplazadas; 11 columnas base + 24 de inventario.
+- Hallazgos: FEEDBACK guarda sugerencias e imágenes pero no las registra directamente en la hoja; ADMIN sincroniza candidatos de AportesVehiculo; el borrado actual envía a Drive Trash y elimina la fila; IndexedDB conserva snapshots que deben invalidarse.
+- recordReplacedImage() reside en ADMIN y tiene cuatro llamadas en ADMIN; no se encontraron llamadas en WRITE en el HEAD auditado. Se revisarán todos los puntos de sustitución.
+- La UI actual ya cuenta con grid/list, Lightbox, filtros, búsqueda, carpetas, selección múltiple, papelera y operaciones de archivos. Debe conservarse el escáner y las integraciones externas.
+- contexto_personal.md no existe. Tareas_Activas.md declara Beta cerrada y prohíbe nuevas suites; se respetará mediante pruebas efímeras y sin operaciones remotas mutables ni deployment.
+- Plan registrado en PLAN_RECONSTRUCCION_BIBLIOTECA_IMAGENES.md. Esta fase es documental; no se modificó código ni recursos remotos.
