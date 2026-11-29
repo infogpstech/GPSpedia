@@ -2507,14 +2507,27 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Confirmar que contexto_personal.md y Lista_Pruebas_Beta.txt no existen en la rama consultada.
 - [x] Auditar renderList(), filtros, orden, selección, menús, scroll, lazy-load, lightbox, caché y rutas de mutación de registros.
 - [x] Registrar hallazgos, riesgos y alcance en Auditoria.txt antes de editar código.
-- [ ] Crear backup exacto de JS/Frontend/ui.js antes de modificarlo.
-- [ ] Preparar índice derivado de búsqueda/estado/orden y reutilizarlo entre renders; invalidarlo ante reemplazo de snapshot, movimiento, cambio de estado o eliminación.
+- [x] Crear backup exacto de JS/Frontend/ui.js antes de modificarlo.
+- [x] Preparar índice derivado de búsqueda/estado/orden y reutilizarlo entre renders; invalidarlo ante reemplazo de snapshot, movimiento, cambio de estado o eliminación.
 - [ ] Preservar exactamente criterios/orden de filtros, selección, menús, lightbox y carga diferida; no introducir virtualización en esta fase.
-- [ ] Ejecutar parseo V8, harness efímero de equivalencia/invalidación y Code Review Safety & Side Effects.
-- [ ] Comparar ui.js completo con backup; retirar backup solo después de Code Review satisfactorio.
+- [x] Ejecutar parseo V8, harness efímero de equivalencia/invalidación y Code Review Safety & Side Effects.
+- [x] Comparar ui.js completo con backup; retirar backup solo después de Code Review satisfactorio.
 - [ ] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; verificar commit/HEAD.
 - [ ] Validación visual Android/escritorio y medición real de RAM/tiempo: diferidas por Beta cerrada y falta de navegador/sesión autorizada.
 
 **Decisión de virtualización:** diferida a tarea independiente. La Biblioteca mezcla tarjetas de altura variable, sección de revisión, selección sobre todos los filtrados, menús con foco, lazy-load y lightbox. Sin mediciones reales, introducir virtualización añade riesgo a scroll, foco y selección sin beneficio cuantificado.
 
 **Límites:** no modificar offline.js, IndexedDB, caché Blob, ADMIN, contratos, permisos ni rama GPSpedia2.2.5. No ejecutar mutaciones reales Drive/Spreadsheet ni despliegues Apps Script.
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-06 — implementación y revisión (2026-11-28)
+- [x] Backup exacto previo de ui.js, blob `60d319e18c4b0927c669bdd59cc6e3d79fb788c2`, creado antes de editar.
+- [x] Índice por snapshot: campos de búsqueda normalizados y orden calculado una vez; filtros recorren el orden ya preparado.
+- [x] Invalidación verificada para sustitución de snapshot, movimientos individual/masivo, cambio de estado y eliminaciones/restauraciones individual/masiva.
+- [x] Selección masiva y limpieza actualizan nodos existentes sin reconstruir tarjetas.
+- [x] Compilación sintáctica V8 aislada PASS; harness de 14 filtros/orden PASS; inspección de 9/9 mutaciones PASS; Code Review estático PASS.
+- [x] Compare Git: únicamente JS/Frontend/ui.js, 74 adiciones/17 eliminaciones.
+- [ ] Validación visual real Android/escritorio y medición cuantitativa de RAM/latencia: pendientes por Beta cerrada y falta de navegador/sesión autorizada.
+- [ ] Pruebas reales Drive/Spreadsheet/Apps Script y despliegue ADMIN: pendientes por Beta cerrada; no ejecutados.
+- Estado de fuente: IMPLEMENTACIÓN COMPLETADA; impacto real en memoria/tiempo NO MEDIDO. Virtualización DIFERIDA a tarea independiente.
+- Commits: `14bc40f353c76a5c72585579c54172ee9e7743fe`, `2dfb79e55a9015cf6f9c8421e078ced18a19d9ac`.
