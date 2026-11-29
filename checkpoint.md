@@ -2352,3 +2352,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - No se modificó código funcional, servicios, contratos, Drive/Spreadsheet ni deployment. La tarea queda registrada, no auditada ni implementada.
 - Siguiente paso: auditar index.html, JS/Frontend/ui.js, JS/Frontend/imageLibrary.js y style.css conforme a NORMAS_DESAROLLO.md; registrar hallazgos antes de editar, crear backups funcionales exactos y corregir solo la redundancia.
 - Beta permanece cerrada según el checkpoint previo; no ejecutar pruebas remotas ni deployment hasta autorización/reapertura.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-BULK-DELETE-01 (2026-11-29)
+- Rama exclusiva: `GPSpedia2.2.5_work`; rama protegida `GPSpedia2.2.5` fuera de alcance. Commit funcional de la corrección: `ffd43667d605f24c68a318c705beed2324695a8d`; blob final de `JS/Frontend/imageLibrary.js`: `56fb777c3d748553965effccea48b0c85689813d`.
+- Auditoría previa registrada en `Auditoria.txt`; backup exacto: `Olds/Backups/GP-IMAGE-LIBRARY-BULK-DELETE-01-20261129/JS__Frontend__imageLibrary.js.pre-edit.backup`, blob original `86f56fb313600a5b05e863bd4b4239663bf7d331`.
+- Corrección: `bulkAction_()` procesa cada registro con su operación ADMIN correspondiente y validación individual; continúa ante fallos; conserva en selección los elementos fallidos/bloqueados; consolida carga/caché/render al cierre. Confirmación permanente única. Handlers individuales y backend no modificados.
+- Comparación contra backup: solo cambió `bulkAction_()`; 43 declaraciones de funciones antes/después. Parseo V8 normalizado PASS. Harness sobre la función real extraída: 1/1 y 5/5; los tres tipos de lote con fallo simulado en segundo elemento (3 llamadas, 2 éxitos, 1 selección retenida); lock ocupado; cancelación sin llamadas; fallo de refresh registrado; spinner/lock liberado y un render final.
+- Code Review estático PASS para el cambio focal. No se ejecutaron navegador, Apps Script runtime, ADMIN, Drive/Spreadsheet reales ni deployment. Beta cerrada; validación visual y operaciones con dataset aislado pendientes en `Tareas_Beta.md`.
+- Commits documentales de auditoría/tareas/registro: `112936900bc9cc9efc2d23b411f0b8f86a8c994a`, `bddd5858841638a0393b151269fdfcea18eb8d26`, `2c0e5784d1c4f9a38e4ccfc54a4d4653a2a6fe81`, `ef1916a0dbd0506d637657d56159b448d0a17249`, `ea841f8180a5e7ea0b269645ccf14ea1f61fdedb`, `2169f7f98cc966192825e5b1ff14f205c4c87c83`. La actualización de este checkpoint queda como commit documental siguiente.
+- Siguiente paso: validar visualmente en Android/escritorio y ejecutar pruebas integradas con recursos aislados únicamente cuando Beta sea reabierta. No modificar `GPSpedia2.2.5`.
