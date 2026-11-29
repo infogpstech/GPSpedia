@@ -2858,3 +2858,18 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Actualizar auditoría, ChangesLogs y checkpoint.
 - **Pendiente:** prueba real en navegador y Apps Script/ADMIN con acceso a Spreadsheet; verificar la causa real de la hoja ausente y corregir configuración/datos si corresponde.
 - **Límites:** Beta cerrada; no se ejecutaron consultas remotas, lecturas/escrituras reales Drive/Spreadsheet ni deployment. La implementación no crea ni migra la hoja automáticamente.
+
+## GP-IMAGE-LIBRARY-HISTORICAL-READ-PATH-DIAGNOSIS-16 (P0 — 2026-11-29)
+**Estado: AUDITORÍA LOCAL COMPLETADA; CAUSA REMOTA PENDIENTE DE CONFIRMACIÓN.**
+- [x] Comparar snapshots previos/posteriores a FAST-OPS-03, 04, 05 y 06.
+- [x] Ejecutar harness local simulado de resolución de hoja en siete snapshots históricos.
+- [x] Ejecutar harness comparativo de ensureReplacedImagesInventoryColumns() antes/después FAST-OPS-03.
+- [x] Comparar el bloque frontend getReplacedImages antes/después FAST-OPS-05/06.
+- [x] Probar contrato UI cuando ADMIN omite schemaStatus.
+- [x] Registrar resultados en Auditoria.txt y ChangesLogs.txt.
+- [ ] Confirmar respuesta real de ADMIN desplegado: status, schemaStatus, storageIdentity, fingerprint, sheetNames y resolvedSheetName; pendiente por Beta cerrada.
+- [ ] Confirmar nombre real de pestaña y Spreadsheet ID/fingerprint mediante diagnóstico read-only autorizado.
+- [ ] Si se detecta contrato desactualizado, corregir compatibilidad UI/ADMIN en tarea separada con backup y Code Review; no asumir ni desplegar sin autorización.
+
+**Conclusión local:** no se encontró una optimización FAST-OPS que modifique la ruta de lectura inicial de la hoja. La hipótesis prioritaria es divergencia entre ADMIN fuente/desplegado, Spreadsheet objetivo o una respuesta ADMIN antigua sin schemaStatus. No revertir FAST-OPS-03/04/05/06 sin evidencia.
+**Límites:** harness con objetos simulados; no Apps Script runtime, navegador, Drive/Spreadsheet reales ni deployment. Beta permanece cerrada.
