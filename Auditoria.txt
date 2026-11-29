@@ -3290,3 +3290,10 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Riesgos/regresión: evitar duplicar diagnósticos por re-render o consultas concurrentes; respetar `isCurrentRequest()` y generación de modal; no convertir estados de consulta válidos en acciones mutantes; no ocultar los errores originales ni los avisos existentes.
 - Backups exactos pre-edición pendientes de crear para cada fuente funcional. Sin cambios de código en esta fase de auditoría.
 - Limitación: Beta cerrada; no ejecutar ADMIN real, navegador, Apps Script runtime, lecturas reales de Spreadsheet/Drive ni deployment.
+
+
+### GP-IMAGE-LIBRARY-CONSOLE-ERROR-LOG-01 — Code Review de fase 1 (2026-11-29)
+- El diff funcional inicial se limita a `JS/Frontend/ui.js`: helper de registro, diagnóstico read-only único por apertura, captura de fallos de carga/caché/carpetas/papelera/acciones y resumen de esquema.
+- Hallazgo de revisión: el detalle de errores por lote incluía el identificador de registro truncado. Aunque se redactan IDs largos, se elimina ese dato y se conserva únicamente un indicador booleano para cumplir minimización de identificadores en logs.
+- No se detectaron modificaciones de permisos, escritura de hojas, inicialización automática, reintentos de acciones ni cambios en contratos API/ADMIN.
+- Antes de corregir: backup exacto de la versión fase 1 conservado como blob Git `7550f3cfa2f1f1b3e51ea73061296a7d5b274f05`; no se modifica el backup.
