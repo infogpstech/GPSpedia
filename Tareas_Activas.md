@@ -2688,3 +2688,13 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Actualizar ChangesLogs/checkpoint y retirar temporales tras revisión.
 
 **Límites:** Beta cerrada; no llamadas remotas de diagnóstico, no mutaciones Drive/Spreadsheet ni deployment ADMIN. El diagnóstico deberá ser ejecutado manualmente por el propietario cuando autorice su entorno.
+
+
+### GP-ADMIN-DIAGNOSTIC-14 — reparación de sintaxis dispatcher (2026-11-29)
+- [x] Auditar la fuente y registrar el token escapado en línea 2010 antes de editar.
+- [x] Crear respaldo exacto de `JS/Services/admin.js`.
+- [x] Corregir solo los escapes `\\n` literales del bloque `diagnoseReplacedImagesStorage` y restaurar saltos de línea reales.
+- [x] Revisión estática del bloque y comparación focal del cambio; case presente una sola vez, fragmento sin escapes literales.
+- [x] Registrar auditoría, cambios y checkpoint. Backup retirado tras revisión.
+- [ ] Parser V8/Apps Script runtime, despliegue y validación remota: pendientes (Beta cerrada/no disponible en este entorno).
+- Commit funcional: `d0d5fd230581a1ecdfd3469de9dc884087928c81`.
