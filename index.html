@@ -363,7 +363,14 @@
                             <div id="services-health-grid" class="dev-services-health-grid">
                                 <span class="dev-empty-state">Iniciando diagnóstico...</span>
                             </div>
-                            <section id="service-health-detail" class="dev-service-detail" aria-live="polite">
+                            <div class="dev-card dev-tools-card" id="replaced-images-storage-diagnostic-panel">
+                            <div class="dev-card-heading"><strong><i class="fa-solid fa-table"></i> Diagnóstico de almacenamiento de Biblioteca</strong>
+                                <button type="button" id="btn-diagnose-replaced-images-storage" class="btn btn-secondary dev-panel-action" aria-label="Diagnosticar almacenamiento" title="Diagnosticar almacenamiento"><i class="fa-solid fa-magnifying-glass"></i><span class="dev-action-label">Diagnosticar</span></button>
+                            </div>
+                            <p class="dev-empty-state">Consulta de solo lectura: documento, pestañas, esquema y recuentos; no crea ni modifica datos.</p>
+                            <pre id="replaced-images-storage-diagnostic-result" class="dev-service-detail" aria-live="polite">Diagnóstico pendiente.</pre>
+                        </div>
+                        <section id="service-health-detail" class="dev-service-detail" aria-live="polite">
                                 <p class="dev-empty-state">Selecciona una tarjeta para consultar sus parámetros.</p>
                             </section>
                         </div>
