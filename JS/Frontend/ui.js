@@ -8835,6 +8835,19 @@ export async function openReplacedImagesModal(options = {}) {
         if (clearSelectionButton) clearSelectionButton.hidden = selected.length === 0;
     };
 
+    const syncRenderedSelection = () => {
+        if (listContainer) {
+            listContainer.querySelectorAll(".replaced-image-card[data-replaced-image-id]").forEach(card => {
+                const id = card.dataset.replacedImageId || "";
+                const selected = selectedIds.has(id);
+                card.classList.toggle("is-selected", selected);
+                const checkbox = card.querySelector(".replaced-image-select input");
+                if (checkbox) checkbox.checked = selected;
+            });
+        }
+        updateSelectionToolbar();
+    };
+
     const closeMenus = (restoreFocus = false) => {
         if (!listContainer) return;
         let focusTarget = null;
@@ -9011,7 +9024,7 @@ export async function openReplacedImagesModal(options = {}) {
             const statusLabel = isCandidate ? (status === "requiere_revision" ? "Pendiente de revisión" : status === "en_uso" ? "Aporte aceptado" : status.replace(/_/g, " ")) :
                 isUnused ? (status === "sin_uso_detectado" ? "Sin uso detectado" : status.replace(/_/g, " ")) :
                 (status === "historica" ? "Reemplazada" : status.replace(/_/g, " "));
-            const card = document.createElement("article"); card.className = "replaced-image-card" + (isCandidate ? " is-candidate" : "") + (currentView === "list" ? " replaced-image-card-list" : "") + (selectedIds.has(String(rep.id_reemplazo || "")) ? " is-selected" : "");
+            const card = document.createElement("article"); card.dataset.replacedImageId = String(rep.id_reemplazo || ""); card.className = "replaced-image-card" + (isCandidate ? " is-candidate" : "") + (currentView === "list" ? " replaced-image-card-list" : "") + (selectedIds.has(String(rep.id_reemplazo || "")) ? " is-selected" : "");
             const cardToolbar = document.createElement("div"); cardToolbar.className = "replaced-image-card-toolbar";
             const selectLabel = document.createElement("label"); selectLabel.className = "replaced-image-select"; selectLabel.title = "Seleccionar " + (rep.nombre_archivo || "imagen");
             const selectCheckbox = document.createElement("input"); selectCheckbox.type = "checkbox"; selectCheckbox.checked = selectedIds.has(String(rep.id_reemplazo || "")); selectCheckbox.setAttribute("aria-label", "Seleccionar " + (rep.nombre_archivo || "imagen"));
@@ -9237,9 +9250,9 @@ export async function openReplacedImagesModal(options = {}) {
     if (listViewBtn) listViewBtn.onclick = () => setView('list');
     if (gridViewBtn) gridViewBtn.onclick = () => setView('grid');
     if (selectVisibleToggle && selectionMenu) selectVisibleToggle.onclick = () => { selectionMenu.hidden = !selectionMenu.hidden; selectVisibleToggle.setAttribute("aria-expanded", String(!selectionMenu.hidden)); };
-    if (selectVisibleButton) selectVisibleButton.onclick = () => { visibleItems.forEach(item => { const id = String(item.id_reemplazo || ""); if (id) selectedIds.add(id); }); if (selectionMenu) selectionMenu.hidden = true; if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false"); renderList(filterInput ? filterInput.value : ""); };
-    if (clearVisibleButton) clearVisibleButton.onclick = () => { visibleItems.forEach(item => selectedIds.delete(String(item.id_reemplazo || ""))); if (selectionMenu) selectionMenu.hidden = true; if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false"); renderList(filterInput ? filterInput.value : ""); };
-    if (clearSelectionButton) clearSelectionButton.onclick = () => { selectedIds.clear(); renderList(filterInput ? filterInput.value : ""); };
+    if (selectVisibleButton) selectVisibleButton.onclick = () => { visibleItems.forEach(item => { const id = String(item.id_reemplazo || ""); if (id) selectedIds.add(id); }); if (selectionMenu) selectionMenu.hidden = true; if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false"); syncRenderedSelection(); };
+    if (clearVisibleButton) clearVisibleButton.onclick = () => { visibleItems.forEach(item => selectedIds.delete(String(item.id_reemplazo || ""))); if (selectionMenu) selectionMenu.hidden = true; if (selectVisibleToggle) selectVisibleToggle.setAttribute("aria-expanded", "false"); syncRenderedSelection(); };
+    if (clearSelectionButton) clearSelectionButton.onclick = () => { selectedIds.clear(); syncRenderedSelection(); };
     if (folderSelect) folderSelect.onchange = updateSelectionToolbar;
     if (bulkMoveButton) bulkMoveButton.onclick = () => {
         const items = getSelectedItems();
