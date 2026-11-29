@@ -1609,3 +1609,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - GitHub Actions en commit intermedio 784eca3d: build, report-build-status y deploy SUCCESS; el build es Jekyll/Pages y no valida Apps Script. En commit final 10f9fc19 el build concluyó SUCCESS; despliegue/report estaban en curso al registrar la revisión.
 - Limitaciones: sin runtime Apps Script, navegador, Drive/Spreadsheet real ni medición de latencia. Beta cerrada; no desplegar ADMIN ni ejecutar mutaciones reales.
 - Siguiente paso del plan: auditoría específica de ensureReplacedImagesInventoryColumns() (lecturas y backfills repetidos) y batch seguro de metadata en mover, con backup/revisión separados.
+
+
+### Verificación final — GP-IMAGE-LIBRARY-FAST-OPS-02
+- HEAD funcional: 10f9fc19a61d974f98af2291da3d4ccf03e19a9e. HEAD de rama tras documentación/limpieza: e28b7a71c7ad33faf7ba04c8ba19e37afc129965 (antes de este registro final).
+- GitHub Actions del commit funcional 10f9fc19: build SUCCESS, report-build-status SUCCESS y deploy SUCCESS. Es Pages/Jekyll, no una prueba de sintaxis/ejecución del ADMIN remoto.
+- Backup temporal de admin.js eliminado tras Code Review y comparación satisfactorios; el SHA del blob original permanece documentado.
+- Rama base GPSpedia2.2.5 permanece en d9acc68d889985c2e2f42fe3a02e502efc86ead1; sin cambios.
+- Pendiente de FAST-OPS: pruebas reales en entorno autorizado y auditoría separada de lecturas/backfills repetidos de ensureReplacedImagesInventoryColumns() y batch de metadata en mover.
