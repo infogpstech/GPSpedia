@@ -1586,3 +1586,15 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - GitHub Actions HEAD 0448a586: build, report-build-status y deploy SUCCESS. El workflow desplegó GitHub Pages automáticamente en https://infogpstech.github.io/GPSpedia/ desde la rama de trabajo. No se desplegó Apps Script.
 - Limitaciones críticas: no se ejecutó navegador real, Drive/Spreadsheet real ni Apps Script. El fuente ADMIN modificado no se ha desplegado al servicio remoto; el frontend Pages ya publicado puede estar comunicándose con el ADMIN remoto anterior. No considerar el flujo integrado listo para producción.
 - Beta permanece cerrada. Siguiente paso exacto: validación visual y prueba integrada en entorno aislado/autorizado; después coordinar despliegue ADMIN y verificar la operación completa. No ejecutar operaciones reales ni modificar GPSpedia2.2.5 sin autorización.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-02 (2026-11-28, auditoría)
+- HEAD al iniciar continuidad: 0c266a097fc5a830183578e16f34f8f3a3ac6095 en GPSpedia2.2.5_work; rama base GPSpedia2.2.5: d9acc68d889985c2e2f42fe3a02e502efc86ead1, sin escrituras.
+- NORMAS_DESAROLLO.md y README.md leídos; checkpoint, Tareas_Activas, Auditoria, ChangesLogs y Tareas_Beta consultados. contexto_personal.md y Lista_Pruebas_Beta.txt no están presentes en el árbol/raíz consultados; Beta cerrada.
+- Continuidad FAST-OPS-01: la recuperación histórica evita reload completo; la Biblioteca ya alinea lectura de inventario con el escáner; el cambio DRIVE-TRASH-04 está implementado en fuente pero la integración remota sigue sin validar.
+- Nueva etapa FAST-OPS-02: auditoría ADMIN de findReplacedImageRecordById() (línea 7837), handleRecoverReplacedImage() (12113), handleDeleteReplacedImage() (12425), handleMoveReplacedImage() (12854) y lock runAdminDriveWorkOutsideScriptLock_() (8751).
+- Hallazgo central: la búsqueda por ID descarga la columna A completa en cada llamada; hay un uso establecido de TextFinder en el mismo módulo. El borrado repite una búsqueda de columna después de la callback de revalidación aunque ya dispone del rowIndex validado bajo lock. La restauración histórica también descarga toda la columna ID de Cortes.
+- Auditoría y plan documentados en Auditoria.txt y Tareas_Activas.md antes de editar.
+- Siguiente paso exacto: crear backup íntegro de JS/Services/admin.js; implementar TextFinder filtrando igualdad exacta/trim y duplicados; reutilizar rowIndex validado para borrado con lectura directa de la celda; optimizar vehicleId en Cortes. No tocar otras rutas/archivos.
+- Mantener controles de identidad, estado, referencias, lock y autenticación. No cambiar la lectura completa de handleGetReplacedImages ni el backfill ensureReplacedImagesInventoryColumns en esta tarea.
+- No Apps Script runtime, Drive/Spreadsheet real ni navegador; Beta cerrada. No desplegar ni modificar GPSpedia2.2.5.
