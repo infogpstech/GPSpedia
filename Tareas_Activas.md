@@ -2556,8 +2556,8 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Ejecutar parseo V8, comprobaciones estáticas de rutas/alcance/seguridad y harness lógico de toolbar (4/4).
 - [x] Revisar el diff contra los respaldos exactos y completar Code Review estático Safety & Side Effects.
 - [x] Actualizar Auditoria.txt y ChangesLogs.txt con cambios, pruebas y limitaciones.
-- [ ] Eliminar respaldos temporales tras completar revisión final y documentación.
-- [ ] Actualizar checkpoint.md y verificar HEAD final.
+- [x] Eliminar los nueve respaldos temporales después del Code Review y la comparación exacta; se confirmó su retirada del árbol.
+- [x] Actualizar checkpoint.md y verificar HEAD final.
 - [ ] Validación visual Android/escritorio y consulta real de Drive Trash/Apps Script: pendientes por Beta cerrada; no ejecutar operaciones remotas ni despliegue ADMIN.
 
 **Límites:** no modificar GPSpedia2.2.5; no ejecutar mutaciones reales Drive/Spreadsheet; no desplegar Apps Script ni reabrir Beta. La Papelera nueva es de consulta; no añade restauración ni eliminación definitiva.
