@@ -2789,3 +2789,11 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Registrar ubicación de errores en consultas de catálogo/funciones.
 - [ ] Review final y validación estática/sintáctica disponible.
 - [ ] Completar documentación final y retirar backups solo tras Code Review satisfactorio.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — catálogo filtrado y revisión
+- [x] `functions list [servicio]` y asociación de funciones con ADMIN.
+- [x] Code Review estático de diffs UI/ADMIN y corrección de escapes de línea.
+- [x] Diferenciar servicio catalogado de servicio probado.
+- [ ] Verificar estado final de rama y documentación; cleanup y checkpoint final.
+- **Validación:** sin Apps Script runtime, navegador ni llamadas remotas por Beta cerrada.
