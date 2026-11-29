@@ -2125,3 +2125,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Pendientes preservados: prueba integrada real Drive/Spreadsheet, validación visual Android/escritorio y despliegue coordinado de ADMIN. Beta cerrada; no ejecutar operaciones reales ni deployment.
 - Auditoría de reconciliación: `39d549ee830969bcdc6cb7c83be4dbde2d426836`. Tareas reconciliadas: `39d56ce603db2a74364ab4610c1579b1ad6eb3d1`.
 - Rama de trabajo exclusiva: GPSpedia2.2.5_work. La rama protegida GPSpedia2.2.5 permanece fuera de este cambio.
+
+
+## Checkpoint — reconciliación documental GP-IMAGE-LIBRARY-DELETE-FLOW-01 (2026-11-29)
+- Se corrigió el estado inicial desactualizado de la tarea. La actualización posterior ya registraba los cambios de UI/CSS/ADMIN, parseo/harness, comparación exacta y Code Review estático PASS.
+- Estado local: implementación completada. No se alteró código funcional durante esta reconciliación.
+- Pendientes: validación visual móvil/escritorio y prueba integrada autorizada Drive/Spreadsheet. Beta cerrada; no ejecutar operaciones reales ni deployment.
+- Auditoría: `3848178c0c2b1cf1d7e69e37ab156e9d93bfe3d8`. Tareas: `cc664be4160a7c59b375dc154444e38a32105813`.
