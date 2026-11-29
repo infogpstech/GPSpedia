@@ -2084,9 +2084,8 @@ function doPostInternal_(e) {
             case 'createCortesImageFolder':
                 response = withAdminLocalOperationGuard_(
                     "create-cortes-image-folder:" + [
-                        String(payload && payload.category || "").trim(),
-                        String(payload && payload.brand || "").trim(),
-                        String(payload && payload.model || "").trim()
+                        String(payload && payload.parentFolderId || "").trim(),
+                        String(payload && payload.name || "").trim().toLowerCase()
                     ].join("|"),
                     function() { return handleCreateCortesImageFolder(payload, logMessage, developerContext); }, 120);
                 break;
@@ -13328,22 +13327,67 @@ function withAdminLocalOperationGuard_(scope,callback,ttlSeconds,dependencies) {
     }
 }
 function handleCreateCortesImageFolder(payload, logMessage, developerContext) {
-    const category = String(payload.category || "").trim();
-    const brand = String(payload.brand || "").trim();
-    const model = String(payload.model || "").trim();
+    const source = payload && typeof payload === "object" ? payload : {};
+    const rawName = String(source.name === null || source.name === undefined ? "" : source.name);
+    const name = sanitizeForFolderDisplay(rawName);
+    const parentFolderId = String(source.parentFolderId || "").trim();
 
-    if (!category || !brand || !model) throw new Error("Categoría, marca y modelo son obligatorios.");
+    if (!name) throw new Error("Escribe el nombre de la nueva carpeta.");
+    if (name.length > 100) throw new Error("El nombre de la carpeta no puede superar los 100 caracteres.");
+    if (/[\\/\\\\\\u0000-\\u001f\\u007f]/.test(name) || name === "." || name === "..") {
+        throw new Error("El nombre debe ser una sola carpeta y no puede contener separadores ni caracteres de control.");
+    }
+    if (!parentFolderId || !/^[A-Za-z0-9_-]{5,200}$/.test(parentFolderId)) {
+        throw new Error("Selecciona una carpeta principal válida dentro de «Cortes».");
+    }
 
     const rootFolder = getCortesRootFolder();
-    const parentFolder = findOrCreateVehicleFolder(rootFolder, category, brand);
-    const modelFolders = parentFolder.getFoldersByName(model);
-    if (modelFolders.hasNext()) throw new Error("La carpeta del modelo ya existe.");
+    let parentFolder;
+    try {
+        parentFolder = parentFolderId === String(rootFolder.getId())
+            ? rootFolder
+            : DriveApp.getFolderById(parentFolderId);
+    } catch (error) {
+        throw new Error("La carpeta principal seleccionada no está disponible.");
+    }
+    if (!parentFolder || parentFolder.isTrashed()) {
+        throw new Error("La carpeta principal seleccionada está en la papelera o no está disponible.");
+    }
+    if (!isFolderInsideCortes(parentFolder, rootFolder.getId())) {
+        throw new Error("Operación bloqueada: la carpeta principal debe pertenecer al árbol «Cortes».");
+    }
 
-    const newFolder = parentFolder.createFolder(model);
-    logMessage("Carpeta de imágenes creada: " + category + "/" + brand + "/" + model);
+    // La cadena estricta confirma que cada nivel tenga una única ubicación dentro de Cortes.
+    const parentChain = getCortesFolderChain_(parentFolder, rootFolder.getId());
+    const parentPath = parentChain.map(item => item.resourceName).join("/");
+    const canonicalName = getFolderCanonicalName(name);
+    if (!canonicalName) throw new Error("El nombre de la carpeta no es válido.");
+
+    const matchingFolders = [];
+    const children = parentFolder.getFolders();
+    while (children.hasNext()) {
+        const child = children.next();
+        if (child.isTrashed()) continue;
+        if (getFolderCanonicalName(child.getName()) === canonicalName) matchingFolders.push(child);
+    }
+    if (matchingFolders.length > 1) {
+        throw new Error("Ya existen varias carpetas equivalentes con ese nombre; no se modificó ninguna.");
+    }
+    if (matchingFolders.length === 1) {
+        throw new Error("Ya existe una carpeta con ese nombre dentro de la ubicación seleccionada.");
+    }
+
+    const newFolder = parentFolder.createFolder(name);
+    const folderPath = parentPath + "/" + name;
+    logMessage("Carpeta de imágenes creada: " + folderPath);
     recordImageAdministrationActivity(developerContext, "create_folder", newFolder.getId(),
-        "Creó carpeta de imágenes para " + brand + " " + model + " (" + category + ").");
-    return { status: "success", message: "Carpeta creada exitosamente.", folderId: newFolder.getId() };
+        "Creó la carpeta de imágenes «" + name + "» dentro de «" + parentPath + "».");
+    return {
+        status: "success",
+        message: "Carpeta creada exitosamente.",
+        folderId: newFolder.getId(),
+        folderPath: folderPath
+    };
 }
 
 function handleMoveReplacedImage(payload, logMessage, developerContext) {
