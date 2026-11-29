@@ -2649,3 +2649,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `JS/Frontend/ui.js` (líneas 9007–9038): al recibir un estado de esquema distinto de `ready` o fallar la carga del inventario, se solicita una vez por apertura el diagnóstico read-only de almacenamiento y se registra el resultado de resolución de hoja y validación de encabezados.
 - `JS/Frontend/ui.js` (líneas 9239–9248): los fallos de operaciones por lote se registran sin exponer el identificador del registro.
 - Commits funcionales: `9ecd78b450f733aea48db55b84c0d2123f69c648`; corrección de revisión `d666ef6d2abf7d1bef883eab482f03f114aff58b`.
+
+2026-11-29 | GP-IMAGE-LIBRARY-HISTORICAL-READ-PATH-DIAGNOSIS-16
+- Auditoría comparativa de FAST-OPS-02..06 en snapshots Git. getSpreadsheet(), getReplacedImagesReadSchema_() y handleGetReplacedImages() permanecen idénticas antes/después de FAST-OPS-03; la petición UI getReplacedImages también permanece idéntica en snapshots anteriores/posteriores a FAST-OPS-05/06.
+- Harness local con Spreadsheet/Sheet simulados: 7 snapshots de resolución (hoja ausente, válida, encabezado faltante, base inválida y duplicado) con resultados equivalentes. Harness de ensureReplacedImagesInventoryColumns() antes/después FAST-OPS-03: resultados funcionales equivalentes en cuatro escenarios.
+- Se reprodujo una posible falsa alerta UI: respuesta ADMIN exitosa con data pero sin schemaStatus se interpreta como not_initialized. Esto podría ocurrir si el ADMIN desplegado no corresponde al contrato esperado; no se inspeccionó respuesta remota.
+- La consulta Drive getSize() de DELETE-VIEW-METADATA-10 ocurre después de resolver la hoja; puede afectar latencia, no la resolución inicial.
+- No se identificó optimización FAST-OPS causante ni se revirtió código. Sin llamadas remotas, Apps Script runtime, navegador o datos reales por Beta cerrada. Ver Auditoria.txt y checkpoint.
