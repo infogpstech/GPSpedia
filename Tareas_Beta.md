@@ -53,3 +53,9 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - No se ejecutan mutaciones remotas, Drive/Sheets ni deployments durante esta fase.
 
 - [x] Verificación estática focal y parseo aislado del fragmento implementado (no prueba integrada).
+
+
+## Adenda — GP-DEV-SERVICE-DIAGNOSTICS-01-FIX (2026-11-29)
+- Corrección estática: se separó el alias local `diagnose <servicio>` del comando histórico `service diagnose <servicio>` para que este último vuelva a pasar por el dispatcher backend.
+- Parseo aislado de la función del terminal: PASS; conteo de declaraciones de funciones sin variación (263 antes/después).
+- No se ejecutaron pruebas de integración ni llamadas a servicios reales; Beta permanece cerrada.
