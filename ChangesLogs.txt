@@ -2608,3 +2608,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-29 | GP-USERS-RESET-SESSIONS-ACTOR-01 — corrección de contexto de actor
 - `HTML/users.html`: en el payload de `resetUserSessions` se añadió `userId` de `currentUser` para que AUTH resuelva el actor autenticado. Se conservaron `targetUserId` y `sessionToken`.
 - Comparación exacta contra backup PASS; commit `3186de80eaf9df9c50aa52ad0f8ccc5d88df0d80`. No se ejecutó AUTH remoto ni se modificaron sesiones reales.
+
+
+2026-11-29 | Reconciliación documental GP-IMAGE-LIBRARY-DRIVE-TRASH-04
+- Tareas_Activas.md: se actualizó el estado histórico de la tarea a implementación local completada y se marcaron los pasos de código/revisión/comparación ya respaldados por registros previos; se conservaron pendientes la validación integrada, visual y el despliegue ADMIN.
+- Auditoria.txt: se agregó el hallazgo de contradicción documental, la evidencia que sustenta la reconciliación y la decisión de no modificar código.
+- checkpoint.md: se añadió el checkpoint de reconciliación y sus límites de validación.
+- No se modificaron archivos funcionales ni se ejecutaron operaciones Drive/Spreadsheet, pruebas de navegador o deployment Apps Script.
