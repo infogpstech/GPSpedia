@@ -1562,3 +1562,14 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Para registros confirmados por el escáner, la UI ya no muestra confirmación adicional individual ni masiva antes de eliminación definitiva; la autorización sigue limitada a la sesión Desarrollador y la evidencia del escáner.
 - Los registros que no cumplen esa evidencia mantienen confirmación y flujo previo.
 - Commit UI: `47f6296b23cccf4f3897515f66b081a3e781b72f`. Parseo V8 UI/ADMIN PASS. La comprobación final HTTP 404 de Drive se conserva.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-DRIVE-TRASH-04 (2026-11-28)
+- Rama activa GPSpedia2.2.5_work. HEAD observado al inicio: 82c0c4709bbb3a745d6bb659fa3cef7e251eb318. Rama base GPSpedia2.2.5: d9acc68d889985c2e2f42fe3a02e502efc86ead1, sin escrituras. Compare: behind_by=0, ahead_by=10579 (endpoint limita detalle a 10,000 commits).
+- Normas, README, checkpoint completo, tareas activas, auditoría, ChangesLogs y Tareas_Beta consultados. contexto_personal.md no está presente en la rama ni aparece Contexto de trabajo.md en el árbol.
+- Punto de continuidad: «borrar» significa mover el archivo a la papelera nativa de Drive y eliminar la fila de Imagenes_Reemplazadas; recuperar desde Drive Trash. No crear carpeta ficticia ni ejecutar eliminación definitiva desde el botón normal.
+- Código auditado: JS/Services/admin.js:12425 (handleDeleteReplacedImage) usa file.setTrashed(true), pero actualiza la fila a en_papelera en vez de eliminarla; handlePermanentlyDeleteReplacedImage (línea 12589) usa Drive API delete y marca eliminada. JS/Frontend/ui.js:8387 condiciona capacidades a referencia verificada y maneja eliminación definitiva desde vista Papelera; openReplacedImagesModal exige rol Desarrollador.
+- Decisión de integridad: mantener autenticación de sesión y rol Desarrollador validada en backend. La optimización eliminará diálogos/revalidaciones duplicadas, no controles de autenticación del servidor.
+- Auditoría y tarea registradas en Auditoria.txt y Tareas_Activas.md. No se ha editado código funcional ni se han ejecutado pruebas.
+- Siguiente paso exacto: crear backups exactos para JS/Services/admin.js, JS/Frontend/ui.js e index.html (offline.js solo si requiere edición); después completar auditoría focal de sincronización UI/IndexedDB e implementar.
+- Beta permanece cerrada. No se han invocado Drive/Spreadsheet reales ni desplegado Apps Script.
