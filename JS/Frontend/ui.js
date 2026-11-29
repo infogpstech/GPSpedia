@@ -7088,7 +7088,7 @@ ${elapsedSec}s
     let commandHistory = [];
     let commandHistoryIndex = -1;
 
-    const diagnosticTrace_ = [];
+    const diagnosticTrace_ = Array.isArray(window.gpsepediaDiagnosticTrace) ? window.gpsepediaDiagnosticTrace : [];
     const DIAGNOSTIC_TRACE_LIMIT_ = 120;
     function pushDiagnosticTrace_(entry) {
         const safeEntry = Object.assign({ timestamp: new Date().toISOString() }, entry || {});
