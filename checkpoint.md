@@ -1981,3 +1981,5 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commit: `d0d5fd230581a1ecdfd3469de9dc884087928c81`.
 - Code Review estático Safety & Side Effects PASS focal. No se ejecutó parser V8/Node, Apps Script runtime ni deployment; Beta sigue cerrada.
 - Backup temporal exacto se retirará después de esta revisión. Próximo paso: probar sintaxis/deployment ADMIN y ejecutar diagnóstico read-only de identidad/pestañas del Spreadsheet en entorno autorizado; sin mutaciones.
+
+- Limpieza final: respaldo temporal retirado tras revisión estática; commit de limpieza `5002d3062410ec2355222947a65d122a820ad7b3`. No quedan respaldos temporales de esta reparación.
