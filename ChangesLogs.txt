@@ -2401,3 +2401,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Archivo auditado: JS/Frontend/ui.js, función openReplacedImagesModal/renderList; apoyo: imageObjectUrlCache.js, offline.js, index.html y style.css.
 - Hallazgo: todas las miniaturas filtradas inician setOptimizedImage inmediatamente, provocando lecturas IndexedDB y descargas aunque la tarjeta no esté visible.
 - Se documenta implementar IntersectionObserver limitado al contenedor de scroll, con fallback y limpieza en re-render/cierre. Sin cambios funcionales aplicados todavía.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-05
+- Archivo modificado: JS/Frontend/ui.js, openReplacedImagesModal/renderList (aprox. líneas 8540–9165).
+- Se agregó carga diferida de miniaturas normales y de revisión con IntersectionObserver limitado al contenedor de scroll (rootMargin 240px), carga única por elemento y fallback inmediato.
+- Se desconecta el observador al reconstruir la lista y al cerrar el modal. La carga del lightbox y el uso de IndexedDB/ObjectURL permanecen sin cambios.
+- Validación: parseo V8 aislado PASS; harness efímero de intersección, callback repetido, nodo desconectado, observer obsoleto, request invalidada y fallback PASS; Code Review estático PASS.
+- No se realizaron pruebas visuales reales ni mediciones de RAM/latencia; Beta cerrada, sin operaciones remotas.

@@ -2479,3 +2479,17 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Registrar hallazgos y crear backup exacto R1 antes de corregir.
 - [ ] Corregir fallback desconectado y garantizar carga única por elemento.
 - [ ] Repetir harness, parseo, compare y Code Review.
+
+
+### GP-IMAGE-LIBRARY-FAST-OPS-05 — implementación y revisión (2026-11-28)
+- [x] Backup inicial exacto de `JS/Frontend/ui.js` (blob `4d51f6a61d2035b117bca4048b79f75ff31d948a`, commit `8e258613`).
+- [x] Carga diferida para tarjetas normales y de revisión con IntersectionObserver root en contenedor de scroll y precarga 240px.
+- [x] Disconnect del observer en re-render y cierre del modal; fallback inmediato sin IntersectionObserver.
+- [x] Revisión R1: fallback antes de insertar nodo y guard contra callback repetido; backup R1 blob `7fb9849df6e254addfb082467a765a412ae381b4`, commit `621babee`.
+- [x] Harness efímero: carga al intersectar, carga única, nodo desconectado, observer obsoleto, request invalidada y fallback: PASS.
+- [x] Parseo V8 del módulo y Code Review Safety & Side Effects: PASS.
+- [x] Compare de los dos diffs; únicamente `JS/Frontend/ui.js` contiene cambios funcionales.
+- [ ] Retirar backups temporales después de esta revisión y registrar commit de limpieza.
+- [ ] Validación visual real Android/escritorio y medición cuantitativa de RAM/latencia: pendientes hasta disponer de navegador/sesión autorizada.
+- Estado: optimización de fuente completada; impacto real de memoria/tiempo NO MEDIDO.
+- Commits funcionales: `62f4e5ce`, `c37424a0`.

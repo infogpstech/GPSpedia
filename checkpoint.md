@@ -1682,3 +1682,14 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Harness inicial: lazy-load al intersectar PASS, pero detectó dos defectos: fallback inmediato no carga antes de insertar imagen al DOM; callbacks repetidos pueden llamar más de una vez a setOptimizedImage.
 - Backup R1 previo a la corrección: blob `7fb9849df6e254addfb082467a765a412ae381b4`, commit `621babee61e397243edb7e8390f1ac5444b7ad58`.
 - Siguiente: corregir y volver a probar antes de Code Review final. Conservar ambos backups hasta comparar y cerrar revisión.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-05 (implementación revisada, 2026-11-28)
+- Rama de trabajo: `GPSpedia2.2.5_work`; rama base protegida sin cambios.
+- Archivo funcional: `JS/Frontend/ui.js`, modal `openReplacedImagesModal()`.
+- Backups exactos previos: inicial blob `4d51f6a61d2035b117bca4048b79f75ff31d948a` (commit `8e258613`); R1 blob `7fb9849df6e254addfb082467a765a412ae381b4` (commit `621babee`).
+- Commits funcionales: `62f4e5ceb0655d099e0e3cd295f3355d3da965c4` (carga diferida) y `c37424a0b5050c3093d768500e2a4a011a477cf6` (corrección R1).
+- Carga de previews de tarjetas normales/revisión solo al acercarse al viewport del contenedor scroll; rootMargin 240px; carga única; fallback inmediato; observer desconectado en re-render/cierre. Lightbox conserva su carga directa al abrir.
+- Parseo V8 PASS; harness IntersectionObserver PASS para intersección, callback repetido, nodo desconectado, observer obsoleto, request invalidada y fallback; compare con backups PASS; Code Review Safety & Side Effects PASS.
+- Sin navegador real ni medición cuantitativa de RAM/latencia; impacto real NO MEDIDO. Sin Apps Script/Drive/Spreadsheet ni deployment (Beta cerrada).
+- Siguiente: retirar ambos backups tras revisión, actualizar HEAD final y continuar con el siguiente hallazgo independiente de rendimiento. Validación visual/métrica real queda pendiente hasta entorno autorizado.

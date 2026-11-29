@@ -2659,3 +2659,20 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 - La corrección debe permitir carga inmediata fallback aun con elemento todavía desconectado y marcar el elemento como ya procesado antes de iniciar la carga diferida. El callback del observer sí debe exigir `isConnected`.
 - Backup R1 byte-exacto del estado previo a la corrección: blob `7fb9849df6e254addfb082467a765a412ae381b4`, commit `621babee`.
 - Se reinicia la revisión del cambio focal; no se elimina el backup inicial ni el backup R1 hasta completar compare y Code Review.
+
+
+### FAST-OPS-05 — implementación, validación y Code Review (2026-11-28)
+
+**Implementación:** `JS/Frontend/ui.js` únicamente. Se añadió un observador local al modal con raíz `#replaced-images-list-container`, margen `240px 0px` y umbral `0.01`. Las tarjetas normales y de revisión registran sus datos de miniatura y difieren `setOptimizedImage(..., { cacheFirst: true })` hasta aproximarse al viewport. Se desconecta el observador antes de reconstruir la lista y al cerrar por overlay o botón. Si no existe IntersectionObserver o falta el ID, se conserva carga inmediata. La carga diferida valida generación de solicitud, conexión DOM y bandera por elemento para evitar callbacks duplicados.
+
+**Validaciones ejecutadas:**
+- Parseo V8 del módulo completo después de retirar únicamente sintaxis import/export para compilación aislada: PASS.
+- Harness efímero IntersectionObserver: no carga antes de intersectar; carga al intersectar; dos entradas repetidas producen una sola carga; un nodo desconectado no carga; un observer obsoleto tras desconexión no produce cargas; la nueva generación sí carga; request invalidada no carga; fallback sin IntersectionObserver carga inmediatamente incluso antes de insertar la imagen al DOM: PASS.
+- Verificación estática: las dos rutas de tarjetas (inventario y revisión) usan el helper; la carga del lightbox conserva la ruta directa; render y ambos cierres desconectan el observer; sin cambios a filtros, IDs, selección, permisos, API, IndexedDB, compresión, caché de Blob ni backend.
+- Compare con backup inicial (blob `4d51f6a61d2035b117bca4048b79f75ff31d948a`) y backup R1 (blob `7fb9849df6e254addfb082467a765a412ae381b4`). Los backups coinciden byte por byte con los estados previos registrados. Diff de implementación: solo `JS/Frontend/ui.js`; revisión R1: únicamente fallback y guard de carga única.
+
+**Code Review — Safety & Side Effects:** PASS estático. No se modifican rutas remotas, datos, autorizaciones, contratos ni estado persistente. La raíz del observer coincide con el contenedor scroll real. Los observers previos se desconectan antes de retirar nodos; `imageObjectUrlCache.js` sigue liberando Blob URLs al salir los `img` del DOM. El lightbox sigue cargando bajo demanda al abrirse. Sin observaciones bloqueantes.
+
+**Límites:** no se ejecutó navegador real ni se midió RAM/tiempo en Android o escritorio. La reducción de lecturas/descargas fuera de viewport se verifica mediante el harness; la mejora cuantitativa de memoria y latencia queda NO MEDIDA hasta contar con navegador y sesión autorizada. Beta cerrada; no se ejecutaron Apps Script, Drive ni Spreadsheet.
+
+**Commits:** implementación `62f4e5ce`; corrección R1 `c37424a0`. Los backups permanecen temporalmente hasta registrar y ejecutar la limpieza posterior a Code Review.
