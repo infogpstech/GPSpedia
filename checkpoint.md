@@ -2139,3 +2139,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Tareas_Activas.md identifica los cierres sucesores para optimización con evidencia del escáner, filtros/toolbar responsive, categorías derivadas de Cortes y aplicación del filtro a Biblioteca/papelera. Se evita repetir implementación.
 - No se declaran pruebas integradas ni visuales nuevas. Drive/Spreadsheet/Apps Script reales, navegador Android/escritorio y deployment ADMIN siguen pendientes por Beta cerrada.
 - Auditoría: `9139f336d0baeb85fd42e6250783187f6aa41f34`. Tareas: `327b04952dd1eaca9f7214e128df9e841889c422`.
+
+
+## Checkpoint — reconciliación GP-AUTH-PROFILE-LIBRARY-UX-01 (2026-11-29)
+- La tarea paraguas fue cubierta por sus fases y tareas sucesoras: UX-01 Biblioteca/Pausa; UX-02 recuperación AUTH e historial propio cut/vehicle; USERS-PROFILE-EMAIL-01 correo; PROFILE-CONTRIBUTIONS-02 ampliación de atribución; USERS-RESET-SESSIONS-ACTOR-01 contexto de actor.
+- Se actualizó el estado histórico en Tareas_Activas.md para no presentar como pendientes subalcances ya implementados. No se modificó código funcional.
+- Pendiente: pruebas integradas AUTH/correo/Spreadsheet, validación visual Android/escritorio y despliegues coordinados solo con autorización. Beta cerrada.
+- La decisión posterior del propietario sobre distinguir cuenta inexistente prevalece sobre la regla anti-enumeración genérica anterior; no revertirla.
+- Auditoría: `78c700f87eb608320c93c7d8511106371915dd70`. Tareas: `4a8abc271adcd3eedb3075433677b9ae3ead9fc1`.
