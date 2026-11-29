@@ -8403,14 +8403,10 @@ function getReplacedImageCapabilities_(rep, schemaReady, referenceCheckStatus, r
         ? candidateCancelled && referenceSafe
         : (scannerConfirmedUnused && status === "sin_uso_detectado") ||
             (referenceSafe && (canManage || status === "requiere_revision"));
-    const canRestoreFromTrash = isCandidate
-        ? schemaReady && status === "en_papelera" && candidatePreviousStatus === "cancelada"
-        : schemaReady && ["en_papelera", "requiere_revision"].includes(status);
-    const canPermanentlyDelete = isCandidate
-        ? referenceSafe && ["en_papelera", "eliminacion_pendiente"].includes(status) && candidatePreviousStatus === "cancelada"
-        : scannerConfirmedUnused
-            ? ["sin_uso_detectado", "en_papelera", "eliminacion_pendiente"].includes(status)
-            : referenceSafe && ["en_papelera", "eliminacion_pendiente"].includes(status);
+    // La restauración se realiza desde la papelera nativa de Google Drive.
+    const canRestoreFromTrash = false;
+    // La Biblioteca no ofrece eliminación irreversible; el botón normal solo mueve a Drive Trash.
+    const canPermanentlyDelete = false;
     const canRecover = !isCandidate && !isUnused && ["historica", "restablecida"].includes(status) && canManage;
     const canDownload = String(role || "").trim().toLowerCase() === "desarrollador" && referenceSafe &&
         (candidateCancelled || (!isCandidate && (isUnused ? status === "sin_uso_detectado" : ["historica", "restablecida"].includes(status))));
@@ -8794,9 +8790,9 @@ export async function openReplacedImagesModal(options = {}) {
         if (bulkActionButton) {
             bulkActionButton.hidden = !allCanDelete;
             bulkActionButton.disabled = !allCanDelete;
-            bulkActionButton.title = isTrashView ? "Eliminar definitivamente" : "Enviar a papelera";
-            bulkActionButton.setAttribute("aria-label", isTrashView ? "Eliminar definitivamente seleccionadas" : "Enviar seleccionadas a papelera");
-            bulkActionButton.innerHTML = '<i class="fa-solid ' + (isTrashView ? 'fa-trash-can' : 'fa-trash') + '" aria-hidden="true"></i>';
+            bulkActionButton.title = "Borrar seleccionadas a la papelera de Drive";
+            bulkActionButton.setAttribute("aria-label", "Borrar seleccionadas a la papelera de Google Drive");
+            bulkActionButton.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
         }
         if (bulkRestoreButton) { bulkRestoreButton.hidden = !allCanRestore; bulkRestoreButton.disabled = false; }
         if (clearSelectionButton) clearSelectionButton.hidden = selected.length === 0;
@@ -8867,7 +8863,7 @@ export async function openReplacedImagesModal(options = {}) {
         if (!isCurrentRequest() || !listContainer) return;
         listContainer.innerHTML = ""; listContainer.className = "replaced-images-list view-" + currentView;
         if (replacedImagesLibraryCache_ && Date.now()-Number(replacedImagesLibraryCache_.timestamp||0)>REPLACED_IMAGES_CACHE_TTL_ && cachedReplaced.length) { const freshness=document.createElement('div'); freshness.className='replaced-images-cache-note'; freshness.textContent='Vista guardada temporalmente; los datos están desactualizados y se están verificando en segundo plano.'; listContainer.appendChild(freshness); }
-        if (!schemaReady || referenceCheckStatus !== "verified") {
+        if (!schemaReady || !["verified", "not_required"].includes(referenceCheckStatus)) {
             const warning = document.createElement("div");
             warning.className = "replaced-images-empty";
             warning.textContent = schemaWarnings.length ? schemaWarnings.join(" ") :
@@ -8992,27 +8988,14 @@ export async function openReplacedImagesModal(options = {}) {
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             });
-            if (capabilities.canTrash) addMenuAction("fa-trash", "Enviar a papelera", "Enviando...", async () => {
-                const previousStatus = String(rep.estado || (isUnused ? "sin_uso_detectado" : "historica"));
+            if (capabilities.canTrash) addMenuAction("fa-trash", "Borrar", "Borrando...", async () => {
                 const response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
-                rep.estado_previo_papelera = previousStatus;
-                rep.estado = "en_papelera";
-                selectedIds.delete(String(rep.id_reemplazo || ""));
-                logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a papelera."), "success");
-                await syncLibraryCacheSnapshot();
-                renderList(filterInput ? filterInput.value : "");
-            }, true);
-            if (capabilities.canPermanentlyDelete) addMenuAction("fa-trash-can", status === "eliminacion_pendiente" ? "Verificar eliminación" : "Eliminar definitivamente", "Eliminando...", async () => {
-                const warning = status === "eliminacion_pendiente" ? "¿Verificar y finalizar la eliminación definitiva de este archivo?" : "Esta acción es irreversible. ¿Eliminar definitivamente el archivo de Google Drive?";
-                if (!capabilities.scannerConfirmedUnused && typeof window.confirm === "function" && !window.confirm(warning)) return;
-                const response = await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
-                if (!isCurrentRequest()) return;
-                void offline.removeThumbnail(rep.archivo_drive_id || rep.url_visualizacion || rep.url_anterior).catch(() => {});
                 const cachedIndex = cachedReplaced.findIndex(item => String(item.id_reemplazo || "") === String(rep.id_reemplazo || ""));
                 if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
                 selectedIds.delete(String(rep.id_reemplazo || ""));
-                logDeveloperOperation_("[IMÁGENES] " + (response.message || "Eliminación definitiva verificada."), "success");
+                await offline.removeThumbnail(rep.archivo_drive_id || rep.url_visualizacion || rep.url_anterior).catch(() => {});
+                logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a la papelera de Drive."), "success");
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             }, true);
@@ -9184,14 +9167,7 @@ export async function openReplacedImagesModal(options = {}) {
     [sectionFilter,directoryFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
     if (refreshBtn) refreshBtn.onclick = () => { loadData(); loadFolders(); };
     if (trashViewButton) trashViewButton.onclick = () => {
-        const openingTrash = !statusFilter || statusFilter.value !== "trash";
-        if (statusFilter) statusFilter.value = openingTrash ? "trash" : "all";
-        if (filterInput) filterInput.value = "";
-        if (categoryFilter) categoryFilter.value = "all";
-        if (sectionFilter) sectionFilter.value = "all";
-        if (directoryFilter) directoryFilter.value = "all";
-        selectedIds.clear();
-        renderList("");
+        window.open("https://drive.google.com/drive/trash", "_blank", "noopener,noreferrer");
     };
     if (listViewBtn) listViewBtn.onclick = () => setView('list');
     if (gridViewBtn) gridViewBtn.onclick = () => setView('grid');
@@ -9213,29 +9189,13 @@ export async function openReplacedImagesModal(options = {}) {
         }, false);
     };
     if (bulkActionButton) bulkActionButton.onclick = () => {
-        const isTrashView = Boolean(statusFilter && statusFilter.value === "trash");
-        const items = getSelectedItems().filter(item => {
-            const capabilities = getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
-            return isTrashView ? capabilities.canPermanentlyDelete : capabilities.canTrash;
-        });
-        const allScannerConfirmed = isTrashView && items.length > 0 && items.every(item =>
-            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).scannerConfirmedUnused);
-        const confirmation = isTrashView && !allScannerConfirmed
-            ? "Esta acción es irreversible: eliminará definitivamente de Google Drive las " + items.length +
-                " imágenes seleccionadas y actualizará sus registros. ¿Continuar?"
-            : "";
-        void runBulkOperation(bulkActionButton, isTrashView ? "Eliminando..." : "Enviando...", items, confirmation, async item => {
-            if (isTrashView) {
-                await routeAction("permanentlyDeleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-                await offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
-                const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
-                if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
-            } else {
-                const previousStatus = String(item.estado || (item.tipo_registro === "sin_uso_detectado" ? "sin_uso_detectado" : "historica"));
-                await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-                item.estado_previo_papelera = previousStatus;
-                item.estado = "en_papelera";
-            }
+        const items = getSelectedItems().filter(item =>
+            getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role).canTrash);
+        void runBulkOperation(bulkActionButton, "Borrando...", items, "", async item => {
+            await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
+            if (cachedIndex >= 0) cachedReplaced.splice(cachedIndex, 1);
+            await offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
         }, false);
     };
     if (bulkRestoreButton) bulkRestoreButton.onclick = () => {
