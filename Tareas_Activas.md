@@ -3117,3 +3117,16 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Actualizar ChangesLogs, Auditoria, Tareas_Activas, Tareas_Beta y checkpoint; commits solo en `GPSpedia2.2.5_work`.
 - [ ] Validación visual Android/escritorio e integración con Drive/Spreadsheet aislado al reabrir Beta.
 - **Límites:** no se modificó ADMIN/servicios; no se ejecutaron Drive/Spreadsheet reales, Apps Script ni deployment mientras Beta permanece cerrada.
+
+
+## GP-IMAGE-LIBRARY-LIGHTBOX-LAYERS-01 — capas y controles del visor (P1, 2026-11-29)
+**Estado: AUDITORÍA COMPLETADA; implementación CSS pendiente.**
+- [x] Auditar `style.css` y confirmar jerarquía de capas que deja visibles los tres puntos sobre el modal de detalles.
+- [x] Auditar los controles existentes de zoom y cierre; confirmar que los handlers actuales no necesitan cambios.
+- [ ] Crear backup exacto de `style.css` antes de editar.
+- [ ] Elevar el overlay de detalles sobre los menús de tarjeta y mantener el lightbox por encima del detalle.
+- [ ] Aplicar fondo gris sólido y texto de alto contraste a los controles/indicador de zoom.
+- [ ] Posicionar el botón Cerrar arriba a la derecha, rojo con X blanca, conservando su texto accesible y listener actual.
+- [ ] Comparar el CSS modificado contra el backup, revisar cascada/responsive y validar balance de bloques.
+- [ ] Registrar ChangesLogs, actualizar Tareas_Beta y checkpoint; commit solo en `GPSpedia2.2.5_work`.
+- **Límites:** CSS exclusivamente; no modificar JS/HTML ni comportamiento. Beta cerrada: no ejecutar navegador, Drive/Spreadsheet, Apps Script ni deployment. No modificar `GPSpedia2.2.5`.
