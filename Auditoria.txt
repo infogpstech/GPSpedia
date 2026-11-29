@@ -2632,3 +2632,6 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 **No ejecutado / no verificado:** Apps Script runtime, Google Drive/Spreadsheet reales, navegador, Android/escritorio, despliegue ADMIN ni latencia remota. Beta cerrada; no se ejecutaron mutaciones externas.
 
 **Decisión de revisión:** cambios dentro del alcance y revisión estática aprobada. No se detectó observación que requiera reiniciar el ciclo.
+
+### FAST-OPS-04 — limpieza de respaldo
+- Eliminado el respaldo exacto tras Code Review y comparación: commit `e9c1f27958d2625172b7a0465a94d848585f1148`. No quedan temporales de esta tarea.

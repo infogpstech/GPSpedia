@@ -2392,3 +2392,6 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `JS/Services/admin.js:11910-11995`, función `syncContributionCandidateImageInventory_()`: las actualizaciones de estado existentes se acumulan y agrupan por secuencias de filas consecutivas, escribiendo únicamente la columna 11 mediante `setValues()`. Las filas no contiguas se escriben en grupos separados; el append de registros nuevos conserva su bloque único.
 - `SpreadsheetApp.flush()` queda condicionado a que existan actualizaciones o altas nuevas.
 - No se modificaron lecturas, esquema, contratos, locks, validaciones de identidad, Drive ni permisos.
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-04 — limpieza
+- Retirado el backup temporal de `JS/Services/admin.js` después de revisión y comparación (commit `e9c1f279`).

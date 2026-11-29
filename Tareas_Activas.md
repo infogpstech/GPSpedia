@@ -2453,3 +2453,6 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Pruebas reales Apps Script/Drive/Spreadsheet y latencia: diferidas por Beta cerrada y falta de entorno aislado autorizado.
 - Estado: optimización fuente completada; validación remota NO VERIFICADA.
 - Commit funcional: `244e13ca`.
+
+### FAST-OPS-04 — limpieza final
+- [x] Retirar backup temporal después de Code Review y verificar que no permanece en el árbol (commit `e9c1f279`).
