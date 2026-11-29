@@ -11100,7 +11100,7 @@ export function renderInboxList(items) {
             if (item.type !== 'problem_report' && !item.suggestionData) return false;
             return true;
         }
-        if (section === 'contributions') return ['desarrollador', 'jefe', 'supervisor'].includes(normalizeUiRole_(context.role)) && (item.type === 'video_approval' || item.type === 'image_candidate');
+        if (section === 'contributions') return ['desarrollador', 'jefe', 'supervisor'].includes(normalizeUiRole_(context.role)) && (item.type === 'video_approval' || item.type === 'image_candidate' || Boolean(item.suggestionData));
         if (section === 'contact') return item.type !== 'problem_report' && item.type !== 'video_approval' && item.type !== 'image_candidate' && !item.suggestionData;
         return true;
     });
