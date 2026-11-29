@@ -9217,6 +9217,7 @@ export async function openReplacedImagesModal(options = {}) {
                     cachedTrash = cachedTrash.filter(item => String(item.archivo_drive_id || "") !== trashFileId);
                     selectedIds.delete(String(rep.id_reemplazo || ""));
                     logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen restaurada a su carpeta original."), "success");
+                    if (response.activityLogWarning) logDeveloperOperation_("[IMÁGENES] " + response.activityLogWarning, "warning");
                     renderList(filterInput ? filterInput.value : "");
                 });
                 addMenuAction("fa-trash-can", "Eliminar definitivamente", "Eliminando...", async () => {
@@ -9231,6 +9232,7 @@ export async function openReplacedImagesModal(options = {}) {
                     cachedTrash = cachedTrash.filter(item => String(item.archivo_drive_id || "") !== trashFileId);
                     selectedIds.delete(String(rep.id_reemplazo || ""));
                     logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen eliminada permanentemente de Drive."), "success");
+                    if (response.activityLogWarning) logDeveloperOperation_("[IMÁGENES] " + response.activityLogWarning, "warning");
                     renderList(filterInput ? filterInput.value : "");
                 }, true);
             } else {
