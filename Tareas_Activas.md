@@ -2509,7 +2509,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Registrar hallazgos, riesgos y alcance en Auditoria.txt antes de editar código.
 - [x] Crear backup exacto de JS/Frontend/ui.js antes de modificarlo.
 - [x] Preparar índice derivado de búsqueda/estado/orden y reutilizarlo entre renders; invalidarlo ante reemplazo de snapshot, movimiento, cambio de estado o eliminación.
-- [ ] Preservar exactamente criterios/orden de filtros, selección, menús, lightbox y carga diferida; no introducir virtualización en esta fase.
+- [x] Preservar exactamente criterios/orden de filtros, selección, menús, lightbox y carga diferida; no introducir virtualización en esta fase.
 - [x] Ejecutar parseo V8, harness efímero de equivalencia/invalidación y Code Review Safety & Side Effects.
 - [x] Comparar ui.js completo con backup; retirar backup solo después de Code Review satisfactorio.
 - [x] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; verificar commit/HEAD.
