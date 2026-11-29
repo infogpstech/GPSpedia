@@ -2505,3 +2505,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `index.html`: botón y área de resultado JSON en Diagnóstico de desarrollador.
 - `JS/Frontend/ui.js`: botón invoca acción con retry limitado, muestra respuesta completa y resumen en consola; estado deshabilitado durante ejecución.
 - Verificación estática de ruteo, handler, panel, salida, campo fingerprint y ausencia de mutaciones en el helper: PASS. No se ejecutaron V8/browser/Apps Script remoto, Drive/Spreadsheet real ni deployment; Beta permanece cerrada.
+
+
+2026-11-29 | GP-ADMIN-DIAGNOSTIC-14 — reparación sintáctica
+- `JS/Services/admin.js`: corregidas las secuencias `\\n` literales en el bloque dispatcher `diagnoseReplacedImagesStorage` por saltos de línea reales; preservado el caso `getReplacedImages` y el resto del dispatcher.
+- Revisión estática focal del fragmento: case único y sin escape literal de salto de línea. No se ejecutó parser/runtime ni deployment ADMIN; Beta permanece cerrada.
+- Commit de fuente: `d0d5fd230581a1ecdfd3469de9dc884087928c81`.
