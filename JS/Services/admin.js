@@ -13685,7 +13685,10 @@ function handleMoveReplacedImage(payload, logMessage, developerContext) {
         if (type === "reemplazada" && !["historica", "restablecida"].includes(status)) {
             throw new Error("El estado del registro histórico no permite mover esta imagen.");
         }
-        if (!["sin_uso_detectado", "reemplazada"].includes(type)) {
+        if (type === "candidata_aporte" && !["requiere_revision", "en_uso", "cancelada"].includes(status)) {
+            throw new Error("El estado de la imagen candidata no permite moverla.");
+        }
+        if (!["sin_uso_detectado", "reemplazada", "candidata_aporte"].includes(type)) {
             throw new Error("La clasificación del registro no permite mover esta imagen.");
         }
 

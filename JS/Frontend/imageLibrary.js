@@ -24,7 +24,7 @@ export async function openImageLibraryModal({
     let schemaStatus = "loading", referenceCheckStatus = "unavailable";
     let warnings = [], currentView = "grid", inTrash = false;
     let selectedIds = new Set(), currentFolderId = "all";
-    let currentQuery = "", currentOrigin = "all", currentStatus = "all";
+    let currentQuery = String(options.search || "").trim().toLowerCase(), currentOrigin = "all", currentStatus = "all";
     let detailOverlay = null, lightboxOverlay = null;
     const ownerId = String(requestContext.userId || requestContext.id || "developer");
     const root = document.createElement("div");
@@ -222,6 +222,7 @@ export async function openImageLibraryModal({
         } catch (error) { logStage_("cache.write", error, "warn"); }
     }
     async function loadData() {
+        warnings = [];
         setStatus_("Consultando candidatos y registros del inventario...");
         let imageInventoryCandidates = [];
         try {
@@ -300,8 +301,8 @@ export async function openImageLibraryModal({
         return source.filter(item => {
             const type = typeOf_(item), status = statusOf_(item);
             if (!inTrash && isInTrash_(item)) return false;
-            if (currentOrigin !== "all" && type !== currentOrigin) return false;
-            if (currentStatus !== "all" && status !== currentStatus) return false;
+            if (!inTrash && currentOrigin !== "all" && type !== currentOrigin) return false;
+            if (!inTrash && currentStatus !== "all" && status !== currentStatus) return false;
             if (currentFolderId !== "all" && String(item.drive_folder_id || "") !== currentFolderId) return false;
             if (currentQuery) {
                 const text = [
@@ -412,7 +413,7 @@ export async function openImageLibraryModal({
         } else {
             actions.appendChild(makeButton_("Mover", "gpi-library-button", () => openMoveDialog_([item])));
             actions.appendChild(makeButton_("Enviar a papelera", "gpi-library-button is-danger", () => trashItem_(item)));
-            if (typeOf_(item) === "sin_uso_detectado" && statusOf_(item) === "sin_uso_detectado") {
+            if (typeOf_(item) !== "candidata_aporte" && statusOf_(item) === "requiere_revision") {
                 actions.appendChild(makeButton_("Marcar en uso", "gpi-library-button", () => markInUse_(item)));
             }
         }
