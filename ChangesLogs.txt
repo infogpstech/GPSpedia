@@ -2542,3 +2542,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — trace correlacionado
 - API: se expone el requestId real del iframe y se correlaciona con el trace token local. UI: mensajes de errores globales y promesas redactan URL/IDs largos. Commits `0e16406a`, `91fa4a0c`, `dffb4f35`. Revisión focal, sin validación runtime.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — respuestas de servidor
+- API trace incluye status/code/message de respuestas JSON del servicio con redacción. UI redacta mensajes de errores de comandos antes de imprimirlos. Commits `76f5d406`, `a358edc6`; revisión estática focal, sin runtime.
