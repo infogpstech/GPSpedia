@@ -3554,3 +3554,14 @@ Se reporta redundancia en los filtros de la Biblioteca de imágenes: aparecen do
 - Este registro documenta el requerimiento comunicado por el propietario; todavía no constituye una auditoría funcional ni confirma la causa técnica.
 - No se modificó código funcional, servicios, datos Drive/Spreadsheet ni deployment. La auditoría de archivos y la implementación quedan pendientes.
 - Backups documentales pre-edición: Olds/Backups/GP-IMAGE-LIBRARY-FILTER-DEDUP-17-20261129/.
+
+
+## GP-IMAGE-LIBRARY-BULK-DELETE-01 — auditoría inicial (2026-11-29)
+- Archivo focal: `JS/Frontend/imageLibrary.js`, blob auditado `86f56fb313600a5b05e863bd4b4239663bf7d331`.
+- Auditoría de los bloques de selección (líneas 420–470), claves de registro (260–285), locks (188–215), handlers individuales (679–734) y operación por lote (735–777).
+- Hallazgo confirmado: `bulkAction_()` reutiliza handlers individuales (`trashItem_()` / `restoreItem_()`) que capturan internamente los errores y ejecutan efectos secundarios por elemento (caché, carga de inventario y render). Por ello el lote no recibe un resultado fiable de cada operación, no puede distinguir correctamente éxitos parciales y puede mezclar reconciliaciones intermedias con el estado de la selección. El borrado permanente tiene un camino distinto y tampoco consolida el resultado por elemento.
+- La iteración actual es secuencial y toma un snapshot de seleccionados, pero no existe una salida estructurada por elemento; el código limpia toda la selección aun cuando una operación individual haya fallado. Se debe normalizar el lote para ejecutar cada contrato ADMIN una sola vez por imagen, validar la respuesta individual, continuar ante fallos, consolidar caché/lectura/render al final y conservar seleccionados solo los elementos fallidos.
+- Dependencias a preservar: `recordKey_()`, `fileId_()`, locks `runLockedAction_()`, contratos `deleteReplacedImage`, `restoreReplacedImageFromTrash`, `permanentlyDeleteReplacedImage`, `offline.removeThumbnail`, `saveCache_()`, `loadData()` y `loadTrash()`. No se modifica backend/API ni el flujo individual.
+- Riesgos: fallo parcial, selección de registros sin ID de Drive, reintentos, confirmación única del borrado definitivo, refresco fallido después de mutaciones confirmadas y render/spinner del botón principal.
+- No se ejecutaron llamadas a ADMIN, Drive/Spreadsheet, Apps Script, navegador ni deployment. Beta permanece cerrada.
+- Decisión: corregir únicamente `bulkAction_()` para unificar la ejecución y reconciliación por elemento, sin alterar contratos de servicio ni handlers individuales. Backup exacto obligatorio antes de editar.
