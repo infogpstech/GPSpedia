@@ -2622,3 +2622,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoria.txt: se documentó la contradicción entre el estado inicial y la evidencia de implementación/Code Review existente.
 - checkpoint.md: se añadió checkpoint de reconciliación local.
 - No se modificaron archivos funcionales ni se ejecutaron pruebas de navegador, Drive/Spreadsheet reales o deployment Apps Script.
+
+
+2026-11-29 | Reconciliación GP-IMAGE-LIBRARY-FILTER-DELETE-03
+- Tareas_Activas.md: se actualizó el estado de la tarea paraguas y se vinculó su alcance con FAST-OPS-01/02, TRASH-UX-07/08/09 y TRASH-ACTIONS-CATEGORY-FILTER-12; se evitó duplicar trabajo ya implementado.
+- Auditoria.txt: se registró la evidencia de cobertura por tareas sucesoras y los límites de validación.
+- checkpoint.md: se añadió checkpoint de reconciliación.
+- No se modificó código funcional ni se ejecutaron pruebas reales o despliegues.
