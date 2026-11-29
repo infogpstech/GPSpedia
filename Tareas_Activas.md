@@ -2737,3 +2737,10 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Mapeo API y comando `admin diagnose` en consola.
 - [ ] Code Review/diff exacto, completar trazas iframe correlacionadas y redactadas, checkpoint fase y limpieza de backups.
 - [ ] Validación runtime/browser cuando Beta reabierta y autorizada.
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — trace correlation/review
+- [x] Trace registra request ID real de iframe, correlacionado con token local del router.
+- [x] Redactar URLs/IDs largos en captura global de errores JS y promesas.
+- [x] Revisión estática focal de bloques y backup index sin cambios.
+- [ ] Code Review completo y limpieza de backups una vez revisados todos los bloques; parser/browser/runtime no ejecutados.
