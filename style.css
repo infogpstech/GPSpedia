@@ -8452,7 +8452,7 @@ textarea.rich-text-source[hidden] { display:none !important; }
     flex-direction: column;
     min-height: 0;
     height: auto;
-    overflow: hidden;
+    overflow: visible;
 }
 #replaced-images-modal .replaced-image-card-toolbar {
     order: 0;
@@ -8473,7 +8473,7 @@ textarea.rich-text-source[hidden] { display:none !important; }
     width: 100%;
     min-height: 92px;
     height: auto;
-    overflow: hidden;
+    overflow: visible;
 }
 #replaced-images-modal #replaced-images-list-container.view-list > .replaced-image-card-list .replaced-image-list-thumb {
     order: 0;
