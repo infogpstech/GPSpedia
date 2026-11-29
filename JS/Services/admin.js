@@ -12553,8 +12553,26 @@ function handleGetReplacedImages(payload, logMessage) {
     const storageFingerprint = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(GPSpediaSpreadsheetId_ || ""))
         .map(byte => ((byte + 256) % 256).toString(16).padStart(2, "0")).join("").slice(0, 16);
     const storageIdentity = { spreadsheetName: getSpreadsheet().getName(), spreadsheetFingerprint: storageFingerprint };
+    let schemaInitializationError = "";
+    try {
+        const inventorySheet = getOrCreateReplacedImagesSheet();
+        ensureReplacedImagesInventoryColumns(inventorySheet);
+    } catch (initializationError) {
+        schemaInitializationError = String(initializationError && initializationError.message || initializationError);
+    }
     const schema = getReplacedImagesReadSchema_();
-    if (!schema.sheet) return { status: "success", data: [], review: [], schemaStatus: "not_initialized", missingHeaders: schema.missingHeaders, availableSheetNames: schema.availableSheetNames || [], referenceCheckStatus: "unavailable", duplicateDriveIdCount: 0, storageIdentity };
+    if (schemaInitializationError) return {
+        status: "error", data: [], review: [], schemaStatus: "error",
+        message: "No se pudo encontrar o crear el inventario de imágenes: " + schemaInitializationError,
+        missingHeaders: schema.missingHeaders || [], referenceCheckStatus: "unavailable",
+        duplicateDriveIdCount: 0, storageIdentity
+    };
+    if (!schema.sheet) return {
+        status: "error", data: [], review: [], schemaStatus: "error",
+        message: "No se pudo crear la hoja Imagenes_Reemplazadas.",
+        missingHeaders: schema.missingHeaders, availableSheetNames: schema.availableSheetNames || [],
+        referenceCheckStatus: "unavailable", duplicateDriveIdCount: 0, storageIdentity
+    };
     let candidateInventorySync = { status: "skipped", created: 0, updated: 0, skipped: 0 };
     let feedbackCandidateSync = { status: "skipped", created: 0, updated: 0, skipped: 0 };
     if (!schema.missingHeaders.length) {

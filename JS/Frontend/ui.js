@@ -18812,7 +18812,7 @@ export async function loadAndRenderInbox(options = {}) {
                         Array.isArray(inventoryResponse.data)) {
                         const candidatesByEvent = new Map(contributionResponse.candidates.map(candidate =>
                             [String(candidate.eventId || ""), candidate]));
-                        const pendingImages = inventoryResponse.data.filter(record =>
+                        const pendingImages = (inventoryResponse.data || []).concat(inventoryResponse.review || []).filter(record =>
                             record && record.tipo_registro === "candidata_aporte" &&
                             record.origen_registro === "aporte_vehiculo" &&
                             String(record.estado || "") === "requiere_revision" &&
