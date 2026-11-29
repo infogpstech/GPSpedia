@@ -2498,3 +2498,23 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 ### FAST-OPS-05 — limpieza final
 - [x] Backups inicial y R1 retirados después de compare y Code Review estático; commit de limpieza `f8113bea7af3d2acf6dfd11a049cef8cc91fed2b`.
 - [x] Confirmada ausencia de ambos paths temporales en la rama de trabajo.
+
+
+## GP-IMAGE-LIBRARY-FAST-OPS-06 (P1 — 2026-11-28)
+**Estado: AUDITORÍA COMPLETADA; implementación pendiente.**
+- [x] Verificar rama de trabajo y rama base protegida; recuperar checkpoint y FAST-OPS-01..05.
+- [x] Leer NORMAS_DESAROLLO.md, README.md, checkpoint.md, Tareas_Activas.md, Auditoria.txt, ChangesLogs.txt y Tareas_Beta.md.
+- [x] Confirmar que contexto_personal.md y Lista_Pruebas_Beta.txt no existen en la rama consultada.
+- [x] Auditar renderList(), filtros, orden, selección, menús, scroll, lazy-load, lightbox, caché y rutas de mutación de registros.
+- [x] Registrar hallazgos, riesgos y alcance en Auditoria.txt antes de editar código.
+- [ ] Crear backup exacto de JS/Frontend/ui.js antes de modificarlo.
+- [ ] Preparar índice derivado de búsqueda/estado/orden y reutilizarlo entre renders; invalidarlo ante reemplazo de snapshot, movimiento, cambio de estado o eliminación.
+- [ ] Preservar exactamente criterios/orden de filtros, selección, menús, lightbox y carga diferida; no introducir virtualización en esta fase.
+- [ ] Ejecutar parseo V8, harness efímero de equivalencia/invalidación y Code Review Safety & Side Effects.
+- [ ] Comparar ui.js completo con backup; retirar backup solo después de Code Review satisfactorio.
+- [ ] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; verificar commit/HEAD.
+- [ ] Validación visual Android/escritorio y medición real de RAM/tiempo: diferidas por Beta cerrada y falta de navegador/sesión autorizada.
+
+**Decisión de virtualización:** diferida a tarea independiente. La Biblioteca mezcla tarjetas de altura variable, sección de revisión, selección sobre todos los filtrados, menús con foco, lazy-load y lightbox. Sin mediciones reales, introducir virtualización añade riesgo a scroll, foco y selección sin beneficio cuantificado.
+
+**Límites:** no modificar offline.js, IndexedDB, caché Blob, ADMIN, contratos, permisos ni rama GPSpedia2.2.5. No ejecutar mutaciones reales Drive/Spreadsheet ni despliegues Apps Script.
