@@ -12011,9 +12011,11 @@ function handleGetCortesImageTrash_(payload, logMessage) {
     const rootFolderId = String(rootFolder.getId());
     const results = [];
     const skipped = { outsideTree: 0, invalidParent: 0 };
+    let truncated = false;
     const query = "trashed = true and mimeType contains 'image/'";
     const files = DriveApp.searchFiles(query);
-    while (files.hasNext() && results.length < 1000) {
+    while (files.hasNext()) {
+        if (results.length >= 1000) { truncated = true; break; }
         const file = files.next();
         try {
             const parent = getSingleParentFolderInsideCortes(file, rootFolderId);
@@ -12047,7 +12049,7 @@ function handleGetCortesImageTrash_(payload, logMessage) {
     return {
         status: "success",
         data: results,
-        truncated: results.length >= 1000,
+        truncated,
         warnings: skipped.outsideTree || skipped.invalidParent
             ? ["Se omitieron archivos trashed sin una única ubicación verificable dentro de Cortes."]
             : []
