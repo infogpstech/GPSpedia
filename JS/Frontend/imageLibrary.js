@@ -22,6 +22,7 @@ export async function openImageLibraryModal({
     let active = true;
     let records = [], reviewRecords = [], trashRecords = [], folders = [];
     const actionLocks = new Set();
+    let bulkActionInProgress = false;
     let expandedActionButton = null;
     let openCardMenu = null;
     let schemaStatus = "loading", referenceCheckStatus = "unavailable";
@@ -407,7 +408,7 @@ export async function openImageLibraryModal({
     }
     let listImagePriority_ = 0;
     function render() {
-        if (!ensureActive_()) return;
+        if (!ensureActive_() || bulkActionInProgress) return;
         listImagePriority_ = 0;
         closeCardMenu_();
         gridButton.classList.toggle("is-active", currentView === "grid");
@@ -735,8 +736,10 @@ export async function openImageLibraryModal({
         const chosen = (inTrash ? trashRecords : records).filter(item => selectedIds.has(recordKey_(item)));
         if (!chosen.length) return;
         if (action === "permanent" && !window.confirm("Se eliminarán definitivamente " + chosen.length + " archivo(s) de Drive y sus registros. ¿Continuar?")) return;
-        for (const item of chosen) {
-            const recordKey = recordKey_(item);
+        bulkActionInProgress = true;
+        try {
+            for (const item of chosen) {
+                const recordKey = recordKey_(item);
             const itemAction = action === "permanent" ? "delete-permanent" : action;
             const completed = await runLockedAction_(null, itemAction, recordKey, async () => {
                 try {
@@ -754,7 +757,10 @@ export async function openImageLibraryModal({
                     }
                 } catch (error) { logStage_("bulk." + action, error); }
             });
-            if (completed === false) logStage_("bulk." + action + ".already-running", new Error("La misma acción ya está en ejecución para este registro."), "warn");
+                if (completed === false) logStage_("bulk." + action + ".already-running", new Error("La misma acción ya está en ejecución para este registro."), "warn");
+            }
+        } finally {
+            bulkActionInProgress = false;
         }
         selectedIds.clear();
         if (!inTrash) await loadData();
