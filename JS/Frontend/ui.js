@@ -7113,8 +7113,9 @@ ${elapsedSec}s
         const functionListMatch = command.match(/^functions list(?:\s+(.+))?$/);
         const diagnosticCommands = ["help", "frontend", "trace last", "clear", "admin ping", "admin diagnose", "images diagnose", "services"];
         const isFunctionCommand = command.startsWith("function diagnose ");
-        const isServiceCommand = command.startsWith("service diagnose ") || command.startsWith("diagnose ");
-        if (!command || (!diagnosticCommands.includes(command) && !functionListMatch && !isFunctionCommand && !isServiceCommand)) return false;
+        const isServiceCommand = command.startsWith("service diagnose ");
+        const isQuickServiceCommand = command.startsWith("diagnose ");
+        if (!command || (!diagnosticCommands.includes(command) && !functionListMatch && !isFunctionCommand && !isServiceCommand && !isQuickServiceCommand)) return false;
         if (command === "clear") { consoleLog.replaceChildren(); log("[DIAGNÓSTICO] Consola limpiada."); return true; }
         if (command === "help") {
             log("Comandos diagnósticos: help | frontend | trace last | admin ping | admin diagnose | images diagnose | services | functions list [servicio] | service diagnose <nombre> | diagnose <nombre> | function diagnose <nombre> | clear");
@@ -7136,8 +7137,8 @@ ${elapsedSec}s
             }
             return true;
         }
-        if (isServiceCommand && !isFunctionCommand) {
-            const requested = command.replace("service diagnose ", "").replace("diagnose ", "").trim().toUpperCase();
+        if (isQuickServiceCommand) {
+            const requested = command.replace("diagnose ", "").trim().toUpperCase();
             const aliases = { "API": "ADMIN", "FRONTEND/API": "ADMIN", "IMAGES": "ADMIN", "INBOX": "FEEDBACK" };
             const serviceKey = aliases[requested] || requested;
             const allowed = ["AUTH", "CATALOG", "WRITE", "FEEDBACK", "UTILITIES", "ADMIN"];
