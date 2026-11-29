@@ -2512,7 +2512,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Preservar exactamente criterios/orden de filtros, selección, menús, lightbox y carga diferida; no introducir virtualización en esta fase.
 - [x] Ejecutar parseo V8, harness efímero de equivalencia/invalidación y Code Review Safety & Side Effects.
 - [x] Comparar ui.js completo con backup; retirar backup solo después de Code Review satisfactorio.
-- [ ] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; verificar commit/HEAD.
+- [x] Actualizar ChangesLogs.txt, Auditoria.txt, Tareas_Activas.md y checkpoint.md; verificar commit/HEAD.
 - [ ] Validación visual Android/escritorio y medición real de RAM/tiempo: diferidas por Beta cerrada y falta de navegador/sesión autorizada.
 
 **Decisión de virtualización:** diferida a tarea independiente. La Biblioteca mezcla tarjetas de altura variable, sección de revisión, selección sobre todos los filtrados, menús con foco, lazy-load y lightbox. Sin mediciones reales, introducir virtualización añade riesgo a scroll, foco y selección sin beneficio cuantificado.
