@@ -2085,7 +2085,7 @@ function doPostInternal_(e) {
                 response = withAdminLocalOperationGuard_(
                     "create-cortes-image-folder:" + [
                         String(payload && payload.parentFolderId || "").trim(),
-                        String(payload && payload.name || "").trim().toLowerCase()
+                        getFolderCanonicalName(payload && payload.name)
                     ].join("|"),
                     function() { return handleCreateCortesImageFolder(payload, logMessage, developerContext); }, 120);
                 break;
@@ -13334,7 +13334,11 @@ function handleCreateCortesImageFolder(payload, logMessage, developerContext) {
 
     if (!name) throw new Error("Escribe el nombre de la nueva carpeta.");
     if (name.length > 100) throw new Error("El nombre de la carpeta no puede superar los 100 caracteres.");
-    if (/[\\/\\\\\\u0000-\\u001f\\u007f]/.test(name) || name === "." || name === "..") {
+    const hasControlCharacters = Array.from(name).some(character => {
+        const code = character.charCodeAt(0);
+        return code < 32 || code === 127;
+    });
+    if (name.includes("/") || name.includes(String.fromCharCode(92)) || hasControlCharacters || name === "." || name === "..") {
         throw new Error("El nombre debe ser una sola carpeta y no puede contener separadores ni caracteres de control.");
     }
     if (!parentFolderId || !/^[A-Za-z0-9_-]{5,200}$/.test(parentFolderId)) {
