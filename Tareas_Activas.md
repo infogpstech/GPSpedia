@@ -2605,20 +2605,23 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-DELETE-VIEW-METADATA-10 (P0 — 2026-11-28)
-**Estado: AUDITORÍA Y PLAN REGISTRADOS; implementación pendiente.**
+**Estado: IMPLEMENTACIÓN DE FUENTE COMPLETADA; validación real de ADMIN y navegador pendiente.**
 - [x] Verificar HEAD real de rama de trabajo y rama base; mantener intacta `GPSpedia2.2.5`.
 - [x] Leer normas, README, checkpoint, backlog, ChangesLogs y estado de Beta.
 - [x] Auditar UI individual/masiva, router y handler ADMIN de eliminación, caché IndexedDB, carga diferida, CSS, HTML del visor y generación de tamaños.
 - [x] Registrar hallazgos, riesgos y plan en `Auditoria.txt` antes de editar.
-- [ ] Crear respaldos byte-exactos de `ui.js`, `admin.js`, `style.css` e `index.html`.
-- [ ] Hacer que ADMIN devuelva un recibo explícito de archivo en Drive Trash y fila retirada/verificada de Spreadsheet.
-- [ ] Hacer que UI solo retire la tarjeta y caché tras validar el recibo; si ADMIN no confirma, conservar el registro y reportar el fallo.
-- [ ] Guardar tamaño real en registros históricos y candidatos nuevos; completar tamaños antiguos mediante metadatos Drive secuenciales con caché, sin descargar imágenes.
-- [ ] Evitar que valores vacíos/no verificables se presenten como 0 bytes; mostrar tamaño legible o `No disponible`.
-- [ ] Corregir orden/altura de tarjetas en cuadrícula y especificidad de la vista de filas: miniatura primero, información después y controles al final.
-- [ ] Corregir selectores del lightbox (está fuera de `#replaced-images-modal`) y añadir panel de propiedades a la vista ampliada.
-- [ ] Validar sintaxis, recibo de eliminación, estructura DOM/CSS, tamaños, caché y regresiones; comparar archivos contra backups y Code Review.
-- [ ] Actualizar ChangesLogs, Auditoria, Tareas y checkpoint; retirar backups tras revisión; confirmar commits y rama base.
-- [ ] Validación real de Drive/Spreadsheet, prueba de eliminación y revisión visual Android/escritorio: pendiente por Beta cerrada; no desplegar ADMIN ni borrar datos reales en esta tarea.
+- [x] Crear y verificar respaldos byte-exactos de `ui.js`, `admin.js`, `style.css` e `index.html`.
+- [x] ADMIN devuelve recibo explícito del ID, archivo confirmado en Drive Trash y fila retirada/verificada de Spreadsheet.
+- [x] El registro secundario de actividad ya no puede convertir en error una eliminación confirmada.
+- [x] UI individual y masiva solo retiran tarjeta/caché tras validar el recibo completo; si ADMIN no confirma, conserva el registro y reporta el deployment desactualizado.
+- [x] Guardar tamaño real en registros históricos y candidatos nuevos; consultar tamaños antiguos mediante metadatos Drive secuenciales y CacheService, sin descargar imágenes (máximo 120 consultas nuevas por solicitud).
+- [x] Los valores vacíos/no verificables ya no se presentan como 0 bytes; mostrar B/KB/MB/GB, Pendiente de consulta o No disponible.
+- [x] Corregir orden/altura de tarjetas en cuadrícula y especificidad de la vista de filas: miniatura primero, información después y controles al final.
+- [x] Corregir selectores del lightbox (fuera de `#replaced-images-modal`) y añadir panel de propiedades a la vista ampliada.
+- [x] Validar sintaxis UI/ADMIN, CSS, recibos, estructura DOM, tamaños y caché; harness aislado 10/10 PASS.
+- [x] Comparar contra backups exactos y Code Review Safety & Side Effects PASS; Pages run `46219279617` SUCCESS.
+- [x] Actualizar Auditoria y Tareas; ChangesLogs y checkpoint final en curso.
+- [ ] Retirar respaldos temporales tras Code Review y comparación; confirmar commits y rama base.
+- [ ] Actualizar deployment ADMIN y ejecutar prueba de eliminación en entorno aislado; revisar visualmente Android/escritorio y medir RAM: pendiente por Beta cerrada y sin dispositivo conectado.
 
-**Decisiones:** eliminar significa mover a la Papelera recuperable de Google Drive y retirar el registro de la Biblioteca; no realizar eliminación permanente. No cambiar IndexedDB ni el cargador lazy existente. El servicio ADMIN desplegado debe actualizarse por separado después de validación Beta autorizada.
+**Decisiones:** eliminar significa mover a la Papelera recuperable de Google Drive y retirar el registro de la Biblioteca; no realizar eliminación permanente. No cambiar IndexedDB ni el cargador lazy existente. El nuevo recibo requiere actualizar el deployment ADMIN de Apps Script; GitHub Pages no lo despliega.
