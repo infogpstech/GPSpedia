@@ -12272,12 +12272,12 @@ function handleDiagnoseReplacedImagesStorage_(payload) {
         .replace(/[\\u200B-\\u200D\\uFEFF]/g, "").replace(/\\s+/g, "").toLowerCase();
     const exact = spreadsheet.getSheetByName(expectedName);
     const resolved = exact || sheets.find(candidate => normalize(candidate.getName()) === normalize(expectedName)) || null;
-    const schema = resolved ? getReplacedImagesReadSchema_() : null;
+    const requiredHeaders = ["origen_registro","tipo_mime","ubicacion_original","fecha_creacion_drive","fecha_deteccion","url_visualizacion","ubicacion_actual","ultima_auditoria_id","tipo_registro","estado_organizacion","error_organizacion","fecha_organizacion","estado_previo_papelera","ultima_operacion_inventario_id","resultado_inventario","detalle_resultado_inventario","drive_folder_id","formato_archivo","tamano_bytes","fecha_modificacion_drive","referencias_catalogo_json","asociacion_estado","asociacion_confianza","asociacion_candidatos_json"];
     let rowCounts = { totalRows: 0, lastColumn: 0, headerCount: 0, missingHeaders: [] }, recordCounts = {};
     if (resolved) {
         const lastRow = resolved.getLastRow(), lastColumn = resolved.getLastColumn();
-        rowCounts = { totalRows: Math.max(0, lastRow - 1), lastColumn, headerCount: lastColumn, missingHeaders: schema ? schema.missingHeaders : [] };
-        if (lastRow > 1 && lastColumn > 0) {
+        rowCounts = { totalRows: Math.max(0, lastRow - 1), lastColumn, headerCount: lastColumn, missingHeaders: [] };
+        if (lastColumn > 0) {\n            const headerValues = resolved.getRange(1, 1, 1, lastColumn).getDisplayValues()[0].map(v => String(v || "").trim());\n            rowCounts.missingHeaders = requiredHeaders.filter(header => !headerValues.includes(header));\n            rowCounts.baseHeadersValid = ["id_reemplazo","fecha_reemplazo","tipo_contenido","registro_id","campo","archivo_drive_id","nombre_archivo","url_anterior","sustituida_por_url","referencia_texto","estado"].every((header,index) => headerValues[index] === header);\n            rowCounts.duplicateHeaders = [...new Set(headerValues.filter((header,index) => header && headerValues.indexOf(header) !== index))];\n        }\n        if (lastRow > 1 && lastColumn > 0) {
             const headers = resolved.getRange(1, 1, 1, lastColumn).getDisplayValues()[0].map(v => String(v || "").trim());
             const rows = resolved.getRange(2, 1, lastRow - 1, lastColumn).getDisplayValues();
             ["origen_registro", "tipo_registro", "tipo_contenido", "estado", "resultado_inventario"].forEach(name => {
