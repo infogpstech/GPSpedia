@@ -2615,3 +2615,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoria.txt: se agregó el hallazgo de contradicción documental, la evidencia que sustenta la reconciliación y la decisión de no modificar código.
 - checkpoint.md: se añadió el checkpoint de reconciliación y sus límites de validación.
 - No se modificaron archivos funcionales ni se ejecutaron operaciones Drive/Spreadsheet, pruebas de navegador o deployment Apps Script.
+
+
+2026-11-29 | Reconciliación documental GP-IMAGE-LIBRARY-DELETE-FLOW-01
+- Tareas_Activas.md: se actualizó el estado inicial de la tarea para alinearlo con la implementación posterior ya registrada; se conservaron pendientes las validaciones visual e integrada.
+- Auditoria.txt: se documentó la contradicción entre el estado inicial y la evidencia de implementación/Code Review existente.
+- checkpoint.md: se añadió checkpoint de reconciliación local.
+- No se modificaron archivos funcionales ni se ejecutaron pruebas de navegador, Drive/Spreadsheet reales o deployment Apps Script.
