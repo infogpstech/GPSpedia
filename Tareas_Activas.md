@@ -2843,3 +2843,15 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Code Review detectó expresión regular ambigua; observación registrada y ciclo reiniciado antes de cierre.
 - [ ] Prueba real de creación en Drive: pendiente de autorización y reapertura de Beta.
 
+
+
+### GP-CUT-TESTIGO-NOTA-02 — reapertura por indicador no reconocido (2026-11-29)
+**Estado: AUDITORÍA F-52 REGISTRADA; corrección CATALOG pendiente.**
+- [x] Contrastar el nuevo reporte con la corrección F-51 y recuperar el flujo UI → CATALOG → WRITE.
+- [x] Identificar una diferencia de contrato: WRITE acepta encabezados activaTestigo sin distinguir mayúsculas; CATALOG solo los reconoce con capitalización exacta.
+- [x] Registrar F-52 en Auditoria.txt antes de modificar código.
+- [x] Crear respaldo exacto pre-edición de JS/Services/catalog.js como blob Git fuera del árbol: d12d88a2afa20b706ebde056af1f81b9e1989430.
+- [ ] Corregir únicamente la resolución de encabezados activaTestigo1..3 en CATALOG, incluyendo rechazo de duplicados equivalentes.
+- [ ] Ejecutar harness efímero de capitalización/casos límite, revisar diff exacto contra el respaldo y realizar Code Review focal.
+- [ ] Actualizar ChangesLogs.txt, Tareas_Activas.md y checkpoint.md; retirar respaldos temporales solo después del Code Review.
+- **Límites:** no navegador conectado, Apps Script, Spreadsheet/Drive real, POST ni deployment; Beta cerrada. La capitalización real de la hoja sigue sin confirmarse.
