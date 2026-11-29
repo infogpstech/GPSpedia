@@ -3171,3 +3171,9 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Backups exactos pre-edición de `JS/Frontend/ui.js` y `JS/Services/admin.js` creados bajo `backups/GP-DEV-CONSOLE-DIAGNOSTICS-15/` (pendientes de cleanup tras review).
 - UI agrega comandos `services`, `functions list`, `service diagnose <nombre>` y `function diagnose <nombre>` a la consola read-only. ADMIN incorpora catálogo estático (ADMIN, Frontend/API, Images) y catálogo limitado de 3 funciones; la inspección de nombre informa disponibilidad catalogada y etapas, sin ejecutar arbitrariamente.
 - Revisión pendiente: el catálogo aún no es inventario dinámico completo de servicios/funciones ni diagnóstico real de función por ejecución. No se ejecutó runtime/browser/Apps Script. Hallazgo/limitación explícitos.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — probes permitidos (2026-11-29)
+- UI: comandos de catálogo y consulta por nombre aplicados usando el respaldo exacto como fuente; commit `81764108`. El archivo supera el límite de lectura fiable del conector después del cambio, por lo que se verificará el diff por commit.
+- ADMIN: commit `8f470dc9` amplía catálogo de servicios/funciones y añade probes seguros: `ADMIN`/`ping` ejecutan una respuesta local equivalente al ping (`pong`) y la validación de sesión no accede a datos. `diagnoseReplacedImagesStorage` queda catalogada pero no se ejecuta porque requiere acceso a Spreadsheet/Drive.
+- Los tiempos de ping/validación se registran; el catálogo no se presenta como ejecución real cuando el probe queda `not_run`. Sin runtime real.
