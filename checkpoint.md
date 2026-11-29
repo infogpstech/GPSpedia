@@ -2270,3 +2270,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Cambio en la consola no modifica Drive/Spreadsheet; health check consulta endpoint read-only.
 - Validación sintáctica, harness, Code Review y pruebas browser/Apps Script pendientes; Beta sigue cerrada.
 - HEAD anterior al commit funcional: `a988a34c7b01f014578c13476fd43149bd5405c7`.
+
+### Verificación estática focal — GP-DEV-SERVICE-DIAGNOSTICS-01
+- Parseo aislado del fragmento nuevo: PASS. Presencia de alias, comprobaciones locales, GET health y trace comprobada por inspección.
+- No se ejecutó la plataforma ni se hicieron solicitudes health reales. Parseo completo de UI, harness y Code Review pendientes.

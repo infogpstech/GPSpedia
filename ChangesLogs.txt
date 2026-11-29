@@ -2701,3 +2701,6 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 
 2026-11-29 | GP-DEV-SERVICE-DIAGNOSTICS-01 | JS/Frontend/ui.js: el dispatcher de consola acepta diagnose <servicio> y service diagnose <servicio>, agrega comprobaciones locales de contexto/registro/dispatcher/allowlist y solicita checkServiceHealth por GET debug read-only; captura resumen/traza por servicio. Se amplía la ayuda de comandos. No se ejecutaron operaciones mutables ni pruebas de integración remotas.
+
+
+2026-11-29 | GP-DEV-SERVICE-DIAGNOSTICS-01 | Validación estática focal: comprobada presencia de aliases, suite local, health GET y trace; parseo aislado del bloque insertado PASS. No equivale a parseo completo de ui.js ni a pruebas de integración.

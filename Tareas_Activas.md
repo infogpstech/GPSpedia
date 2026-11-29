@@ -2964,3 +2964,5 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Parseo/syntax validation de UI, harness efímero, revisión de diff y Code Review.
 - [ ] Ampliar catálogo backend a comprobaciones de función/Inbox/candidatas mock; validar sanitización y cobertura de etapas.
 - [ ] Confirmar en navegador y entorno aislado; sin Drive/Sheets reales ni deployment mientras Beta cerrada.
+
+- [x] Parseo aislado del bloque nuevo y comprobación estática de alias, health check y trace (sin ejecutar endpoints).

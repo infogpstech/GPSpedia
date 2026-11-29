@@ -51,3 +51,5 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 ## GP-DEV-SERVICE-DIAGNOSTICS-01 — Beta cerrada
 - Pruebas previstas: comandos y aliases, allowlist, trace/sanitización, timeout/error health, estados PASS/WARN/FAIL, servicios individuales, regresiones en comandos Drive existentes.
 - No se ejecutan mutaciones remotas, Drive/Sheets ni deployments durante esta fase.
+
+- [x] Verificación estática focal y parseo aislado del fragmento implementado (no prueba integrada).
