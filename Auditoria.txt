@@ -3249,3 +3249,10 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - La evidencia también deja explícito que no se ejecutaron navegador, Drive/Spreadsheet reales ni Apps Script runtime; el código ADMIN no se desplegó al microservicio remoto y Beta permanece cerrada.
 - Hallazgo: contradicción documental histórica, no defecto funcional nuevo demostrado. Decisión: reconciliar únicamente el estado/checklist de la entrada inicial para reflejar implementación local completada y mantener pendientes la validación integrada, visual y el despliegue ADMIN. No modificar código funcional ni alterar la rama base.
 - Respaldo exacto pre-edición del documento: blob Git `0c487b961452c4669b60726ca757ca10f7c68d85` (contenido idéntico al original).
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-DELETE-FLOW-01 — reconciliación de estado documental
+- La entrada original de Tareas_Activas.md conserva «implementación en curso» y checks sin marcar, mientras su actualización posterior registra la retirada de la eliminación permanente masiva, corrección CSS de [hidden], alineación UI/whitelist ADMIN, comparación exacta de cuatro archivos, parseo/harness PASS, Code Review estático aprobado y limpieza de respaldos.
+- La sección posterior identifica commits funcionales `3a43beaf`, `c68c546b`, `5c1671e2`, `bee7c605`; los pendientes restantes son validación visual y prueba integrada autorizada, no implementación local.
+- Hallazgo: estado/checklist inicial desactualizado por duplicación histórica de la tarea. Decisión: actualizar únicamente los encabezados y checks de planificación de las entradas duplicadas para reflejar implementación local completada, sin declarar verificación integrada ni despliegue. No modificar código funcional ni reabrir Beta.
+- Respaldo exacto pre-edición de los cuatro documentos: blobs Git `Tareas_Activas.md=5100d0a9b1d8696917fdbf9abe7c796415c4482b`, `checkpoint.md=35d5a022b1ed6a6617f40f1f8a0e3e7e7c2190cf`, `Auditoria.txt=9bcecdf248ca646f0c1b87ba6cc42aabaa93c29e`, `ChangesLogs.txt=6721455b1d58d1273b6c2e26758c5240bc41db16`.
