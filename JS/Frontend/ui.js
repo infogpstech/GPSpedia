@@ -8675,7 +8675,7 @@ export async function openReplacedImagesModal(options = {}) {
             folders = Array.isArray(response.folders) ? response.folders : [];
             rootFolderId = String(response.rootFolderId || "");
             folderById = new Map(folders.map(folder => [String(folder.id), folder]));
-            folderByPath = new Map(folders.map(folder => [String(folder.path || "").trim().replace(/\\/g, "/").replace(/^\\/+|\\/+$/g, "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase(), folder]).filter(entry => entry[0]));
+            folderByPath = new Map(folders.map(folder => [normalizeLibraryFolderPath(folder.path), folder]).filter(entry => entry[0]));
             if (categoryFilter) {
                 const previousCategory = categoryFilter.value;
                 categoryFilter.innerHTML = "";
@@ -9073,8 +9073,8 @@ export async function openReplacedImagesModal(options = {}) {
     };
 
     const normalizeLibraryFolderPath = value => String(value || "").trim()
-        .replace(/\\/g, "/").replace(/^\\/+|\\/+$/g, "")
-        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+        .replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const resolveLibraryFolderId = item => {
         const storedId = String(item && item.drive_folder_id || "").trim();
         if (storedId && folderById.has(storedId)) return storedId;
