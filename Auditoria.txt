@@ -2915,3 +2915,13 @@ No se ejecutaron navegador real, Android/escritorio, Apps Script, Drive ni Sprea
 ### Limitaciones
 - La inspección del conversor y el código de carga es estática; no se declara que las imágenes ya carguen. No se han ejecutado solicitudes a Drive ni pruebas de navegador.
 - No se ejecutaron operaciones destructivas, despliegues Apps Script ni pruebas Beta reales.
+
+
+### GP-IMAGE-LIBRARY-TRASH-UX-09 — implementación y Code Review (2026-11-28)
+- `style.css`: sobrescritas las reglas de toolbar para `flex-wrap: nowrap`, contador flexible con truncado, selector no comprimible, acciones en una sola fila y botones de 34 px (32 px en móviles hasta 420 px). A 360 px se oculta solo el texto del selector, conservando el icono accesible.
+- No se cambió el convertidor, `setOptimizedImage()`, `getImageUrl()`, IndexedDB ni lazy-load: la ruta de Biblioteca ya produce la misma URL embebible que el catálogo y mantiene la clave de caché por ID. La causa real de la falta de imágenes no se puede confirmar sin navegador con los datos y permisos actuales.
+- No se cambió el borrado individual/masivo ni el handler ADMIN: la auditoría confirmó que ya cumplen el requisito de no pedir confirmación y habilitar la acción al seleccionar registros fuera de Papelera. Se preservan las restricciones de candidatas no canceladas y controles del recurso.
+- **Code Review — Safety & Side Effects:** PASS estático. El diff de implementación contiene únicamente `style.css`, con 80 adiciones y 0 eliminaciones; el contenido previo coincide byte por byte con el backup (prefijo íntegro, 2,222 caracteres añadidos). Los selectores están limitados al modal de Biblioteca; no se cambian reglas globales.
+- **Validaciones ejecutadas:** balance de llaves CSS PASS; presencia de no-wrap para contenedor y acciones PASS; selector y botones de tamaño fijo PASS; breakpoints 420/360 px PASS; contador con overflow/truncado PASS. Comparación Git entre checkpoint previo y commit funcional: un archivo (`style.css`), 80 adiciones/0 eliminaciones.
+- **Limitaciones:** no se ejecutó parser CSS de navegador, test visual, Android/escritorio, ni medición RAM. GitHub Pages build/deploy del commit funcional quedó en ejecución al consultar Actions; pendiente confirmar su resultado. Pages no valida Apps Script. No se realizaron operaciones remotas.
+- Los backups permanecen temporalmente hasta confirmar el Code Review y la comparación; se retirarán después de esta revisión.
