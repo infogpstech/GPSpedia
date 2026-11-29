@@ -3461,3 +3461,13 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Respaldo exacto del archivo inmediatamente anterior a la corrección: `Olds/Backups/GP-DEV-SERVICE-DIAGNOSTICS-02-20261129/JS__Frontend__ui.js.pre-fix.backup`, blob `e37add86df3892dbc004ca804027c1698f675109`.
 - Diff funcional contra ese respaldo: solo cambios en el dispatcher `executeDiagnosticCommand_` (separación de condiciones y extracción del alias); no se alteró código fuera de esa función.
 - Parseo aislado de la función completa: PASS. Conteo de funciones antes/después: 263/263. Prueba de navegador, backend real y endpoints: pendiente; no se afirma validación de integración.
+
+
+## 2026-11-29 — GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01 — auditoría previa
+- Rama auditada: `GPSpedia2.2.5_work`; rama protegida `GPSpedia2.2.5` fuera de alcance.
+- Archivos focales: `JS/Frontend/ui.js`, `JS/Services/admin.js`, `JS/Services/feedback.js`, `JS/Frontend/imageLibrary.js` y `JS/Frontend/api-config.js`.
+- Hallazgo verificable en UI: `renderInboxList()` excluye de la sección `contributions` los elementos con `suggestionData`; solo permite `video_approval` e `image_candidate`. Las sugerencias de corte procedentes de FEEDBACK se representan como reportes con `suggestionData`, por lo que no aparecen en la pestaña de contribuciones aunque el detalle ya contiene vista previa y controles de aprobación/rechazo.
+- Hallazgo adicional: el inventario ADMIN sincroniza sugerencias FEEDBACK con origen `feedback_suggestion` y tipo `candidata_aporte`; la ruta de resolución está protegida por la guarda compartida del inventario y valida roles Desarrollador/Jefe/Supervisor. La operación es idempotente para la misma decisión, pero la integración visual en la pestaña Contribuciones no está completa.
+- Alcance propuesto de corrección: permitir que la pestaña Contribuciones muestre también los reportes que contienen una sugerencia de corte, sin duplicar registros, cambiar el origen de datos ni modificar la ruta de resolución.
+- Riesgos/dependencias revisados: paginación/caché Inbox, filtro de pestañas, detalle de reportes, permisos y callbacks de aprobación. No se detecta necesidad de cambiar ADMIN, FEEDBACK, CATALOG, WRITE o api-config para este hallazgo.
+- No se modificó código durante esta auditoría. Pruebas de navegador/Apps Script/Drive/Spreadsheet siguen pendientes por Beta cerrada.
