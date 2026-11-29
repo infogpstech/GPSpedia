@@ -8515,7 +8515,19 @@ export async function openReplacedImagesModal(options = {}) {
     const lightboxContent = document.getElementById('replaced-image-lightbox-content');
     const lightboxImage = document.getElementById('replaced-image-lightbox-image');
     const lightboxTitle = document.getElementById('replaced-image-lightbox-title');
+    const lightboxDetails = document.getElementById('replaced-image-lightbox-details');
     const lightboxClose = document.getElementById('replaced-image-lightbox-close');
+    const formatLibraryImageSize = (value, state) => {
+        const bytes = Number(value);
+        if (!Number.isFinite(bytes) || bytes <= 0) {
+            return state === "pending" ? "Pendiente de consulta" : "No disponible";
+        }
+        if (bytes < 1024) return bytes + " bytes";
+        const units = ["KB", "MB", "GB", "TB"];
+        let amount = bytes, unitIndex = -1;
+        do { amount /= 1024; unitIndex++; } while (amount >= 1024 && unitIndex < units.length - 1);
+        return amount.toFixed(amount >= 10 ? 1 : 2) + " " + units[unitIndex] + " (" + bytes.toLocaleString("es-HN") + " bytes)";
+    };
 
     if (folderToolbar && folderToolbarToggle) {
         folderToolbar.hidden = true;
@@ -8610,6 +8622,33 @@ export async function openReplacedImagesModal(options = {}) {
             IMG_SIZE_LARGE, { cacheFirst: true });
         lightboxImage.classList.remove('is-zoomed');
         if (lightboxTitle) lightboxTitle.textContent = rep.nombre_archivo || 'Vista ampliada';
+        if (lightboxDetails) {
+            lightboxDetails.replaceChildren();
+            const properties = [
+                ["Tipo", rep.tipo_registro === "sin_uso_detectado" ? "Sin uso detectado" : rep.tipo_registro === "candidata_aporte" ? "Candidato de aporte" : "Imagen reemplazada"],
+                ["MIME", rep.tipo_mime || "No disponible"],
+                ["Formato", rep.formato_archivo || "No disponible"],
+                ["Tamaño", formatLibraryImageSize(rep.tamano_bytes, rep.tamano_bytes_estado)],
+                ["Estado", String(rep.estado || "No disponible").replace(/_/g, " ")],
+                ["Ubicación", rep.ubicacion_actual || rep.ubicacion_original || "No disponible"],
+                ["Campo", rep.campo || "No disponible"],
+                ["Fecha", rep.fecha_modificacion_drive || rep.fecha_reemplazo || rep.fecha_deteccion || "No disponible"],
+                ["ID de Drive", rep.archivo_drive_id || "No disponible"],
+                ["ID de registro", rep.id_reemplazo || "No disponible"],
+                ["Carpeta", rep.drive_folder_id || "No disponible"]
+            ];
+            if (rep.error_organizacion) properties.push(["Observación", rep.error_organizacion]);
+            properties.forEach(([label, value]) => {
+                const item = document.createElement("div");
+                item.className = "replaced-image-lightbox-property";
+                const name = document.createElement("strong");
+                name.textContent = label;
+                const content = document.createElement("span");
+                content.textContent = String(value);
+                item.append(name, content);
+                lightboxDetails.appendChild(item);
+            });
+        }
         lightbox.style.display = 'flex';
         replacedImagesLightboxKeyHandler_ = (event) => {
             if (event.key === 'Escape') closeLightbox();
@@ -9110,6 +9149,11 @@ export async function openReplacedImagesModal(options = {}) {
             if (!isTrashView) addMenuAction("fa-trash", "Borrar", "Borrando...", async () => {
                 const response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
                 if (!isCurrentRequest()) return;
+                if (!response || response.status !== "success" ||
+                    String(response.id_reemplazo || "") !== String(rep.id_reemplazo || "") ||
+                    response.driveTrashed !== true || response.inventoryRowRemoved !== true) {
+                    throw new Error("ADMIN no confirmó el traslado de la imagen a Drive Trash y la retirada de su registro. La imagen se conserva en la Biblioteca. Verifica la versión desplegada del servicio ADMIN.");
+                }
                 const cachedIndex = cachedReplaced.findIndex(item => String(item.id_reemplazo || "") === String(rep.id_reemplazo || ""));
                 if (cachedIndex >= 0) { cachedReplaced.splice(cachedIndex, 1); invalidateLibraryRecordIndex(); }
                 selectedIds.delete(String(rep.id_reemplazo || ""));
@@ -9139,7 +9183,7 @@ export async function openReplacedImagesModal(options = {}) {
             const info = document.createElement("div"); info.className = "replaced-image-info";
             const title = document.createElement("strong"); title.className = "replaced-image-name"; title.textContent = rep.nombre_archivo || (isCandidate ? "Imagen candidata de aporte" : isUnused ? "Imagen sin uso detectado" : (rep.referencia_texto || "Imagen reemplazada"));
             const typeLabel = document.createElement("span"); typeLabel.className = "replaced-image-type " + (isCandidate ? "is-candidate" : isUnused ? "is-unused" : "is-replaced"); typeLabel.textContent = isCandidate ? "Candidato de aporte" : isUnused ? "Sin uso detectado" : "Reemplazada";
-            const details = document.createElement("span"); details.className = "replaced-image-details"; details.textContent = (rep.tipo_mime || "Imagen") + " · Formato: " + (rep.formato_archivo || "No disponible") + " · Tamaño: " + (Number(rep.tamano_bytes) || 0) + " bytes · ID: " + (rep.archivo_drive_id || "No disponible") + " · Carpeta ID: " + (rep.drive_folder_id || "No disponible") + (rep.campo ? " · Campo: " + rep.campo : "");
+            const details = document.createElement("span"); details.className = "replaced-image-details"; details.textContent = (rep.tipo_mime || "Imagen") + " · Formato: " + (rep.formato_archivo || "No disponible") + " · Tamaño: " + formatLibraryImageSize(rep.tamano_bytes, rep.tamano_bytes_estado) + " · ID: " + (rep.archivo_drive_id || "No disponible") + " · Carpeta ID: " + (rep.drive_folder_id || "No disponible") + (rep.campo ? " · Campo: " + rep.campo : "");
             const location = document.createElement("span"); location.className = "replaced-image-details"; location.textContent = "Ubicación: " + (rep.ubicacion_actual || rep.ubicacion_original || "No disponible") + (rep.fecha_modificacion_drive ? " · Modificada: " + rep.fecha_modificacion_drive : "");
             const associationDetails = document.createElement("span"); associationDetails.className = "replaced-image-details";
             let associationCandidates = []; try { const parsed = JSON.parse(String(rep.asociacion_candidatos_json || "[]")); if (Array.isArray(parsed)) associationCandidates = parsed; } catch (associationError) {}
@@ -9159,7 +9203,7 @@ export async function openReplacedImagesModal(options = {}) {
             const organizationStatus = String(rep.estado_organizacion || ""), organizationError = String(rep.error_organizacion || "");
             const organizationLabels = { organizada: "Organizada en Imagenes_Sin_Uso", movida_manual: "Movida manualmente", pendiente: "Pendiente de organización", error: "Error de organización", bloqueada: "Organización bloqueada", no_confirmada: "No confirmada" };
             organizationDetails.textContent = "Organización: " + (organizationLabels[organizationStatus] || organizationStatus || "No registrada") + (organizationError ? " · " + organizationError : ""); if (organizationError) statusText.title = organizationError;
-            if (currentView === "list") info.append(title, typeLabel, location, associationDetails, dateDetails, statusText); else info.append(title, typeLabel, details, location, associationDetails, dateDetails, statusText);
+            if (currentView === "list") info.append(title, typeLabel, details, location, associationDetails, dateDetails, statusText); else info.append(title, typeLabel, details, location, associationDetails, dateDetails, statusText);
             if (isUnused && (currentView === "grid" || organizationError)) info.append(organizationDetails);
             card.appendChild(info); listContainer.appendChild(card);
         });
@@ -9310,7 +9354,12 @@ export async function openReplacedImagesModal(options = {}) {
     if (bulkActionButton) bulkActionButton.onclick = () => {
         const items = getSelectedItems();
         void runBulkOperation(bulkActionButton, "Borrando...", items, "", async item => {
-            await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            const response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            if (!response || response.status !== "success" ||
+                String(response.id_reemplazo || "") !== String(item.id_reemplazo || "") ||
+                response.driveTrashed !== true || response.inventoryRowRemoved !== true) {
+                throw new Error("ADMIN no confirmó la eliminación de «" + (item.nombre_archivo || item.id_reemplazo) + "». El registro se conserva en la Biblioteca.");
+            }
             const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
             if (cachedIndex >= 0) { cachedReplaced.splice(cachedIndex, 1); invalidateLibraryRecordIndex(); }
             await offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
