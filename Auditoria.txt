@@ -2551,3 +2551,9 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 **Plan limitado:** (1) derivar la validación de encabezados base/dinámicos de una única lectura; (2) anexar encabezados faltantes en un único `setValues`; (3) reducir lecturas del backfill agrupando columnas A:H y conservando lecturas individuales de origen/visual/tipo; (4) evitar flush y lectura de verificación cuando no hubo cambios de encabezado/backfill, manteniendo verificación posterior cuando se agreguen encabezados; (5) usar `getReplacedImagesReadSchema_()` en la segunda fase de movimiento y fallar si faltan encabezados; (6) agrupar solo columnas consecutivas de organización en escritura/restauración; (7) comparar contra backup exacto y realizar revisión estática.
 
 **Validación prevista:** parseo/estructura estática y revisión de diff. No ejecutar Apps Script remoto, Drive, Spreadsheet real, navegador ni Beta: la fase Beta está cerrada y el checkpoint prohíbe operaciones mutables sin entorno sintético aislado y cleanup verificable. No desplegar ADMIN.
+
+
+### FAST-OPS-03 — revisión preventiva R1 (2026-11-28)
+- Al revisar la revalidación posterior a Drive se detectó que comparar objetos `Sheet` mediante identidad estricta (`!==`) puede depender de la identidad del wrapper devuelto por Apps Script, no del identificador estable de la hoja.
+- Decisión: reiniciar el ciclo de edición de ese punto. La comparación deberá usar `getSheetId()` y comprobar explícitamente hoja existente/encabezados faltantes. No se alterará el resto de la optimización.
+- Antes de corregir se generará un segundo respaldo exacto del estado funcional actual; después se repetirá parseo, diff y revisión.

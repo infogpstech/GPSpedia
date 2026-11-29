@@ -2397,3 +2397,9 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Validaciones visuales Android/escritorio, integración Drive/Spreadsheet y medición real de latencia: diferidas hasta Beta autorizada y entorno aislado.
 
 **Archivo funcional previsto:** `JS/Services/admin.js` únicamente. No modificar frontend, API, despliegues ni datos remotos. No añadir suites/workflows persistentes. No tocar `GPSpedia2.2.5`.
+
+
+### FAST-OPS-03 — revisión preventiva R1
+- [x] Hallazgo de revisión: comparación de identidad de wrappers Sheet no suficientemente robusta.
+- [ ] Segundo backup exacto de admin.js antes de corregir.
+- [ ] Comparar por getSheetId() y repetir revisión/validaciones.

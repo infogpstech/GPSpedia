@@ -1626,3 +1626,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Inicio de FAST-OPS-03: auditoría documentada antes de editar. `ensureReplacedImagesInventoryColumns()` lee dos veces encabezados, anexa columnas de una en una, lee siete rangos de backfill y verifica encabezados al final aun cuando no hubo cambios. `handleMoveReplacedImage()` repite el helper tras el trabajo Drive aunque en esa fase solo necesita validar el esquema. Las tres columnas de organización consecutivas permiten agrupar metadata sin escribir celdas intermedias.
 - Próximo paso: backup exacto de `JS/Services/admin.js`; después aplicar únicamente la reducción de lecturas y escrituras descrita en `Auditoria.txt`.
 - Beta cerrada. No realizar escrituras remotas, pruebas reales Drive/Spreadsheet, navegador, despliegue ADMIN ni modificaciones en la rama base.
+
+
+### FAST-OPS-03 — revisión preventiva R1
+- La revisión del primer diff detectó que la comprobación `latestSchema.sheet !== sheet` depende de identidad de objetos de servicio. Se reinicia el ciclo de esa corrección: auditar, registrar, respaldar, modificar y volver a revisar.
+- No se considera cerrada la revisión ni se elimina el backup original.
