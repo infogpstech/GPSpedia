@@ -3668,3 +3668,11 @@ Se reporta redundancia en los filtros de la Biblioteca de imágenes: aparecen do
 - Dependencias a preservar: menú contextual, botón «Detalles», cierre por Escape/clic exterior, zoom +/-/restablecer, lightbox de la Biblioteca y modal de detalle; no alterar el lightbox global ni el lightbox de imágenes reemplazadas.
 - Riesgos revisados: apilamiento de overlays, menú abierto al abrir detalle, anclaje responsive del cierre, legibilidad en tema claro/oscuro y en PNG transparentes. No se identificó necesidad de tocar JS/HTML.
 - No se modificó código durante esta auditoría. Beta permanece cerrada; no ejecutar navegador, servicios, Drive/Spreadsheet ni deployment.
+
+
+### GP-IMAGE-LIBRARY-LIGHTBOX-LAYERS-01 — Code Review final (2026-11-29)
+- Implementación aplicada únicamente en `style.css`, líneas nuevas 8735–8804 (71 líneas añadidas; 0 eliminadas). El archivo original de 8,734 líneas se conserva íntegro como prefijo del resultado.
+- Jerarquía visual: `.gpi-library-detail-overlay` pasa a z-index 20, por encima del menú de tarjeta (envoltorio 5/menú 8); `.gpi-library-lightbox` pasa a z-index 30, por encima del detalle. El contenedor de Biblioteca conserva z-index 3500.
+- Controles del lightbox: botones de zoom/restablecer y porcentaje con fondo gris sólido, texto oscuro y foco visible; el botón DOM existente «Cerrar» se presenta como círculo rojo con X blanca, anclado arriba a la derecha. Se mantiene el texto DOM «Cerrar» para nombre accesible y no se cambia su listener.
+- Code Review estático: backup como prefijo exacto PASS; 71 líneas agregadas/0 eliminadas; balance de llaves, comentarios y cadenas CSS PASS; selectores de jerarquía/contraste/cierre PASS; handlers de zoom/cierre y archivos JS/HTML conservan sus blobs exactos PASS. No se detectaron efectos funcionales colaterales en el diff.
+- No se ejecutaron navegador ni validación visual real por Beta cerrada. La comprobación visual móvil/escritorio queda en `Tareas_Beta.md`; no se ejecutaron servicios, Drive/Spreadsheet ni deployment.
