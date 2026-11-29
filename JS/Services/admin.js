@@ -7835,13 +7835,21 @@ function verifyAdminImageUploadFile(file, expectedMimeType, expectedHash) {
 }
 
 function findReplacedImageRecordById(sheet, replacementId) {
+    const id = String(replacementId == null ? "" : replacementId).trim();
     const lastRow = sheet.getLastRow();
-    if (lastRow < 2) return null;
-    const ids = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues().flat();
-    const matches = [];
-    ids.forEach((value, index) => {
-        if (String(value || "").trim() === replacementId) matches.push(index + 2);
-    });
+    if (lastRow < 2 || !id) return null;
+
+    // TextFinder realiza la búsqueda en Sheets y evita transferir toda la columna al runtime.
+    // La comparación posterior conserva el comportamiento anterior: igualdad exacta tras trim().
+    const found = sheet.getRange(2, 1, lastRow - 1, 1)
+        .createTextFinder(id)
+        .matchCase(true)
+        .matchEntireCell(false)
+        .findAll();
+    const matches = found
+        .filter(cell => String(cell.getValue() == null ? "" : cell.getValue()).trim() === id)
+        .map(cell => cell.getRow());
+
     if (matches.length > 1) {
         throw new Error("El identificador del historial de imágenes está duplicado; no se agregó otro registro.");
     }
@@ -12161,8 +12169,22 @@ function handleRecoverReplacedImage(payload, logMessage) {
         repData=verifiedRecord.values;
         const cortesSheet=getSpreadsheet().getSheetByName(SHEET_NAMES.CORTES);
         if(!cortesSheet||cortesSheet.getLastRow()<2)throw new Error("No se pudo localizar la hoja Cortes o no contiene vehículos.");
-        const ids=cortesSheet.getRange(2,1,cortesSheet.getLastRow()-1,1).getValues().flat(),vehicleMatches=[];
-        ids.forEach((id,index)=>{if(String(id).trim()===registroId)vehicleMatches.push(index+2);});
+        const vehicleIdRange = cortesSheet.getRange(2, 1, cortesSheet.getLastRow() - 1, 1);
+        let vehicleMatches = vehicleIdRange.createTextFinder(registroId)
+            .matchCase(true)
+            .matchEntireCell(false)
+            .findAll()
+            .filter(cell => String(cell.getValue() == null ? "" : cell.getValue()).trim() === registroId)
+            .map(cell => cell.getRow());
+        // Compatibilidad: si TextFinder no devuelve coincidencias (p. ej. una celda con formato
+        // especial), conservar la búsqueda anterior como fallback antes de informar que no existe.
+        if (!vehicleMatches.length) {
+            const ids = vehicleIdRange.getValues().flat();
+            vehicleMatches = ids.reduce((matches, value, index) => {
+                if (String(value).trim() === registroId) matches.push(index + 2);
+                return matches;
+            }, []);
+        }
         if(vehicleMatches.length!==1)throw new Error(vehicleMatches.length?"El ID del vehículo está duplicado en Cortes; no se restauró ninguna fila.":"Vehículo ID '"+registroId+"' no encontrado en el catálogo.");
         const actualRow=vehicleMatches[0],activeCell=cortesSheet.getRange(actualRow,COLS_CORTES[campo]),currentActiveUrl=String(activeCell.getValue()||"").trim();
         if(currentActiveUrl&&extractDriveFileIds(currentActiveUrl).length!==1)throw new Error("La imagen activa actual no contiene un único ID de Drive reconocible.");
@@ -12506,11 +12528,14 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
         // El archivo ya está en Drive Trash. Ahora se elimina únicamente su fila de
         // inventario; si esta escritura falla, el reintento detectará el archivo en papelera
         // y podrá completar la retirada de la fila sin borrar el archivo definitivamente.
-        const current = findReplacedImageRecordById(sheet, id);
-        if (!current || current.rowIndex !== verified.rowIndex) {
+        const currentRowIndex = Number(verified && verified.rowIndex);
+        const currentId = currentRowIndex >= 2
+            ? String(sheet.getRange(currentRowIndex, 1).getDisplayValue() || "").trim()
+            : "";
+        if (currentId !== id) {
             throw new Error("El archivo está en la papelera, pero la fila cambió. Reintenta para completar la limpieza del inventario.");
         }
-        sheet.deleteRow(current.rowIndex);
+        sheet.deleteRow(currentRowIndex);
         SpreadsheetApp.flush();
         if (findReplacedImageRecordById(sheet, id)) {
             throw new Error("Drive movió la imagen a papelera, pero Spreadsheet no confirmó la eliminación de su fila.");
