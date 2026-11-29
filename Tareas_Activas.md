@@ -3101,3 +3101,17 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Registrar ChangesLogs mediante rotación con archivo histórico preservado, actualizar checkpoint y mantener la validación Beta diferida.
 - [ ] Prueba visual en Android/escritorio y comprobación integrada cuando Beta se reabra.
 - **Límites:** Beta cerrada; no ejecutar operaciones Drive/Spreadsheet, Apps Script, navegador remoto ni deployment. Trabajar solo en `GPSpedia2.2.5_work`; no modificar `GPSpedia2.2.5`.
+
+
+## GP-IMAGE-LIBRARY-CATEGORY-METADATA-01 — filtro de categorías por metadatos (P1, 2026-11-29)
+**Estado: AUDITORÍA COMPLETADA; implementación pendiente.**
+- [x] Registrar el requerimiento y auditar la fuente actual del filtro y el contrato de metadatos entregado por ADMIN.
+- [x] Confirmar que `ubicacion_actual` ya contiene la ruta completa y que `ubicacion_original` está disponible como respaldo; no se requiere modificar el servicio.
+- [x] Identificar dependencias del árbol de carpetas para mover imágenes y crear carpetas, que deben conservarse.
+- [ ] Crear backup exacto de `JS/Frontend/imageLibrary.js` antes de editar.
+- [ ] Derivar categorías únicas del segmento posterior a `Cortes` en la ruta de cada imagen.
+- [ ] Aplicar el filtro por categoría derivada de metadatos en inventario, caché y papelera.
+- [ ] Preservar mover, crear carpeta, búsqueda, filtro de estado y combinación AND.
+- [ ] Ejecutar parseo, harness de rutas/categorías/filtros, comparación exacta y Code Review.
+- [ ] Actualizar ChangesLogs, checkpoint y Tareas_Beta; commit solo en `GPSpedia2.2.5_work`.
+- **Límites:** no modificar ADMIN/servicios, no ejecutar Drive/Spreadsheet reales, Apps Script ni deployment mientras Beta siga cerrada.
