@@ -59,3 +59,10 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - Corrección estática: se separó el alias local `diagnose <servicio>` del comando histórico `service diagnose <servicio>` para que este último vuelva a pasar por el dispatcher backend.
 - Parseo aislado de la función del terminal: PASS; conteo de declaraciones de funciones sin variación (263 antes/después).
 - No se ejecutaron pruebas de integración ni llamadas a servicios reales; Beta permanece cerrada.
+
+
+## GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01 — validación pendiente
+- [ ] Abrir Inbox como Desarrollador, Jefe y Supervisor; confirmar que sugerencias FEEDBACK aparecen en Contribuciones y mantienen su detalle/imagen.
+- [ ] Probar aprobación y rechazo con sugerencias de prueba; comprobar estados Feedbacks/Imagenes_Reemplazadas y reintento idempotente.
+- [ ] Confirmar que Técnico y Técnico exterior no ven controles de aprobación.
+- No ejecutar hasta reabrir Beta y contar con datos/recursos aislados y limpieza autorizada.
