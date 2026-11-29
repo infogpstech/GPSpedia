@@ -9072,6 +9072,26 @@ export async function openReplacedImagesModal(options = {}) {
         }
     };
 
+    const normalizeLibraryFolderPath = value => String(value || "").trim()
+        .replace(/\\/g, "/").replace(/^\\/+|\\/+$/g, "")
+        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    const resolveLibraryFolderId = item => {
+        const storedId = String(item && item.drive_folder_id || "").trim();
+        if (storedId && folderById.has(storedId)) return storedId;
+        const location = normalizeLibraryFolderPath(item && (item.ubicacion_actual || item.ubicacion_original));
+        if (!location) return storedId;
+        let folder = folderByPath.get(location);
+        if (!folder) {
+            const root = folderById.get(rootFolderId);
+            const rootName = normalizeLibraryFolderPath(root && root.name);
+            if (rootName && !location.startsWith(rootName + "/")) folder = folderByPath.get(rootName + "/" + location);
+        }
+        if (!folder && !location.includes("/")) {
+            const matches = folders.filter(candidate => normalizeLibraryFolderPath(candidate.name) === location);
+            if (matches.length === 1) folder = matches[0];
+        }
+        return folder ? String(folder.id) : storedId;
+    };
     const renderList = (filterText = "") => {
         if (!isCurrentRequest() || !listContainer) return;
         disconnectLibraryThumbnailObserver();
@@ -9114,9 +9134,9 @@ export async function openReplacedImagesModal(options = {}) {
                 (statusMode === "candidate" && type.includes("candidata") && !inTrash) ||
                 (statusMode === "unconfirmed" && !inTrash &&
                     (status.includes("requiere_revision") || status.includes("no_confirm") || status.includes("pendiente")));
-            const categoryMatch = isTrashView || categoryMode === "all" || (categoryMode.startsWith("drive-category:") ? (() => {
+            const categoryMatch = categoryMode === "all" || (categoryMode.startsWith("drive-category:") ? (() => {
                 const targetCategoryId = categoryMode.slice("drive-category:".length);
-                let currentFolderId = String(item.drive_folder_id || "").trim();
+                let currentFolderId = resolveLibraryFolderId(item);
                 const visitedFolders = new Set();
                 while (currentFolderId && currentFolderId !== rootFolderId && !visitedFolders.has(currentFolderId)) {
                     if (currentFolderId === targetCategoryId) return true;
@@ -9131,7 +9151,7 @@ export async function openReplacedImagesModal(options = {}) {
                     ? (value.includes("sedan") || value.includes("sedán"))
                     : value.includes("suv")));
             const sectionMatch = isTrashView || sectionMode === "all" || searchable.some(value => value.includes(sectionMode));
-            const folderMatch = isTrashView || folderMode === "all" || String(item.drive_folder_id || "").trim() === folderMode;
+            const folderMatch = folderMode === "all" || resolveLibraryFolderId(item) === folderMode;
             if (statusMatch && categoryMatch && sectionMatch && folderMatch &&
                 (!query || searchable.some(value => value.includes(query)))) filtered.push(item);
         });
