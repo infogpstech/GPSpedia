@@ -2147,3 +2147,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Pendiente: pruebas integradas AUTH/correo/Spreadsheet, validación visual Android/escritorio y despliegues coordinados solo con autorización. Beta cerrada.
 - La decisión posterior del propietario sobre distinguir cuenta inexistente prevalece sobre la regla anti-enumeración genérica anterior; no revertirla.
 - Auditoría: `78c700f87eb608320c93c7d8511106371915dd70`. Tareas: `4a8abc271adcd3eedb3075433677b9ae3ead9fc1`.
+
+
+## Corrección de checkpoint — GP-IMAGE-LIBRARY-DELETE-FLOW-01 (2026-11-29)
+- Se corrigió el encabezado histórico que seguía indicando implementación en curso. El estado ahora refleja implementación local completada; validación visual e integrada continúa pendiente.
+- Auditoría de precisión: `cd4eb2aa0ff1e596b683c2a303cf208a35fa297f`. Tareas corregidas: `18a6ce96c3632c3b647005c09136a4ceb685ad55`.
