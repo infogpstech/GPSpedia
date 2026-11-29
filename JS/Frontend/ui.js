@@ -8403,16 +8403,12 @@ function getReplacedImageCapabilities_(rep, schemaReady, referenceCheckStatus, r
         ? candidateCancelled && referenceSafe
         : (scannerConfirmedUnused && status === "sin_uso_detectado") ||
             (referenceSafe && (canManage || status === "requiere_revision"));
-    // La restauración se realiza desde la papelera nativa de Google Drive.
-    const canRestoreFromTrash = false;
-    // La Biblioteca no ofrece eliminación irreversible; el botón normal solo mueve a Drive Trash.
-    const canPermanentlyDelete = false;
     const canRecover = !isCandidate && !isUnused && ["historica", "restablecida"].includes(status) && canManage;
     const canDownload = String(role || "").trim().toLowerCase() === "desarrollador" && referenceSafe &&
         (candidateCancelled || (!isCandidate && (isUnused ? status === "sin_uso_detectado" : ["historica", "restablecida"].includes(status))));
     const canMarkInUse = !isCandidate && status === "requiere_revision" && schemaReady && referenceCheckStatus === "verified";
     const displayType = isCandidate ? "Candidato de aporte" : isUnused ? "Sin uso detectado" : "Reemplazada";
-    return { type, displayType, isUnused, isCandidate, scannerConfirmedUnused, status, referenceSafe, canManage, canMove: canManage, canTrash, canRestoreFromTrash, canPermanentlyDelete, canRecover, canDownload, canMarkInUse };
+    return { type, displayType, isUnused, isCandidate, scannerConfirmedUnused, status, referenceSafe, canManage, canMove: canManage, canTrash, canRecover, canDownload, canMarkInUse };
 }
 
 export async function openReplacedImagesModal(options = {}) {
@@ -8771,13 +8767,10 @@ export async function openReplacedImagesModal(options = {}) {
     const getSelectedItems = () => visibleItems.filter(item => selectedIds.has(String(item.id_reemplazo || "")));
     const updateSelectionToolbar = () => {
         const selected = getSelectedItems();
-        const isTrashView = Boolean(statusFilter && statusFilter.value === "trash");
         const capabilities = selected.map(item => getReplacedImageCapabilities_(item, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role));
         const allCanMove = selected.length > 0 && capabilities.every(item => item.canMove);
-        const allCanDelete = selected.length > 0 && capabilities.every(item =>
-            isTrashView ? item.canPermanentlyDelete : item.canTrash);
-        const allCanRestore = selected.length > 0 &&
-            capabilities.every(item => item.canRestoreFromTrash || item.canRecover);
+        const allCanDelete = selected.length > 0 && capabilities.every(item => item.canTrash);
+        const allCanRestore = selected.length > 0 && capabilities.every(item => item.canRecover);
         const allVisibleSelected = visibleItems.length > 0 && visibleItems.every(item => selectedIds.has(String(item.id_reemplazo || "")));
         const someVisibleSelected = visibleItems.some(item => selectedIds.has(String(item.id_reemplazo || "")));
         if (selectionToolbar) selectionToolbar.hidden = selected.length === 0;
