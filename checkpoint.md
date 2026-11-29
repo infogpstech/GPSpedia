@@ -1700,3 +1700,20 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Código funcional permanece en `JS/Frontend/ui.js`; commits `62f4e5ce` y `c37424a0`. Los cambios documentales se registraron antes de limpieza.
 - Pendientes: validación visual real Android/escritorio y medición cuantitativa de RAM/latencia; no ejecutadas por ausencia de navegador/entorno autorizado y Beta cerrada.
 - Siguiente paso técnico disponible: auditar el coste de reconstrucción/filtrado del DOM en `renderList()` para bibliotecas grandes; no implementar virtualización sin análisis de selección, scroll, accesibilidad y lightbox.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-FAST-OPS-06 (implementación revisada, 2026-11-28)
+
+- Rama de trabajo: `GPSpedia2.2.5_work`. Rama base protegida: `GPSpedia2.2.5`; no se realizaron modificaciones en ella.
+- Se leyeron las normas, README, checkpoint, tareas, auditoría, ChangesLogs y Tareas_Beta. `contexto_personal.md` y `Lista_Pruebas_Beta.txt` no existen en la rama.
+- Auditoría previa registrada en `Auditoria.txt`; alcance limitado a `JS/Frontend/ui.js`.
+- Backup exacto creado antes de editar: `Olds/Backups/GP-IMAGE-LIBRARY-FAST-OPS-06-20261128/JS__Frontend__ui.js.before-fast-ops-06.backup`; blob `60d319e18c4b0927c669bdd59cc6e3d79fb788c2`, igual al blob original de ui.js.
+- Commit funcional `14bc40f353c76a5c72585579c54172ee9e7743fe`: índice derivado por snapshot para campos de búsqueda, estado/tipo y claves de orden. Se normaliza y ordena una vez; cada render filtra la secuencia ya ordenada. Invalidación explícita al mover, cambiar estado, eliminar/restaurar registros y al cambiar snapshot.
+- Commit funcional `2dfb79e55a9015cf6f9c8421e078ced18a19d9ac`: selección visible/limpieza masiva sincroniza checkbox, clase y toolbar sin reconstruir tarjetas. Se conserva el comportamiento de filtros y selección existente.
+- Comparación Git desde el commit del backup `2b93d4cb00b0b45681ffdef625dcc89fac222b0e` hasta el funcional `2dfb79e55a9015cf6f9c8421e078ced18a19d9ac`: únicamente `JS/Frontend/ui.js`, 74 adiciones y 17 eliminaciones. Backup byte-exacto confirmado por blob/longitud.
+- Validaciones ejecutadas: compilación sintáctica V8 aislada PASS; harness efímero de 14 escenarios de filtros/orden PASS; prueba de invalidación de clave de orden PASS; inspección de los nueve puntos de mutación 9/9 invalidan; revisión estática de selección, menús, lazy-load y lightbox PASS; Code Review Safety & Side Effects PASS.
+- GitHub no reportó status checks ni workflow runs consultables para el commit funcional. No se afirma CI.
+- Virtualización evaluada y diferida: requiere diseño específico por alturas variables, revisión, selección global, foco/menús, scroll, lazy-load y lightbox. La implementación actual aún construye todas las tarjetas al cambiar filtros o vista.
+- Pendiente de limpieza: retirar el backup únicamente después de esta revisión y verificación final.
+- No ejecutados: navegador real, Android físico, escritorio visual, medición cuantitativa de RAM/latencia, Apps Script runtime, Drive/Spreadsheet reales y despliegue ADMIN. Beta permanece cerrada; no se ejecutaron operaciones remotas.
+- Siguiente paso: finalizar limpieza del backup, actualizar HEAD final y mantener abiertas las validaciones reales P1 para cuando exista Beta autorizada y dispositivos/navegador disponibles.
