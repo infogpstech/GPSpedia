@@ -2683,3 +2683,6 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 
 2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 | ADMIN: clasificación de candidatas de Feedback ahora acepta `feedback_suggestion` además de `aporte_vehiculo`, manteniendo `aporte_candidato` como tipo de contenido requerido. Commit f41c94f699243b6f1031303a6963d38c2bd296ab. Validación real de Drive/Sheets pendiente.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 | Inbox: prevalidación del estado candidato antes de escribir la resolución en Feedbacks. Commit cb50276eeac4e7307378c59ee1a40b397a12a67e.
