@@ -82,16 +82,16 @@ export async function openImageLibraryModal({
     const folderSelect = makeSelect_("Carpeta", [["all", "Todas las carpetas"]]);
     const gridButton = makeActionButton_("fa-table-cells-large", "Cuadrícula", () => { currentView = "grid"; render(); }, "is-active");
     const rowButton = makeActionButton_("fa-list", "Filas", () => { currentView = "rows"; render(); });
-    const trashButton = makeActionButton_("fa-trash-can", "Papelera", async () => {
+    const trashButton = makeActionButton_("fa-trash-can", "Papelera", () => runLockedAction_(trashButton, "toggle-trash", "library", async () => {
         inTrash = !inTrash;
         selectedIds.clear();
         if (inTrash) {
             try { await loadTrash(); } catch (error) { logStage_("library.trash.read", error); }
         }
         render();
-    });
+    }));
     const refreshButton = makeActionButton_("fa-rotate", "Actualizar", () => runLockedAction_(refreshButton, "refresh", "library", loadAll));
-    const createFolderButton = makeActionButton_("fa-folder-plus", "Nueva carpeta", createFolder);
+    const createFolderButton = makeActionButton_("fa-folder-plus", "Nueva carpeta", () => runLockedAction_(createFolderButton, "create-folder", "library", createFolder));
     filterBar.append(search, originSelect, statusSelect, folderSelect);
     actionBar.append(gridButton, rowButton, trashButton, refreshButton, createFolderButton);
     toolbar.append(filterBar, actionBar);
@@ -186,7 +186,7 @@ export async function openImageLibraryModal({
     }
     async function runLockedAction_(button, action, key, operation) {
         const lockKey = action + ":" + key;
-        if (actionLocks.has(lockKey)) return;
+        if (actionLocks.has(lockKey)) return false;
         actionLocks.add(lockKey);
         const previous = button ? button.innerHTML : "";
         if (button) {
@@ -206,8 +206,14 @@ export async function openImageLibraryModal({
                 button.innerHTML = previous;
             }
         }
+        return true;
     }
     function closeCardMenu_() {
+        if (openCardMenu && expandedActionButton && openCardMenu.contains(expandedActionButton)) {
+            expandedActionButton.classList.remove("is-expanded");
+            expandedActionButton.setAttribute("aria-expanded", "false");
+            expandedActionButton = null;
+        }
         if (openCardMenu && openCardMenu.isConnected) openCardMenu.remove();
         openCardMenu = null;
     }
@@ -292,6 +298,7 @@ export async function openImageLibraryModal({
             reviewRecords = Array.isArray(snapshot.review) ? snapshot.review : [];
             schemaStatus = String(snapshot.schemaStatus || "cached");
             warnings = Array.isArray(snapshot.warnings) ? snapshot.warnings : [];
+            reportWarnings_();
             setStatus_("Se muestra una copia local mientras se verifica el inventario.", "warning");
             render();
         } catch (error) {
@@ -368,18 +375,10 @@ export async function openImageLibraryModal({
     }
     async function loadAll() {
         if (!ensureActive_()) return;
-        let failed = false;
-        try { await loadData(); } catch (error) { failed = true; logStage_("library.inventory.read", error); }
-        try { await loadFolders(); } catch (error) { failed = true; logStage_("library.folders.read", error, "warn"); }
+        try { await loadData(); } catch (error) { logStage_("library.inventory.read", error); }
+        try { await loadFolders(); } catch (error) { logStage_("library.folders.read", error, "warn"); }
         if (inTrash) {
-            try { await loadTrash(); } catch (error) { failed = true; logStage_("library.trash.read", error); }
-        }
-        if (failed && !records.length && !trashRecords.length) {
-            content.replaceChildren();
-            const empty = document.createElement("p");
-            empty.className = "gpi-library-empty";
-            empty.textContent = "No se pudo cargar la Biblioteca. Revisa el diagnóstico de la consola.";
-            content.appendChild(empty);
+            try { await loadTrash(); } catch (error) { logStage_("library.trash.read", error); }
         }
         render();
     }
@@ -417,7 +416,7 @@ export async function openImageLibraryModal({
         const visible = filteredRecords_();
         const total = (inTrash ? trashRecords : records).length;
         countLabel.textContent = visible.length + " de " + total + " imágenes";
-        sourceLabel.textContent = schemaStatus === "ready" ? "Hoja: Imagenes_Reemplazadas" : "Estado: " + schemaStatus;
+        sourceLabel.textContent = schemaStatus === "ready" ? "Hoja: Imagenes_Reemplazadas" : "Inventario pendiente de revisión";
         if (selectedIds.size) {
             const count = document.createElement("strong");
             count.textContent = selectedIds.size + " seleccionadas";
@@ -467,13 +466,13 @@ export async function openImageLibraryModal({
         imageButton.setAttribute("aria-label", "Abrir imagen ampliada");
         const image = document.createElement("img");
         const source = imageSource_(item);
-        image.src = getImageUrl(source, currentView === "grid" ? 360 : 240);
         image.alt = String(item.nombre_archivo || "Imagen de Biblioteca");
         image.loading = listImagePriority_++ < 12 ? "eager" : "lazy";
         image.decoding = "async";
         image.referrerPolicy = "no-referrer";
         image.addEventListener("load", () => { image.classList.add("is-loaded"); }, { once: true });
         image.addEventListener("error", () => { image.classList.add("is-broken"); }, { once: true });
+        image.src = getImageUrl(source, currentView === "grid" ? 360 : 240);
         imageButton.appendChild(image);
         imageButton.addEventListener("click", () => openLightbox_(item));
         const info = document.createElement("div");
@@ -664,7 +663,7 @@ export async function openImageLibraryModal({
         const name = window.prompt("Nombre de la nueva carpeta:");
         if (!name || !name.trim()) return;
         const parentFolderId = currentFolderId !== "all" ? currentFolderId : (folders[0] && folders[0].id);
-        if (!parentFolderId) { setStatus_("No se encontró una carpeta principal.", "error"); return; }
+        if (!parentFolderId) { logStage_("folder.parent.missing", new Error("No se encontró una carpeta principal.")); return; }
         try {
             const response = await call_("createCortesImageFolder", { name: name.trim(), parentFolderId });
             if (!response || response.status !== "success") throw new Error(response && response.message || "No se pudo crear la carpeta.");
@@ -733,20 +732,25 @@ export async function openImageLibraryModal({
         if (!chosen.length) return;
         if (action === "permanent" && !window.confirm("Se eliminarán definitivamente " + chosen.length + " archivo(s) de Drive y sus registros. ¿Continuar?")) return;
         for (const item of chosen) {
-            try {
-                if (action === "trash") await trashItem_(item);
-                else if (action === "restore") await restoreItem_(item);
-                else if (action === "permanent") {
-                    const id = fileId_(item);
-                    const response = await call_("permanentlyDeleteReplacedImage", { fileId: id });
-                    if (!response || response.status !== "success" || response.permanentlyDeleted !== true ||
-                        (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
-                        throw new Error(response && response.message || "No se confirmó la eliminación permanente.");
+            const recordKey = recordKey_(item);
+            const itemAction = action === "permanent" ? "delete-permanent" : action;
+            const completed = await runLockedAction_(null, itemAction, recordKey, async () => {
+                try {
+                    if (action === "trash") await trashItem_(item);
+                    else if (action === "restore") await restoreItem_(item);
+                    else if (action === "permanent") {
+                        const id = fileId_(item);
+                        const response = await call_("permanentlyDeleteReplacedImage", { fileId: id });
+                        if (!response || response.status !== "success" || response.permanentlyDeleted !== true ||
+                            (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
+                            throw new Error(response && response.message || "No se confirmó la eliminación permanente.");
+                        }
+                        trashRecords = trashRecords.filter(record => recordKey_(record) !== recordKey_(item));
+                        if (typeof offline.removeThumbnail === "function") await offline.removeThumbnail(id).catch(() => {});
                     }
-                    trashRecords = trashRecords.filter(record => recordKey_(record) !== recordKey_(item));
-                    if (typeof offline.removeThumbnail === "function") await offline.removeThumbnail(id).catch(() => {});
-                }
-            } catch (error) { logStage_("bulk." + action, error); }
+                } catch (error) { logStage_("bulk." + action, error); }
+            });
+            if (completed === false) logStage_("bulk." + action + ".already-running", new Error("La misma acción ya está en ejecución para este registro."), "warn");
         }
         selectedIds.clear();
         if (!inTrash) await loadData();
