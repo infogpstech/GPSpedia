@@ -1810,3 +1810,17 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - **Respaldos:** tres respaldos byte-exactos originales y tres copias temporales fueron retirados tras compare y Code Review; los seis paths se verificaron ausentes. Commits de limpieza: `d509ad2e`, `54e1c9c6`, `8c199de6`, `dd4f40e4`, `b893208d`, `eb7d9aa3`.
 - **Pendiente / limitaciones:** no se ejecutaron pruebas visuales Android/escritorio, Drive/Spreadsheet/Apps Script reales, despliegue ADMIN ni medición de RAM física. Beta sigue cerrada. El rendimiento real en el teléfono no se declara medido; la carga diferida y la caché existentes se conservaron.
 - **Siguiente paso:** validar interfaz y operaciones con una sesión Beta autorizada y datos aislados; no desplegar ADMIN ni realizar borrados reales antes de esa autorización.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-TRASH-UX-09 (auditoría previa a implementación, 2026-11-28)
+- Rama: `GPSpedia2.2.5_work`. HEAD de trabajo verificado al iniciar: `c8143782bf28930772bf96a2abe1b13f0171e997`; commits documentales de auditoría/backups posteriores registrados en la misma rama.
+- Rama base protegida `GPSpedia2.2.5`: `d9acc68d889985c2e2f42fe3a02e502efc86ead1`, sin modificaciones.
+- Continuidad exacta: TRASH-UX-08 cerró la implementación de conversión Drive, borrado individual/masivo sin confirmación y backend para registros clasificados. No se repiten esos cambios.
+- Normas y README leídos; `contexto_personal.md` no existe en la rama; `Lista_Pruebas_Beta.txt` tampoco está presente. `Tareas_Activas.md` es el backlog equivalente vigente.
+- Hallazgo de fuente: el conversor de Biblioteca extrae ID y `setOptimizedImage() → getImageUrl()` produce `https://lh3.googleusercontent.com/d/{id}`, igual al convertidor de `HTML/add_cortes.html`. No se puede atribuir el fallo de visualización a esa conversión sin navegador/datos reales. Mantener cache-first, lazy-load e IndexedDB sin cambios.
+- Hallazgo de toolbar: el contenedor y el grupo de acciones todavía permiten `flex-wrap: wrap`, lo que puede separar selector, contador y botones en móvil. Este es el único cambio funcional aprobado en esta iteración.
+- Borrado: acción individual sin gate `canTrash`, masiva habilitada con selección fuera de Papelera, confirmación vacía y backend sin barrido global de referencias para registros clasificados. Se preservan validaciones de identidad, MIME, carpeta Cortes, lock y estados de candidatas.
+- Auditoría y plan registrados en `Auditoria.txt`; tarea registrada en `Tareas_Activas.md`.
+- Backups exactos creados en `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-09-20261128/` para `style.css`, `Auditoria.txt`, `Tareas_Activas.md`, `checkpoint.md` y `ChangesLogs.txt`. SHA originales: style.css `2ccf7fedb451835ce8509b885f256bd1ce08ae03`; Auditoria `f570e6210697237a3c7ecdb5b49eac13bed9c7e2`; Tareas `0b02941f8d1ae58a9ef134e9573201d0da836e44`; checkpoint `ecf99e5934a9638d84bc931fb6e4dd5db1adf048`; ChangesLogs `aba4a5c19a8919554c36d87bf6d91faffd1951d4`.
+- **Siguiente paso exacto:** modificar únicamente las reglas CSS de la toolbar de Biblioteca para no permitir salto de línea entre selector, contador y acciones; después parseo/validación CSS, comparación exacta con backup y Code Review. No modificar UI/ADMIN/API ni desplegar servicios.
+- Límites: Beta cerrada; no navegador Android/escritorio conectado, no mutaciones Drive/Spreadsheet, no despliegue ADMIN, no medición física de RAM. La rama base no se modifica.
