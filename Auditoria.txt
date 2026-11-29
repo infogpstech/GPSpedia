@@ -2681,3 +2681,25 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 ### FAST-OPS-05 — limpieza final
 - [x] Backups inicial y R1 retirados después de compare y Code Review estático; commit de limpieza `f8113bea7af3d2acf6dfd11a049cef8cc91fed2b`.
 - [x] Confirmada ausencia de ambos paths temporales en la rama de trabajo.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-06 (P1) — auditoría previa
+
+**Alcance:** reducir trabajo repetido al filtrar/ordenar/renderizar la Biblioteca y evaluar virtualización para inventarios grandes, preservando selección, filtros, scroll, menús, lightbox y consumo de memoria móvil. Archivo funcional inicialmente previsto: `JS/Frontend/ui.js`; dependencias inspeccionadas: `JS/Frontend/imageObjectUrlCache.js`, `JS/Frontend/offline.js`, `style.css` e `index.html`.
+
+**Flujo auditado en `openReplacedImagesModal()/renderList()` (ui.js, aprox. líneas 8414–9260):**
+- Cada llamada desconecta el IntersectionObserver, vacía `#replaced-images-list-container` mediante `innerHTML = ""` y reconstruye todas las tarjetas de inventario y revisión, incluidos listeners, menús y controles de selección.
+- Para cada registro, cada render vuelve a crear y normalizar una lista de hasta 18 campos de búsqueda con `String(...).toLowerCase()`; vuelve a calcular tipo/estado y evaluar los filtros de estado, categoría, sección, carpeta y texto.
+- El filtro por categoría Drive vuelve a recorrer ancestros de carpeta y crea un `Set` por registro. Después ordena nuevamente el subconjunto con hasta tres comparaciones `localeCompare()`, aunque el orden base de los registros no haya cambiado.
+- Cada render vuelve a calcular capacidades y etiquetas, parsear `asociacion_candidatos_json`, crear nodos y asociar handlers. El lazy-load de FAST-OPS-05 reduce las lecturas/descargas de imágenes fuera de viewport, pero no reduce el número de tarjetas/nodos construidos.
+- Las llamadas se originan en cambios de filtros, cambio de vista, selección, operaciones individuales/múltiples, hidratación de caché y respuesta ADMIN. Por tanto, hay renders repetidos incluso cuando solo cambia selección o modo de vista.
+- `selectedIds` se depura contra los IDs filtrados y los handlers de filtros limpian selección; es el comportamiento actual. No debe cambiarse accidentalmente en esta optimización.
+- La lista tiene scroll propio, definido en `style.css`; la UI depende de nodos DOM reales para selección, menú contextual, botones de acción, lazy-load y lightbox. Las tarjetas de revisión se renderizan en una sección adicional y tienen alturas variables según metadata.
+
+**Riesgos/dependencias:** cambios de carpeta/estado mediante operaciones individuales modifican propiedades de objetos existentes; altas/bajas o sustitución de `cachedReplaced`/caché cambian la colección. Cualquier índice derivado debe invalidarse en esos puntos para no mostrar filtros/orden obsoletos. La selección masiva usa `visibleItems` como conjunto filtrado completo, no solo nodos visibles. El lightbox retiene el registro de la tarjeta que lo abrió. Los menús usan IDs por índice y foco DOM; la carga diferida usa observer con root en el contenedor de scroll.
+
+**Evaluación de virtualización:** no se recomienda introducirla en este cambio. El inventario mezcla tarjetas con contenido de altura variable, registros de revisión en sección separada, selección sobre todos los filtrados, menús con gestión de foco, lazy-load y lightbox. Una virtualización requiere medir/estimar alturas, gestionar spacers, foco y navegación de teclado, sincronizar selección global y conservar el scroll al reciclar nodos. Sin mediciones reales ni navegador Android/escritorio, el riesgo de regresión supera el beneficio demostrable. Se conserva la carga diferida de FAST-OPS-05 y se difiere virtualización a una tarea separada condicionada a medir inventarios grandes.
+
+**Plan acotado propuesto:** preparar una representación derivada de registros (texto de búsqueda normalizado, tipo/estado y claves de orden) y ordenar una sola vez por snapshot; filtrar recorriendo esa secuencia ya ordenada sin volver a normalizar ni ordenar en cada render. Invalidar el índice al sustituir la instantánea o mutar/eliminar registros/campos que intervienen en búsqueda/orden. Evitar modificar contratos, backend, IndexedDB, permisos, acciones, semántica de selección o comportamiento de filtros. La reconstrucción DOM seguirá completa en esta fase; no afirmar que se eliminó ese coste. Evaluar con harness efímero que la búsqueda/orden coinciden con el algoritmo actual y que la invalidación refleja movimiento, cambio de estado, eliminación y snapshot nuevo.
+
+**Validaciones previstas:** parseo V8 del módulo, harness efímero de equivalencia de filtros/orden, comprobación de invalidación y preservación de selección/handlers/lazy-load/lightbox por inspección; backup exacto y comparación completa; Code Review Safety & Side Effects. No navegador real, Android/escritorio, Drive/Spreadsheet ni despliegue ADMIN: Beta cerrada.
