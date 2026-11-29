@@ -91,15 +91,17 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - No ejecutar pruebas Beta ni deployment mientras la fase permanezca cerrada.
 
 
-## GP-IMAGE-LIBRARY-FILTER-DEDUP-17 — validación pendiente
-- [ ] Confirmar visualmente que solo se muestran dos filtros: Estado y Categoría.
-- [ ] Confirmar que el selector Estado no está duplicado y contiene Sin uso, Reemplazada y Candidata.
-- [ ] Confirmar que Categoría carga todas las carpetas hijas directas de Cortes, incluidas No identificados y No confirmados.
+## GP-IMAGE-LIBRARY-FILTER-DEDUP-17 — validación pendiente (Beta cerrada)
+- [ ] Confirmar visualmente que solo se muestran dos filtros: Estado de imagen y Categoría.
+- [ ] Confirmar las cinco opciones de Estado de imagen: Sin uso, Candidata, Reemplazada, Histórica y No determinada.
+- [ ] Confirmar que No determinada solo incluye registros sin afinidad reconocible y que los estados conocidos conservan su clasificación.
+- [ ] Confirmar que Categoría carga todas las carpetas hijas directas de Cortes (incluidas No identificados y No confirmados cuando existan), sin incluir la raíz ni subcarpetas como opciones independientes.
 - [ ] Crear una carpeta de categoría de prueba en entorno aislado y verificar que aparezca sin modificar código.
-- [ ] Probar combinaciones Estado + Categoría, cambio individual, limpieza y resultado vacío.
-- [ ] Repetir en Android y escritorio; no ejecutar sobre Drive/Spreadsheet de producción ni desplegar sin autorización.
-
-
+- [ ] Probar imágenes en la raíz de categoría y en varios niveles de subcarpetas; deben agruparse en su categoría directa.
+- [ ] Probar combinaciones Estado + Categoría, cambios individuales, limpieza y resultado vacío; confirmar que ambos criterios se intersectan y no se reinician mutuamente.
+- [ ] Confirmar que Categoría funciona también en papelera y que las acciones de crear carpeta, mover, restaurar y borrar no presentan regresiones.
+- [ ] Repetir en Android y escritorio con datos aislados.
+- No ejecutar hasta reapertura explícita de Beta y disponibilidad de datos/recursos de prueba aislados. No usar inventario Drive/Spreadsheet de producción ni desplegar sin autorización.
 ## GP-IMAGE-LIBRARY-BULK-DELETE-01 — validación Beta pendiente
 - [ ] En un inventario aislado, seleccionar 2 o más imágenes y comprobar papelera, restauración y eliminación definitiva por lote.
 - [ ] Incluir un fallo intermedio y confirmar que las demás imágenes se procesan, que las fallidas permanecen seleccionadas y que pueden reintentarse.
