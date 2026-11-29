@@ -2556,3 +2556,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - UI: comandos `services`, `functions list`, `service diagnose <nombre>`, `function diagnose <nombre>`.
 - ADMIN: catálogo read-only limitado, inspección de catálogo por nombre, etapas y duración. No ejecuta funciones arbitrarias; implementación parcial y review pendiente.
 - Backups exactos creados para UI y ADMIN. Commits UI `51b8a4a8`, ADMIN `11ef66aa`; registro audit/checkpoint/tareas actualizado. No runtime ni pruebas remotas.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — catálogo y probes seguros
+- UI commit `81764108`: catálogo/consultas por nombre en consola de desarrollador.
+- ADMIN commit `8f470dc9`: catálogo ampliado; probes locales permitidos ADMIN/ping y validación de sesión; acceso a datos queda explícitamente no ejecutado.
+- Sin ejecución de código arbitrario, Drive, Spreadsheet, runtime ni deployment.
