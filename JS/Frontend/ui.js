@@ -8784,7 +8784,8 @@ export async function openReplacedImagesModal(options = {}) {
                         campo: String(candidate.kind || ""),
                         tipo_mime: "image/*",
                         formato_archivo: "Candidato",
-                        tamano_bytes: 0,
+                        tamano_bytes: null,
+                        tamano_bytes_estado: "unavailable",
                         drive_folder_id: ""
                     };
                 });
@@ -8838,6 +8839,57 @@ export async function openReplacedImagesModal(options = {}) {
                 console.warn("[IMÁGENES] No se pudo sincronizar la caché local:", error && error.message || error);
                 return false;
             });
+    };
+
+    const removeConfirmedLibraryImage = async (item) => {
+        const recordId = String(item && item.id_reemplazo || "").trim();
+        const driveId = String(item && item.archivo_drive_id ||
+            getLibraryImageReference(item && (item.url_visualizacion || item.url_anterior)) || "").trim();
+        if (!recordId || !/^[A-Za-z0-9_-]+$/.test(driveId)) return false;
+        cachedReplaced = cachedReplaced.filter(record => String(record.id_reemplazo || "") !== recordId);
+        cachedReview = cachedReview.filter(record => String(record.id_reemplazo || "") !== recordId);
+        selectedIds.delete(recordId);
+        invalidateLibraryRecordIndex();
+        await offline.removeThumbnail(driveId).catch(() => {});
+        return true;
+    };
+
+    // Compatibilidad con ADMIN que pueda haber completado Drive + Spreadsheet,
+    // pero devuelva un error secundario (p. ej. un logger de una versión anterior).
+    // Nunca se oculta la tarjeta sin dos pruebas de solo lectura concordantes.
+    const reconcileImageDeletionAfterError = async (item) => {
+        const recordId = String(item && item.id_reemplazo || "").trim();
+        const driveId = String(item && item.archivo_drive_id ||
+            getLibraryImageReference(item && (item.url_visualizacion || item.url_anterior)) || "").trim();
+        if (!recordId || !/^[A-Za-z0-9_-]+$/.test(driveId) || !isCurrentRequest()) return false;
+        try {
+            const inventory = await routeActionWithRetry("getReplacedImages", getDeveloperSessionPayload(), {
+                timeoutMs: 30000, maxAttempts: 1, shouldContinue: isCurrentRequest
+            });
+            if (!isCurrentRequest() || !inventory || inventory.status !== "success" ||
+                !Array.isArray(inventory.data) || !Array.isArray(inventory.review)) return false;
+            const remainsInInventory = inventory.data.concat(inventory.review).some(record =>
+                String(record && record.id_reemplazo || "").trim() === recordId);
+            if (remainsInInventory) return false;
+
+            const trash = await routeActionWithRetry("getCortesImageTrash", getDeveloperSessionPayload(), {
+                timeoutMs: 30000, maxAttempts: 1, shouldContinue: isCurrentRequest
+            });
+            if (!isCurrentRequest() || !trash || trash.status !== "success" || !Array.isArray(trash.data)) return false;
+            const confirmedInTrash = trash.data.some(file =>
+                String(file && file.archivo_drive_id || "").trim() === driveId &&
+                String(file && file.id_reemplazo || "").trim() === "TRASH:" + driveId);
+            if (!confirmedInTrash) return false;
+
+            await removeConfirmedLibraryImage(item);
+            await syncLibraryCacheSnapshot();
+            renderList(filterInput ? filterInput.value : "");
+            logDeveloperOperation_("[IMÁGENES] La eliminación quedó confirmada por inventario y papelera después de una respuesta ADMIN incompleta.", "warning");
+            return true;
+        } catch (reconcileError) {
+            console.warn("[IMÁGENES] No se pudo reconciliar la eliminación posterior al error:", reconcileError && reconcileError.message || reconcileError);
+            return false;
+        }
     };
 
     const createActionButton = (icon, label, className, handler, title) => {
@@ -9149,17 +9201,19 @@ export async function openReplacedImagesModal(options = {}) {
                 renderList(filterInput ? filterInput.value : "");
             });
             if (!isTrashView) addMenuAction("fa-trash", "Borrar", "Borrando...", async () => {
-                const response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
+                let response = null, actionError = null;
+                try {
+                    response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: rep.id_reemplazo });
+                } catch (error) { actionError = error; }
                 if (!isCurrentRequest()) return;
-                if (!response || response.status !== "success" ||
-                    String(response.id_reemplazo || "") !== String(rep.id_reemplazo || "") ||
-                    response.driveTrashed !== true || response.inventoryRowRemoved !== true) {
-                    throw new Error("ADMIN no confirmó el traslado de la imagen a Drive Trash y la retirada de su registro. La imagen se conserva en la Biblioteca. Verifica la versión desplegada del servicio ADMIN.");
+                const receiptConfirmed = response && response.status === "success" &&
+                    String(response.id_reemplazo || "") === String(rep.id_reemplazo || "") &&
+                    response.driveTrashed === true && response.inventoryRowRemoved === true;
+                if (!receiptConfirmed) {
+                    if (await reconcileImageDeletionAfterError(rep)) return;
+                    throw actionError || new Error("ADMIN no confirmó el traslado a Drive Trash ni la retirada del registro. La imagen se conserva en la Biblioteca.");
                 }
-                const cachedIndex = cachedReplaced.findIndex(item => String(item.id_reemplazo || "") === String(rep.id_reemplazo || ""));
-                if (cachedIndex >= 0) { cachedReplaced.splice(cachedIndex, 1); invalidateLibraryRecordIndex(); }
-                selectedIds.delete(String(rep.id_reemplazo || ""));
-                await offline.removeThumbnail(rep.archivo_drive_id || rep.url_visualizacion || rep.url_anterior).catch(() => {});
+                await removeConfirmedLibraryImage(rep);
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a la papelera de Drive."), "success");
                 if (response.activityLogWarning) logDeveloperOperation_("[IMÁGENES] " + response.activityLogWarning, "warning");
                 await syncLibraryCacheSnapshot();
@@ -9357,15 +9411,19 @@ export async function openReplacedImagesModal(options = {}) {
     if (bulkActionButton) bulkActionButton.onclick = () => {
         const items = getSelectedItems();
         void runBulkOperation(bulkActionButton, "Borrando...", items, "", async item => {
-            const response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
-            if (!response || response.status !== "success" ||
-                String(response.id_reemplazo || "") !== String(item.id_reemplazo || "") ||
-                response.driveTrashed !== true || response.inventoryRowRemoved !== true) {
-                throw new Error("ADMIN no confirmó la eliminación de «" + (item.nombre_archivo || item.id_reemplazo) + "». El registro se conserva en la Biblioteca.");
+            let response = null, actionError = null;
+            try {
+                response = await routeAction("deleteReplacedImage", { ...getDeveloperSessionPayload(), id_reemplazo: item.id_reemplazo });
+            } catch (error) { actionError = error; }
+            if (!isCurrentRequest()) throw new Error("La sesión cambió durante la eliminación.");
+            const receiptConfirmed = response && response.status === "success" &&
+                String(response.id_reemplazo || "") === String(item.id_reemplazo || "") &&
+                response.driveTrashed === true && response.inventoryRowRemoved === true;
+            if (!receiptConfirmed) {
+                if (await reconcileImageDeletionAfterError(item)) return;
+                throw actionError || new Error("ADMIN no confirmó la eliminación de «" + (item.nombre_archivo || item.id_reemplazo) + "». El registro se conserva en la Biblioteca.");
             }
-            const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
-            if (cachedIndex >= 0) { cachedReplaced.splice(cachedIndex, 1); invalidateLibraryRecordIndex(); }
-            await offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
+            await removeConfirmedLibraryImage(item);
             if (response.activityLogWarning) logDeveloperOperation_("[IMÁGENES] " + response.activityLogWarning, "warning");
         }, false);
     };
