@@ -3157,3 +3157,8 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 ### GP-DEV-CONSOLE-DIAGNOSTICS-15 — errores de respuesta servidor (2026-11-29)
 - `api-config.js`: el resultado JSON de servidor ahora registra status/code/message resumido y redactado (URL/IDs largos) en la traza; `ui.js` redacta mensajes de error de los comandos ping/diagnose/images antes de mostrar/guardar. Commits `76f5d406`, `a358edc6`.
 - Revisión estática focal; no ejecución runtime/browser. Esta ampliación evita omitir el mensaje de error en respuestas JSON con status error, pero no interpreta respuestas HTTP/HTML fuera del parser ni recopila logs internos del Apps Script runtime.
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — Code Review focal regex (2026-11-29)
+- La revisión focal detectó una literal de regex de redacción URL con escapes duplicados, corregida en UI y API. Commits `4f06389e` y `7b9302d8`. Verificación de texto fuente confirmó literal `/https?:\\/\\/\\S+/gi` (slash escapado correcto), no parser/runtime.
+- Hallazgo registrado; parser V8/browser sigue sin ejecutarse, por lo que no se afirma validación sintáctica global.
