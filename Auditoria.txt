@@ -3145,3 +3145,10 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Commits: API mapping `a526b09e`; ADMIN `dd925c79`; UI `eb36b2f6`.
 - Diagnóstico se limita a dispatcher/sesión; no afirmar verificación de Spreadsheet/Drive ni deployment. No se ejecutó runtime, browser, parse V8, suites, llamadas remotas ni mutaciones.
 - Siguiente paso: revisión focal de seguridad, diff de backups y cleanup; completar requestId real del iframe/trace y diagnóstico de errores servidor antes de cerrar tarea.
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — revisión adicional del trace (2026-11-29)
+- `api-config.js`: el request ID real creado por transporte iframe ahora se emite en trace y el callback de transporte se enlaza con trace token de ruta para correlación. Commits `0e16406a`, `91fa4a0c`.
+- `ui.js`: redacción básica de URLs y IDs largos en mensajes de errores globales y rechazos de promesas. Commit `dffb4f35`.
+- Code review estático focal detectó y abordó el buffer compartido entre sesiones y correlación de trace token/request ID; respaldo index.html es idéntico (sin cambios). Fuente UI/API/ADMIN difiere de sus backups exclusivamente en los bloques funcionales de esta tarea según los puntos de inserción revisados, pero no se ejecutó comparación diff completa por parser/herramienta local.
+- Limitación: revisión parcial; parser V8, browser real, suites, Apps Script runtime, mutaciones, llamadas remotas y deployment no ejecutados. No declarar PASS global.
