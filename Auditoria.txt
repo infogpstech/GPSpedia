@@ -2481,3 +2481,32 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - GitHub Actions en HEAD 0448a58646e87f81a98d5d70f2defcb2dc440397: jobs build, report-build-status y deploy concluyeron SUCCESS; el workflow desplegó automáticamente GitHub Pages en https://infogpstech.github.io/GPSpedia/. Es un despliegue Pages automático de la rama de trabajo, no un deployment de Apps Script.
 - Limitaciones: no se ejecutaron pruebas de navegador, Drive real, Spreadsheet real ni Apps Script. El código fuente ADMIN actualizado no se desplegó al microservicio remoto; por ello la funcionalidad integrada no está verificada y la versión Pages publicada puede estar conectada a un ADMIN remoto anterior. Beta sigue cerrada; no operar datos de producción.
 - Code Review estático: PASS dentro del alcance revisado; queda pendiente validación integrada autorizada y confirmar despliegue coordinado de ADMIN antes de considerar funcional el flujo en producción.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-02 — auditoría de búsquedas por ID y lecturas Spreadsheet
+
+Alcance auditado antes de editar: JS/Services/admin.js, helper findReplacedImageRecordById (línea 7837), handler handleRecoverReplacedImage (12113), handleDeleteReplacedImage (12425), handleMoveReplacedImage (12854), sus usos del helper, TextFinder ya utilizado en el mismo módulo y la guarda runAdminDriveWorkOutsideScriptLock_. Se revisaron además las rutas ADMIN de la Biblioteca y la documentación de Beta.
+
+Hallazgos:
+- findReplacedImageRecordById() lee getDisplayValues() de toda la columna A desde fila 2 hasta getLastRow() en cada llamada; después lee la fila completa. El helper se utiliza en 14 ubicaciones, incluidas búsquedas idempotentes de historial y revalidaciones de mover/borrar/restaurar.
+- El propio admin.js ya usa Range.createTextFinder(...).matchCase(true).matchEntireCell(true).findAll() en appendImageUploadEventForAdmin_(), por lo que TextFinder está establecido en el proyecto y disponible para búsquedas exactas.
+- handleDeleteReplacedImage() busca inicialmente el registro, lo vuelve a buscar en la callback de revalidación tras liberar/reobtener el lock y vuelve a recorrer la columna antes de borrar, aunque la callback ya devuelve el rowIndex revalidado y el lock vuelve a estar retenido. Tras deleteRow() realiza una última búsqueda necesaria para confirmar que no quede el ID.
+- handleRecoverReplacedImage() recorre getValues() de toda la columna A de Cortes para localizar el vehicleId y contar duplicados; se puede usar TextFinder y conservar el criterio exacto, sensible a mayúsculas y a duplicados.
+- handleMoveReplacedImage() hace dos búsquedas por ID: inicial y revalidación posterior al trabajo Drive. Ambas son necesarias por concurrencia, pero el helper puede hacerlas sin transferir toda la columna a Apps Script.
+- handleGetReplacedImages() lee el inventario completo una vez para construir listado, validar IDs duplicados y generar revisión; esa lectura global es necesaria para el payload actual y no se modifica en esta tarea.
+- ensureReplacedImagesInventoryColumns() ejecuta comprobaciones y lecturas de columnas para compatibilidad/backfill; no se optimiza en esta tarea porque puede migrar datos y requiere auditoría independiente antes de alterar su frecuencia.
+- La operación Drive se ejecuta fuera del ScriptLock y revalida al recuperarlo; no se eliminarán esas revalidaciones ni la comprobación de identidad/estado.
+- Tareas_Beta.md confirma que Beta permanece cerrada y que no deben ejecutarse escrituras reales ni reabrirse suites/workflows persistentes. No se encontró Lista_Pruebas_Beta.txt ni contexto_personal.md en la raíz/árbol consultado.
+
+Plan acotado:
+1. Sustituir la lectura completa de la columna de IDs de Imagenes_Reemplazadas por TextFinder en el servidor de Sheets, filtrando los resultados por valor mostrado normalizado para conservar la comparación previa con trim() y detectar duplicados.
+2. En el borrado, reutilizar el rowIndex devuelto por la revalidación que ocurre con el lock recuperado; comprobar directamente el ID de esa fila antes de deleteRow(), manteniendo la búsqueda posterior para confirmar que el ID desapareció.
+3. En la restauración histórica, localizar el ID del vehículo en Cortes con TextFinder y conservar el conteo de duplicados; usar fallback de lectura de columna si no hay coincidencias TextFinder, para preservar compatibilidad con valores mostrados/formateados.
+4. No cambiar controles de sesión/rol, identidad Drive, comprobaciones de referencias, lock ni operaciones de Drive/Spreadsheet.
+5. Respaldar exactamente admin.js antes de editar; verificar diff completo contra el backup, sintaxis/estructura y referencias; registrar limitaciones de pruebas reales.
+
+Riesgos y criterios:
+- No aceptar coincidencias parciales de IDs: cada rango devuelto por TextFinder se filtra por igualdad exacta después de trim().
+- Deben detectarse todos los duplicados y mantener errores actuales.
+- El rowIndex reutilizado para borrar solo es válido porque la callback de runAdminDriveWorkOutsideScriptLock_ revalida después de recuperar el mismo ScriptLock y el handler conserva ese lock hasta deleteRow().
+- Sin prueba real Apps Script/Spreadsheet, Drive ni navegador; Beta cerrada. No desplegar Apps Script ni modificar GPSpedia2.2.5.
