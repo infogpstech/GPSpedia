@@ -2629,3 +2629,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoria.txt: se registró la evidencia de cobertura por tareas sucesoras y los límites de validación.
 - checkpoint.md: se añadió checkpoint de reconciliación.
 - No se modificó código funcional ni se ejecutaron pruebas reales o despliegues.
+
+
+2026-11-29 | Reconciliación GP-AUTH-PROFILE-LIBRARY-UX-01
+- Tareas_Activas.md: se actualizó el estado de la tarea paraguas y se enlazaron sus subalcances con UX-02, USERS-PROFILE-EMAIL-01, PROFILE-CONTRIBUTIONS-02 y USERS-RESET-SESSIONS-ACTOR-01.
+- Auditoria.txt: se registró evidencia de las tareas sucesoras y la decisión posterior del propietario sobre la respuesta de cuenta inexistente.
+- checkpoint.md: se añadió checkpoint de reconciliación y se conservaron las pruebas reales/visuales como pendientes.
+- No se modificaron archivos funcionales ni se ejecutaron llamadas AUTH, envíos de correo, operaciones Drive/Spreadsheet o deployments.
