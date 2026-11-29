@@ -2636,3 +2636,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoria.txt: se registró evidencia de las tareas sucesoras y la decisión posterior del propietario sobre la respuesta de cuenta inexistente.
 - checkpoint.md: se añadió checkpoint de reconciliación y se conservaron las pruebas reales/visuales como pendientes.
 - No se modificaron archivos funcionales ni se ejecutaron llamadas AUTH, envíos de correo, operaciones Drive/Spreadsheet o deployments.
+
+
+2026-11-29 | Corrección de estado GP-IMAGE-LIBRARY-DELETE-FLOW-01
+- Tareas_Activas.md: se corrigió el encabezado inicial que permanecía en «implementación en curso» para reflejar implementación local completada; se mantienen pendientes validación visual e integrada.
+- Auditoria.txt y checkpoint.md: se documentó la corrección de trazabilidad.
+- No se modificó código funcional ni se ejecutaron pruebas reales o despliegues.
