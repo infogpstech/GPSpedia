@@ -12302,8 +12302,11 @@ function handleDiagnoseReplacedImagesStorage_(payload) {
 }
 
 function handleGetReplacedImages(payload, logMessage) {
+    const storageFingerprint = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(GPSpediaSpreadsheetId_ || ""))
+        .map(byte => ((byte + 256) % 256).toString(16).padStart(2, "0")).join("").slice(0, 16);
+    const storageIdentity = { spreadsheetName: getSpreadsheet().getName(), spreadsheetFingerprint: storageFingerprint };
     const schema = getReplacedImagesReadSchema_();
-    if (!schema.sheet) return { status: "success", data: [], review: [], schemaStatus: "not_initialized", missingHeaders: schema.missingHeaders, availableSheetNames: schema.availableSheetNames || [], referenceCheckStatus: "unavailable", duplicateDriveIdCount: 0 };
+    if (!schema.sheet) return { status: "success", data: [], review: [], schemaStatus: "not_initialized", missingHeaders: schema.missingHeaders, availableSheetNames: schema.availableSheetNames || [], referenceCheckStatus: "unavailable", duplicateDriveIdCount: 0, storageIdentity };
     let candidateInventorySync = { status: "skipped", created: 0, updated: 0, skipped: 0 };
     if (!schema.missingHeaders.length && Array.isArray(payload && payload.imageInventoryCandidates)) {
         try {
@@ -12469,7 +12472,7 @@ function handleGetReplacedImages(payload, logMessage) {
     }
     return { status: "success", data: data.reverse(), review, schemaStatus: schema.missingHeaders.length ? "migration_required" : "ready",
         missingHeaders: schema.missingHeaders, referenceCheckStatus, warnings, duplicateDriveIdCount: duplicateDriveGroups.length,
-        candidateInventorySync };
+        candidateInventorySync, storageIdentity };
 }
 function getReplacedImageRecordType(row, headers) {
     const typeIndex = headers.indexOf("tipo_registro");
