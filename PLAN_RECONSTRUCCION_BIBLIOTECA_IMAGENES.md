@@ -176,3 +176,20 @@ La revisión final deberá comparar el snapshot pre-edición de cada archivo con
 
 ## 10. Corrección aplicada: centralización de diagnóstico
 Se añadió callback onDiagnostic opcional a openImageLibraryModal() y logStage_() reenvía mensaje/nivel al callback sin perder console ni estado local. La UI enlaza el callback a logDeveloperOperation_(). Diff estático API confirma cambios acotados en estos dos archivos. Parseo local, ejecución browser y test de consola real pendientes.
+
+
+## 11. Ampliación: consola central de autodiagnóstico para servicios
+### Objetivo
+Añadir a la consola de desarrollador un catálogo de comandos de diagnóstico reproducibles para FEEDBACK/Inbox y servicios relacionados (WRITE, CATALOG, ADMIN y frontend/API). Cada comando reporta resultado, etapa, duración, traza y mensaje sanitizado al panel central.
+
+### Contrato de diagnóstico
+- Resultados: PASS, WARN, FAIL o SKIPPED; incluir servicio, comando, etapa, timestamp/duración, traceId y mensaje útil, sin tokens, secretos, payloads completos, URL de endpoint ni datos personales.
+- Comandos read-only o simulados: ping/health; transporte/ruteo; dispatcher/contrato de acciones; permisos/validación de actor sin mutaciones; contratos Inbox y candidatas; reconciliación y persistencia mediante mock; esquema/lectura de inventario mediante mock o local fixture; cache invalidation y render contract.
+- La respuesta GET `debug=true` actual se clasifica como comprobación nominal únicamente, no como verificación de dependencias.
+- Los comandos reales que requieran acceso a Sheets/Drive se diferencian explícitamente y quedan SKIPPED en Beta cerrada, salvo un entorno aislado autorizado.
+- Centralizar los eventos de diagnóstico desde api-config y servicios; errores inesperados y respuestas inválidas deben generar evento sanitizado y conservar error original para debugging local.
+- No crear modal nuevo; usar el panel existente. Mantener comandos ejecutables, filtros por servicio/resultado, resumen y ejecución individual o por lote si el panel ya soporta esa estructura.
+- Seguridad: no incorporar comandos de mutación al catálogo; validar sesión de desarrollador; límites y timeout; nunca diagnosticar datos sensibles ni ejecutar borrado/restauración/aprobación.
+
+### Auditoría y validación
+Auditar dispatcher ADMIN existente, mapeo de acciones/ruteo api-config, respuestas debug nominales WRITE/FEEDBACK/CATALOG, capturas de errores en Inbox y sincronizadores. Antes de editar generar snapshots de blobs. Harness efímero debe probar resultados mixtos, timeout/errores, sanitización, catalogado de comandos y no-mutatibilidad. Comparar todos los diffs y validar no regresión de funciones ajenas.
