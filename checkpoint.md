@@ -2021,3 +2021,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 ## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, respuesta de servicio)
 - Commits UI `76f5d406` y API `a358edc6`: se redactan mensajes de error en comandos; trace captura status/code/message de respuestas JSON de servicio.
 - Limitación: no captura HTML/no JSON como texto completo ni logs internos Apps Script; no runtime/browser. Próximo: review focal completa, comparar respaldos, resolver hallazgos, documentación final y cleanup tras revisión.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, corrección regex)
+- Code Review focal detectó regex de redacción URL con escapes duplicados; corregida en UI/API, commits `4f06389e` y `7b9302d8`.
+- Verificación textual de regex fuente; no parser V8/runtime. Próximo: continuar revisión de diffs/contratos y cierre local, manteniendo backups hasta completar revisión.
