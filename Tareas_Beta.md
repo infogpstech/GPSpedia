@@ -106,3 +106,11 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - [ ] Confirmar una sola autorización para el borrado definitivo y comprobar la reconciliación de inventario/caché.
 - [ ] Repetir en Android y escritorio.
 - No ejecutar mientras Beta permanezca cerrada; no usar inventario Drive/Spreadsheet de producción ni desplegar sin autorización.
+
+
+## GP-IMAGE-LIBRARY-CANDIDATE-SOURCE-02 — validación diferida (Beta cerrada)
+- [ ] Confirmar que una imagen aportada mediante Agregar cortes o el botón + del modal de detalle no aparece como candidata ni en la vista activa/revisión de Biblioteca.
+- [ ] Confirmar que una imagen adjunta a una sugerencia de cambio de un reporte de corte existente aparece como Candidata y conserva reportId, vehicleId y corteIndex.
+- [ ] Confirmar que las aportaciones `aporte_vehiculo` siguen apareciendo en el Inbox de contribuciones nuevas y que aprobar/rechazar no se afecta.
+- [ ] Comprobar que caché previa de IndexedDB no vuelve a mostrar aportes nuevos como candidatas; repetir en Android y escritorio.
+- No ejecutar mientras Beta permanezca cerrada. No usar Drive/Spreadsheet de producción, no hacer mutaciones ni deployment sin autorización y recursos aislados.
