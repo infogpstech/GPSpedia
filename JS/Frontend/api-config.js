@@ -359,6 +359,7 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
         try {
             result = JSON.parse(text);
             trace({ stage: "api-response-parse", status: "completed", traceId, responseType: typeof result, responseStatus: String(result && result.status || "") });
+            trace({ stage: "api-server-result", status: String(result && result.status || "unknown"), traceId, code: String(result && result.code || "").slice(0, 80), message: String(result && result.message || "").replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 300) });
         } catch (parseError) {
             trace({ stage: "api-response-parse", status: "error", traceId, code: "INVALID_JSON", message: String(parseError && parseError.message || parseError).replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 300) });
             throw createRouteActionError_("La respuesta del servidor no tiene un formato JSON válido.", {
