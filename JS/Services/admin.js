@@ -12084,6 +12084,136 @@ function handleGetCortesImageTrash_(payload, logMessage) {
     };
 }
 
+
+/**
+ * Restaura un archivo de imagen desde la papelera nativa de Drive a su carpeta original dentro de Cortes.
+ * No restaura referencias históricas ni modifica filas de Spreadsheet.
+ */
+function handleRestoreReplacedImageFromTrash_(payload, logMessage, developerContext) {
+    const fileId = String(payload && (payload.fileId || payload.archivo_drive_id) || "").trim();
+    if (!/^[A-Za-z0-9_-]{20,}$/.test(fileId)) throw new Error("ID de archivo Drive no válido para restauración.");
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(0)) throw new Error("ADMIN está ocupado; la restauración no esperó por otra operación.");
+    let result = null;
+    try {
+        const rootFolder = getCortesRootFolder();
+        const file = DriveApp.getFileById(fileId);
+        if (file.isTrashed() !== true) throw new Error("El archivo ya no está en la papelera de Google Drive.");
+        const mimeType = String(file.getMimeType() || "").toLowerCase();
+        if (!mimeType.startsWith("image/")) throw new Error("Solo se pueden restaurar archivos de imagen.");
+        const originalParent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
+        const originalParentId = String(originalParent.getId());
+        const originalPath = getFolderPathInsideCortes(originalParent, rootFolder.getId());
+        file.setTrashed(false);
+        if (file.isTrashed() !== false) throw new Error("Drive no confirmó que el archivo saliera de la papelera.");
+        let restoredParent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
+        if (String(restoredParent.getId()) !== originalParentId) {
+            file.moveTo(originalParent);
+            restoredParent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
+        }
+        if (String(restoredParent.getId()) !== originalParentId || file.isTrashed() !== false) {
+            throw new Error("Drive no confirmó la restauración en la carpeta original.");
+        }
+        result = {
+            fileId: fileId,
+            fileName: String(file.getName() || fileId),
+            folderId: originalParentId,
+            folderPath: originalPath,
+            mimeType: mimeType
+        };
+    } catch (operationError) {
+        try {
+            const rollbackFile = DriveApp.getFileById(fileId);
+            if (rollbackFile.isTrashed() !== true) rollbackFile.setTrashed(true);
+            if (rollbackFile.isTrashed() !== true) throw new Error("Drive no confirmó la reversión a papelera.");
+        } catch (rollbackError) {
+            throw new Error("Falló la restauración y no se pudo confirmar la reversión a papelera: " +
+                String(operationError && operationError.message || operationError) + "; " +
+                String(rollbackError && rollbackError.message || rollbackError));
+        }
+        throw operationError;
+    } finally {
+        if (typeof lock.hasLock !== "function" || lock.hasLock()) lock.releaseLock();
+    }
+    const details = "Imagen " + result.fileName + " (" + fileId + ") restaurada desde Drive Trash a " + result.folderPath + ".";
+    recordImageAdministrationActivity(developerContext, "admin_image_restore_from_trash", fileId, details);
+    logMessage && logMessage("Papelera de imágenes", details);
+    return {
+        status: "success",
+        fileId: fileId,
+        driveRestored: true,
+        folderId: result.folderId,
+        folderPath: result.folderPath,
+        message: "Imagen restaurada a su carpeta original."
+    };
+}
+
+/**
+ * Elimina definitivamente una imagen de Drive Trash. La operación es irreversible.
+ * Requiere Drive Advanced Service y read-back 404; nunca simula éxito con setTrashed().
+ */
+function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, developerContext) {
+    const fileId = String(payload && (payload.fileId || payload.archivo_drive_id) || "").trim();
+    if (!/^[A-Za-z0-9_-]{20,}$/.test(fileId)) throw new Error("ID de archivo Drive no válido para eliminación permanente.");
+    if (typeof Drive === "undefined" || !Drive || !Drive.Files ||
+        typeof Drive.Files.get !== "function" ||
+        (typeof Drive.Files.delete !== "function" && typeof Drive.Files.remove !== "function")) {
+        throw new Error("Drive Advanced Service no está disponible para eliminar y verificar el archivo permanentemente.");
+    }
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(0)) throw new Error("ADMIN está ocupado; la eliminación permanente no esperó por otra operación.");
+    let result = null;
+    try {
+        const rootFolder = getCortesRootFolder();
+        const file = DriveApp.getFileById(fileId);
+        if (file.isTrashed() !== true) throw new Error("La eliminación permanente solo admite archivos que ya están en la papelera.");
+        const mimeType = String(file.getMimeType() || "").toLowerCase();
+        if (!mimeType.startsWith("image/")) throw new Error("Solo se pueden eliminar permanentemente archivos de imagen.");
+        const parent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
+        const folderPath = getFolderPathInsideCortes(parent, rootFolder.getId());
+        const metadata = Drive.Files.get(fileId, { fields: "id,mimeType,trashed,parents", supportsAllDrives: true });
+        if (!metadata || String(metadata.id || "") !== fileId ||
+            String(metadata.mimeType || "").toLowerCase().indexOf("image/") !== 0 ||
+            metadata.trashed !== true) {
+            throw new Error("La metadata de Drive no confirma identidad, MIME de imagen y estado en papelera.");
+        }
+        const references = collectActiveDriveReferences(false);
+        if (Number(references.unverifiableReferenceCount || 0) > 0) {
+            throw new Error("El borrado permanente está bloqueado porque existen referencias de Drive que no pudieron verificarse.");
+        }
+        if (references.references && references.references.has(fileId)) {
+            throw new Error("El borrado permanente está bloqueado: el archivo todavía tiene referencias activas en el Spreadsheet.");
+        }
+        const deleteMethod = typeof Drive.Files.delete === "function" ? Drive.Files.delete : Drive.Files.remove;
+        deleteMethod.call(Drive.Files, fileId, { supportsAllDrives: true });
+        let stillExists = false;
+        try {
+            const afterDelete = Drive.Files.get(fileId, { fields: "id,trashed", supportsAllDrives: true });
+            stillExists = Boolean(afterDelete && String(afterDelete.id || "") === fileId);
+        } catch (verificationError) {
+            const code = Number(verificationError && (verificationError.code || verificationError.status ||
+                verificationError.details && verificationError.details.code) || 0);
+            const message = String(verificationError && verificationError.message || verificationError);
+            if (code !== 404 && !/(?:file|resource).*not found|notfound|\b404\b/i.test(message)) {
+                throw new Error("Drive ejecutó la solicitud, pero la lectura posterior no pudo confirmar el borrado: " + message);
+            }
+        }
+        if (stillExists) throw new Error("Drive todavía devuelve el archivo después de solicitar su eliminación permanente.");
+        result = { fileId: fileId, fileName: String(file.getName() || fileId), folderPath: folderPath, mimeType: mimeType };
+    } finally {
+        if (typeof lock.hasLock !== "function" || lock.hasLock()) lock.releaseLock();
+    }
+    const details = "Imagen " + result.fileName + " (" + fileId + ") eliminada permanentemente de Drive Trash desde " + result.folderPath + ".";
+    recordImageAdministrationActivity(developerContext, "admin_image_permanent_delete", fileId, details);
+    logMessage && logMessage("Papelera de imágenes", details);
+    return {
+        status: "success",
+        fileId: fileId,
+        permanentlyDeleted: true,
+        message: "Imagen eliminada permanentemente de Google Drive."
+    };
+}
+
 function handleGetReplacedImages(payload, logMessage) {
     const schema = getReplacedImagesReadSchema_();
     if (!schema.sheet) return { status: "success", data: [], review: [], schemaStatus: "not_initialized", missingHeaders: schema.missingHeaders, referenceCheckStatus: "unavailable", duplicateDriveIdCount: 0 };
