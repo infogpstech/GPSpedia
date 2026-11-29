@@ -11910,6 +11910,7 @@ function syncContributionCandidateImageInventory_(currentCandidates) {
             else rowById.set(id, { rowNumber: i + 1, values: existingRows[i] });
         }
         const appendRows = [];
+        const statusUpdates = new Map();
         preparedRecords.forEach(prepared => {
             const { eventId, inventoryId, event, record, imageUrl, fileId, fileName, mimeType, createdAt, folderPath, organizationError } = prepared;
             const row = new Array(headers.length).fill("");
@@ -11969,7 +11970,7 @@ function syncContributionCandidateImageInventory_(currentCandidates) {
                 }
                 const currentStatus = String(existing.values[10] || "").trim();
                 if (currentStatus === "requiere_revision" && currentStatus !== record.status) {
-                    sheet.getRange(existing.rowNumber, 11).setValue(record.status);
+                    statusUpdates.set(existing.rowNumber, record.status);
                     result.updated++;
                 } else {
                     result.skipped++;
@@ -11979,11 +11980,21 @@ function syncContributionCandidateImageInventory_(currentCandidates) {
                 result.created++;
             }
         });
+        // Agrupar solo filas consecutivas: nunca escribir sobre filas intermedias sin cambios.
+        const orderedStatusUpdates = Array.from(statusUpdates.entries()).sort((a, b) => a[0] - b[0]);
+        for (let index = 0; index < orderedStatusUpdates.length;) {
+            let end = index + 1;
+            while (end < orderedStatusUpdates.length &&
+                orderedStatusUpdates[end][0] === orderedStatusUpdates[end - 1][0] + 1) end++;
+            const values = orderedStatusUpdates.slice(index, end).map(entry => [entry[1]]);
+            sheet.getRange(orderedStatusUpdates[index][0], 11, values.length, 1).setValues(values);
+            index = end;
+        }
         if (appendRows.length) {
             const startRow = sheet.getLastRow() + 1;
             sheet.getRange(startRow, 1, appendRows.length, headers.length).setValues(appendRows);
         }
-        SpreadsheetApp.flush();
+        if (statusUpdates.size || appendRows.length) SpreadsheetApp.flush();
     });
     return result;
 }
