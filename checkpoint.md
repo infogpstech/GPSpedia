@@ -2248,3 +2248,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - HEAD pre-documentación: dcf60a6cdb6ca0b4c21fdf185b17ed8faebc147f.
 - Se formaliza comparación función/archivo contra blobs Git pre-edición y protección de módulos no relacionados.
 - No se afirma checkout local ni pruebas; acceso local de red falla por DNS. Continuar por API GitHub con método alternativo para harness local.
+
+
+## 2026-11-29 — Biblioteca: forwarding de diagnósticos
+- Commit de código actual: c487c8e92223092c8f30a9fc837d08ab21837951.
+- imageLibrary logStage_() ahora llama callback opcional onDiagnostic y la integración UI reenvía al logger central logDeveloperOperation_().
+- Comparación API contra pre-cambio: únicamente JS/Frontend/imageLibrary.js y JS/Frontend/ui.js entre cambios funcionales. Parseo/runtime local no ejecutados por limitación de conectividad del entorno.
+- Siguiente: revisión cache y operaciones de inventario; auditoría comparativa de alcance y code review aún pendientes.
