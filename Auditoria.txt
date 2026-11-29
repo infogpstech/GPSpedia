@@ -3421,3 +3421,10 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - La llamada openImageLibraryModal() en openReplacedImagesModal() no suministraba callback de diagnóstico; la integración es viable mediante onDiagnostic opcional y el logger central existente.
 - El hallazgo está dentro del alcance; cambio mínimo propuesto: callback opcional en el módulo Biblioteca y wiring desde UI, sin alterar logger global ni funciones de otros módulos.
 - Comparación pre-edición registrada: ambas funciones/call-sites identificadas, los cambios propuestos se limitan a estos dos bloques.
+
+
+## 2026-11-29 — corrección: reenvío de diagnósticos a consola central
+- Modificados JS/Frontend/imageLibrary.js y JS/Frontend/ui.js: logStage_() mantiene el registro local en consola y estado visible, y además reenvía errores/advertencias a onDiagnostic; openReplacedImagesModal() conecta el callback con logDeveloperOperation_().
+- Diffs fuente verificados por GitHub API contra blobs pre-edición: imageLibrary.js (SHA respaldado registrado) y ui.js blob 7d72e5988dda840ff8398e1ff88fa4d5c044e378. Cambios focales: 3 líneas agregadas y 1 reemplazada en Biblioteca; 1 línea agregada en UI.
+- Revisión del compare GitHub entre HEAD previo dcf60a6cdb6ca0b4c21fdf185b17ed8faebc147f y head c487c8e92223092c8f30a9fc837d08ab21837951: cambios fuente funcionales limitados a imageLibrary.js y ui.js; el resto de diferencias son documentación. No se editaron módulos ADMIN/WRITE/FEEDBACK/CATALOG, CSS, HTML, offline.js o cache de URLs en esta corrección.
+- Validación de wiring y snippets mediante inspección API: callback opcional, logger central existente, referencias exactas. No se ejecutó parseo local de los archivos completos ni navegador/runtime. Clone local falla por DNS; no se afirma test PASS.
