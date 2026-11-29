@@ -2895,3 +2895,10 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - getCortesImageTrash combina registros persistentes y archivos heredados sin fila; restaura estado previo y ubicación; eliminación permanente retira la fila solo después de confirmar 404 en Drive.
 - UI actualizada para reconocer inventoryRowRetained, reconciliar estado en_papelera y purgar miniaturas al eliminar definitivamente.
 - No hubo operaciones remotas ni deployment.
+
+
+### Verificación de etapa 2A — 2026-11-29
+- Harness efímero del handler de borrado: PASS para historica, sin_uso_detectado y requiere_revision; conserva fila, registra estado previo, confirma Drive Trash e idempotencia.
+- Harness de restauración y eliminación definitiva: PASS con mocks; restaura estado y retira fila únicamente tras 404.
+- Parseo JavaScript de ADMIN/FEEDBACK/UI: PASS. No se afirma validación de navegador ni integración real.
+- Commits de fuente: af14aab0, 2ea34294, 3ab8632d. HEAD antes del registro documental: 3ab8632d9d24ef3b3e9782eef774c39c261d25b3.

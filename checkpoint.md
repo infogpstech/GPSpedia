@@ -2210,3 +2210,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Borrado normal ahora debe conservar la fila con estado en_papelera; getCortesImageTrash devuelve registros persistentes y compatibilidad con archivos heredados; restauración repone estado previo; borrado definitivo elimina la fila solo tras confirmar ausencia Drive.
 - UI actualizada al contrato inventoryRowRetained y a la vista de papelera basada en registros persistentes.
 - Pendiente: parser sintáctico, harness efímero de transiciones, inspección de diff y Code Review. No se ejecutaron Drive/Sheets reales, Apps Script ni navegador.
+
+
+### Verificación local etapa 2A — 2026-11-29
+- Commits de fuente: af14aab0bb44922a389d8e09f388b41ceee2c544, 2ea34294b217b99aebc1daa4957844b2ac584286 y 3ab8632d9d24ef3b3e9782eef774c39c261d25b3.
+- Parseo JavaScript: ADMIN PASS, FEEDBACK PASS y UI PASS al retirar sintaxis de módulo para el parser de función; la comprobación no ejecuta DOM ni Apps Script.
+- Harness local efímero ejecutó el handler real handleDeleteReplacedImage con mocks: estados previos historica, sin_uso_detectado y requiere_revision pasaron a en_papelera; la fila permaneció; Drive quedó trashed; el segundo intento fue idempotente.
+- Harness efímero ejecutó handleRestoreReplacedImageFromTrash_: Drive volvió a activo, estado histórico previo restaurado y estado_previo_papelera limpiado.
+- Harness efímero ejecutó handlePermanentlyDeleteReplacedImageFromTrash_: Drive devolvió 404 después de delete y la fila de inventario fue retirada.
+- No se ejecutó Apps Script real, navegador, Drive ni Spreadsheet remoto. No se considera validación de integración.
+- HEAD actual: 3ab8632d9d24ef3b3e9782eef774c39c261d25b3. Siguiente: sincronización de candidatas FEEDBACK/CATALOG y aprobación desde Inbox.

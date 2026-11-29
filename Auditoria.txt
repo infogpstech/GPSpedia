@@ -3375,3 +3375,9 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Se modificó JS/Services/admin.js para conservar el registro al enviar una imagen a papelera, listar filas marcadas en_papelera, restaurar el estado anterior y eliminar la fila solo después de confirmar eliminación permanente en Drive.
 - Se modificó JS/Frontend/ui.js para consumir el nuevo contrato de papelera, reconciliar por id_reemplazo y limpiar miniatura tras eliminación definitiva.
 - Validación de fuente/Code Review pendiente; no se ejecutaron operaciones remotas ni deployment.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 — verificación de etapa 2A
+- El handler real extraído de ADMIN se ejecutó en harness efímero con mocks de Drive/Sheets. Borrado: tres estados previos conservados en estado_previo_papelera y transición a en_papelera; fila no eliminada; reintento idempotente. Restauración: estado previo recuperado y campo auxiliar limpiado. Eliminación definitiva: 404 confirmado y fila retirada.
+- Parseo de ADMIN y FEEDBACK PASS; UI PASS tras retirar import/export para la comprobación de sintaxis.
+- Revisión estática de diff: se identificó y corrigió el parámetro del recibo Drive en callback de revalidación (commit 3ab8632d). No se ejecutaron servicios remotos.

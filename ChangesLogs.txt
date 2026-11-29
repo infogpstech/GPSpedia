@@ -2669,3 +2669,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - JS/Services/admin.js: handleDeleteReplacedImage ahora conserva la fila y verifica estado en_papelera tras confirmar Drive Trash; se añadió búsqueda única por archivo_drive_id. handleGetCortesImageTrash combina filas persistentes marcadas y archivos heredados sin registro. La restauración actualiza estado_previo_papelera/ubicación y la eliminación permanente retira la fila solo tras verificar ausencia Drive.
 - JS/Frontend/ui.js: la reconciliación de borrado exige el registro persistente en_papelera; la UI acepta el nuevo recibo inventoryRowRetained, muestra registros del inventario en papelera y purga miniatura al borrar definitivamente.
 - No se ejecutaron Drive/Sheets reales, Apps Script runtime ni navegador; cambios de fuente local únicamente. Harness efímero y revisión sintáctica pendientes antes de considerar cerrada la etapa.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 — verificación local etapa 2A
+- Commits de fuente: af14aab0bb44922a389d8e09f388b41ceee2c544 (papelera persistente), 2ea34294b217b99aebc1daa4957844b2ac584286 (ocultar papelera de vista normal) y 3ab8632d9d24ef3b3e9782eef774c39c261d25b3 (paso de recibo Drive a callback de revalidación).
+- Parseo de ADMIN/FEEDBACK/UI PASS con parser local; harnesses efímeros de borrado, idempotencia, restauración y eliminación definitiva PASS.
+- No se ejecutó entorno Apps Script, navegador, Drive ni Spreadsheet remoto.
