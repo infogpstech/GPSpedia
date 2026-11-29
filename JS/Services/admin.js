@@ -1938,7 +1938,7 @@ function doPostInternal_(e) {
 
         switch (action) {
             case 'ping':
-                response = { status: 'success', message: 'pong' };
+                response = runDeveloperConsolePingProbe_();
                 break;
             case 'setRichTextMode':
                 response = handleSetRichTextModeCentral_(payload, developerContext);
@@ -12267,6 +12267,10 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
     };
 }
 
+function runDeveloperConsolePingProbe_() {
+    return { status: 'success', message: 'pong' };
+}
+
 function handleDiagnoseDeveloperConsoleBackend_(payload, developerContext) {
     const startedAt = Date.now();
     const stages = [{ stage: "dispatcher", status: "completed", durationMs: 0 }];
@@ -12288,13 +12292,13 @@ function handleDiagnoseDeveloperConsoleBackend_(payload, developerContext) {
         const isService = mode === "service";
         const list = isService ? services : functions;
         const found = list.find(item => item.name.toLowerCase() === name.toLowerCase());
-        if (!found) return { status: "not_found", mode, name, availableNames: list.map(item => item.name), stages: stages.concat([{ stage: "catalog-resolution", status: "error", message: "No existe un elemento con ese nombre." }]), durationMs: Date.now() - startedAt, readOnly: true };
+        if (!found) return { status: "not_found", mode, name, availableNames: list.map(item => item.name), stages: stages.concat([{ stage: "catalog-resolution", status: "error", message: "No existe un elemento con ese nombre.", location: "handleDiagnoseDeveloperConsoleBackend_" }]), durationMs: Date.now() - startedAt, readOnly: true };
         const resultStages = stages.slice();
         resultStages.push({ stage: "catalog-resolution", status: "completed", durationMs: Date.now() - startedAt });
         let execution = { stage: "execution", status: "not_run", message: "No se ejecutó ninguna operación fuera de las pruebas permitidas." };
         if ((isService && found.name === "ADMIN") || (!isService && found.name === "ping")) {
             const probeStarted = Date.now();
-            const pingResponse = { status: "success", message: "pong" };
+            const pingResponse = runDeveloperConsolePingProbe_();
             execution = { stage: "execution", status: "completed", durationMs: Date.now() - probeStarted, response: pingResponse };
         } else if (!isService && found.name === "diagnoseDeveloperConsoleBackend") {
             execution = { stage: "execution", status: "completed", durationMs: Date.now() - startedAt, message: "Validación de sesión completada; no se realizó acceso a datos." };
