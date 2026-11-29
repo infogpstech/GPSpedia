@@ -2938,3 +2938,11 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Respaldo Git exacto por archivo antes de cada edición y comparación post-edición.
 - [ ] Verificar y revertir cambios incidentales en funciones ajenas.
 - [ ] Code Review final, parseo y harnesses efímeros sin mutaciones remotas.
+
+
+## GP-IMAGE-LIBRARY-REBUILD-01 — registro de corrección diagnóstica
+- [x] Registrar que el módulo Biblioteca no encaminaba errores a la consola central.
+- [x] Conectar callback de diagnóstico opcional desde Biblioteca al logger central.
+- [ ] Obtener ejecución local de parseo/tests completos por método alternativo.
+- [ ] Auditar caché, flujo de papelera/restauración/lote, persistencia y write paths restantes.
+- [ ] Code Review comparativo final contra respaldos exactos.
