@@ -2628,3 +2628,13 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 **Decisiones:** eliminar significa mover a la Papelera recuperable de Google Drive y retirar el registro de la Biblioteca; no realizar eliminación permanente. No cambiar IndexedDB ni el cargador lazy existente. El nuevo recibo requiere actualizar el deployment ADMIN de Apps Script; GitHub Pages no lo despliega.
 
 **Commits funcionales:** ADMIN `f0240eea`, `f873059a`, `bfd54a93`; UI `4fed44dc`, `df40947e`, `0c975cd2`; CSS `91820770`, `c813ab51`; HTML `c6a2e737`. Commits de limpieza de backups: `aeb86a2c`, `efa49031`, `bdc6837e`, `ac20fa58`.
+
+
+## GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11 — continuidad (2026-11-28)
+**Estado: IMPLEMENTACIÓN LOCAL PENDIENTE.**
+- Continuar GP-IMAGE-LIBRARY-DELETE-VIEW-METADATA-10 sin repetir su implementación.
+- Corregir la reconciliación UI cuando ADMIN devuelve error después de una operación ya confirmada físicamente: solo reconocer eliminación si una lectura ADMIN confirma que el ID de inventario está ausente y una lectura de papelera confirma que el mismo Drive ID está en Trash dentro de Cortes. Si falta cualquiera de las dos evidencias, conservar la tarjeta.
+- Corregir el fallback de candidatos CATALOG que actualmente asigna `tamano_bytes: 0`; usar valor no disponible y no inferir tamaño. Mantener consulta de tamaño por metadatos en ADMIN, secuencial, limitada y cacheada; no descargar archivos.
+- Preservar grid/list, miniatura prioritaria, lightbox, lazy-load, selección, cache e IndexedDB. No tocar permisos, rutas, conversor de imagen ni Service Worker.
+- Beta sigue cerrada: no mutar Drive/Spreadsheet reales ni desplegar Apps Script. Pruebas efímeras/estáticas únicamente; no crear suites persistentes.
+- Auditoría focal registrada en `Auditoria.txt`. Próximo paso: backup exacto de `JS/Frontend/ui.js`, implementación, validación y Code Review.
