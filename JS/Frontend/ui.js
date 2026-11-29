@@ -8439,6 +8439,7 @@ export async function openReplacedImagesModal(options = {}) {
     const replacedOverlayId = 'ui-modal:replaced-images-modal';
     modal.dataset.gpOverlayHistoryId = replacedOverlayId;
     modal.__gpOverlayClose = () => {
+        disconnectLibraryThumbnailObserver();
         replacedImagesModalGeneration_ += 1;
         closeReplacedImagesLightbox_(true);
         cachedReplaced = [];
@@ -8528,6 +8529,47 @@ export async function openReplacedImagesModal(options = {}) {
     // La Biblioteca siempre inicia expandida en cuadrícula. La vista de lista
     // sigue disponible durante la sesión, pero no debe persistir como apertura compacta.
     let currentView = 'grid';
+
+    // Solo se consultan miniaturas cuando la tarjeta se aproxima al viewport del listado.
+    // Esto evita lecturas IndexedDB y descargas para cientos de tarjetas fuera de pantalla.
+    let libraryThumbnailObserver = null;
+    const disconnectLibraryThumbnailObserver = () => {
+        if (!libraryThumbnailObserver) return;
+        libraryThumbnailObserver.disconnect();
+        libraryThumbnailObserver = null;
+    };
+    const loadLibraryThumbnail = (image, fileId, size) => {
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        const load = () => {
+            if (!isCurrentRequest() || !image.isConnected) return;
+            void setOptimizedImage(image, fileId, size, { cacheFirst: true });
+        };
+        if (!fileId || !listContainer || typeof IntersectionObserver !== 'function') {
+            load();
+            return;
+        }
+        if (!libraryThumbnailObserver) {
+            const observer = new IntersectionObserver(entries => {
+                if (libraryThumbnailObserver !== observer) return;
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    observer.unobserve(entry.target);
+                    const target = entry.target;
+                    if (!isCurrentRequest() || !target.isConnected) return;
+                    const source = target.dataset.gpLibraryImageSource || '';
+                    const imageSize = Number(target.dataset.gpLibraryImageSize) || IMG_SIZE_SMALL;
+                    delete target.dataset.gpLibraryImageSource;
+                    delete target.dataset.gpLibraryImageSize;
+                    void setOptimizedImage(target, source, imageSize, { cacheFirst: true });
+                });
+            }, { root: listContainer, rootMargin: '240px 0px', threshold: 0.01 });
+            libraryThumbnailObserver = observer;
+        }
+        image.dataset.gpLibraryImageSource = String(fileId);
+        image.dataset.gpLibraryImageSize = String(size);
+        libraryThumbnailObserver.observe(image);
+    };
 
     const closeLightbox = () => closeReplacedImagesLightbox_();
 
@@ -8854,6 +8896,7 @@ export async function openReplacedImagesModal(options = {}) {
 
     const renderList = (filterText = "") => {
         if (!isCurrentRequest() || !listContainer) return;
+        disconnectLibraryThumbnailObserver();
         listContainer.innerHTML = ""; listContainer.className = "replaced-images-list view-" + currentView;
         if (replacedImagesLibraryCache_ && Date.now()-Number(replacedImagesLibraryCache_.timestamp||0)>REPLACED_IMAGES_CACHE_TTL_ && cachedReplaced.length) { const freshness=document.createElement('div'); freshness.className='replaced-images-cache-note'; freshness.textContent='Vista guardada temporalmente; los datos están desactualizados y se están verificando en segundo plano.'; listContainer.appendChild(freshness); }
         if (!schemaReady || !["verified", "not_required"].includes(referenceCheckStatus)) {
@@ -8994,12 +9037,9 @@ export async function openReplacedImagesModal(options = {}) {
             previewButton.title = "Ver imagen ampliada"; previewButton.setAttribute("aria-label", "Ver " + (rep.nombre_archivo || "imagen") + " en tamaño ampliado");
             const image = document.createElement("img");
             image.alt = rep.nombre_archivo || "Imagen de Drive";
-            image.loading = "eager";
-            image.decoding = "async";
-            void setOptimizedImage(image,
+            loadLibraryThumbnail(image,
                 rep.url_visualizacion || rep.url_anterior || rep.archivo_drive_id,
-                currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL,
-                { cacheFirst: true });
+                currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL);
             previewButton.appendChild(image); previewButton.onclick = () => openLightbox(rep); card.appendChild(previewButton);
             const info = document.createElement("div"); info.className = "replaced-image-info";
             const title = document.createElement("strong"); title.className = "replaced-image-name"; title.textContent = rep.nombre_archivo || (isCandidate ? "Imagen candidata de aporte" : isUnused ? "Imagen sin uso detectado" : (rep.referencia_texto || "Imagen reemplazada"));
@@ -9051,11 +9091,8 @@ export async function openReplacedImagesModal(options = {}) {
                 if (driveFileId) {
                     const image = document.createElement("img");
                     image.alt = fileName;
-                    image.loading = "eager";
-                    image.decoding = "async";
-                    void setOptimizedImage(image, driveFileId,
-                        currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL,
-                        { cacheFirst: true });
+                    loadLibraryThumbnail(image, driveFileId,
+                        currentView === "grid" ? IMG_SIZE_MEDIUM : IMG_SIZE_SMALL);
                     preview.appendChild(image);
                     preview.onclick = () => openLightbox({
                         ...item,
@@ -9125,6 +9162,7 @@ export async function openReplacedImagesModal(options = {}) {
         const historyManager = window.overlayHistory;
         if (historyManager && historyManager.has(replacedOverlayId)) historyManager.close(replacedOverlayId);
         else {
+            disconnectLibraryThumbnailObserver();
             if (closeMenusHandler) document.removeEventListener("click", closeMenusHandler);
             if (closeMenusKeyHandler) document.removeEventListener("keydown", closeMenusKeyHandler);
             selectedIds.clear();
