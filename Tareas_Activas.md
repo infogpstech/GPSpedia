@@ -2846,13 +2846,15 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-CONSOLE-ERROR-LOG-01 (P0 — 2026-11-29)
-**Estado: AUDITORÍA COMPLETADA; IMPLEMENTACIÓN PENDIENTE.**
-- [x] Verificar rama de trabajo y recuperar continuidad desde la consola de diagnóstico.
-- [x] Auditar UI de Biblioteca, logger/cola/trazas, mapeo API y handlers ADMIN de lectura/diagnóstico.
-- [x] Registrar hallazgos en `Auditoria.txt` (commit `8dec0610a8719bee1f61340905731065f20929a8`).
-- [ ] Crear backups exactos de cada fuente antes de editar.
-- [ ] Registrar en consola los errores de carga de Biblioteca, respuestas `not_initialized`, errores de esquema, consultas CATALOG y fallos de caché relevantes.
-- [ ] Ejecutar diagnóstico read-only automático cuando la hoja no se resuelva o el esquema no sea válido; mostrar Spreadsheet/fingerprint, nombre esperado, hojas disponibles, coincidencias, encabezados y causa por etapa.
-- [ ] Mantener límites de privacidad, evitar duplicados por re-render y no inicializar/modificar la hoja automáticamente.
-- [ ] Comparación exacta con backups, Code Review, validaciones estáticas disponibles y documentación/checkpoint/commit.
-- **Límites:** Beta cerrada; sin navegador real, Apps Script runtime, llamadas ADMIN/Spreadsheet/Drive ni deployment.
+**Estado: IMPLEMENTADA EN CÓDIGO; VALIDACIÓN INTEGRADA PENDIENTE.**
+- [x] Verificar rama y recuperar continuidad de consola de diagnóstico.
+- [x] Auditar UI, logger/trazas, API mapping y handlers ADMIN.
+- [x] Registrar hallazgos antes de editar; auditoría inicial commit `8dec0610a8719bee1f61340905731065f20929a8`.
+- [x] Backups exactos conservados como blobs Git fuera del árbol: UI original `18720834d0f51f02a7a32f1986e4d264144a5219`; UI fase 1 `7550f3cfa2f1f1b3e51ea73061296a7d5b274f05`.
+- [x] Registrar errores de carga, caché, carpetas, CATALOG, papelera, acciones individuales y operaciones por lote en consola y traza.
+- [x] Ejecutar diagnóstico read-only automático una vez por apertura ante `not_initialized`, `migration_required` o excepción de carga; informar Spreadsheet/fingerprint, nombre esperado/resuelto, pestañas y estado de encabezados.
+- [x] Redactar URLs e identificadores largos; evitar incluir IDs de registro en errores por lote.
+- [x] Parseo sintáctico V8 del módulo normalizado ESM PASS; harness aislado del logger PASS; Code Review estático PASS.
+- [x] Actualizar auditoría, ChangesLogs y checkpoint.
+- **Pendiente:** prueba real en navegador y Apps Script/ADMIN con acceso a Spreadsheet; verificar la causa real de la hoja ausente y corregir configuración/datos si corresponde.
+- **Límites:** Beta cerrada; no se ejecutaron consultas remotas, lecturas/escrituras reales Drive/Spreadsheet ni deployment. La implementación no crea ni migra la hoja automáticamente.
