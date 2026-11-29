@@ -9500,8 +9500,9 @@ export async function openReplacedImagesModal(options = {}) {
                     });
                     if (!isCurrentRequest()) return;
                     if (!response || response.status !== "success" ||
-                        String(response.fileId || "") !== trashFileId || response.permanentlyDeleted !== true) {
-                        throw new Error("ADMIN no confirmó la eliminación permanente del archivo.");
+                        String(response.fileId || "") !== trashFileId || response.permanentlyDeleted !== true ||
+                        (rep.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
+                        throw new Error("ADMIN no confirmó la eliminación permanente del archivo y su fila de inventario.");
                     }
                     cachedTrash = cachedTrash.filter(item => String(item.archivo_drive_id || "") !== trashFileId);
                     selectedIds.delete(String(rep.id_reemplazo || ""));

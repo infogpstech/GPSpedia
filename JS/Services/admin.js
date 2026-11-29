@@ -12555,6 +12555,7 @@ function handleGetReplacedImages(payload, logMessage) {
                 sizeStatus = "pending";
             }
         }
+        if (status === "en_papelera" || status === "eliminacion_pendiente") continue;
         data.push({ id_reemplazo: id, fecha_reemplazo: row[1], tipo_contenido: row[2], registro_id: row[3], campo: row[4],
             archivo_drive_id: row[5], nombre_archivo: row[6], url_anterior: row[7], sustituida_por_url: row[8], referencia_texto: row[9],
             estado: status, origen_registro: valueAt(row, "origen_registro") || "reemplazo", tipo_registro: type,
