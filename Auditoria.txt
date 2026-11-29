@@ -3471,3 +3471,11 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Alcance propuesto de corrección: permitir que la pestaña Contribuciones muestre también los reportes que contienen una sugerencia de corte, sin duplicar registros, cambiar el origen de datos ni modificar la ruta de resolución.
 - Riesgos/dependencias revisados: paginación/caché Inbox, filtro de pestañas, detalle de reportes, permisos y callbacks de aprobación. No se detecta necesidad de cambiar ADMIN, FEEDBACK, CATALOG, WRITE o api-config para este hallazgo.
 - No se modificó código durante esta auditoría. Pruebas de navegador/Apps Script/Drive/Spreadsheet siguen pendientes por Beta cerrada.
+
+
+## GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01 — Code Review y comparación (2026-11-29)
+- Respaldo exacto pre-edición: `Olds/Backups/GP-IMAGE-LIBRARY-INBOX-SUGGESTIONS-01-20261129/JS__Frontend__ui.js.pre-edit.backup`, blob `28c5f043311a83163b9800714a66aab9d7126d73`.
+- Cambio aplicado: `renderInboxList()` ahora permite que la sección Contribuciones incluya elementos con `suggestionData`, además de `video_approval` e `image_candidate`, conservando el control de roles Desarrollador/Jefe/Supervisor.
+- Comparación exacta UI contra respaldo: una única línea modificada en el filtro de la sección Contribuciones; 17,803 líneas antes/después; 263 declaraciones de funciones antes/después; cero funciones eliminadas o añadidas.
+- Verificación lógica estática: el filtro mantiene bloqueados los roles no autorizados y ahora admite sugerencias FEEDBACK; los otros tipos de Inbox conservan la condición previa. No se modificaron handlers, rutas API, permisos, paginación ni caché.
+- Sin pruebas de navegador, Apps Script, Drive o Spreadsheet reales por Beta cerrada. La validación visual e integrada queda pendiente.
