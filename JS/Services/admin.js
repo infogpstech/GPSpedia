@@ -12269,30 +12269,48 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
 
 function handleDiagnoseDeveloperConsoleBackend_(payload, developerContext) {
     const startedAt = Date.now();
+    const stages = [{ stage: "dispatcher", status: "completed", durationMs: 0 }];
     if (!developerContext || developerContext.role !== "Desarrollador") throw new Error("El diagnóstico de backend requiere una sesión de Desarrollador.");
+    stages.push({ stage: "session-validation", status: "completed", durationMs: Date.now() - startedAt });
     const services = [
-        { name: "ADMIN", description: "Dispatcher del servicio administrativo", status: "available", readOnly: true },
+        { name: "ADMIN", description: "Servicio administrativo y dispatcher de acciones", status: "available", readOnly: true },
         { name: "Frontend/API", description: "Ruteo de acciones, transportes y captura de errores", status: "catalogued", readOnly: true },
-        { name: "Images", description: "Diagnóstico del almacenamiento de imágenes sustituidas", status: "available", readOnly: true }
+        { name: "Images", description: "Diagnóstico de almacenamiento de imágenes sustituidas", status: "available", readOnly: true }
     ];
     const functions = [
-        { name: "diagnoseDeveloperConsoleBackend", description: "Validación de sesión y dispatcher de diagnóstico" },
-        { name: "diagnoseReplacedImagesStorage", description: "Diagnóstico del almacenamiento de imágenes (requiere consulta separada)" },
-        { name: "ping", description: "Ping al servicio ADMIN (requiere consulta separada)" }
+        { name: "ping", description: "Comprueba respuesta básica del servicio ADMIN", probe: "safe" },
+        { name: "diagnoseDeveloperConsoleBackend", description: "Valida sesión y catálogo de diagnóstico", probe: "safe" },
+        { name: "diagnoseReplacedImagesStorage", description: "Inspecciona esquema y registros de almacenamiento de imágenes", probe: "read-only", requiresDataAccess: true }
     ];
     const mode = String(payload && payload.mode || "summary"), name = String(payload && payload.name || "").trim();
-    if (mode === "catalog") return { status: "success", services, functions, durationMs: Date.now() - startedAt, readOnly: true };
+    if (mode === "catalog") return { status: "success", services, functions, stages, readOnly: true, durationMs: Date.now() - startedAt };
     if (mode === "service" || mode === "function") {
-        const list = mode === "service" ? services : functions, found = list.find(item => item.name.toLowerCase() === name.toLowerCase());
-        if (!found) return { status: "not_found", mode, name, availableNames: list.map(item => item.name), durationMs: Date.now() - startedAt, readOnly: true };
-        return { status: "success", mode, name: found.name, description: found.description, availability: found.status || "registered", stages: [
-            { stage: "session-validation", status: "completed", durationMs: 0 },
-            { stage: "catalog-resolution", status: "completed", durationMs: Date.now() - startedAt },
-            { stage: "execution", status: "not_run", message: "La inspección del catálogo no ejecuta la función." }
-        ], readOnly: true, durationMs: Date.now() - startedAt, message: "Estado catalogado; la ejecución real requiere el comando específico de diagnóstico autorizado." };
+        const isService = mode === "service";
+        const list = isService ? services : functions;
+        const found = list.find(item => item.name.toLowerCase() === name.toLowerCase());
+        if (!found) return { status: "not_found", mode, name, availableNames: list.map(item => item.name), stages: stages.concat([{ stage: "catalog-resolution", status: "error", message: "No existe un elemento con ese nombre." }]), durationMs: Date.now() - startedAt, readOnly: true };
+        const resultStages = stages.slice();
+        resultStages.push({ stage: "catalog-resolution", status: "completed", durationMs: Date.now() - startedAt });
+        let execution = { stage: "execution", status: "not_run", message: "No se ejecutó ninguna operación fuera de las pruebas permitidas." };
+        if ((isService && found.name === "ADMIN") || (!isService && found.name === "ping")) {
+            const probeStarted = Date.now();
+            const pingResponse = { status: "success", message: "pong" };
+            execution = { stage: "execution", status: "completed", durationMs: Date.now() - probeStarted, response: pingResponse };
+        } else if (!isService && found.name === "diagnoseDeveloperConsoleBackend") {
+            execution = { stage: "execution", status: "completed", durationMs: Date.now() - startedAt, message: "Validación de sesión completada; no se realizó acceso a datos." };
+        } else if (found.requiresDataAccess) {
+            execution = { stage: "execution", status: "not_run", message: "Prueba no ejecutada: requiere acceso de lectura a Spreadsheet/Drive y autorización de entorno." };
+        }
+        resultStages.push(execution);
+        const failed = resultStages.some(item => item.status === "error");
+        return { status: failed ? "error" : "success", mode, name: found.name, description: found.description, availability: found.status || "registered", stages: resultStages, readOnly: true, durationMs: Date.now() - startedAt, message: execution.message || "Prueba de diagnóstico permitida completada." };
     }
-    const stages = [{ stage: "dispatcher", status: "completed", message: "Acción recibida y enrutada." }, { stage: "session-validation", status: "completed", message: "Contexto de Desarrollador validado." }];
-    return { status: "success", diagnostic: "GP-DEV-CONSOLE-DIAGNOSTICS-15", service: "GPSpedia-Admin", version: ADMIN_SERVICE_VERSION, timestamp: new Date().toISOString(), stages, capabilities: { readOnly: true, spreadsheetAccessTested: false, driveAccessTested: false }, durationMs: Date.now() - startedAt, message: "Diagnóstico de dispatcher y sesión completado; no se consultaron Drive ni Spreadsheet." };
+    return {
+        status: "success", diagnostic: "GP-DEV-CONSOLE-DIAGNOSTICS-15", service: "GPSpedia-Admin",
+        version: ADMIN_SERVICE_VERSION, timestamp: new Date().toISOString(), stages,
+        capabilities: { readOnly: true, spreadsheetAccessTested: false, driveAccessTested: false },
+        durationMs: Date.now() - startedAt, message: "Diagnóstico de dispatcher y sesión completado; no se consultaron Drive ni Spreadsheet."
+    };
 }
 
 function handleDiagnoseReplacedImagesStorage_(payload) {
