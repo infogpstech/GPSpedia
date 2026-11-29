@@ -116,3 +116,13 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - [ ] Confirmar que las aportaciones `aporte_vehiculo` siguen apareciendo en el Inbox de contribuciones nuevas y que aprobar/rechazar no se afecta.
 - [ ] Comprobar que caché previa de IndexedDB no vuelve a mostrar aportes nuevos como candidatas; repetir en Android y escritorio.
 - No ejecutar mientras Beta permanezca cerrada. No usar Drive/Spreadsheet de producción, no hacer mutaciones ni deployment sin autorización y recursos aislados.
+
+
+## GP-IMAGE-LIBRARY-CATEGORY-METADATA-01 — validación diferida (Beta cerrada)
+- [ ] Confirmar que las categorías se obtienen desde `ubicacion_actual` (fallback `ubicacion_original`) y que cada imagen se agrupa por el primer directorio posterior a `Cortes`.
+- [ ] Probar rutas con separadores `/` y `\\`, diferencias de mayúsculas, rutas anidadas, raíz sin categoría y metadatos vacíos.
+- [ ] Confirmar que las categorías aparecen desde inventario, caché, revisión y papelera, sin depender del árbol de carpetas para el filtro.
+- [ ] Probar intersección AND con Estado de imagen, búsqueda y categoría; comprobar que cambiar un filtro no reinicia los demás.
+- [ ] Confirmar que «Nueva carpeta» sigue creando dentro de la categoría seleccionada y que mover/restaurar/papelera/eliminación definitiva no pierden sincronía del filtro.
+- [ ] Repetir en Android y escritorio con datos aislados.
+- No ejecutar hasta reapertura explícita de Beta y disponibilidad de datos aislados. No usar Drive/Spreadsheet de producción, no hacer mutaciones ni deployment sin autorización.
