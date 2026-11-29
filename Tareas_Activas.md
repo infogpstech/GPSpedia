@@ -2670,10 +2670,11 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 **Cierre local:** Code Review completado; los siete respaldos exactos se verificaron por SHA y se eliminaron. Commits de limpieza: `68e464e4`, `ce6a806c`, `e9a02acd`, `c18e5c3a`, `43c1dd0b`, `a81d0185`, `fac5faf5`. Commits funcionales y pruebas en `Auditoria.txt` / `ChangesLogs.txt`. Pages/ADMIN remoto siguen pendientes; Beta cerrada.
 ## GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13 (P2 — 2026-11-29)
-**Estado: PENDIENTE DE AUDITORÍA/IMPLEMENTACIÓN.**
-- Corregir el contrato entre el botón UI de creación de carpetas y ADMIN: el frontend envía `name,parentFolderId`, pero `handleCreateCortesImageFolder` espera `category,brand,model`.
-- Auditar permisos, jerarquía Cortes, nombres duplicados, validación de padre y compatibilidad con las carpetas de categorías antes de modificarlo.
-- No mezclar con la tarea 12 de papelera/filtros; no se ha cambiado código de creación de carpetas.
+**Estado: IMPLEMENTACIÓN LOCAL COMPLETADA; PRUEBA REAL DE DRIVE PENDIENTE (Beta cerrada).**
+- [x] Corregir el contrato UI/ADMIN: consumir `name,parentFolderId` y devolver `folderId,folderPath`.
+- [x] Auditar permisos, jerarquía Cortes, nombres duplicados y validación del padre.
+- [x] Revisión estática, Code Review con corrección de observación, comparación exacta contra backup y actualización documental.
+- [ ] Prueba real de creación en Drive y verificación en navegador: pendiente de autorización y reapertura de Beta.
 
 
 ## GP-IMAGE-LIBRARY-STORAGE-DIAGNOSTIC-14 (P0 — 2026-11-29)
@@ -2815,8 +2816,8 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Auditar UI, API mapping, ADMIN, permisos, árbol Cortes, jerarquía y duplicados.
 - [x] Registrar hallazgos y alcance en `Auditoria.txt` antes de editar.
 - [x] Crear respaldo exacto pre-edición del archivo ADMIN (blob Git, fuera del árbol de trabajo).
-- [ ] Adaptar handler ADMIN al contrato `name,parentFolderId`.
-- [ ] Revisión estática, comparación contra respaldo, Code Review y actualización documental.
+- [x] Adaptar handler ADMIN al contrato `name,parentFolderId`.
+- [x] Revisión estática, comparación exacta contra respaldo, Code Review y actualización documental.
 - [x] Code Review detectó expresión regular ambigua; observación registrada y ciclo reiniciado antes de cierre.
 - [ ] Prueba real de creación en Drive: pendiente de autorización y reapertura de Beta.
 
