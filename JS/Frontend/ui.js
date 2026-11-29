@@ -9237,6 +9237,13 @@ export async function openReplacedImagesModal(options = {}) {
                 const anchor = document.createElement("a"); anchor.href = response.downloadUrl; anchor.rel = "noopener noreferrer"; anchor.download = response.fileName || rep.nombre_archivo || ""; document.body.appendChild(anchor); anchor.click(); anchor.remove(); logDeveloperOperation_("[IMÁGENES] Descarga iniciada: " + (response.fileName || rep.nombre_archivo || "imagen") + ".", "success");
             });
             if (capabilities.canMove) addMenuAction("fa-folder-open", "Mover", "Moviendo...", async () => {
+                if (folderToolbar && folderToolbar.hidden) {
+                    folderToolbar.hidden = false;
+                    if (folderToolbarToggle) folderToolbarToggle.setAttribute("aria-expanded", "true");
+                    if (folderSelect) folderSelect.focus();
+                    logDeveloperOperation_("[IMÁGENES] Selecciona la carpeta destino y vuelve a elegir Mover.", "warning");
+                    return;
+                }
                 if (!folderSelect || !folderSelect.value) { logDeveloperOperation_("[IMÁGENES] Selecciona una carpeta destino.", "warning"); return; }
                 const targetFolderId = folderSelect.value;
                 const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada";
@@ -9458,6 +9465,13 @@ export async function openReplacedImagesModal(options = {}) {
     if (folderSelect) folderSelect.onchange = updateSelectionToolbar;
     if (bulkMoveButton) bulkMoveButton.onclick = () => {
         const items = getSelectedItems();
+        if (folderToolbar && folderToolbar.hidden) {
+            folderToolbar.hidden = false;
+            if (folderToolbarToggle) folderToolbarToggle.setAttribute("aria-expanded", "true");
+            if (folderSelect) folderSelect.focus();
+            logDeveloperOperation_("[IMÁGENES] Selecciona la carpeta destino y vuelve a pulsar Mover.", "warning");
+            return;
+        }
         if (!folderSelect || !folderSelect.value) { logDeveloperOperation_("[IMÁGENES] Selecciona una carpeta destino.", "warning"); return; }
         const targetFolderId = folderSelect.value;
         const option = folderSelect.options[folderSelect.selectedIndex], targetName = option ? option.textContent : "la carpeta seleccionada";
