@@ -2152,3 +2152,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 ## Corrección de checkpoint — GP-IMAGE-LIBRARY-DELETE-FLOW-01 (2026-11-29)
 - Se corrigió el encabezado histórico que seguía indicando implementación en curso. El estado ahora refleja implementación local completada; validación visual e integrada continúa pendiente.
 - Auditoría de precisión: `cd4eb2aa0ff1e596b683c2a303cf208a35fa297f`. Tareas corregidas: `18a6ce96c3632c3b647005c09136a4ceb685ad55`.
+
+
+## Checkpoint — GP-CUT-TESTIGO-NOTA-02 (2026-11-29, reapertura F-52 / auditoría)
+- Rama de trabajo: GPSpedia2.2.5_work. HEAD observado antes de esta reapertura: be9f104c937da5554df69c4315d7ef3c6f3556ea. Rama base protegida GPSpedia2.2.5: d9acc68d889985c2e2f42fe3a02e502efc86ead1; no se modificó.
+- Se confirmó el nuevo reporte del propietario: imagen y nota del testigo siguen sin mostrarse, por lo que F-51 no se considera validación funcional final.
+- Auditoría focal de UI, CATALOG y WRITE: F-52 identifica diferencia entre reglas de encabezados. WRITE acepta nombres activaTestigo1..3 sin distinguir mayúsculas; CATALOG los busca con comparación sensible a mayúsculas. Si el encabezado real usa otra capitalización, CATALOG omite el campo y UI no inserta ni imagen ni nota.
+- Hallazgo registrado antes de editar en Auditoria.txt; tarea reabierta en Tareas_Activas.md. No se modificó código funcional todavía.
+- Backup exacto pre-edición de JS/Services/catalog.js conservado como blob Git fuera del árbol: d12d88a2afa20b706ebde056af1f81b9e1989430.
+- Siguiente paso exacto: corregir `getCortesColumnMap()` para normalizar encabezados sin distinguir mayúsculas y rechazar duplicados equivalentes; probar canónico/variantes/ausente/duplicado con harness efímero; comparar el archivo completo contra el blob de respaldo y realizar Code Review focal.
+- Límites: Beta cerrada. No navegador, Apps Script runtime, POST, Spreadsheet/Drive real ni deployment. No se confirma que la hoja real tenga una variante de capitalización; la prueba integrada sigue pendiente.
