@@ -1795,3 +1795,18 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Sin navegador real, Android/escritorio, medición RAM/latencia física, Apps Script runtime, Drive/Spreadsheet real ni despliegue ADMIN. Beta sigue cerrada.
 - La acción traslada el archivo a la Papelera nativa de Drive y retira la fila de inventario; no hace eliminación definitiva de Drive Trash.
 - Próximo paso: confirmar el resultado del workflow Pages del HEAD actual y, cuando se habilite entorno Beta aislado, validar imágenes, borrado individual/masivo y toolbar en Android/escritorio. No repetir la implementación ni tocar la rama protegida.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-TRASH-UX-08 (implementación y cierre, 2026-11-28)
+
+- **Rama:** `GPSpedia2.2.5_work`. **Rama protegida:** `GPSpedia2.2.5`, verificada idéntica a `d9acc68d889985c2e2f42fe3a02e502efc86ead1`; no se modificó.
+- **Continuidad:** se retomó el plan/auditoría ya registrados. Se reconciliaron los commits posteriores al checkpoint anterior y se conservaron los cambios funcionales existentes sin duplicarlos.
+- **Implementación UI:** `JS/Frontend/ui.js` commit `18e28f8a7d1bbc222f9ea97469a13fe02f73d93b`. Normalizador local `getLibraryImageReference()` compatible con `drive.google.com` y `drive.usercontent.google.com`, extracción por query/ruta, preservación de URL externa/Blob/Data y uso en miniaturas y lightbox; entrega ID a `setOptimizedImage()` para conservar la clave IndexedDB. Borrado individual/masivo sin gate UI `canTrash` ni confirmación; Papelera sigue sin acciones destructivas.
+- **Implementación ADMIN:** `JS/Services/admin.js` commit `b9be62b69b6dd3836a0b2a88adad8a40097deca0`. Se retiró el barrido global de referencias para imágenes ya clasificadas; se mantienen sesión Desarrollador, ID, tipos/estados permitidos, bloqueo de candidatas activas, ScriptLock, MIME `image/*`, padre único dentro de Cortes, revalidación de identidad/tipo/estado y eliminación de fila después de confirmar Drive Trash.
+- **Presentación:** `style.css` commit `c920b11e79bac760c651b4b2614464def4722cfb`. Toolbar compacto en una fila con selector, contador y acciones agrupados, tamaños de iconos adaptados a móvil.
+- **Registros:** auditoría final en `Auditoria.txt`, bitácora en `ChangesLogs.txt` y tarea marcada completada en `Tareas_Activas.md`. No existe `Tareas.txt`; se mantiene `Tareas_Activas.md` como registro vigente.
+- **Code Review / Safety & Side Effects:** PASS estático. Los tres diffs funcionales se limitaron a los archivos auditados. No se modificaron `api-config.js`, `offline.js`, IndexedDB, contratos ni permisos. La eliminación no es definitiva: envía el archivo a Drive Trash y retira su fila del inventario.
+- **Validaciones:** parseo sintáctico V8 de UI/ADMIN PASS; harness de URL documentado 8/8 PASS (verificación adicional independiente 7/7); 12/12 comprobaciones estáticas PASS; balance CSS 0; confirmación de Pages build/deploy SUCCESS en commit funcional y HEAD posterior. Pages no valida el runtime de Apps Script.
+- **Respaldos:** tres respaldos byte-exactos originales y tres copias temporales fueron retirados tras compare y Code Review; los seis paths se verificaron ausentes. Commits de limpieza: `d509ad2e`, `54e1c9c6`, `8c199de6`, `dd4f40e4`, `b893208d`, `eb7d9aa3`.
+- **Pendiente / limitaciones:** no se ejecutaron pruebas visuales Android/escritorio, Drive/Spreadsheet/Apps Script reales, despliegue ADMIN ni medición de RAM física. Beta sigue cerrada. El rendimiento real en el teléfono no se declara medido; la carga diferida y la caché existentes se conservaron.
+- **Siguiente paso:** validar interfaz y operaciones con una sesión Beta autorizada y datos aislados; no desplegar ADMIN ni realizar borrados reales antes de esa autorización.
