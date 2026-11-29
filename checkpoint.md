@@ -2034,3 +2034,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoría focal de UI parser, ruteo API, dispatcher ADMIN y terminal HTML. Hallazgos registrados en `Auditoria.txt` (commit `f7c043518b33786245cc7edaf955f67e133f482f`).
 - Aún no se ha iniciado modificación de código ni respaldos de código. La auditoría no fue integral línea-por-línea, por lo que no se declara completa.
 - Siguiente paso: respaldos exactos previos, implementar probes read-only permitidos y catálogo de funciones, revisar diferencias y actualizar documentos. No browser real, Apps Script, remoto, deployment, mutaciones o Beta.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, implementación inicial)
+- Backups pre-edición exactos: `backups/GP-DEV-CONSOLE-DIAGNOSTICS-15/ui.js.pre-diagnostics` y `admin.js.pre-diagnostics`.
+- UI commit `51b8a4a8`; ADMIN commit `11ef66aa`. Comandos de catálogo y diagnóstico de nombres incorporados; el backend usa catálogo estático y no ejecuta probes arbitrarios.
+- Audit actualizado (commit 12ef57ea0689240655d872fa3dfa16349da73532). `contexto_personal.md` no está disponible en la rama.
+- Implementación aún parcial: inventario estático limitado, no diagnóstico funcional real por función. Pendiente ampliar catalogación/probes seguros, code review, comparación exacta, validación y cleanup.
