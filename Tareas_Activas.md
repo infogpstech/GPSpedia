@@ -2674,3 +2674,17 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - Corregir el contrato entre el botón UI de creación de carpetas y ADMIN: el frontend envía `name,parentFolderId`, pero `handleCreateCortesImageFolder` espera `category,brand,model`.
 - Auditar permisos, jerarquía Cortes, nombres duplicados, validación de padre y compatibilidad con las carpetas de categorías antes de modificarlo.
 - No mezclar con la tarea 12 de papelera/filtros; no se ha cambiado código de creación de carpetas.
+
+
+## GP-IMAGE-LIBRARY-STORAGE-DIAGNOSTIC-14 (P0 — 2026-11-29)
+**Estado: AUDITORÍA REGISTRADA; IMPLEMENTACIÓN EN CURSO.**
+- [x] Confirmar rama exclusiva `GPSpedia2.2.5_work`, rama base protegida sin cambios y documentación normativa.
+- [x] Auditar focalmente lectura/guardado ADMIN, ruteo API, carga UI y panel Diagnóstico.
+- [x] Registrar hallazgos y plan en `Auditoria.txt` antes de edición.
+- [ ] Crear backups byte-exactos de archivos funcionales/documentación.
+- [ ] Implementar diagnóstico de almacenamiento ADMIN read-only, fingerprint seguro, resolución de pestaña y métricas de esquema/contenido sin valores de filas.
+- [ ] Mostrar diagnóstico desde panel de desarrollador y facilitar copia del resultado.
+- [ ] Validar sintaxis, harness de respuesta redactada, ruteo, regresiones y diff contra backup; Code Review.
+- [ ] Actualizar ChangesLogs/checkpoint y retirar temporales tras revisión.
+
+**Límites:** Beta cerrada; no llamadas remotas de diagnóstico, no mutaciones Drive/Spreadsheet ni deployment ADMIN. El diagnóstico deberá ser ejecutado manualmente por el propietario cuando autorice su entorno.
