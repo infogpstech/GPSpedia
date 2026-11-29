@@ -2335,3 +2335,21 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Despliegue coordinado del fuente ADMIN al microservicio remoto, únicamente cuando se autorice Beta.
 - Estado: implementación en rama de trabajo; integración remota NO VERIFICADA. GitHub Pages se desplegó automáticamente desde el commit de trabajo, pero Apps Script/ADMIN no fue desplegado.
 - Commits funcionales: 04dd0812, 9cf7c287, 2dd21831, dd0256e7, b3884041, be9fe3e3, 8500e272, 0448a586.
+
+
+## GP-IMAGE-LIBRARY-FAST-OPS-02 — 2026-11-28
+**Prioridad P0 | Estado: AUDITORÍA COMPLETADA; implementación pendiente.**
+
+- [x] Verificar rama/HEAD y leer normas, README, checkpoint, tareas, auditoría, ChangesLogs y Tareas_Beta.
+- [x] Confirmar que contexto_personal.md y Lista_Pruebas_Beta.txt no están presentes; Beta permanece cerrada.
+- [x] Auditar helper de búsqueda por ID y rutas de consulta, restauración histórica, movimiento y borrado en ADMIN.
+- [x] Registrar hallazgos y alcance antes de editar en Auditoria.txt.
+- [ ] Crear backup exacto de JS/Services/admin.js.
+- [ ] Usar TextFinder del lado de Sheets para localizar IDs sin transferir toda la columna al runtime; conservar igualdad exacta, trim y detección de duplicados.
+- [ ] Reutilizar rowIndex revalidado en borrado con comprobación directa de ID bajo el mismo lock; conservar verificación posterior de ausencia.
+- [ ] Optimizar búsqueda de vehicleId en Cortes durante restauración histórica sin alterar validación de duplicados.
+- [ ] Comparar el archivo completo con el backup y realizar Code Review de los cambios.
+- [ ] Ejecutar verificaciones estáticas disponibles; no afirmar pruebas reales de Apps Script/Drive/Sheets/browser.
+- [ ] Actualizar Auditoria.txt, ChangesLogs.txt, Tareas_Activas.md y checkpoint.md; eliminar backup solo tras Code Review y comparación satisfactorios; verificar commit/HEAD.
+
+**Archivo funcional previsto:** JS/Services/admin.js exclusivamente. No cambiar ui.js, offline.js, api-config.js, estilos ni servicios remotos salvo necesidad demostrada por auditoría. Beta cerrada; no ejecutar operaciones reales ni añadir suites/workflows persistentes. La optimización de ensureReplacedImagesInventoryColumns() queda fuera de alcance y requiere tarea independiente.
