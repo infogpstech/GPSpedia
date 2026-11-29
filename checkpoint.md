@@ -1972,3 +1972,12 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoría y Tareas registradas. Backups byte-exactos pre-edición creados para ADMIN/UI/api-config/index.html y comparados contra las fuentes originales pre-edición.
 - Validación estática focal: acción/router, mapping, button/handler, panel, fingerprint y ausencia de métodos de mutación en handler PASS. No se ejecutó prueba sintáctica V8/browser, Apps Script/Spreadsheet real ni deployment; Beta permanece cerrada.
 - Próximo paso: obtener el resultado desde el panel tras una ejecución autorizada/manual, comparar fingerprint con el resultado de lectura y revisar pestañas/esquema; no realizar mutaciones.
+
+
+## Checkpoint — GP-ADMIN-DIAGNOSTIC-14 reparación de sintaxis (2026-11-29)
+- Rama exclusiva `GPSpedia2.2.5_work`; base protegida no modificada.
+- `JS/Services/admin.js`: bloque `diagnoseReplacedImagesStorage` en el dispatcher tenía `\\n` literales en línea 2010. Se corrigió a saltos de línea reales; el caso `getReplacedImages` quedó intacto.
+- Revisión estática focal: fragmento normalizado, case único, sin secuencias `\\n` literales; contenido fuente de 16,011 líneas. Cambio funcional limitado al bloque.
+- Commit: `d0d5fd230581a1ecdfd3469de9dc884087928c81`.
+- Code Review estático Safety & Side Effects PASS focal. No se ejecutó parser V8/Node, Apps Script runtime ni deployment; Beta sigue cerrada.
+- Backup temporal exacto se retirará después de esta revisión. Próximo paso: probar sintaxis/deployment ADMIN y ejecutar diagnóstico read-only de identidad/pestañas del Spreadsheet en entorno autorizado; sin mutaciones.
