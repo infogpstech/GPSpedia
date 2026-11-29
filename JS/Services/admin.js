@@ -12094,14 +12094,14 @@ function handleRestoreReplacedImageFromTrash_(payload, logMessage, developerCont
     if (!/^[A-Za-z0-9_-]{20,}$/.test(fileId)) throw new Error("ID de archivo Drive no válido para restauración.");
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(0)) throw new Error("ADMIN está ocupado; la restauración no esperó por otra operación.");
-    let result = null, restoreStarted = false;
+    let result = null, restoreStarted = false, originalParent = null;
     try {
         const rootFolder = getCortesRootFolder();
         const file = DriveApp.getFileById(fileId);
         if (file.isTrashed() !== true) throw new Error("El archivo ya no está en la papelera de Google Drive.");
         const mimeType = String(file.getMimeType() || "").toLowerCase();
         if (!mimeType.startsWith("image/")) throw new Error("Solo se pueden restaurar archivos de imagen.");
-        const originalParent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
+        originalParent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
         const originalParentId = String(originalParent.getId());
         const originalPath = getFolderPathInsideCortes(originalParent, rootFolder.getId());
         restoreStarted = true;
@@ -12126,7 +12126,16 @@ function handleRestoreReplacedImageFromTrash_(payload, logMessage, developerCont
         if (restoreStarted) {
             try {
                 const rollbackFile = DriveApp.getFileById(fileId);
-                if (rollbackFile.isTrashed() !== true) rollbackFile.setTrashed(true);
+                if (rollbackFile.isTrashed() !== true) {
+                    if (originalParent) {
+                        rollbackFile.moveTo(originalParent);
+                        const rollbackParent = getSingleParentFolderInsideCortes(rollbackFile, originalParent.getId());
+                        if (String(rollbackParent.getId()) !== String(originalParent.getId())) {
+                            throw new Error("Drive no confirmó la carpeta original durante la reversión.");
+                        }
+                    }
+                    rollbackFile.setTrashed(true);
+                }
                 if (rollbackFile.isTrashed() !== true) throw new Error("Drive no confirmó la reversión a papelera.");
             } catch (rollbackError) {
                 throw new Error("Falló la restauración y no se pudo confirmar la reversión a papelera: " +
