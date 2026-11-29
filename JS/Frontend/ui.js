@@ -7099,11 +7099,11 @@ ${elapsedSec}s
         window.gpsepediaDiagnosticListenersAttached = true;
         window.addEventListener("error", event => {
             const msg = String(event && event.message || "Error de ventana");
-            pushDiagnosticTrace_({ stage: "frontend-window", status: "error", message: msg.replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500), source: String(event && event.filename || "").replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").slice(-160), line: Number(event && event.lineno || 0) });
+            pushDiagnosticTrace_({ stage: "frontend-window", status: "error", message: msg.replace(/https?:\/\/\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500), source: String(event && event.filename || "").replace(/https?:\/\/\S+/gi, "[URL REDACTED]").slice(-160), line: Number(event && event.lineno || 0) });
         });
         window.addEventListener("unhandledrejection", event => {
             const reason = event && event.reason;
-            pushDiagnosticTrace_({ stage: "frontend-unhandled-rejection", status: "error", message: String(reason && reason.message || reason || "Promesa rechazada").replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500) });
+            pushDiagnosticTrace_({ stage: "frontend-unhandled-rejection", status: "error", message: String(reason && reason.message || reason || "Promesa rechazada").replace(/https?:\/\/\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500) });
         });
     }
     window.gpsepediaDiagnosticTrace = diagnosticTrace_;
@@ -7138,8 +7138,8 @@ ${elapsedSec}s
                 pushDiagnosticTrace_({ stage: "admin-ping", status: "completed", durationMs: Date.now() - started, responseSummary: JSON.stringify(response).slice(0, 700) });
                 log("[ADMIN] Respuesta: " + JSON.stringify(response));
             } catch (error) {
-                pushDiagnosticTrace_({ stage: "admin-ping", status: "error", durationMs: Date.now() - started, code: String(error && error.code || ""), kind: String(error && error.kind || ""), message: String(error && error.message || error).replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500) });
-                log("[ADMIN ERROR] " + String(error && error.message || error).replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500), false, true);
+                pushDiagnosticTrace_({ stage: "admin-ping", status: "error", durationMs: Date.now() - started, code: String(error && error.code || ""), kind: String(error && error.kind || ""), message: String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500) });
+                log("[ADMIN ERROR] " + String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500), false, true);
             }
             return true;
         }
@@ -7151,8 +7151,8 @@ ${elapsedSec}s
                 pushDiagnosticTrace_({ stage: "admin-backend-diagnostic", status: "completed", durationMs: Date.now() - started, responseSummary: JSON.stringify(response).slice(0, 700) });
                 log("[ADMIN DIAGNOSTIC] " + JSON.stringify(response));
             } catch (error) {
-                pushDiagnosticTrace_({ stage: "admin-backend-diagnostic", status: "error", durationMs: Date.now() - started, code: String(error && error.code || ""), kind: String(error && error.kind || ""), message: String(error && error.message || error).replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").slice(0, 500) });
-                log("[ADMIN DIAGNOSTIC ERROR] " + String(error && error.message || error).replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500), false, true);
+                pushDiagnosticTrace_({ stage: "admin-backend-diagnostic", status: "error", durationMs: Date.now() - started, code: String(error && error.code || ""), kind: String(error && error.kind || ""), message: String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").slice(0, 500) });
+                log("[ADMIN DIAGNOSTIC ERROR] " + String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500), false, true);
             }
             return true;
         }
@@ -7165,7 +7165,7 @@ ${elapsedSec}s
                 log("[IMAGES DIAGNOSTIC] " + JSON.stringify(response));
             } catch (error) {
                 pushDiagnosticTrace_({ stage: "images-storage-diagnostic", status: "error", durationMs: Date.now() - started, code: String(error && error.code || ""), kind: String(error && error.kind || ""), message: String(error && error.message || error).slice(0, 500) });
-                log("[IMAGES ERROR] " + String(error && error.message || error).replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500), false, true);
+                log("[IMAGES ERROR] " + String(error && error.message || error).replace(/https?:\/\/\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 500), false, true);
             }
             return true;
         }
