@@ -7088,8 +7088,79 @@ ${elapsedSec}s
     let commandHistory = [];
     let commandHistoryIndex = -1;
 
+    const diagnosticTrace_ = [];
+    const DIAGNOSTIC_TRACE_LIMIT_ = 120;
+    function pushDiagnosticTrace_(entry) {
+        const safeEntry = Object.assign({ timestamp: new Date().toISOString() }, entry || {});
+        diagnosticTrace_.push(safeEntry);
+        if (diagnosticTrace_.length > DIAGNOSTIC_TRACE_LIMIT_) diagnosticTrace_.splice(0, diagnosticTrace_.length - DIAGNOSTIC_TRACE_LIMIT_);
+    }
+    if (!window.gpsepediaDiagnosticListenersAttached) {
+        window.gpsepediaDiagnosticListenersAttached = true;
+        window.addEventListener("error", event => {
+            const msg = String(event && event.message || "Error de ventana");
+            pushDiagnosticTrace_({ stage: "frontend-window", status: "error", message: msg.slice(0, 500), source: String(event && event.filename || "").slice(-160), line: Number(event && event.lineno || 0) });
+        });
+        window.addEventListener("unhandledrejection", event => {
+            const reason = event && event.reason;
+            pushDiagnosticTrace_({ stage: "frontend-unhandled-rejection", status: "error", message: String(reason && reason.message || reason || "Promesa rechazada").slice(0, 500) });
+        });
+    }
+    window.gpsepediaDiagnosticTrace = diagnosticTrace_;
+    async function executeDiagnosticCommand_(raw) {
+        const command = String(raw || "").trim().toLowerCase();
+        if (!command || !["help", "frontend", "trace last", "clear", "admin ping", "images diagnose"].includes(command)) return false;
+        if (command === "clear") { consoleLog.replaceChildren(); log("[DIAGNÓSTICO] Consola limpiada."); return true; }
+        if (command === "help") {
+            log("Comandos diagnósticos: help | frontend | trace last | admin ping | images diagnose | clear");
+            log("Comandos de diagnóstico son read-only; el shell Drive existente permanece separado.");
+            return true;
+        }
+        if (command === "frontend") {
+            pushDiagnosticTrace_({ stage: "frontend-snapshot", status: "info", message: "Snapshot de capacidades locales" });
+            log("[FRONTEND] Sesión de panel activa: " + String(Boolean(isAdminPanelCurrent_())));
+            log("[FRONTEND] Captura de errores globales: " + String(Boolean(window.gpsepediaDiagnosticListenersAttached)));
+            log("[FRONTEND] Eventos de diagnóstico retenidos: " + diagnosticTrace_.length);
+            log("[FRONTEND] Estado navegador: " + String(navigator.onLine ? "online" : "offline"));
+            return true;
+        }
+        if (command === "trace last") {
+            if (!diagnosticTrace_.length) { log("[TRACE] No hay eventos diagnósticos registrados.", true); return true; }
+            diagnosticTrace_.slice(-30).forEach(entry => log("[TRACE] " + JSON.stringify(entry), entry.status === "warning", entry.status === "error"));
+            return true;
+        }
+        if (command === "admin ping") {
+            const started = Date.now();
+            pushDiagnosticTrace_({ stage: "admin-ping", status: "processing", message: "Ping ADMIN iniciado" });
+            log("[ADMIN] Enviando ping...");
+            try {
+                const response = await routeAction("ping", {}, "ADMIN", { timeoutMs: 15000 });
+                pushDiagnosticTrace_({ stage: "admin-ping", status: "completed", durationMs: Date.now() - started, responseSummary: JSON.stringify(response).slice(0, 700) });
+                log("[ADMIN] Respuesta: " + JSON.stringify(response));
+            } catch (error) {
+                pushDiagnosticTrace_({ stage: "admin-ping", status: "error", durationMs: Date.now() - started, code: String(error && error.code || ""), kind: String(error && error.kind || ""), message: String(error && error.message || error).slice(0, 500) });
+                log("[ADMIN ERROR] " + String(error && error.message || error), false, true);
+            }
+            return true;
+        }
+        if (command === "images diagnose") {
+            const started = Date.now();
+            pushDiagnosticTrace_({ stage: "images-storage-diagnostic", status: "processing", message: "Diagnóstico read-only iniciado" });
+            try {
+                const response = await routeActionWithRetry("diagnoseReplacedImagesStorage", getDeveloperSessionPayload(), { timeoutMs: 30000, maxAttempts: 1 });
+                pushDiagnosticTrace_({ stage: "images-storage-diagnostic", status: "completed", durationMs: Date.now() - started, responseSummary: JSON.stringify(response).slice(0, 700) });
+                log("[IMAGES DIAGNOSTIC] " + JSON.stringify(response));
+            } catch (error) {
+                pushDiagnosticTrace_({ stage: "images-storage-diagnostic", status: "error", durationMs: Date.now() - started, code: String(error && error.code || ""), kind: String(error && error.kind || ""), message: String(error && error.message || error).slice(0, 500) });
+                log("[IMAGES ERROR] " + String(error && error.message || error), false, true);
+            }
+            return true;
+        }
+        return false;
+    }
     async function executeTerminalCommand(inputCmd) {
         if (!inputCmd || !inputCmd.trim()) return;
+        if (await executeDiagnosticCommand_(inputCmd)) return;
         const rawCmd = inputCmd.trim();
         commandHistory.push(rawCmd);
         commandHistoryIndex = commandHistory.length;
