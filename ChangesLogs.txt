@@ -2439,3 +2439,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-28 | GP-IMAGE-LIBRARY-TRASH-UX-07 — limpieza de respaldos
 - Retirados los nueve respaldos temporales de `Olds/Backups/GP-IMAGE-LIBRARY-TRASH-UX-07-20261128/` después de la revisión estática y la comparación contra los originales.
+
+2026-11-28 | GP-IMAGE-LIBRARY-TRASH-UX-08
+- `JS/Frontend/ui.js:8545-8597`: añadido normalizador local de referencias de imagen para Biblioteca; admite enlaces `drive.google.com` y `drive.usercontent.google.com`, IDs por query o ruta `/d/`, conserva URLs externas/blob/data y entrega el ID a `setOptimizedImage()` para miniaturas y lightbox.
+- `JS/Frontend/ui.js:8831-8854, 9110-9118, 9310-9318`: el borrado individual y masivo deja de depender de `canTrash`; el botón masivo se habilita al existir selección y procesa todos los seleccionados. La confirmación de la acción permanece vacía. La vista Papelera sigue sin acciones destructivas.
+- `JS/Services/admin.js:12546-12635`, `handleDeleteReplacedImage()`: retirado el barrido global de referencias para registros clasificados en Biblioteca; conservadas validaciones de tipo/estado y candidatas, ID estable, MIME imagen, sesión ADMIN, ScriptLock, revalidación de identidad/tipo/estado y confirmación de Drive Trash. Se agregó verificación de padre único dentro del árbol Cortes antes de enviar a papelera.
+- `style.css:8296-8365`: añadidas reglas compactas para mantener selector, contador y acciones en una fila; acciones sin wrap y botones de tamaño fijo para móvil/escritorio, con reducción del texto del selector en pantallas de hasta 380 px.
+- No se modificaron `api-config.js`, `offline.js`, IndexedDB, contratos ni rama protegida.
+- Validación estática: parseo V8 aislado de UI y ADMIN PASS; normalizador URL 8/8; 12 comprobaciones estáticas de selección, confirmación, MIME, padre Cortes, revalidación, orden Drive/Spreadsheet y lazy-load PASS; balance CSS 0.
+- Compare con respaldos exactos: solo `ui.js`, `admin.js` y `style.css` modificados en sus commits funcionales. GitHub Pages build/deploy SUCCESS en commit `c920b11e79bac760c651b4b2614464def4722cfb` y SUCCESS en HEAD posterior `ca5c2709e488a59f06e811f8ef875a28ceb3e01b`; el workflow valida Pages/Jekyll, no el runtime ADMIN.
+- No ejecutados: navegador Android/escritorio, Drive/Spreadsheet/Apps Script reales, despliegue ADMIN ni medición RAM física. Beta permanece cerrada.
