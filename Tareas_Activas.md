@@ -2797,3 +2797,13 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Diferenciar servicio catalogado de servicio probado.
 - [ ] Verificar estado final de rama y documentación; cleanup y checkpoint final.
 - **Validación:** sin Apps Script runtime, navegador ni llamadas remotas por Beta cerrada.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — cierre de implementación (2026-11-29)
+- [x] Comandos de catálogo/diagnóstico por nombre en consola.
+- [x] Catálogo filtrable por servicio y probes ADMIN/ping seguros.
+- [x] Etapas, duración, estado, errores y ubicación en respuestas de diagnóstico.
+- [x] Code Review estático focal y comparación de diffs; corrección de escapes de línea.
+- [x] Backups temporales eliminados tras review.
+- [x] Auditoría, ChangesLogs y checkpoint de cierre.
+- **Limitaciones verificables:** no runtime ni pruebas browser/Apps Script/Drive/Spreadsheet por Beta cerrada; catálogo no es introspección dinámica de todas las funciones. Las pruebas que requieren datos permanecen `not_run`.
