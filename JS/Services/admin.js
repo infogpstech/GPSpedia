@@ -2007,7 +2007,7 @@ function doPostInternal_(e) {
             case 'driveCommand':
                 response = handleDriveCommand(payload, logMessage);
                 break;
-            case 'getReplacedImages':
+            case 'diagnoseReplacedImagesStorage':\n                response = handleDiagnoseReplacedImagesStorage_(payload);\n                break;\n            case 'getReplacedImages':
                 response = handleGetReplacedImages(payload, logMessage);
                 break;
             case 'getCortesImageTrash':
@@ -12259,6 +12259,40 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
         activityLogWarning: activityLogWarning,
         message: "Imagen eliminada permanentemente de Google Drive."
     };
+}
+
+function handleDiagnoseReplacedImagesStorage_(payload) {
+    const spreadsheet = getSpreadsheet();
+    const spreadsheetId = String(GPSpediaSpreadsheetId_ || "");
+    const fingerprint = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, spreadsheetId)
+        .map(byte => ((byte + 256) % 256).toString(16).padStart(2, "0")).join("").slice(0, 16);
+    const expectedName = SHEET_NAMES.IMAGENES_REEMPLAZADAS;
+    const sheets = spreadsheet.getSheets();
+    const normalize = value => String(value || "").normalize("NFKC")
+        .replace(/[\\u200B-\\u200D\\uFEFF]/g, "").replace(/\\s+/g, "").toLowerCase();
+    const exact = spreadsheet.getSheetByName(expectedName);
+    const resolved = exact || sheets.find(candidate => normalize(candidate.getName()) === normalize(expectedName)) || null;
+    const schema = resolved ? getReplacedImagesReadSchema_() : null;
+    let rowCounts = { totalRows: 0, lastColumn: 0, headerCount: 0, missingHeaders: [] }, recordCounts = {};
+    if (resolved) {
+        const lastRow = resolved.getLastRow(), lastColumn = resolved.getLastColumn();
+        rowCounts = { totalRows: Math.max(0, lastRow - 1), lastColumn, headerCount: lastColumn, missingHeaders: schema ? schema.missingHeaders : [] };
+        if (lastRow > 1 && lastColumn > 0) {
+            const headers = resolved.getRange(1, 1, 1, lastColumn).getDisplayValues()[0].map(v => String(v || "").trim());
+            const rows = resolved.getRange(2, 1, lastRow - 1, lastColumn).getDisplayValues();
+            ["origen_registro", "tipo_registro", "tipo_contenido", "estado", "resultado_inventario"].forEach(name => {
+                const index = headers.indexOf(name); if (index < 0) return;
+                const counts = {}; rows.forEach(row => { const value = String(row[index] || "(vacío)").trim() || "(vacío)"; counts[value] = (counts[value] || 0) + 1; });
+                recordCounts[name] = counts;
+            });
+        }
+    }
+    return { status: "success", diagnostic: "GP-IMAGE-LIBRARY-STORAGE-DIAGNOSTIC-14", service: "GPSpedia-Admin",
+        version: ADMIN_SERVICE_VERSION, timestamp: new Date().toISOString(),
+        spreadsheet: { name: spreadsheet.getName(), fingerprint, opened: true },
+        sheetNames: sheets.map(sheet => sheet.getName()),
+        resolution: { expectedName, exactMatch: !!exact, normalizedMatch: !!resolved && !exact, resolvedName: resolved ? resolved.getName() : null, exists: !!resolved },
+        schema: rowCounts, recordCounts, message: resolved ? "Pestaña localizada; esquema y registros resumidos." : "Pestaña no localizada en el documento abierto." };
 }
 
 function handleGetReplacedImages(payload, logMessage) {
