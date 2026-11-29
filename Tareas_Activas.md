@@ -2563,18 +2563,21 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 **Límites:** no modificar GPSpedia2.2.5; no ejecutar mutaciones reales Drive/Spreadsheet; no desplegar Apps Script ni reabrir Beta. La Papelera nueva es de consulta; no añade restauración ni eliminación definitiva.
 
 ## GP-IMAGE-LIBRARY-TRASH-UX-08 (P0 — 2026-11-28)
-**Estado: auditoría completada y plan registrado; implementación en curso.**
+**Estado: IMPLEMENTACIÓN DE FUENTE COMPLETADA; validación real pendiente.**
 - [x] Verificar HEAD real de rama de trabajo y SHA de rama protegida; confirmar continuidad TRASH-UX-07.
 - [x] Auditar normalización de URL en Biblioteca y compararla con el convertidor de `HTML/add_cortes.html`.
 - [x] Auditar capacidades UI, selección individual/masiva, handler ADMIN, lock, identidad, MIME y ruta Drive.
 - [x] Registrar hallazgos, riesgos y plan de implementación en `Auditoria.txt` antes de editar.
-- [ ] Crear respaldos exactos de `JS/Frontend/ui.js`, `JS/Services/admin.js` y `style.css`.
-- [ ] Normalizar enlaces de Drive (incluido `drive.usercontent.google.com`) antes de cargar miniaturas y lightbox, manteniendo el ID como clave de caché.
-- [ ] Habilitar siempre la acción individual/masiva al seleccionar registros de Biblioteca; retirar filtros UI `canTrash` y no introducir confirmaciones.
-- [ ] Permitir en ADMIN borrar registros clasificados sin uso/reemplazados sin barrido global de referencias; conservar sesión Desarrollador, ID, tipo/estado, MIME, árbol Cortes, lock y revalidación concurrente.
-- [ ] Compactar toolbar de selección para mantener selector, contador y acciones juntos en móvil/escritorio.
-- [ ] Parseo sintáctico, harness pequeño de URL/toolbar y revisión estática del flujo de borrado; comparar diffs completos con backups.
-- [ ] Code Review Safety & Side Effects; registrar ChangesLogs, Auditoria, tareas y checkpoint; retirar backups después de revisión satisfactoria.
-- [ ] Pruebas reales Android/escritorio, Drive/Spreadsheet/Apps Script y medición RAM: pendientes por Beta cerrada y ausencia de dispositivo/navegador conectado.
+- [x] Crear respaldos byte-exactos de `JS/Frontend/ui.js`, `JS/Services/admin.js` y `style.css`.
+- [x] Normalizar enlaces Drive (incluido `drive.usercontent.google.com`) para miniaturas y lightbox, manteniendo ID como referencia de caché.
+- [x] Habilitar acción individual/masiva con selección; retirar gates UI `canTrash` y no introducir confirmaciones.
+- [x] Permitir en ADMIN borrar registros clasificados sin uso/reemplazados sin barrido global de referencias; conservar sesión Desarrollador, ID, tipo/estado, MIME, árbol Cortes, lock y revalidación concurrente.
+- [x] Compactar toolbar de selección para mantener selector, contador y acciones juntos en móvil/escritorio.
+- [x] Ejecutar parseo sintáctico, harness URL (8/8), 12 comprobaciones estáticas, balance CSS, comparación con backups y Code Review Safety & Side Effects.
+- [x] Actualizar `Auditoria.txt`, `ChangesLogs.txt`, `Tareas_Activas.md` y checkpoint.
+- [x] Confirmar GitHub Pages build/deploy SUCCESS en commit funcional y HEAD posterior.
+- [ ] Retirar respaldos temporales después de la revisión y comparación final.
+- [ ] Validación visual Android/escritorio, Drive/Spreadsheet/Apps Script reales y medición RAM: pendientes por Beta cerrada y ausencia de navegador/dispositivo conectado.
 
-**Alcance:** `JS/Frontend/ui.js`, `JS/Services/admin.js`, `style.css` y registros. No tocar `GPSpedia2.2.5`, API-config, offline.js, IndexedDB, permisos, contratos, despliegues ni otras funcionalidades.
+**Commits funcionales:** UI `18e28f8a7d1bbc222f9ea97469a13fe02f73d93b`; ADMIN `b9be62b69b6dd3836a0b2a88adad8a40097deca0`; CSS `c920b11e79bac760c651b4b2614464def4722cfb`.
+**Límites:** no modificar `GPSpedia2.2.5`; no ejecutar mutaciones reales Drive/Spreadsheet; no desplegar ADMIN ni reabrir Beta. La acción envía a Drive Trash; no elimina definitivamente el archivo.
