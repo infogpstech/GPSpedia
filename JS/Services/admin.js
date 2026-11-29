@@ -7848,7 +7848,7 @@ function findReplacedImageRecordById(sheet, replacementId) {
         .findAll();
     const matches = [];
     found.forEach(cell => {
-        const value = cell.getValue();
+        const value = cell.getDisplayValue();
         if (String(value == null ? "" : value).trim() === id) matches.push(cell.getRow());
     });
 
