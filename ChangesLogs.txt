@@ -2522,3 +2522,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Riesgos y guardas: RBAC/session Desarrollador; allowlist estricta de comandos; prohibir comandos arbitrarios/eval, acceso a tokens y mutaciones por defecto; distinguir diagnóstico read-only de comandos con side effects; redacción de payloads/identificadores; limitar tamaño/retención del log; no añadir pruebas automatizadas ni suites (normativa backlog); Beta cerrada, no realizar solicitudes remotas reales, escrituras Sheets/Drive ni despliegues sin autorización.
 - Plan incremental: (1) interfaz/registro local de consola y contrato de comandos frontend; checkpoint; (2) instrumentación de ruteo/transporte con correlación y errores clasificados; checkpoint; (3) diagnóstico read-only ADMIN que devuelve etapas y errores redactados; checkpoint; (4) integración del intérprete/panel y comandos allowlist; checkpoint; (5) revisión estática, comparación con backups, actualización documental, limpieza y commit por parte.
 - Limitaciones de auditoría: no se pudo ejecutar Apps Script runtime ni browser real desde este entorno. `contexto_personal.md` no está presente en la rama; se constató previamente vía tree. No se consideran hallazgos de runtime confirmados.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — fase 1
+- `JS/Frontend/ui.js`: interceptación allowlist antes del terminal Drive existente; comandos `help`, `frontend`, `trace last`, `admin ping`, `images diagnose` y `clear`; captura global de errores JS y rechazos de promesas; buffer limitado a 120 entradas y traza de etapa/duración/respuesta resumida o error.
+- Commits UI: `0ffb0aa0`, `3f5bfa3e`. Buffer retenido entre sesiones del panel.
+- Backups exactos previos de UI, API, ADMIN e index en carpeta temporal de tarea. Sin pruebas browser/remotas, suites automatizadas, mutaciones o deployment.
