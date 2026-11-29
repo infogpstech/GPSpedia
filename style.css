@@ -8254,14 +8254,23 @@ textarea.rich-text-source[hidden] { display:none !important; }
 }
 @media (max-width: 600px) {
     #replaced-images-modal .replaced-images-selection-toolbar.has-selection {
+        display: flex;
+        flex-direction: row;
         align-items: center;
-        gap: 5px;
-        padding: 6px;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 7px;
     }
     #replaced-images-modal .replaced-images-selection-toolbar.has-selection .replaced-images-selection-actions {
-        flex: 1 1 100%;
-        justify-content: flex-start;
-        margin-left: 0;
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 5px;
+        margin-left: auto;
+        min-width: 0;
     }
     #replaced-images-modal .replaced-images-selection-toolbar.has-selection .replaced-images-selection-actions .btn {
         min-height: 36px;
