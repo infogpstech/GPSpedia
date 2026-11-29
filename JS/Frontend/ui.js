@@ -9336,7 +9336,12 @@ export async function openReplacedImagesModal(options = {}) {
     // Renderizar la cuadrícula y consultar inventario inmediatamente; no esperar IndexedDB.
     renderList(filterInput ? filterInput.value : '');
     void loadFolders();
-    await loadData();
+    if (statusFilter && statusFilter.value === "trash") {
+        isTrashView = true;
+        await loadTrashData();
+    } else {
+        await loadData();
+    }
 }
 
 /**
