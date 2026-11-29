@@ -2573,3 +2573,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - UI `5bccf569`: `functions list [servicio]`.
 - ADMIN `fcb0409c` y corrección `01f5bc7f`: filtro por servicio, funciones con propietario y estado Images catalogued.
 - Revisión de diffs y corrección de bloque con saltos escapados literales.
+
+
+2026-11-29 | GP-DEV-CONSOLE-DIAGNOSTICS-15 — cierre de implementación
+- Consola: `services`, `functions list [servicio]`, `service diagnose <nombre>`, `function diagnose <nombre>`; errores con ubicación y trace redactado.
+- ADMIN: catálogo filtrable, ping compartido con dispatcher, validación de sesión y estados `not_run` para probes con acceso a datos.
+- Code Review estático focal completado; backups eliminados. Sin pruebas runtime/Browser/Apps Script por Beta cerrada. Catálogo de alcance diagnóstico, no introspección dinámica global.
