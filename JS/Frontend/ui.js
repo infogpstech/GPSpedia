@@ -9161,6 +9161,7 @@ export async function openReplacedImagesModal(options = {}) {
                 selectedIds.delete(String(rep.id_reemplazo || ""));
                 await offline.removeThumbnail(rep.archivo_drive_id || rep.url_visualizacion || rep.url_anterior).catch(() => {});
                 logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen enviada a la papelera de Drive."), "success");
+                if (response.activityLogWarning) logDeveloperOperation_("[IMÁGENES] " + response.activityLogWarning, "warning");
                 await syncLibraryCacheSnapshot();
                 renderList(filterInput ? filterInput.value : "");
             }, true);
@@ -9365,6 +9366,7 @@ export async function openReplacedImagesModal(options = {}) {
             const cachedIndex = cachedReplaced.findIndex(record => String(record.id_reemplazo || "") === String(item.id_reemplazo || ""));
             if (cachedIndex >= 0) { cachedReplaced.splice(cachedIndex, 1); invalidateLibraryRecordIndex(); }
             await offline.removeThumbnail(item.archivo_drive_id || item.url_visualizacion || item.url_anterior).catch(() => {});
+            if (response.activityLogWarning) logDeveloperOperation_("[IMÁGENES] " + response.activityLogWarning, "warning");
         }, false);
     };
     if (bulkRestoreButton) bulkRestoreButton.onclick = () => {
