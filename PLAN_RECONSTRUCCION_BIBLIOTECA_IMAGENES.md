@@ -172,3 +172,7 @@ La revisión final deberá comparar el snapshot pre-edición de cada archivo con
 - Comprobar invalidación de caché/object URL en operaciones individuales y por lote, además de restauración/movimiento.
 - Validar la consistencia transaccional parcial entre Drive y Sheet, errores/reintentos y reconciliación.
 - Comparar contra snapshot funciones ajenas, incluidos los consumidores de datos y la integración con el editor.
+
+
+## 10. Corrección aplicada: centralización de diagnóstico
+Se añadió callback onDiagnostic opcional a openImageLibraryModal() y logStage_() reenvía mensaje/nivel al callback sin perder console ni estado local. La UI enlaza el callback a logDeveloperOperation_(). Diff estático API confirma cambios acotados en estos dos archivos. Parseo local, ejecución browser y test de consola real pendientes.
