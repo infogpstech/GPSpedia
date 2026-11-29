@@ -2010,3 +2010,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - ADMIN acción read-only `diagnoseDeveloperConsoleBackend` y comando UI `admin diagnose`; mapeo API.
 - Reporta dispatcher/session/version/duración; no consulta Spreadsheet ni Drive. Session Desarrollador exigida. Commits `a526b09e`, `dd925c79`, `eb36b2f6`.
 - Próximo: code review de todas las partes, comparación backup, instrumentación del ID real iframe y traces servidor; después checkpoint final de fase y limpieza. Sin browser/runtime/test suite/llamada remota/deployment ni mutaciones; Beta cerrada.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, traza correlacionada)
+- API commits `0e16406a`, `91fa4a0c`: transport publica requestId real y callback enlaza eventos con trace token router.
+- UI commit `dffb4f35`: redacción URL/IDs largos en error global/unhandled rejection.
+- Revisión estática focal, no completa; index backup permanece idéntico. Próximo: Code Review global, validar diffs con exactitud y resolver cualquier defecto, luego actualizar documentación/commit/cleanup. No se ejecutó parser V8, navegador, Apps Script runtime, test suite, llamada remota, mutación o deployment.
