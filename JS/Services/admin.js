@@ -11672,6 +11672,20 @@ function recordReplacedImage(data) {
         sheet.getRange(rowIndex, inventoryHeaders.indexOf("tipo_registro") + 1).setValue("reemplazada");
         sheet.getRange(rowIndex, inventoryHeaders.indexOf("url_visualizacion") + 1).setValue("https://lh3.googleusercontent.com/d/" + driveId);
         sheet.getRange(rowIndex, inventoryHeaders.indexOf("tipo_mime") + 1).setValue(file.getMimeType());
+        try {
+            const actualSize = Number(file.getSize());
+            if (Number.isFinite(actualSize) && actualSize > 0) {
+                sheet.getRange(rowIndex, inventoryHeaders.indexOf("tamano_bytes") + 1).setValue(actualSize);
+            }
+            const extension = String(fileName.match(/\.([A-Za-z0-9]{1,12})$/)?.[1] || String(file.getMimeType()).split("/")[1] || "").toLowerCase();
+            if (extension) sheet.getRange(rowIndex, inventoryHeaders.indexOf("formato_archivo") + 1).setValue(extension);
+            const modified = file.getLastUpdated();
+            if (modified && Number.isFinite(modified.getTime())) {
+                sheet.getRange(rowIndex, inventoryHeaders.indexOf("fecha_modificacion_drive") + 1).setValue(modified);
+            }
+        } catch (metadataError) {
+            // La creación del historial no debe fallar por metadatos secundarios no disponibles.
+        }
         SpreadsheetApp.flush();
         const persisted = sheet.getRange(rowIndex, 1, 1, sheet.getLastColumn()).getValues()[0];
         getReplacedImageRecordIdentity_(persisted, inventoryHeaders, true);
@@ -11879,12 +11893,14 @@ function syncContributionCandidateImageInventory_(currentCandidates) {
         if (ids.length !== 1) { result.skipped++; return; }
         const fileId = ids[0];
         let fileName = "Imagen candidata " + fileId, mimeType = "image/unknown";
-        let createdAt = "", folderPath = "Ubicación no verificada", organizationError = "";
+        let createdAt = "", folderPath = "Ubicación no verificada", organizationError = "", sizeBytes = null;
         try {
             const file = DriveApp.getFileById(fileId);
             fileName = file.getName();
             mimeType = String(file.getMimeType() || "");
             createdAt = file.getDateCreated();
+            const actualSize = Number(file.getSize());
+            if (Number.isFinite(actualSize) && actualSize > 0) sizeBytes = actualSize;
             const parents = file.getParents(), names = [];
             while (parents.hasNext()) names.push(parents.next().getName());
             if (names.length) folderPath = names.join(" | ");
@@ -11895,7 +11911,7 @@ function syncContributionCandidateImageInventory_(currentCandidates) {
         }
         preparedRecords.push({
             eventId, inventoryId: getContributionCandidateInventoryId_(eventId),
-            event, record, imageUrl, fileId, fileName, mimeType, createdAt, folderPath, organizationError
+            event, record, imageUrl, fileId, fileName, mimeType, createdAt, folderPath, organizationError, sizeBytes
         });
     });
 
@@ -11915,7 +11931,7 @@ function syncContributionCandidateImageInventory_(currentCandidates) {
         const appendRows = [];
         const statusUpdates = new Map();
         preparedRecords.forEach(prepared => {
-            const { eventId, inventoryId, event, record, imageUrl, fileId, fileName, mimeType, createdAt, folderPath, organizationError } = prepared;
+            const { eventId, inventoryId, event, record, imageUrl, fileId, fileName, mimeType, createdAt, folderPath, organizationError, sizeBytes } = prepared;
             const row = new Array(headers.length).fill("");
             row[0] = inventoryId;
             row[1] = String(event[8] || new Date().toISOString());
@@ -11931,6 +11947,7 @@ function syncContributionCandidateImageInventory_(currentCandidates) {
             const set = (name, value) => { const index = column(name); if (index >= 0) row[index] = value; };
             set("origen_registro", "aporte_vehiculo");
             set("tipo_mime", mimeType);
+            if (Number.isFinite(Number(sizeBytes)) && Number(sizeBytes) > 0) set("tamano_bytes", Number(sizeBytes));
             set("ubicacion_original", folderPath);
             set("fecha_creacion_drive", createdAt);
             set("fecha_deteccion", new Date());
@@ -11972,6 +11989,11 @@ function syncContributionCandidateImageInventory_(currentCandidates) {
                     return;
                 }
                 const currentStatus = String(existing.values[10] || "").trim();
+                const existingSize = Number(existingValue("tamano_bytes"));
+                if ((!Number.isFinite(existingSize) || existingSize <= 0) &&
+                    Number.isFinite(Number(sizeBytes)) && Number(sizeBytes) > 0) {
+                    sheet.getRange(existing.rowNumber, column("tamano_bytes") + 1).setValue(Number(sizeBytes));
+                }
                 if (currentStatus === "requiere_revision" && currentStatus !== record.status) {
                     statusUpdates.set(existing.rowNumber, record.status);
                     result.updated++;
@@ -12102,6 +12124,9 @@ function handleGetReplacedImages(payload, logMessage) {
     const duplicateDriveGroups = getDuplicateDriveImageRows_(rows);
     const duplicateDriveRows = new Map(duplicateDriveGroups.map(group => [group.fileId, group.rowNumbers]));
     const data = [], review = [];
+    const imageSizeCache = CacheService.getScriptCache();
+    let imageSizeLookups = 0;
+    const maxImageSizeLookups = 120;
     for (let r = 1; r < rows.length; r++) {
         const row = rows[r]; if (!row.some(value => String(value == null ? "" : value).trim() !== "")) continue;
         const id = String(row[0] || "").trim();
@@ -12125,7 +12150,7 @@ function handleGetReplacedImages(payload, logMessage) {
             fecha_modificacion_drive: valueAt(row, "fecha_modificacion_drive"),
             drive_folder_id: valueAt(row, "drive_folder_id"),
             formato_archivo: valueAt(row, "formato_archivo"),
-            tamano_bytes: Number(valueAt(row, "tamano_bytes") || 0),
+            tamano_bytes: Number(valueAt(row, "tamano_bytes")) > 0 ? Number(valueAt(row, "tamano_bytes")) : null,
             reason: ""
         };
         let type = "", status = "", driveId = "";
@@ -12149,6 +12174,43 @@ function handleGetReplacedImages(payload, logMessage) {
             review.push(reviewEntry); continue;
         }
         const activeReferences = referenceSnapshot && referenceSnapshot.references.get(driveId);
+        let sizeBytes = Number(valueAt(row, "tamano_bytes"));
+        let sizeStatus = Number.isFinite(sizeBytes) && sizeBytes > 0 ? "verified" : "unavailable";
+        if (!Number.isFinite(sizeBytes) || sizeBytes <= 0) {
+            sizeBytes = null;
+            const sizeCacheKey = "replacedImageSizeV1:" + driveId;
+            let cachedSize = null;
+            try {
+                const cachedValue = imageSizeCache.get(sizeCacheKey);
+                if (cachedValue !== null && cachedValue !== "unavailable") {
+                    const parsedSize = Number(cachedValue);
+                    if (Number.isFinite(parsedSize) && parsedSize > 0) cachedSize = parsedSize;
+                }
+                if (cachedSize === null && cachedValue === null && imageSizeLookups < maxImageSizeLookups) {
+                    imageSizeLookups++;
+                    const driveFile = DriveApp.getFileById(driveId);
+                    if (String(driveFile.getMimeType() || "").toLowerCase().startsWith("image/")) {
+                        const actualSize = Number(driveFile.getSize());
+                        if (Number.isFinite(actualSize) && actualSize > 0) {
+                            cachedSize = actualSize;
+                            imageSizeCache.put(sizeCacheKey, String(actualSize), 21600);
+                        } else {
+                            imageSizeCache.put(sizeCacheKey, "unavailable", 900);
+                        }
+                    } else {
+                        imageSizeCache.put(sizeCacheKey, "unavailable", 900);
+                    }
+                }
+            } catch (sizeError) {
+                try { imageSizeCache.put(sizeCacheKey, "unavailable", 900); } catch (cacheError) {}
+            }
+            if (cachedSize !== null) {
+                sizeBytes = cachedSize;
+                sizeStatus = "verified";
+            } else if (imageSizeLookups >= maxImageSizeLookups) {
+                sizeStatus = "pending";
+            }
+        }
         data.push({ id_reemplazo: id, fecha_reemplazo: row[1], tipo_contenido: row[2], registro_id: row[3], campo: row[4],
             archivo_drive_id: row[5], nombre_archivo: row[6], url_anterior: row[7], sustituida_por_url: row[8], referencia_texto: row[9],
             estado: status, origen_registro: valueAt(row, "origen_registro") || "reemplazo", tipo_registro: type,
@@ -12159,7 +12221,7 @@ function handleGetReplacedImages(payload, logMessage) {
             estado_organizacion: valueAt(row, "estado_organizacion"), error_organizacion: valueAt(row, "error_organizacion"),
             fecha_organizacion: valueAt(row, "fecha_organizacion"),
             drive_folder_id: valueAt(row, "drive_folder_id"), formato_archivo: valueAt(row, "formato_archivo"),
-            tamano_bytes: Number(valueAt(row, "tamano_bytes") || 0), fecha_modificacion_drive: valueAt(row, "fecha_modificacion_drive"),
+            tamano_bytes: sizeBytes, tamano_bytes_estado: sizeStatus, fecha_modificacion_drive: valueAt(row, "fecha_modificacion_drive"),
             referencias_catalogo_json: valueAt(row, "referencias_catalogo_json"),
             asociacion_estado: valueAt(row, "asociacion_estado"), asociacion_confianza: valueAt(row, "asociacion_confianza"),
             asociacion_candidatos_json: valueAt(row, "asociacion_candidatos_json"),
@@ -12609,7 +12671,11 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
                     getReplacedImageRecordIdentity_(latest.values, latestHeaders, true) !== driveId) {
                     throw new Error("La identidad, el tipo o el estado del registro cambió durante el traslado a papelera.");
                 }
-                return latest;
+                return Object.assign({}, latest, {
+                    fileName: String(result && result.fileName || latest.values[6] || driveId),
+                    alreadyTrashed: Boolean(result && result.alreadyTrashed),
+                    driveTrashed: true
+                });
             }
         );
 
@@ -12628,11 +12694,17 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
         if (findReplacedImageRecordById(sheet, id)) {
             throw new Error("Drive movió la imagen a papelera, pero Spreadsheet no confirmó la eliminación de su fila.");
         }
+        const fileAfter = DriveApp.getFileById(driveId);
+        if (fileAfter.isTrashed() !== true) {
+            throw new Error("Spreadsheet retiró la fila, pero Drive no confirmó que el archivo permanezca en su papelera.");
+        }
 
         activity = {
-            fileName: verified.values[6] || row[6] || driveId,
+            fileName: verified.fileName || verified.values[6] || row[6] || driveId,
             driveId,
-            alreadyTrashed: Boolean(verified.alreadyTrashed)
+            alreadyTrashed: Boolean(verified.alreadyTrashed),
+            driveTrashed: true,
+            inventoryRowRemoved: true
         };
     } finally {
         if (typeof lock.hasLock !== "function" || lock.hasLock()) lock.releaseLock();
@@ -12646,6 +12718,11 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
     }
     return {
         status: "success",
+        id_reemplazo: id,
+        archivo_drive_id: driveId,
+        driveTrashed: true,
+        inventoryRowRemoved: true,
+        alreadyTrashed: Boolean(activity && activity.alreadyTrashed),
         message: "Imagen enviada a la papelera de Google Drive y registro retirado de la Biblioteca."
     };
 }
