@@ -2176,3 +2176,15 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Siguiente paso: cuando se autorice/reabra Beta, abrir Biblioteca con consola de desarrollador visible y revisar el evento `images-library:storage-diagnostic`; usar el fingerprint y pestañas disponibles para identificar si ADMIN está apuntando al Spreadsheet correcto o si la pestaña tiene nombre/esquema diferente. No inicializar ni migrar automáticamente.
 
 - Corrección documental de rango de líneas en `ChangesLogs.txt`: commit `2e491fc95d959b5cc6d4a6f686152d4ae07f203a`; los bloques funcionales quedan referenciados como líneas 8582–9312 y 13731–13765 de `JS/Frontend/ui.js`.
+
+## Checkpoint — GP-IMAGE-LIBRARY-HISTORICAL-READ-PATH-DIAGNOSIS-16 (2026-11-29)
+- Rama de trabajo GPSpedia2.2.5_work; rama base protegida GPSpedia2.2.5 no modificada.
+- Comparados snapshots FAST-OPS-02 previo (e28b7a71), FAST-OPS-03 (46ac7039), FAST-OPS-04 (244e13ca), FAST-OPS-05 (62f4e5ce/c37424a0) y FAST-OPS-06 (14bc40f/2dfb79e).
+- Pruebas locales simuladas: resolver de hoja en siete snapshots y cuatro escenarios de ensureReplacedImagesInventoryColumns() antes/después FAST-OPS-03; resultados funcionales equivalentes. La petición UI getReplacedImages es idéntica en snapshots anteriores/posteriores a FAST-OPS-05/06.
+- Hallazgo adicional: frontend acepta respuesta status=success con data, pero si falta schemaStatus la clasifica como not_initialized. Posible incompatibilidad si ADMIN desplegado está desactualizado. No confirmado sin respuesta remota.
+- La lectura Drive getSize() de DELETE-VIEW-METADATA-10 ocurre después de resolver la hoja; no explica directamente schemaStatus=not_initialized.
+- No se identificó optimización FAST-OPS causante. No se revirtió ni modificó código funcional.
+- Documentación actualizada: Auditoria.txt commit 2e1dd17df027a3b36066dd3aa6f05eaf694ed147; ChangesLogs.txt commit d0b0192c322b66b5a31ef0881f6cada7f1ab02e4; Tareas_Activas.md commit e25015d29c5efb4937ba12dd7474e5b7786284e5.
+- Respaldos documentales exactos pre-edición: Auditoria.txt ba68394665ab7c48a9ece4eb2d9ea01f645bcc98; ChangesLogs.txt db72ccbdca453f97c76d46e27ab55362e916ec98; checkpoint.md 6a2647a7d7736d52e4bfacd94cb8aeb1f3a92610; Tareas_Activas.md 2e9bce74c1a5aa075a507019751c638e58eba708.
+- Pendiente exacto: cuando Beta se reabra, ejecutar diagnóstico read-only en ADMIN desplegado y comparar schemaStatus, storageIdentity/fingerprint, sheetNames, resolvedSheetName y nombre esperado. Si la respuesta no incluye schemaStatus, registrar incompatibilidad de contrato antes de corregir.
+- Limitación: no Apps Script runtime, navegador, llamadas remotas, Drive/Spreadsheet reales ni deployment; Beta permanece cerrada.
