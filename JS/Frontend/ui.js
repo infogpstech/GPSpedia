@@ -4577,6 +4577,8 @@ function closeReplacedImagesLightbox_(fromHistory = false) {
     }
     const title = document.getElementById('replaced-image-lightbox-title');
     if (title) title.textContent = '';
+    const details = document.getElementById('replaced-image-lightbox-details');
+    if (details) details.replaceChildren();
 }
 
 function resetRoleScopedViews_() {
