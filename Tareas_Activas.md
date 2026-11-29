@@ -2846,12 +2846,15 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ### GP-CUT-TESTIGO-NOTA-02 — reapertura por indicador no reconocido (2026-11-29)
-**Estado: AUDITORÍA F-52 REGISTRADA; corrección CATALOG pendiente.**
+**Estado: CORRECCIÓN DE FUENTE Y CODE REVIEW ESTÁTICO COMPLETADOS; validación integrada pendiente.**
 - [x] Contrastar el nuevo reporte con la corrección F-51 y recuperar el flujo UI → CATALOG → WRITE.
-- [x] Identificar una diferencia de contrato: WRITE acepta encabezados activaTestigo sin distinguir mayúsculas; CATALOG solo los reconoce con capitalización exacta.
+- [x] Identificar la diferencia de contrato: WRITE acepta encabezados activaTestigo1..3 sin distinguir mayúsculas; CATALOG solo los reconocía con capitalización exacta.
 - [x] Registrar F-52 en Auditoria.txt antes de modificar código.
 - [x] Crear respaldo exacto pre-edición de JS/Services/catalog.js como blob Git fuera del árbol: d12d88a2afa20b706ebde056af1f81b9e1989430.
-- [ ] Corregir únicamente la resolución de encabezados activaTestigo1..3 en CATALOG, incluyendo rechazo de duplicados equivalentes.
-- [ ] Ejecutar harness efímero de capitalización/casos límite, revisar diff exacto contra el respaldo y realizar Code Review focal.
-- [ ] Actualizar ChangesLogs.txt, Tareas_Activas.md y checkpoint.md; retirar respaldos temporales solo después del Code Review.
-- **Límites:** no navegador conectado, Apps Script, Spreadsheet/Drive real, POST ni deployment; Beta cerrada. La capitalización real de la hoja sigue sin confirmarse.
+- [x] Corregir getCortesColumnMap() para resolver encabezados sin distinguir mayúsculas y rechazar duplicados equivalentes.
+- [x] Harness efímero: encabezados canónicos, capitalización mixta/espacios, encabezado ausente y duplicado (4/4 PASS).
+- [x] Comparar fuente completa contra respaldo y realizar Code Review focal; el diff contiene únicamente el bloque previsto.
+- [x] Actualizar Auditoria.txt, ChangesLogs.txt y checkpoint.md.
+- [ ] Validar en navegador que la nota aparece y que la miniatura Drive carga; confirmar el encabezado y valor del vehículo en Spreadsheet real cuando exista entorno autorizado.
+- **Commit funcional:** d4dc0298d091ae85af764fe9a1aabc5e8cb12be9.
+- **Límites:** no parser V8/Apps Script, navegador, lectura/escritura real de Sheets/Drive, POST ni deployment; Beta permanece cerrada. No se confirma que el encabezado de la hoja real tuviera capitalización distinta, por lo que no se declara resuelto el síntoma visual integrado.
