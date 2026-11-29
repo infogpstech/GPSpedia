@@ -2576,7 +2576,7 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Ejecutar parseo sintáctico, harness URL (8/8), 12 comprobaciones estáticas, balance CSS, comparación con backups y Code Review Safety & Side Effects.
 - [x] Actualizar `Auditoria.txt`, `ChangesLogs.txt`, `Tareas_Activas.md` y checkpoint.
 - [x] Confirmar GitHub Pages build/deploy SUCCESS en commit funcional y HEAD posterior.
-- [ ] Retirar respaldos temporales después de la revisión y comparación final.
+- [x] Retirar respaldos temporales después de la revisión y comparación final; seis paths verificados ausentes tras commits de limpieza.
 - [ ] Validación visual Android/escritorio, Drive/Spreadsheet/Apps Script reales y medición RAM: pendientes por Beta cerrada y ausencia de navegador/dispositivo conectado.
 
 **Commits funcionales:** UI `18e28f8a7d1bbc222f9ea97469a13fe02f73d93b`; ADMIN `b9be62b69b6dd3836a0b2a88adad8a40097deca0`; CSS `c920b11e79bac760c651b4b2614464def4722cfb`.
