@@ -9242,7 +9242,7 @@ export async function openReplacedImagesModal(options = {}) {
                 catch (error) {
                     failures.push({ id: String(item.id_reemplazo || ""), name: item.nombre_archivo || "Imagen", message: String(error && error.message || error) });
                     logImageLibraryDiagnostic_("bulk-operation", error, {
-                        recordId: String(item.id_reemplazo || "").slice(0, 80),
+                        hasRecordId: Boolean(String(item.id_reemplazo || "").trim()),
                         operation: busyLabel
                     }, "error");
                 }
