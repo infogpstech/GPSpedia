@@ -3390,3 +3390,11 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - La sesión recuperó fuentes extensas, pero no dispone de checkout Git local ni entorno Apps Script/Drive/Spreadsheet para auditoría línea a línea, respaldos comparativos locales, harness aislado o runtime. No se declara implementación funcional.
 - Beta permanece cerrada; no se ejecutaron operaciones Drive/Spreadsheet ni deployment.
 - Próxima auditoría focal: handlers FEEDBACK de reportes/imágenes, resolución Inbox, flujo ADMIN resolveFeedbackImageCandidate, esquema/helper de inventario; verificar autorización (Desarrollador/Jefe/Supervisor), estado del reporte, campos permitidos, idempotencia y manejo de errores antes de implementar.
+
+
+## 2026-11-29 — GP-IMAGE-LIBRARY-REBUILD-01: corrección del clasificador de Feedback
+- Auditoría focal de `syncFeedbackSuggestionImageInventory_()` y `getReplacedImageRecordType()` en ADMIN.
+- Hallazgo: sincronizador registraba candidatas con `origen_registro=feedback_suggestion` y `tipo_registro=candidata_aporte` / `tipo_contenido=aporte_candidato`, mientras el clasificador solo permitía `aporte_vehiculo` para ese tipo. El origen alternativo provocaba incompatibilidad al clasificar las candidatas de Feedback.
+- Corrección publicada en `JS/Services/admin.js`: aceptar los dos contratos de origen (`aporte_vehiculo` y `feedback_suggestion`) conservando la validación del contenido y la clasificación. Sin cambios de hojas ni Drive.
+- Commit: `f41c94f699243b6f1031303a6963d38c2bd296ab`. Validación de código por inspección de fragmento y confirmación del commit; pruebas Apps Script/Drive aún no ejecutadas.
+- Próxima auditoría focal: estados de resolución en Inbox, idempotencia, permisos, sincronización de aprobación/rechazo y cachés UI. No ejecutar acciones reales mutables.
