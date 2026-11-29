@@ -2381,3 +2381,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `JS/Services/admin.js:129xx-131xx`: la revalidación posterior a Drive en `handleMoveReplacedImage()` usa `getReplacedImagesReadSchema_()`, compara el ID estable de hoja y evita repetir el backfill. Escrituras/restauraciones de los tres campos consecutivos de organización se agrupan con fallback individual si las columnas no son contiguas.
 - Se conservaron validaciones, locks, referencias, identidad Drive y rollback. Code Review estático y harness simulado PASS; no Apps Script/Drive/Spreadsheet/browser real ni latencia medida.
 - Commit funcional: `46ac7039`; ajuste de revisión R1: `dfec9ff4`.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-FAST-OPS-03 — limpieza y estado
+- Eliminados los respaldos temporales inicial y R1 después de Code Review y comparación. Commits `01800ada` y `e4b5677a`.
+- P0 de código registrados como completados; pruebas visuales, integración real y medición de latencia siguen pendientes/no verificadas.

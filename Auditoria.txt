@@ -2580,3 +2580,8 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 - Status checks y workflow runs asociados al commit funcional `dfec9ff484e46dceb6b74a544bba61b197014a1f`: ninguno reportado por GitHub.
 
 **No ejecutado / no verificado:** Apps Script runtime, Drive/Spreadsheet reales, navegador, Android físico, escritorio visual y medición real de latencia. Beta cerrada; no se ejecutaron operaciones remotas ni se desplegó ADMIN. La reducción de llamadas de servicio es estática/simulada y no se presenta como mejora medida en milisegundos.
+
+
+### FAST-OPS-03 — cierre de temporales y estado de validación
+- Tras Code Review PASS y comparación del archivo funcional, se eliminaron los dos respaldos exactos. Commits: `01800ada3c0320415bc022681b0d6129e00bcced` y `e4b5677a291e8558493548353001f74fafaff0be`.
+- No quedan temporales de esta tarea. Las validaciones P1 reales continúan diferidas; no se ejecutaron Drive/Spreadsheet, navegador Android/escritorio ni mediciones remotas.

@@ -2415,3 +2415,13 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Validación visual Android/escritorio, integración real Drive/Spreadsheet y medición real de latencia: diferidas por Beta cerrada/ausencia de entorno aislado; no ejecutar ni simular resultados.
 - Estado: implementación fuente completada; integración remota y validación visual NO VERIFICADAS.
 - Commits funcionales: `46ac7039`, `dfec9ff4`.
+
+
+### Estado consolidado del plan de optimización — 2026-11-28
+- [x] P0 — Optimizar lecturas repetidas de `ensureReplacedImagesInventoryColumns()`.
+- [x] P0 — Optimizar escrituras de metadatos al mover imágenes.
+- [ ] P1 — Validación visual en Android físico y escritorio: pendiente; requiere sesiones/dispositivos reales autorizados.
+- [ ] P1 — Pruebas integradas Drive/Spreadsheet: pendientes; Beta cerrada y no existe dataset/recursos sintéticos con limpieza verificable. No se ejecutaron operaciones remotas.
+- [ ] P1 — Medición real de tiempos de respuesta antes/después: pendiente; sin ejecución ADMIN remota no se atribuirán cifras de latencia a estos cambios.
+- Backups temporales retirados después de Code Review: commits `01800ada` y `e4b5677a`. No quedan archivos temporales de FAST-OPS-03.
+- Estado de FAST-OPS-03: P0 de código completados con validación estática/harness simulado; P1 diferidos y NO VERIFICADOS.

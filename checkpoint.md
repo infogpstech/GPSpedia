@@ -1641,3 +1641,8 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - GitHub no reportó status checks ni workflow runs para el commit funcional final. Esto no representa fallo de código; no hubo ejecución de CI asociada.
 - Sin runtime Apps Script, Drive/Spreadsheet reales, navegador, Android físico, despliegue ADMIN ni medición real de latencia. Beta cerrada.
 - Siguiente: retirar backups temporales tras revisión; después mantener pendientes P1 para cuando se autorice entorno Beta aislado y validación visual física.
+
+
+### Limpieza y estado de pendientes FAST-OPS-03
+- Backups exactos retirados tras Code Review y comparación: commit `01800ada3c0320415bc022681b0d6129e00bcced` (backup inicial) y `e4b5677a291e8558493548353001f74fafaff0be` (backup R1).
+- Plan: P0 ensure/backfill y P0 metadata move completados en código. P1 visual Android/escritorio, integración Drive/Spreadsheet y medición real de latencia permanecen pendientes/no verificadas por Beta cerrada y falta de entorno aislado.
