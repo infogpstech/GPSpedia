@@ -1,0 +1,663 @@
+import { routeActionWithRetry } from "./api-config.js";
+import * as offline from "./offline.js";
+import { thumbnailObjectUrls } from "./imageObjectUrlCache.js";
+
+const LIBRARY_ACTION_TIMEOUT_ = 90000;
+
+export async function openImageLibraryModal({
+    options = {},
+    requestContext,
+    getSessionPayload,
+    isCurrentSession,
+    getImageUrl,
+    onScan
+} = {}) {
+    if (!requestContext || typeof getSessionPayload !== "function" ||
+        typeof isCurrentSession !== "function" || typeof getImageUrl !== "function") return null;
+    if (!isCurrentSession()) return null;
+
+    const prior = document.getElementById("gp-image-library-modal");
+    if (prior) prior.remove();
+
+    let active = true;
+    let records = [], reviewRecords = [], trashRecords = [], folders = [];
+    let schemaStatus = "loading", referenceCheckStatus = "unavailable";
+    let warnings = [], currentView = "grid", inTrash = false;
+    let selectedIds = new Set(), currentFolderId = "all";
+    let currentQuery = "", currentOrigin = "all", currentStatus = "all";
+    let detailOverlay = null, lightboxOverlay = null;
+    const ownerId = String(requestContext.userId || requestContext.id || "developer");
+    const root = document.createElement("div");
+    root.id = "gp-image-library-modal";
+    root.className = "gpi-library-overlay";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-label", "Biblioteca de imágenes");
+
+    const shell = document.createElement("section");
+    shell.className = "gpi-library-shell";
+    const header = document.createElement("header");
+    header.className = "gpi-library-header";
+    const heading = document.createElement("div");
+    heading.className = "gpi-library-heading";
+    const title = document.createElement("h2");
+    title.textContent = "Biblioteca de imágenes";
+    const subtitle = document.createElement("p");
+    subtitle.textContent = "Inventario de imágenes sin uso, reemplazadas y candidatas";
+    heading.append(title, subtitle);
+    const closeButton = makeButton_("Cerrar", "gpi-library-icon-button", close);
+    closeButton.setAttribute("aria-label", "Cerrar Biblioteca");
+    closeButton.textContent = "×";
+    header.append(heading, closeButton);
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "gpi-library-toolbar";
+    const search = document.createElement("input");
+    search.type = "search";
+    search.placeholder = "Buscar imagen, vehículo, modelo o campo...";
+    search.setAttribute("aria-label", "Buscar imágenes");
+    search.value = String(options.search || "");
+    const originSelect = makeSelect_("Origen", [
+        ["all", "Todos los orígenes"],
+        ["sin_uso_detectado", "Sin uso detectadas"],
+        ["reemplazada", "Reemplazadas"],
+        ["candidata_aporte", "Candidatas"]
+    ]);
+    const statusSelect = makeSelect_("Estado", [
+        ["all", "Todos los estados"],
+        ["sin_uso_detectado", "Sin uso"],
+        ["historica", "Histórica"],
+        ["restablecida", "Restablecida"],
+        ["requiere_revision", "Pendiente de revisión"],
+        ["en_uso", "Aprobada / en uso"],
+        ["cancelada", "Rechazada"]
+    ]);
+    const folderSelect = makeSelect_("Carpeta", [["all", "Todas las carpetas"]]);
+    const gridButton = makeButton_("Cuadrícula", "gpi-library-button is-active", () => { currentView = "grid"; render(); });
+    const rowButton = makeButton_("Filas", "gpi-library-button", () => { currentView = "rows"; render(); });
+    const trashButton = makeButton_("Papelera", "gpi-library-button", async () => {
+        inTrash = !inTrash;
+        selectedIds.clear();
+        if (inTrash) await loadTrash();
+        render();
+    });
+    const refreshButton = makeButton_("Actualizar", "gpi-library-button", loadAll);
+    const scanButton = makeButton_("Escanear Drive", "gpi-library-button is-primary", async () => {
+        if (typeof onScan === "function") {
+            close();
+            await onScan();
+        }
+    });
+    const createFolderButton = makeButton_("Nueva carpeta", "gpi-library-button", createFolder);
+    toolbar.append(search, originSelect, statusSelect, folderSelect, gridButton, rowButton, trashButton, refreshButton, createFolderButton, scanButton);
+
+    const statusLine = document.createElement("div");
+    statusLine.className = "gpi-library-status";
+    statusLine.setAttribute("aria-live", "polite");
+    const bulkBar = document.createElement("div");
+    bulkBar.className = "gpi-library-bulkbar";
+    const content = document.createElement("main");
+    content.className = "gpi-library-content";
+    const footer = document.createElement("footer");
+    footer.className = "gpi-library-footer";
+    const countLabel = document.createElement("span");
+    const sourceLabel = document.createElement("span");
+    footer.append(countLabel, sourceLabel);
+    shell.append(header, toolbar, statusLine, bulkBar, content, footer);
+    root.appendChild(shell);
+    document.body.appendChild(root);
+
+    search.addEventListener("input", () => { currentQuery = search.value.trim().toLowerCase(); render(); });
+    originSelect.addEventListener("change", () => { currentOrigin = originSelect.value; render(); });
+    statusSelect.addEventListener("change", () => { currentStatus = statusSelect.value; render(); });
+    folderSelect.addEventListener("change", () => { currentFolderId = folderSelect.value; render(); });
+    root.addEventListener("click", event => { if (event.target === root) close(); });
+    const keyHandler = event => {
+        if (!active) return;
+        if (event.key === "Escape") {
+            if (lightboxOverlay) closeLightbox();
+            else if (detailOverlay) closeDetails();
+            else close();
+        }
+    };
+    document.addEventListener("keydown", keyHandler);
+
+    function makeButton_(label, className, handler) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = className || "gpi-library-button";
+        button.textContent = label;
+        if (typeof handler === "function") button.addEventListener("click", handler);
+        return button;
+    }
+    function makeSelect_(label, values) {
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", label);
+        values.forEach(([value, text]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = text;
+            select.appendChild(option);
+        });
+        return select;
+    }
+    function logStage_(stage, error, level = "error") {
+        const message = String(error && error.message || error || "Error desconocido");
+        const method = console[level] || console.error;
+        method.call(console, "[IMÁGENES][Biblioteca][" + stage + "]", message);
+        statusLine.textContent = "Error en " + stage + ": " + message;
+        statusLine.classList.add("is-error");
+    }
+    function setStatus_(message, kind = "") {
+        statusLine.textContent = String(message || "");
+        statusLine.classList.toggle("is-error", kind === "error");
+        statusLine.classList.toggle("is-warning", kind === "warning");
+        statusLine.classList.toggle("is-success", kind === "success");
+    }
+    function ensureActive_() {
+        if (!active || !isCurrentSession()) {
+            if (active) close();
+            return false;
+        }
+        return true;
+    }
+    async function call_(action, payload = {}, timeoutMs = LIBRARY_ACTION_TIMEOUT_) {
+        if (!ensureActive_()) throw new Error("La sesión o la Biblioteca ya no está activa.");
+        return routeActionWithRetry(action, { ...getSessionPayload(), ...payload }, {
+            timeoutMs, maxAttempts: 2, retryDelayMs: 450,
+            shouldContinue: () => active && isCurrentSession()
+        });
+    }
+    function fileId_(item) {
+        const raw = String(item && (item.archivo_drive_id || item.driveFileId || item.url_visualizacion || item.url_anterior) || "").trim();
+        if (/^[A-Za-z0-9_-]{20,}$/.test(raw)) return raw;
+        const match = raw.match(/(?:file\/d\/|[?&]id=|googleusercontent\.com\/d\/)([A-Za-z0-9_-]{20,})/i);
+        return match ? match[1] : "";
+    }
+    function recordKey_(item) {
+        return String(item && (item.id_reemplazo || item.archivo_drive_id) || "");
+    }
+    function typeOf_(item) {
+        const type = String(item && (item.tipo_registro || item.origen_registro) || "").toLowerCase();
+        if (type.includes("candidata") || type.includes("feedback_suggestion") || type.includes("aporte_vehiculo")) return "candidata_aporte";
+        if (type.includes("sin_uso") || type.includes("auditoria_drive")) return "sin_uso_detectado";
+        return "reemplazada";
+    }
+    function statusOf_(item) { return String(item && item.estado || "sin_estado").toLowerCase(); }
+    function isInTrash_(item) { return ["en_papelera", "eliminacion_pendiente"].includes(statusOf_(item)); }
+    function imageSource_(item) {
+        return String(item && (item.url_visualizacion || item.archivo_drive_id || item.url_anterior) || fileId_(item));
+    }
+    function uniqueRecords_(items) {
+        const seen = new Set();
+        return (Array.isArray(items) ? items : []).filter(item => {
+            const key = recordKey_(item);
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+    }
+    async function hydrateCache_() {
+        if (typeof offline.getReplacedImagesLibraryCache !== "function") return;
+        try {
+            const snapshot = await offline.getReplacedImagesLibraryCache(ownerId);
+            if (!snapshot || !ensureActive_()) return;
+            records = Array.isArray(snapshot.data) ? snapshot.data : [];
+            reviewRecords = Array.isArray(snapshot.review) ? snapshot.review : [];
+            schemaStatus = String(snapshot.schemaStatus || "cached");
+            warnings = Array.isArray(snapshot.warnings) ? snapshot.warnings : [];
+            setStatus_("Se muestra una copia local mientras se verifica el inventario.", "warning");
+            render();
+        } catch (error) {
+            logStage_("cache.read", error, "warn");
+        }
+    }
+    async function saveCache_() {
+        if (typeof offline.saveReplacedImagesLibraryCache !== "function") return;
+        try {
+            await offline.saveReplacedImagesLibraryCache(ownerId, {
+                ownerId, data: records, review: reviewRecords, schemaStatus,
+                referenceCheckStatus, warnings, timestamp: Date.now()
+            });
+        } catch (error) { logStage_("cache.write", error, "warn"); }
+    }
+    async function loadData() {
+        setStatus_("Consultando candidatos y registros del inventario...");
+        let imageInventoryCandidates = [];
+        try {
+            const catalog = await call_("getContributionCandidates", {
+                limit: 500, includeImageInventoryCandidates: true
+            }, 45000);
+            if (catalog && catalog.status === "success" && Array.isArray(catalog.imageInventoryCandidates)) {
+                imageInventoryCandidates = catalog.imageInventoryCandidates;
+            } else throw new Error(catalog && catalog.message || "CATALOG no confirmó los candidatos.");
+        } catch (error) {
+            logStage_("catalog.candidates", error, "warn");
+            warnings = ["No se pudieron actualizar los candidatos desde CATALOG."];
+        }
+        const response = await call_("getReplacedImages", { imageInventoryCandidates });
+        if (!response || response.status !== "success" || !Array.isArray(response.data) || !Array.isArray(response.review)) {
+            throw new Error(response && response.message || "ADMIN no devolvió el inventario completo.");
+        }
+        schemaStatus = String(response.schemaStatus || "error");
+        referenceCheckStatus = String(response.referenceCheckStatus || "unavailable");
+        warnings = (Array.isArray(response.warnings) ? response.warnings : []).concat(warnings);
+        records = uniqueRecords_(response.data.filter(item => !isInTrash_(item)));
+        reviewRecords = Array.isArray(response.review) ? response.review : [];
+        await saveCache_();
+        setStatus_(schemaStatus === "ready"
+            ? "Inventario actualizado. " + records.length + " imágenes disponibles."
+            : "El esquema requiere revisión: " + schemaStatus,
+            schemaStatus === "ready" ? "success" : "warning");
+    }
+    async function loadTrash() {
+        setStatus_("Consultando papelera de Drive...");
+        const response = await call_("getCortesImageTrash", {});
+        if (!response || response.status !== "success" || !Array.isArray(response.data)) {
+            throw new Error(response && response.message || "ADMIN no pudo consultar la papelera.");
+        }
+        trashRecords = uniqueRecords_(response.data);
+        setStatus_(trashRecords.length + " imágenes en papelera.", "success");
+    }
+    async function loadFolders() {
+        const response = await call_("getCortesImageFolders", {});
+        if (!response || response.status !== "success" || !Array.isArray(response.folders)) {
+            throw new Error(response && response.message || "No se pudo consultar el árbol de carpetas.");
+        }
+        folders = response.folders;
+        const selected = currentFolderId;
+        folderSelect.replaceChildren();
+        const all = document.createElement("option");
+        all.value = "all"; all.textContent = "Todas las carpetas";
+        folderSelect.appendChild(all);
+        folders.forEach(folder => {
+            const option = document.createElement("option");
+            option.value = String(folder.id);
+            option.textContent = String(folder.path || folder.name || folder.id);
+            folderSelect.appendChild(option);
+        });
+        folderSelect.value = Array.from(folderSelect.options).some(option => option.value === selected) ? selected : "all";
+    }
+    async function loadAll() {
+        if (!ensureActive_()) return;
+        try {
+            await Promise.all([loadData(), loadFolders()]);
+            if (inTrash) await loadTrash();
+            render();
+        } catch (error) {
+            logStage_("library.open", error);
+            if (!records.length && !trashRecords.length) {
+                content.replaceChildren();
+                const empty = document.createElement("p");
+                empty.className = "gpi-library-empty";
+                empty.textContent = "No se pudo cargar la Biblioteca. Revisa el diagnóstico de la consola.";
+                content.appendChild(empty);
+            }
+        }
+    }
+    function filteredRecords_() {
+        let source = inTrash ? trashRecords : records;
+        return source.filter(item => {
+            const type = typeOf_(item), status = statusOf_(item);
+            if (!inTrash && isInTrash_(item)) return false;
+            if (currentOrigin !== "all" && type !== currentOrigin) return false;
+            if (currentStatus !== "all" && status !== currentStatus) return false;
+            if (currentFolderId !== "all" && String(item.drive_folder_id || "") !== currentFolderId) return false;
+            if (currentQuery) {
+                const text = [
+                    item.nombre_archivo, item.referencia_texto, item.registro_id, item.campo,
+                    item.ubicacion_original, item.ubicacion_actual, item.tipo_contenido,
+                    item.asociacion_estado, item.asociacion_confianza
+                ].join(" ").toLowerCase();
+                if (!text.includes(currentQuery)) return false;
+            }
+            return true;
+        });
+    }
+    function render() {
+        if (!ensureActive_()) return;
+        gridButton.classList.toggle("is-active", currentView === "grid");
+        rowButton.classList.toggle("is-active", currentView === "rows");
+        trashButton.classList.toggle("is-active", inTrash);
+        originSelect.disabled = inTrash;
+        statusSelect.disabled = inTrash;
+        content.replaceChildren();
+        bulkBar.replaceChildren();
+        const visible = filteredRecords_();
+        const total = (inTrash ? trashRecords : records).length;
+        countLabel.textContent = visible.length + " de " + total + " imágenes";
+        sourceLabel.textContent = schemaStatus === "ready" ? "Hoja: Imagenes_Reemplazadas" : "Estado: " + schemaStatus;
+        if (warnings.length) {
+            const warning = document.createElement("div");
+            warning.className = "gpi-library-warning";
+            warning.textContent = warnings.slice(0, 3).join(" ");
+            content.appendChild(warning);
+        }
+        if (selectedIds.size) {
+            const count = document.createElement("strong");
+            count.textContent = selectedIds.size + " seleccionadas";
+            bulkBar.appendChild(count);
+            if (inTrash) {
+                bulkBar.appendChild(makeButton_("Recuperar seleccionadas", "gpi-library-button", () => bulkAction_("restore")));
+                bulkBar.appendChild(makeButton_("Eliminar definitivamente", "gpi-library-button is-danger", () => bulkAction_("permanent")));
+            } else {
+                bulkBar.appendChild(makeButton_("Mover seleccionadas", "gpi-library-button", () => openMoveDialog_(visible.filter(item => selectedIds.has(recordKey_(item))))));
+                bulkBar.appendChild(makeButton_("Enviar a papelera", "gpi-library-button is-danger", () => bulkAction_("trash")));
+            }
+            bulkBar.appendChild(makeButton_("Limpiar selección", "gpi-library-button", () => { selectedIds.clear(); render(); }));
+        }
+        if (!visible.length) {
+            const empty = document.createElement("div");
+            empty.className = "gpi-library-empty";
+            empty.textContent = inTrash ? "La papelera no contiene imágenes registradas." : "No se encontraron imágenes con estos filtros.";
+            content.appendChild(empty);
+            return;
+        }
+        const list = document.createElement("div");
+        list.className = "gpi-library-items " + (currentView === "grid" ? "is-grid" : "is-rows");
+        visible.forEach(item => list.appendChild(renderItem_(item)));
+        content.appendChild(list);
+    }
+    function renderItem_(item) {
+        const card = document.createElement("article");
+        card.className = "gpi-library-item";
+        const key = recordKey_(item);
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = selectedIds.has(key);
+        checkbox.setAttribute("aria-label", "Seleccionar " + String(item.nombre_archivo || "imagen"));
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) selectedIds.add(key); else selectedIds.delete(key);
+            render();
+        });
+        const selectWrap = document.createElement("label");
+        selectWrap.className = "gpi-library-select";
+        selectWrap.append(checkbox, document.createTextNode("Seleccionar"));
+        const imageButton = document.createElement("button");
+        imageButton.type = "button";
+        imageButton.className = "gpi-library-preview";
+        imageButton.setAttribute("aria-label", "Abrir imagen ampliada");
+        const image = document.createElement("img");
+        const source = imageSource_(item);
+        image.src = getImageUrl(source, currentView === "grid" ? 360 : 240);
+        image.alt = String(item.nombre_archivo || "Imagen de Biblioteca");
+        image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
+        image.addEventListener("error", () => { image.classList.add("is-broken"); }, { once: true });
+        imageButton.appendChild(image);
+        imageButton.addEventListener("click", () => openLightbox_(item));
+        const info = document.createElement("div");
+        info.className = "gpi-library-item-info";
+        const name = document.createElement("strong");
+        name.textContent = String(item.nombre_archivo || fileId_(item) || "Imagen sin nombre");
+        const type = document.createElement("span");
+        type.className = "gpi-library-tag";
+        type.textContent = typeLabel_(item);
+        const status = document.createElement("span");
+        status.className = "gpi-library-status-tag";
+        status.textContent = statusLabel_(item);
+        const vehicle = document.createElement("span");
+        vehicle.className = "gpi-library-meta";
+        vehicle.textContent = String(item.referencia_texto || item.registro_id || "Sin vehículo asociado");
+        const field = document.createElement("span");
+        field.className = "gpi-library-meta";
+        field.textContent = String(item.campo || item.tipo_contenido || "");
+        info.append(name, type, status, vehicle, field);
+        const actions = document.createElement("div");
+        actions.className = "gpi-library-item-actions";
+        actions.appendChild(makeButton_("Detalles", "gpi-library-button", () => showDetails_(item)));
+        if (inTrash) {
+            actions.appendChild(makeButton_("Recuperar", "gpi-library-button", () => restoreItem_(item)));
+            actions.appendChild(makeButton_("Eliminar definitivamente", "gpi-library-button is-danger", () => permanentlyDeleteItem_(item)));
+        } else {
+            actions.appendChild(makeButton_("Mover", "gpi-library-button", () => openMoveDialog_([item])));
+            actions.appendChild(makeButton_("Enviar a papelera", "gpi-library-button is-danger", () => trashItem_(item)));
+            if (typeOf_(item) === "sin_uso_detectado" && statusOf_(item) === "sin_uso_detectado") {
+                actions.appendChild(makeButton_("Marcar en uso", "gpi-library-button", () => markInUse_(item)));
+            }
+        }
+        card.append(selectWrap, imageButton, info, actions);
+        return card;
+    }
+    function typeLabel_(item) {
+        const type = typeOf_(item);
+        return type === "sin_uso_detectado" ? "Sin uso detectada" : type === "candidata_aporte" ? "Candidata" : "Reemplazada";
+    }
+    function statusLabel_(item) {
+        const status = statusOf_(item);
+        const labels = {
+            sin_uso_detectado: "Sin uso", historica: "Histórica", restablecida: "Restablecida",
+            requiere_revision: "Pendiente de revisión", en_uso: "Aprobada / en uso",
+            cancelada: "Rechazada", en_papelera: "En papelera",
+            eliminacion_pendiente: "Eliminación pendiente"
+        };
+        return labels[status] || status.replace(/_/g, " ");
+    }
+    function showDetails_(item) {
+        closeDetails();
+        detailOverlay = document.createElement("div");
+        detailOverlay.className = "gpi-library-detail-overlay";
+        const panel = document.createElement("section");
+        panel.className = "gpi-library-detail";
+        const title = document.createElement("h3");
+        title.textContent = "Información de la imagen";
+        const closeBtn = makeButton_("Cerrar", "gpi-library-button", closeDetails);
+        const head = document.createElement("div");
+        head.className = "gpi-library-detail-head";
+        head.append(title, closeBtn);
+        const image = document.createElement("img");
+        image.src = getImageUrl(imageSource_(item), 700);
+        image.alt = String(item.nombre_archivo || "Imagen");
+        image.className = "gpi-library-detail-image";
+        const fields = [
+            ["ID de registro", item.id_reemplazo],
+            ["ID de Drive", fileId_(item)],
+            ["Nombre", item.nombre_archivo],
+            ["Origen", item.origen_registro],
+            ["Tipo de registro", item.tipo_registro],
+            ["Estado", statusLabel_(item)],
+            ["Vehículo / modelo", item.referencia_texto || item.registro_id],
+            ["ID de vehículo", item.registro_id],
+            ["Campo relacionado", item.campo],
+            ["MIME", item.tipo_mime],
+            ["Formato", item.formato_archivo],
+            ["Tamaño (bytes)", item.tamano_bytes],
+            ["Fecha de creación", item.fecha_creacion_drive],
+            ["Fecha de detección", item.fecha_deteccion],
+            ["Fecha de modificación", item.fecha_modificacion_drive],
+            ["Ubicación original", item.ubicacion_original],
+            ["Ubicación actual", item.ubicacion_actual],
+            ["ID de carpeta", item.drive_folder_id],
+            ["Estado de asociación", item.asociacion_estado],
+            ["Confianza de asociación", item.asociacion_confianza],
+            ["Candidatos de asociación", item.asociacion_candidatos_json],
+            ["Auditoría", item.ultima_auditoria_id],
+            ["Resultado de inventario", item.resultado_inventario],
+            ["Detalle", item.detalle_resultado_inventario],
+            ["URL de visualización", item.url_visualizacion || item.url_anterior]
+        ];
+        const grid = document.createElement("dl");
+        grid.className = "gpi-library-detail-fields";
+        fields.forEach(([label, value]) => {
+            if (value === undefined || value === null || value === "") return;
+            const term = document.createElement("dt"); term.textContent = label;
+            const detail = document.createElement("dd"); detail.textContent = String(value);
+            grid.append(term, detail);
+        });
+        panel.append(head, image, grid);
+        detailOverlay.appendChild(panel);
+        detailOverlay.addEventListener("click", event => { if (event.target === detailOverlay) closeDetails(); });
+        root.appendChild(detailOverlay);
+    }
+    function closeDetails() {
+        if (detailOverlay) { detailOverlay.querySelectorAll("img").forEach(image => thumbnailObjectUrls.release(image)); detailOverlay.remove(); }
+        detailOverlay = null;
+    }
+    function openLightbox_(item) {
+        closeLightbox();
+        lightboxOverlay = document.createElement("div");
+        lightboxOverlay.className = "gpi-library-lightbox";
+        const panel = document.createElement("section");
+        panel.className = "gpi-library-lightbox-panel";
+        const image = document.createElement("img");
+        image.src = getImageUrl(imageSource_(item), 1600);
+        image.alt = String(item.nombre_archivo || "Imagen ampliada");
+        let zoom = 1;
+        const zoomLabel = document.createElement("span");
+        zoomLabel.textContent = "100%";
+        const setZoom = value => { zoom = Math.max(0.5, Math.min(4, value)); image.style.transform = "scale(" + zoom + ")"; zoomLabel.textContent = Math.round(zoom * 100) + "%"; };
+        const controls = document.createElement("div");
+        controls.className = "gpi-library-lightbox-controls";
+        controls.append(
+            makeButton_("−", "gpi-library-button", () => setZoom(zoom - 0.25)),
+            zoomLabel,
+            makeButton_("+", "gpi-library-button", () => setZoom(zoom + 0.25)),
+            makeButton_("Restablecer", "gpi-library-button", () => setZoom(1)),
+            makeButton_("Cerrar", "gpi-library-button", closeLightbox)
+        );
+        panel.append(image, controls);
+        lightboxOverlay.appendChild(panel);
+        lightboxOverlay.addEventListener("click", event => { if (event.target === lightboxOverlay) closeLightbox(); });
+        root.appendChild(lightboxOverlay);
+    }
+    function closeLightbox() {
+        if (lightboxOverlay) { lightboxOverlay.querySelectorAll("img").forEach(image => thumbnailObjectUrls.release(image)); lightboxOverlay.remove(); }
+        lightboxOverlay = null;
+    }
+    function openMoveDialog_(items) {
+        if (!items.length || !folders.length) return;
+        closeDetails();
+        const overlay = document.createElement("div");
+        overlay.className = "gpi-library-detail-overlay";
+        const panel = document.createElement("section");
+        panel.className = "gpi-library-dialog";
+        const title = document.createElement("h3"); title.textContent = "Mover imágenes";
+        const select = makeSelect_("Carpeta de destino", folders.map(folder => [String(folder.id), String(folder.path || folder.name)]));
+        const cancel = makeButton_("Cancelar", "gpi-library-button", () => overlay.remove());
+        const move = makeButton_("Mover", "gpi-library-button is-primary", async () => {
+            move.disabled = true;
+            try {
+                for (const item of items) await moveItem_(item, select.value);
+                overlay.remove();
+                setStatus_(items.length + " imagen(es) movidas.", "success");
+                await loadAll();
+            } catch (error) { logStage_("move.drive", error); move.disabled = false; }
+        });
+        panel.append(title, select, cancel, move);
+        overlay.appendChild(panel);
+        overlay.addEventListener("click", event => { if (event.target === overlay) overlay.remove(); });
+        root.appendChild(overlay);
+    }
+    async function moveItem_(item, targetFolderId) {
+        const response = await call_("moveReplacedImage", { id_reemplazo: item.id_reemplazo, targetFolderId });
+        if (!response || response.status !== "success") throw new Error(response && response.message || "No se pudo mover la imagen.");
+    }
+    async function createFolder() {
+        const name = window.prompt("Nombre de la nueva carpeta:");
+        if (!name || !name.trim()) return;
+        const parentFolderId = currentFolderId !== "all" ? currentFolderId : (folders[0] && folders[0].id);
+        if (!parentFolderId) { setStatus_("No se encontró una carpeta principal.", "error"); return; }
+        try {
+            const response = await call_("createCortesImageFolder", { name: name.trim(), parentFolderId });
+            if (!response || response.status !== "success") throw new Error(response && response.message || "No se pudo crear la carpeta.");
+            await loadFolders();
+            setStatus_("Carpeta creada.", "success");
+        } catch (error) { logStage_("folder.create", error); }
+    }
+    async function trashItem_(item) {
+        try {
+            const response = await call_("deleteReplacedImage", { id_reemplazo: item.id_reemplazo });
+            if (!response || response.status !== "success" || response.driveTrashed !== true ||
+                response.inventoryRowRetained !== true || response.inventoryStatus !== "en_papelera") {
+                throw new Error(response && response.message || "ADMIN no confirmó el envío a papelera con fila conservada.");
+            }
+            records = records.filter(record => recordKey_(record) !== recordKey_(item));
+            reviewRecords = reviewRecords.filter(record => recordKey_(record) !== recordKey_(item));
+            trashRecords = uniqueRecords_([Object.assign({}, item, {
+                estado: "en_papelera", estado_previo_papelera: item.estado || "historica",
+                inventoryRecord: true, driveTrashVerified: true
+            })].concat(trashRecords));
+            selectedIds.delete(recordKey_(item));
+            await saveCache_();
+            setStatus_("Imagen enviada a papelera; el registro se conservó.", "success");
+            render();
+        } catch (error) { logStage_("trash.drive/sheet", error); }
+    }
+    async function restoreItem_(item) {
+        try {
+            const id = fileId_(item);
+            const response = await call_("restoreReplacedImageFromTrash", { fileId: id });
+            if (!response || response.status !== "success" || response.driveRestored !== true) {
+                throw new Error(response && response.message || "ADMIN no confirmó la restauración.");
+            }
+            trashRecords = trashRecords.filter(record => recordKey_(record) !== recordKey_(item));
+            await loadData();
+            setStatus_("Imagen restaurada a su carpeta original.", "success");
+            render();
+        } catch (error) { logStage_("restore.drive/sheet", error); }
+    }
+    async function permanentlyDeleteItem_(item) {
+        const id = fileId_(item);
+        if (!id) return;
+        if (!window.confirm("Esta acción eliminará definitivamente el archivo de Google Drive y su registro. ¿Continuar?")) return;
+        try {
+            const response = await call_("permanentlyDeleteReplacedImage", { fileId: id });
+            if (!response || response.status !== "success" || response.permanentlyDeleted !== true ||
+                (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
+                throw new Error(response && response.message || "ADMIN no confirmó la eliminación definitiva del archivo y su registro.");
+            }
+            trashRecords = trashRecords.filter(record => recordKey_(record) !== recordKey_(item));
+            if (typeof offline.removeThumbnail === "function") await offline.removeThumbnail(id).catch(() => {});
+            await saveCache_();
+            setStatus_("Imagen y registro eliminados definitivamente; caché invalidada.", "success");
+            render();
+        } catch (error) { logStage_("delete.permanent/cache.invalidate", error); }
+    }
+    async function markInUse_(item) {
+        try {
+            const response = await call_("markReplacedImageInUse", { id_reemplazo: item.id_reemplazo });
+            if (!response || response.status !== "success") throw new Error(response && response.message || "No se pudo marcar la imagen como en uso.");
+            await loadData(); render();
+        } catch (error) { logStage_("inventory.mark-in-use", error); }
+    }
+    async function bulkAction_(action) {
+        const chosen = (inTrash ? trashRecords : records).filter(item => selectedIds.has(recordKey_(item)));
+        if (!chosen.length) return;
+        if (action === "permanent" && !window.confirm("Se eliminarán definitivamente " + chosen.length + " archivo(s) de Drive y sus registros. ¿Continuar?")) return;
+        for (const item of chosen) {
+            try {
+                if (action === "trash") await trashItem_(item);
+                else if (action === "restore") await restoreItem_(item);
+                else if (action === "permanent") {
+                    const id = fileId_(item);
+                    const response = await call_("permanentlyDeleteReplacedImage", { fileId: id });
+                    if (!response || response.status !== "success" || response.permanentlyDeleted !== true ||
+                        (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
+                        throw new Error(response && response.message || "No se confirmó la eliminación permanente.");
+                    }
+                    trashRecords = trashRecords.filter(record => recordKey_(record) !== recordKey_(item));
+                    if (typeof offline.removeThumbnail === "function") await offline.removeThumbnail(id).catch(() => {});
+                }
+            } catch (error) { logStage_("bulk." + action, error); }
+        }
+        selectedIds.clear();
+        if (!inTrash) await loadData();
+        else await loadTrash();
+        await saveCache_();
+        render();
+    }
+    function close() {
+        if (!active) return;
+        active = false;
+        document.removeEventListener("keydown", keyHandler);
+        root.querySelectorAll("img").forEach(image => thumbnailObjectUrls.release(image));
+        closeDetails();
+        closeLightbox();
+        root.remove();
+    }
+
+    await hydrateCache_();
+    if (options && options.status === "trash") inTrash = true;
+    await loadAll();
+    return { close, refresh: loadAll };
+}
