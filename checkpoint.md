@@ -1573,3 +1573,16 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoría y tarea registradas en Auditoria.txt y Tareas_Activas.md. No se ha editado código funcional ni se han ejecutado pruebas.
 - Siguiente paso exacto: crear backups exactos para JS/Services/admin.js, JS/Frontend/ui.js e index.html (offline.js solo si requiere edición); después completar auditoría focal de sincronización UI/IndexedDB e implementar.
 - Beta permanece cerrada. No se han invocado Drive/Spreadsheet reales ni desplegado Apps Script.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-DRIVE-TRASH-04 (implementación en rama, 2026-11-28)
+- HEAD de código revisado: 0448a58646e87f81a98d5d70f2defcb2dc440397 en GPSpedia2.2.5_work. Rama base GPSpedia2.2.5 sigue en d9acc68d889985c2e2f42fe3a02e502efc86ead1; no se escribió en ella.
+- ADMIN: handleDeleteReplacedImage() (línea 12419) usa DriveApp.setTrashed(true), confirma el traslado y elimina la fila de Imagenes_Reemplazadas. El reintento reconoce archivos ya enviados a Drive Trash y puede completar la retirada de la fila.
+- ADMIN: se retiraron del router las acciones restoreReplacedImageFromTrash/permanentlyDeleteReplacedImage, sus handlers y el helper de Drive API delete. La sesión/rol Desarrollador siguen validados por el backend; no se eliminó autenticación.
+- UI: getReplacedImageCapabilities_() (línea 8387), toolbar (8768), acceso Drive Trash (9151) y acción múltiple (9173). La acción individual/múltiple borra de Drive Trash, retira de caché y purga miniatura tras éxito. No hay vista interna de papelera ni borrado definitivo desde Biblioteca.
+- HTML: index.html línea 659 abre la papelera nativa de Drive; línea 665 ya no ofrece filtro Papelera.
+- Backups exactos se crearon en commit 76fbde95c15cd5c748d0d1e3af678f62756905bf usando blobs originales; comparación posterior desde ese commit muestra solo los tres archivos previstos. Backups eliminados después del Code Review estático.
+- Verificaciones estáticas: balance de delimitadores PASS en los bloques editados; referencias a handlers permanentes/restore internos ausentes en admin.js y ui.js; markup del enlace Drive Trash y ausencia del filtro interno PASS.
+- GitHub Actions HEAD 0448a586: build, report-build-status y deploy SUCCESS. El workflow desplegó GitHub Pages automáticamente en https://infogpstech.github.io/GPSpedia/ desde la rama de trabajo. No se desplegó Apps Script.
+- Limitaciones críticas: no se ejecutó navegador real, Drive/Spreadsheet real ni Apps Script. El fuente ADMIN modificado no se ha desplegado al servicio remoto; el frontend Pages ya publicado puede estar comunicándose con el ADMIN remoto anterior. No considerar el flujo integrado listo para producción.
+- Beta permanece cerrada. Siguiente paso exacto: validación visual y prueba integrada en entorno aislado/autorizado; después coordinar despliegue ADMIN y verificar la operación completa. No ejecutar operaciones reales ni modificar GPSpedia2.2.5 sin autorización.

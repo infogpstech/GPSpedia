@@ -2355,3 +2355,13 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Para registros confirmados por el escáner, la UI ya no muestra confirmación adicional individual ni masiva antes de eliminación definitiva; la autorización sigue limitada a la sesión Desarrollador y la evidencia del escáner.
 - Los registros que no cumplen esa evidencia mantienen confirmación y flujo previo.
 - Commit UI: `47f6296b23cccf4f3897515f66b081a3e781b72f`. Parseo V8 UI/ADMIN PASS. La comprobación final HTTP 404 de Drive se conserva.
+
+
+2026-11-28 | GP-IMAGE-LIBRARY-DRIVE-TRASH-04
+- JS/Services/admin.js: línea 12419 en adelante, handleDeleteReplacedImage() traslada la imagen a la papelera nativa de Google Drive mediante DriveApp.setTrashed(true), confirma el estado y elimina la fila correspondiente de Imagenes_Reemplazadas. Si el archivo ya está en papelera, permite completar la retirada de la fila en un reintento.
+- JS/Services/admin.js: se retiraron del router las acciones restoreReplacedImageFromTrash y permanentlyDeleteReplacedImage; se eliminaron sus handlers y el helper requestAdminDriveFile_ asociado al borrado definitivo mediante Drive API.
+- JS/Frontend/ui.js: getReplacedImageCapabilities_ y updateSelectionToolbar habilitan el borrado normal sin usar una vista de papelera interna; la acción individual y masiva actualizan snapshot local y purgan miniaturas tras respuesta ADMIN exitosa.
+- JS/Frontend/ui.js: botón de papelera abre https://drive.google.com/drive/trash; se retiraron acciones internas de restaurar desde papelera y eliminar definitivamente.
+- index.html: botón de toolbar renombrado como acceso a Papelera de Drive; se retiró la opción Papelera del filtro de estados y se actualizó la ayuda del modal.
+- Se conservaron validación de sesión/rol Desarrollador en ADMIN y comprobación de referencias para registros no confirmados por el escáner. No se modificaron offline.js, api-config.js ni style.css.
+- Code Review estático y comprobación de delimitadores PASS. No se ejecutaron pruebas de navegador, Drive/Spreadsheet real ni deployment Apps Script.

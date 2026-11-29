@@ -2319,3 +2319,19 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 ### Límites
 Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no desplegar Apps Script y no modificar GPSpedia2.2.5.
+
+
+### GP-IMAGE-LIBRARY-DRIVE-TRASH-04 — implementación (2026-11-28)
+- [x] Backups exactos de JS/Services/admin.js, JS/Frontend/ui.js e index.html creados antes de editar.
+- [x] El botón normal traslada el archivo a la papelera nativa de Google Drive; ya no llama Drive API files.delete.
+- [x] Después de confirmar el traslado, se elimina la fila correspondiente de Imagenes_Reemplazadas; el reintento puede terminar la limpieza si el archivo ya estaba en Drive Trash.
+- [x] La Biblioteca ofrece acceso directo a https://drive.google.com/drive/trash y ya no muestra una papelera interna ni acciones de eliminación definitiva/restauración desde esa vista.
+- [x] Acciones individuales y múltiples sincronizan el snapshot local y purgan miniaturas tras éxito remoto.
+- [x] Se conservaron autenticación de sesión/rol Desarrollador en backend y comprobación de referencias para registros que no tienen confirmación persistida del escáner.
+- [x] Comparación de cambios contra backups: únicamente admin.js, ui.js e index.html; backups eliminados después de revisión.
+- [x] Revisión estática de delimitadores y referencias legacy PASS; Code Review estático PASS.
+- [ ] Prueba integrada autorizada con Drive Trash y Spreadsheet; comprobar que el archivo es recuperable y que la fila desaparece.
+- [ ] Validación visual Android/escritorio.
+- [ ] Despliegue coordinado del fuente ADMIN al microservicio remoto, únicamente cuando se autorice Beta.
+- Estado: implementación en rama de trabajo; integración remota NO VERIFICADA. GitHub Pages se desplegó automáticamente desde el commit de trabajo, pero Apps Script/ADMIN no fue desplegado.
+- Commits funcionales: 04dd0812, 9cf7c287, 2dd21831, dd0256e7, b3884041, be9fe3e3, 8500e272, 0448a586.
