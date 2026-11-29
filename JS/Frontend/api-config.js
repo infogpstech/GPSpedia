@@ -341,7 +341,7 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
         });
         trace({ stage: "api-transport", status: "completed", traceId, responseBytes: measureBytes(text) });
     } catch (transportError) {
-        trace({ stage: "api-transport", status: "error", traceId, code: String(transportError && transportError.code || ""), kind: String(transportError && transportError.kind || ""), message: String(transportError && transportError.message || transportError).slice(0, 400) });
+        trace({ stage: "api-transport", status: "error", traceId, code: String(transportError && transportError.code || ""), kind: String(transportError && transportError.kind || ""), message: String(transportError && transportError.message || transportError).replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 400) });
         const aborted = Boolean(requestOptions && requestOptions.signal && requestOptions.signal.aborted) ||
             Boolean(transportError && transportError.name === "AbortError");
         throw createRouteActionError_(
@@ -358,7 +358,7 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
             result = JSON.parse(text);
             trace({ stage: "api-response-parse", status: "completed", traceId, responseType: typeof result, responseStatus: String(result && result.status || "") });
         } catch (parseError) {
-            trace({ stage: "api-response-parse", status: "error", traceId, code: "INVALID_JSON", message: String(parseError && parseError.message || parseError).slice(0, 300) });
+            trace({ stage: "api-response-parse", status: "error", traceId, code: "INVALID_JSON", message: String(parseError && parseError.message || parseError).replace(/https?:\\/\\/\\S+/gi, "[URL REDACTED]").replace(/[A-Za-z0-9_-]{30,}/g, "[ID REDACTED]").slice(0, 300) });
             throw createRouteActionError_("La respuesta del servidor no tiene un formato JSON válido.", {
                 kind: "invalid_response", code: "INVALID_JSON", httpStatus, cause: parseError
             });
