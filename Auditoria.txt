@@ -3413,3 +3413,11 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Metodología de acceso alternativo: GitHub Contents API se usará para lectura/edición versionada con SHA y lease de rama; entorno container dispone de Git/Node, pero no DNS/red externa para clone. No se afirma que exista checkout local.
 - Se requiere harness local efímero, transferencia/reconstrucción de fuentes por alternativa verificable, parseo y pruebas; sin tests persistentes, operaciones remotas mutables o deploy mientras Beta esté cerrada.
 - El cierre queda pendiente hasta ejecutar comparación y Code Review real. No se declara funcionalidad completada.
+
+
+## 2026-11-29 — hallazgo focal: diagnóstico de Biblioteca aislado de consola central
+- Snapshot pre-edición de JS/Frontend/imageLibrary.js: blob 4be81d0c5fbed3e0a07a725f03c2cd07d8287aa2. JS/Frontend/ui.js: blob 7d72e5988dda840ff8398e1ff88fa4d5c044e378.
+- La función logStage_() en imageLibrary.js solo escribe console[level] y estado local. No reenvía a logDeveloperOperation_(), que en ui.js conecta window.gpsepediaDeveloperLog y la consola del desarrollador. Esto impide que los errores de biblioteca aparezcan en la consola central.
+- La llamada openImageLibraryModal() en openReplacedImagesModal() no suministraba callback de diagnóstico; la integración es viable mediante onDiagnostic opcional y el logger central existente.
+- El hallazgo está dentro del alcance; cambio mínimo propuesto: callback opcional en el módulo Biblioteca y wiring desde UI, sin alterar logger global ni funciones de otros módulos.
+- Comparación pre-edición registrada: ambas funciones/call-sites identificadas, los cambios propuestos se limitan a estos dos bloques.
