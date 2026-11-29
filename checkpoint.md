@@ -2061,3 +2061,14 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - ADMIN commit `fcb0409c` + corrección `01f5bc7f`: funciones asociadas a ADMIN y filtro de catálogo por servicio; Images se etiqueta `catalogued` para no insinuar probe ejecutado.
 - Revisión de diffs de commits: parser UI y handler ADMIN; bloque de saltos escapados detectado y corregido. Sin runtime, Apps Script ni pruebas remotas por Beta cerrada.
 - Auditoría actualizada en `06dc44eee6d084f26128cbdea0246b1c4eb16a1b`. Próximo: revisar estado final, cerrar registros, cleanup de backups después de review y commit/checkpoint final.
+
+
+## Checkpoint FINAL — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29)
+- Rama de trabajo `GPSpedia2.2.5_work`. No se ejecutaron escrituras intencionales en `GPSpedia2.2.5`.
+- UI: comandos `services`, `functions list [servicio]`, `service diagnose <nombre>`, `function diagnose <nombre>`; errores nuevos registran ubicación y trace redactado. Commits `81764108`, `658d3b44`, `5bccf569`.
+- ADMIN: catálogo de servicios/funciones, filtro por servicio, ping compartido con dispatcher y estados/etapas/duración/error. Commits `8f470dc9`, `0a59713c`, `fcb0409c`, `01f5bc7f`.
+- Documentación auditada en `c6223f21fbb0e1ff28ce8bb8c0690f04d68ff8a7`; ChangesLogs/Tareas se actualizarán en commit de cierre. Backups exactos fueron eliminados tras Code Review estático.
+- Code Review: diffs de UI y ADMIN revisados; el bloque de filtro con `\\n` literal fue corregido. No hay prueba de sintaxis/runtime ni Browser/Apps Script, llamadas remotas, Drive/Spreadsheet o deployment debido a Beta cerrada.
+- Limitación: inventario diagnóstico acotado y mantenido explícitamente; no introspección dinámica de todas las funciones del proyecto. Pruebas de datos quedan `not_run`.
+- Corrección de trazabilidad: la entrada de auditoría de esta continuidad es el commit `c6223f21fbb0e1ff28ce8bb8c0690f04d68ff8a7`, no la referencia anterior `f7c043...`.
+- Próximo paso: ejecutar pruebas autorizadas en entorno de Beta cuando se reabra; no desplegar sin aprobación.
