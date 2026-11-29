@@ -46,7 +46,7 @@ function getAdminSessionContext_(payload, allowedRoles) {
 /** Consume el actor local de sesión; la caché fría se resuelve desde Users/ActiveSessions. */
 function assertDeveloperSession(payload){return getAdminSessionContext_(payload,["desarrollador"]);}
 function assertModalEditSession(payload){return getAdminSessionContext_(payload,["desarrollador","jefe","supervisor"]);}
-const ADMIN_MODAL_EDIT_ACTIONS = new Set(["getDropdownData","updateVehicleField","uploadAdminImage","getAdminImageUploadStatus"]);
+const ADMIN_MODAL_EDIT_ACTIONS = new Set(["getDropdownData","updateVehicleField","uploadAdminImage","getAdminImageUploadStatus","getReplacedImages","resolveVehicleContributionCandidate","resolveFeedbackImageCandidate"]);
 const ADMIN_MODAL_EDIT_FIELDS = new Set([
  "categoria","modelo","versionesAplicables","tipoEncendido","anoDesde","anoHasta","vin","notaImportante",
  "apertura","cableAlimen","cableAlimen2","cableAlimen3",
@@ -1358,7 +1358,7 @@ function doGetRequest_(e) {
 
 
 function isSharedMutationAction_(action) {
-    return ["backupDatabase","backupDrive","restoreDatabase","restoreDrive","reorganizeDatabase","normalizeImages","organizePrimaryVehicleImages","restoreAllTrashedImages","addLogo","updateVehicleField","uploadAdminImage","migrateCortesOperationIds","migrateIdentifiers","rollbackIdentifiers","freezeIdentifierFormulas","reconcilePendingImageUploads","createSheet","addColumn","driveCommand","recoverReplacedImage","deleteReplacedImage","restoreReplacedImageFromTrash","permanentlyDeleteReplacedImage","markReplacedImageInUse","saveUnusedImagesInventory","applyCortesImageReconciliation","createCortesImageFolder","moveReplacedImage","getReplacedImageDownloadUrl","migrateReplacedImagesSchema","migrateVehicleContributionsSchema","resolveVehicleContributionCandidate","auditDriveImagesInCortes","applyCortesImageOrganizer","rollbackCortesImageOrganizer"].includes(action);
+    return ["backupDatabase","backupDrive","restoreDatabase","restoreDrive","reorganizeDatabase","normalizeImages","organizePrimaryVehicleImages","restoreAllTrashedImages","addLogo","updateVehicleField","uploadAdminImage","migrateCortesOperationIds","migrateIdentifiers","rollbackIdentifiers","freezeIdentifierFormulas","reconcilePendingImageUploads","createSheet","addColumn","driveCommand","recoverReplacedImage","deleteReplacedImage","restoreReplacedImageFromTrash","permanentlyDeleteReplacedImage","markReplacedImageInUse","saveUnusedImagesInventory","applyCortesImageReconciliation","createCortesImageFolder","moveReplacedImage","getReplacedImageDownloadUrl","migrateReplacedImagesSchema","migrateVehicleContributionsSchema","resolveVehicleContributionCandidate","resolveFeedbackImageCandidate","auditDriveImagesInCortes","applyCortesImageOrganizer","rollbackCortesImageOrganizer"].includes(action);
 }
 
 function doPostRequest_(e) {
@@ -2051,6 +2051,9 @@ function doPostInternal_(e) {
                 break;
             case 'resolveVehicleContributionCandidate':
                 response = withSharedReplacedImagesInventoryGuard_(() => handleResolveVehicleContributionCandidate_(payload, developerContext, logMessage));
+                break;
+            case 'resolveFeedbackImageCandidate':
+                response = withSharedReplacedImagesInventoryGuard_(() => handleResolveFeedbackImageCandidate_(payload, developerContext, logMessage));
                 break;
             case 'getDriveStorage':
                 response = handleGetDriveStorage(payload, logMessage);
@@ -12415,6 +12418,137 @@ function handleDiagnoseReplacedImagesStorage_(payload) {
         schema: rowCounts, recordCounts, message: resolved ? "Pestaña localizada; esquema y registros resumidos." : "Pestaña no localizada en el documento abierto." };
 }
 
+function syncFeedbackSuggestionImageInventory_() {
+    const spreadsheet = getSpreadsheet();
+    const feedbackSheet = spreadsheet.getSheetByName("Feedbacks");
+    const inventorySheet = getOrCreateReplacedImagesSheet();
+    const headers = ensureReplacedImagesInventoryColumns(inventorySheet);
+    const result = { status: "success", created: 0, updated: 0, skipped: 0, errors: [] };
+    if (!feedbackSheet || feedbackSheet.getLastRow() < 2) {
+        result.status = "no_feedback_suggestions";
+        return result;
+    }
+    const feedbackRows = feedbackSheet.getRange(2, 1, feedbackSheet.getLastRow() - 1, Math.max(4, feedbackSheet.getLastColumn())).getValues();
+    const inventoryRows = inventorySheet.getDataRange().getValues();
+    const existingById = new Map();
+    for (let index = 1; index < inventoryRows.length; index++) {
+        const id = String(inventoryRows[index][0] || "").trim();
+        if (id) {
+            if (existingById.has(id)) {
+                result.errors.push({ id, message: "ID de inventario duplicado; no se actualizó." });
+                existingById.set(id, null);
+            } else existingById.set(id, { rowIndex: index + 1, values: inventoryRows[index] });
+        }
+    }
+    const column = name => headers.indexOf(name);
+    const set = (row, name, value) => { const index = column(name); if (index >= 0) row[index] = value; };
+    const rootFolder = getCortesRootFolder();
+    const pendingAppend = [];
+    feedbackRows.forEach((feedbackRow, index) => {
+        let suggestion;
+        try { suggestion = JSON.parse(String(feedbackRow[3] || "")); } catch (error) { return; }
+        if (!suggestion || suggestion.subType !== "suggestion_cut" || !String(suggestion.imageFileId || suggestion.imageUrl || "").trim()) return;
+        const operationId = String(suggestion.suggestionOperationId || ("FB-" + String(feedbackRow[0] || ""))).trim();
+        const inventoryId = "FB-CAND-" + operationId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100);
+        const fileIds = extractDriveFileIds(suggestion.imageFileId || suggestion.imageUrl);
+        if (fileIds.length !== 1) {
+            result.errors.push({ id: inventoryId, message: "La sugerencia no contiene un único ID de imagen de Drive." });
+            return;
+        }
+        const fileId = fileIds[0];
+        const suggestionStatus = String(suggestion.status || "pendiente_revision").trim().toLowerCase();
+        const inventoryStatus = suggestionStatus === "aprobada" ? "en_uso" :
+            suggestionStatus === "rechazada" ? "cancelada" : "requiere_revision";
+        const existing = existingById.get(inventoryId);
+        if (existing === null) { result.skipped++; return; }
+        if (existing) {
+            if (String(existing.values[2] || "") !== "aporte_candidato" ||
+                String(existing.values[3] || "") !== String(suggestion.vehicleId || feedbackRow[2] || "") ||
+                String(existing.values[5] || "") !== fileId) {
+                result.errors.push({ id: inventoryId, message: "La identidad del candidato no coincide con el registro existente." });
+                result.skipped++;
+                return;
+            }
+            const currentStatus = String(existing.values[10] || "").trim();
+            if (currentStatus === "en_papelera" || currentStatus === "eliminada") { result.skipped++; return; }
+            if (currentStatus !== inventoryStatus) {
+                setReplacedImageHistoryStatusVerified_(inventorySheet, existing.rowIndex, inventoryStatus);
+                result.updated++;
+            } else result.skipped++;
+            return;
+        }
+        if (["aprobada", "rechazada"].includes(suggestionStatus)) { result.skipped++; return; }
+        let file, mimeType = String(suggestion.imageMimeType || "").toLowerCase();
+        let fileName = String(suggestion.imageName || "Imagen candidata");
+        let sizeBytes = Number(suggestion.imageSize || 0), createdAt = suggestion.createdAt || "";
+        let folderPath = "Ubicación no verificada", folderId = "", lastUpdated = "", organizationError = "";
+        try {
+            file = DriveApp.getFileById(fileId);
+            mimeType = String(file.getMimeType() || mimeType).toLowerCase();
+            if (!mimeType.startsWith("image/")) throw new Error("El archivo de la sugerencia no es una imagen.");
+            if (file.isTrashed()) throw new Error("El archivo de la sugerencia está en la papelera de Drive.");
+            const parent = getSingleParentFolderInsideCortes(file, rootFolder.getId());
+            folderId = String(parent.getId());
+            folderPath = getFolderPathInsideCortes(parent, rootFolder.getId());
+            fileName = String(file.getName() || fileName);
+            sizeBytes = Number(file.getSize() || sizeBytes || 0);
+            createdAt = file.getDateCreated() || createdAt;
+            lastUpdated = file.getLastUpdated() || "";
+        } catch (error) {
+            organizationError = String(error && error.message || error);
+            result.errors.push({ id: inventoryId, message: organizationError });
+            result.skipped++;
+            return;
+        }
+        const row = new Array(headers.length).fill("");
+        row[0] = inventoryId;
+        row[1] = suggestion.createdAt || new Date().toISOString();
+        row[2] = "aporte_candidato";
+        row[3] = String(suggestion.vehicleId || feedbackRow[2] || "");
+        row[4] = "corte_" + String(Number(suggestion.corteIndex) || "");
+        row[5] = fileId;
+        row[6] = fileName;
+        row[7] = String(suggestion.imageUrl || ("https://drive.google.com/file/d/" + fileId + "/view"));
+        row[9] = "Vehículo " + row[3] + " · sugerencia de corte #" + String(Number(suggestion.corteIndex) || "");
+        row[10] = inventoryStatus;
+        set(row, "origen_registro", "feedback_suggestion");
+        set(row, "tipo_mime", mimeType);
+        set(row, "ubicacion_original", folderPath);
+        set(row, "fecha_creacion_drive", createdAt);
+        set(row, "fecha_deteccion", new Date());
+        set(row, "url_visualizacion", "https://lh3.googleusercontent.com/d/" + fileId);
+        set(row, "ubicacion_actual", folderPath);
+        set(row, "ultima_auditoria_id", operationId);
+        set(row, "tipo_registro", "candidata_aporte");
+        set(row, "estado_organizacion", "en_carpeta_sugerencias");
+        set(row, "error_organizacion", organizationError);
+        set(row, "fecha_organizacion", new Date());
+        set(row, "ultima_operacion_inventario_id", operationId);
+        set(row, "resultado_inventario", "candidato_registrado");
+        set(row, "detalle_resultado_inventario", "Imagen propuesta desde Feedback en respuesta a un reporte de corte no funcional.");
+        set(row, "drive_folder_id", folderId);
+        set(row, "formato_archivo", mimeType.split("/")[1] || "");
+        set(row, "tamano_bytes", Number.isFinite(sizeBytes) && sizeBytes > 0 ? sizeBytes : "");
+        set(row, "fecha_modificacion_drive", lastUpdated);
+        pendingAppend.push(row);
+        existingById.set(inventoryId, { rowIndex: -1, values: row });
+    });
+    if (pendingAppend.length) {
+        const startRow = inventorySheet.getLastRow() + 1;
+        inventorySheet.getRange(startRow, 1, pendingAppend.length, headers.length).setValues(pendingAppend);
+        SpreadsheetApp.flush();
+        const persisted = inventorySheet.getRange(startRow, 1, pendingAppend.length, headers.length).getValues();
+        pendingAppend.forEach((row, index) => {
+            if (String(persisted[index][0] || "") !== String(row[0]) ||
+                String(persisted[index][5] || "") !== String(row[5]) ||
+                String(persisted[index][10] || "") !== String(row[10])) {
+                result.errors.push({ id: row[0], message: "La fila candidata no se confirmó por lectura posterior." });
+            } else result.created++;
+        });
+    }
+    return result;
+}
+
 function handleGetReplacedImages(payload, logMessage) {
     const storageFingerprint = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(GPSpediaSpreadsheetId_ || ""))
         .map(byte => ((byte + 256) % 256).toString(16).padStart(2, "0")).join("").slice(0, 16);
@@ -12422,12 +12556,17 @@ function handleGetReplacedImages(payload, logMessage) {
     const schema = getReplacedImagesReadSchema_();
     if (!schema.sheet) return { status: "success", data: [], review: [], schemaStatus: "not_initialized", missingHeaders: schema.missingHeaders, availableSheetNames: schema.availableSheetNames || [], referenceCheckStatus: "unavailable", duplicateDriveIdCount: 0, storageIdentity };
     let candidateInventorySync = { status: "skipped", created: 0, updated: 0, skipped: 0 };
-    if (!schema.missingHeaders.length && Array.isArray(payload && payload.imageInventoryCandidates)) {
+    let feedbackCandidateSync = { status: "skipped", created: 0, updated: 0, skipped: 0 };
+    if (!schema.missingHeaders.length) {
         try {
-            candidateInventorySync = withSharedReplacedImagesInventoryGuard_(() =>
-                syncContributionCandidateImageInventory_(payload.imageInventoryCandidates));
+            withSharedReplacedImagesInventoryGuard_(() => {
+                if (Array.isArray(payload && payload.imageInventoryCandidates)) {
+                    candidateInventorySync = syncContributionCandidateImageInventory_(payload.imageInventoryCandidates);
+                }
+                feedbackCandidateSync = syncFeedbackSuggestionImageInventory_();
+            });
         } catch (candidateSyncError) {
-            candidateInventorySync = { status: "error", message: String(candidateSyncError && candidateSyncError.message || candidateSyncError) };
+            feedbackCandidateSync = { status: "error", message: String(candidateSyncError && candidateSyncError.message || candidateSyncError) };
         }
     }
     const headers = schema.headers, rows = schema.sheet.getDataRange().getValues();
@@ -12581,13 +12720,15 @@ function handleGetReplacedImages(payload, logMessage) {
     if (referenceCheckStatus === "unavailable" || referenceCheckStatus === "unverifiable") warnings.push("No se pudo confirmar completamente el estado de referencias activas en todas las hojas del Spreadsheet.");
     if (duplicateDriveGroups.length) warnings.push("Se detectaron " + duplicateDriveGroups.length + " IDs de Drive duplicados. Las filas afectadas no habilitan acciones; usa el enlace de reconciliación para revisar la hoja.");
     logMessage && logMessage("Historial e inventario de imágenes", "Se consultaron " + data.length + " registros válidos y se enviaron " + review.length + " filas a revisión; " + duplicateDriveGroups.length + " grupos de Drive duplicados.");
-    if (candidateInventorySync.status === "error") warnings.push("No se pudo sincronizar el inventario de imágenes candidatas: " + candidateInventorySync.message);
+    if (candidateInventorySync.status === "error") warnings.push("No se pudo sincronizar el inventario de aportes CATALOG: " + candidateInventorySync.message);
+    if (feedbackCandidateSync.status === "error") warnings.push("No se pudo sincronizar el inventario de sugerencias FEEDBACK: " + feedbackCandidateSync.message);
+    if (Array.isArray(feedbackCandidateSync.errors) && feedbackCandidateSync.errors.length) warnings.push("FEEDBACK: " + feedbackCandidateSync.errors.length + " sugerencia(s) de imagen requieren revisión de registro.");
     else if (Array.isArray(candidateInventorySync.errors) && candidateInventorySync.errors.length) {
         warnings.push("Se omitieron " + candidateInventorySync.errors.length + " registros candidatos por conflictos de identidad en el inventario; las filas se conservaron sin cambios.");
     }
     return { status: "success", data: data.reverse(), review, schemaStatus: schema.missingHeaders.length ? "migration_required" : "ready",
         missingHeaders: schema.missingHeaders, referenceCheckStatus, warnings, duplicateDriveIdCount: duplicateDriveGroups.length,
-        candidateInventorySync, storageIdentity };
+        candidateInventorySync, feedbackCandidateSync, storageIdentity };
 }
 function getReplacedImageRecordType(row, headers) {
     const typeIndex = headers.indexOf("tipo_registro");
@@ -13063,6 +13204,77 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
         activityLogWarning,
         message: "Imagen enviada a la papelera de Google Drive; su registro permanece disponible para recuperarla."
     };
+}
+
+function handleResolveFeedbackImageCandidate_(payload, developerContext, logMessage) {
+    const operationId = String(payload && payload.suggestionOperationId || "").trim();
+    const decision = String(payload && payload.decision || "").trim().toLowerCase();
+    const actorId = String(developerContext && developerContext.userId || "").trim();
+    const actorName = String(developerContext && (developerContext.fullName || developerContext.userName) || "").trim();
+    const actorRole = String(developerContext && developerContext.role || "").trim();
+    if (!operationId || !/^[A-Za-z0-9_-]{16,100}$/.test(operationId)) throw new Error("Identificador de sugerencia inválido.");
+    if (!["accept", "discard"].includes(decision)) throw new Error("La decisión de la imagen candidata no es válida.");
+    if (!actorId || !["Desarrollador", "Jefe", "Supervisor"].includes(actorRole)) throw new Error("El rol actual no puede aprobar imágenes candidatas.");
+    const spreadsheet = getSpreadsheet();
+    const feedbackSheet = spreadsheet.getSheetByName("Feedbacks");
+    const inventorySheet = getOrCreateReplacedImagesSheet();
+    const inventoryHeaders = ensureReplacedImagesInventoryColumns(inventorySheet);
+    if (!feedbackSheet || feedbackSheet.getLastRow() < 2) throw new Error("No se encontró el reporte de Feedback asociado a la sugerencia.");
+    const feedbackRows = feedbackSheet.getRange(2, 1, feedbackSheet.getLastRow() - 1, Math.max(4, feedbackSheet.getLastColumn())).getValues();
+    let feedbackMatch = null;
+    for (let index = 0; index < feedbackRows.length; index++) {
+        let parsed;
+        try { parsed = JSON.parse(String(feedbackRows[index][3] || "")); } catch (error) { continue; }
+        if (parsed && parsed.subType === "suggestion_cut" && String(parsed.suggestionOperationId || "") === operationId) {
+            feedbackMatch = { rowIndex: index + 2, values: feedbackRows[index], parsed };
+            break;
+        }
+    }
+    if (!feedbackMatch) throw new Error("La sugerencia ya no existe en Feedbacks.");
+    const inventoryId = "FB-CAND-" + operationId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100);
+    const inventoryRecord = findReplacedImageRecordById(inventorySheet, inventoryId);
+    if (!inventoryRecord || String(inventoryRecord.values[2] || "") !== "aporte_candidato" ||
+        String(inventoryRecord.values[5] || "") !== String(feedbackMatch.parsed.imageFileId || "")) {
+        throw new Error("No se encontró una imagen candidata íntegra asociada a la sugerencia.");
+    }
+    const currentStatus = String(feedbackMatch.parsed.status || "pendiente_revision").trim().toLowerCase();
+    if (["aprobada", "rechazada"].includes(currentStatus)) {
+        const expected = decision === "accept" ? "aprobada" : "rechazada";
+        if (currentStatus !== expected) throw new Error("La sugerencia ya fue resuelta con una decisión diferente.");
+        return { status: "success", duplicate: true, id_reemplazo: inventoryId, decision, message: "La sugerencia ya tenía esta resolución." };
+    }
+    const nextFeedbackStatus = decision === "accept" ? "aprobada" : "rechazada";
+    const nextInventoryStatus = decision === "accept" ? "en_uso" : "cancelada";
+    const updatedSuggestion = Object.assign({}, feedbackMatch.parsed, {
+        status: nextFeedbackStatus,
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: actorId,
+        reviewedByName: actorName,
+        reviewedByRole: actorRole
+    });
+    const feedbackHeaders = feedbackSheet.getRange(1, 1, 1, feedbackSheet.getLastColumn()).getDisplayValues()[0].map(value => String(value || "").trim());
+    const resolvedColumn = feedbackHeaders.indexOf("Se resolvio") + 1;
+    feedbackSheet.getRange(feedbackMatch.rowIndex, 4).setValue(JSON.stringify(updatedSuggestion));
+    if (resolvedColumn > 0) feedbackSheet.getRange(feedbackMatch.rowIndex, resolvedColumn).setValue(true);
+    const latestInventory = findReplacedImageRecordById(inventorySheet, inventoryId);
+    if (!latestInventory || String(latestInventory.values[10] || "") !== "requiere_revision") {
+        throw new Error("El estado de la imagen candidata cambió durante la aprobación.");
+    }
+    setReplacedImageHistoryStatusVerified_(inventorySheet, latestInventory.rowIndex, nextInventoryStatus);
+    const resultColumn = inventoryHeaders.indexOf("resultado_inventario") + 1;
+    const detailColumn = inventoryHeaders.indexOf("detalle_resultado_inventario") + 1;
+    if (resultColumn > 0) inventorySheet.getRange(latestInventory.rowIndex, resultColumn).setValue(nextFeedbackStatus);
+    if (detailColumn > 0) inventorySheet.getRange(latestInventory.rowIndex, detailColumn).setValue("Resolución desde Inbox por " + actorRole + ": " + nextFeedbackStatus + ".");
+    SpreadsheetApp.flush();
+    const persistedFeedback = String(feedbackSheet.getRange(feedbackMatch.rowIndex, 4).getValue() || "");
+    const persistedInventory = String(inventorySheet.getRange(latestInventory.rowIndex, 11).getValue() || "");
+    if (persistedFeedback !== JSON.stringify(updatedSuggestion) || persistedInventory !== nextInventoryStatus) {
+        throw new Error("No se pudo verificar la aprobación/rechazo en Feedbacks e Imagenes_Reemplazadas.");
+    }
+    const message = "Imagen candidata " + (decision === "accept" ? "aprobada" : "rechazada") + " desde Inbox.";
+    try { recordImageAdministrationActivity(developerContext, "admin_feedback_image_candidate_" + decision, inventoryId, message); } catch (error) {}
+    logMessage && logMessage("Candidatas de imágenes", message);
+    return { status: "success", duplicate: false, id_reemplazo: inventoryId, decision, inventoryStatus: nextInventoryStatus, message };
 }
 
 function handleMarkReplacedImageInUse(payload, logMessage, developerContext) {

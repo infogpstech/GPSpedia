@@ -2083,7 +2083,7 @@ function handleGetMyContributionHistory_(payload = {}) {
 function handleGetContributionCandidates_(payload = {}) {
     const requestedLimit=Number(payload&&payload.limit),limit=Number.isSafeInteger(requestedLimit)?Math.max(1,Math.min(500,requestedLimit)):200;
     const includeImageInventoryCandidates=payload&&(payload.includeImageInventoryCandidates===true||payload.includeImageInventoryEvents===true);
-    verifyCatalogDeveloperSession_(payload);
+    verifyCatalogModalEditSession_(payload);
     const projectedVehicles=readCatalogContributionProjectionVehicles_();
     if(!Array.isArray(projectedVehicles))throw new Error("CATALOG no pudo construir la proyección vigente de candidatos.");
     const allCandidates=[],imageInventoryCandidates=[];
