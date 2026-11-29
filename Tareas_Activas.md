@@ -3057,3 +3057,21 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [ ] Prueba visual real en Android/móvil y escritorio, incluyendo carga inmediata, menús y animaciones.
 - [ ] Prueba integrada con datos aislados en Drive/Spreadsheet y revisión de restaurar/mover/borrar.
 - **Límites:** Beta cerrada; no se ejecutaron servicios remotos ni deployment. No modificar la rama base.
+
+
+## GP-IMAGE-LIBRARY-FILTER-DEDUP-17 — eliminar filtro de estado duplicado (P1, 2026-11-29)
+**Estado: REQUERIMIENTO REGISTRADO; auditoría e implementación pendientes.**
+- [x] Registrar el reporte de redundancia de filtros y definir el comportamiento esperado.
+- [x] Confirmar en el historial documental que GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12 ya contempla categorías dinámicas desde carpetas hijas directas de Cortes; evitar duplicar esa lógica sin auditarla.
+- [ ] Leer y auditar NORMAS_DESAROLLO.md, checkpoint y contratos actuales antes de intervenir código.
+- [ ] Auditar index.html, JS/Frontend/ui.js, JS/Frontend/imageLibrary.js y style.css: identificar ambos controles de estado, el control de categoría, IDs, opciones, estado, listeners y aplicación de filtros en Biblioteca/papelera.
+- [ ] Determinar la causa concreta de la duplicidad y registrar hallazgos antes de modificar código.
+- [ ] Verificar que Estado exista una sola vez y conserve Sin uso, Reemplazada y Candidata.
+- [ ] Verificar que Categoría se alimente automáticamente de las carpetas hijas directas de Cortes, incluyendo No identificados y No confirmados, sin categorías hardcodeadas.
+- [ ] Garantizar que Estado y Categoría funcionen en conjunto (AND/intersección), y que cada selector pueda cambiarse/limpiarse sin resetear el otro.
+- [ ] Eliminar únicamente el filtro redundante y su lógica/listeners/estado huérfanos; preservar funciones ajenas y contratos de servicios.
+- [ ] Crear backups exactos de cada archivo funcional antes de editar; pruebas efímeras de combinaciones, categorías nuevas/ausentes y estados.
+- [ ] Comparación exacta contra backups, Code Review, revisión de regresiones y actualización documental.
+- [ ] Validación visual en Android/escritorio y pruebas integradas autorizadas cuando Beta se reabra.
+- Restricciones: trabajar exclusivamente en GPSpedia2.2.5_work; no modificar GPSpedia2.2.5. No ejecutar operaciones reales Drive/Spreadsheet ni deployment mientras Beta siga cerrada.
+- Referencias: auditoría inicial en Auditoria.txt; tarea relacionada GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12.
