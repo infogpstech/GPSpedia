@@ -2472,3 +2472,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Validación: sintaxis V8 UI/ADMIN PASS; balance CSS PASS; comprobaciones de borrado, recibo, layout, visor y tamaño PASS; harness aislado 10/10 PASS; Code Review estático Safety & Side Effects PASS. GitHub Pages run `46219279617` SUCCESS en commit `0c975cd24fc3974b281dcd7bb18d15c76cf5e200`.
 - No se modificaron `offline.js`, `api-config.js`, contratos ni la rama base. No se ejecutaron borrados reales, pruebas Drive/Spreadsheet, despliegue ADMIN, navegador Android/escritorio ni medición RAM; Beta sigue cerrada. El archivo se mueve a la Papelera recuperable de Drive, no se elimina permanentemente.
 - Commits funcionales: ADMIN `f0240eea`, `f873059a`, `bfd54a93`; UI `4fed44dc`, `df40947e`, `0c975cd2`; CSS `91820770`, `c813ab51`; HTML `c6a2e737`.
+
+
+[2026-11-28] GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11
+- ui.js: added conservative post-error reconciliation for individual and bulk image deletion. A card is removed only after ADMIN confirms by read-only queries that the inventory ID is absent from both valid/review rows and the exact Drive ID is present in the Cortes trash listing.
+- ui.js: normalize Drive ID from either ID or Drive URL during reconciliation; remove artificial `tamano_bytes: 0` from the CATALOG candidate fallback and mark unavailable instead.
+- Functional commits: e12b261597d90b4fb373032f441421e9707412e2, a438b5334bcb6c122ddb03d013e364dc9f9e9d8f. No changes to ADMIN, CSS, HTML, IndexedDB implementation, or Service Worker.
+- Local validation: V8 parse UI/ADMIN PASS; reconciliation harness 4/4 PASS; CSS braces balanced; exact backup comparison PASS; static Code Review PASS.
+- No real Drive/Spreadsheet/Apps Script, browser/mobile, deletion, or ADMIN deployment was performed. Beta remains closed.
