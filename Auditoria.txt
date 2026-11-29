@@ -3452,3 +3452,12 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - Se consultó el código fuente actualizado por GitHub API y se comprobó presencia del alias, suite de comprobaciones locales, health GET y registro de trace.
 - Parseo aislado del bloque de implementación mediante Function constructor: PASS. Esta comprobación solo valida sintaxis del fragmento insertado, no del monolito completo ni comportamiento de navegador/Apps Script.
 - No se ejecutaron health requests contra endpoints reales; no se ejecutaron pruebas de transporte, backend, Inbox, Drive, Spreadsheet, navegador o deployment. Code Review final pendiente.
+
+
+## 2026-11-29 — GP-DEV-SERVICE-DIAGNOSTICS-01 — corrección de regresión de comandos
+- Auditoría comparativa contra el snapshot previo a la corrección: `JS/Frontend/ui.js` conserva 263 declaraciones de funciones; no se detectaron declaraciones eliminadas ni añadidas.
+- Hallazgo corregido: la condición anterior agrupaba `service diagnose <nombre>` y `diagnose <nombre>` en la rutina rápida local, desviando el comando histórico del dispatcher backend.
+- Corrección: se separaron `isServiceCommand` (comando histórico backend) e `isQuickServiceCommand` (alias local). `service diagnose` y `function diagnose` conservan la ruta `diagnoseDeveloperConsoleBackend`; `diagnose` conserva health check local.
+- Respaldo exacto del archivo inmediatamente anterior a la corrección: `Olds/Backups/GP-DEV-SERVICE-DIAGNOSTICS-02-20261129/JS__Frontend__ui.js.pre-fix.backup`, blob `e37add86df3892dbc004ca804027c1698f675109`.
+- Diff funcional contra ese respaldo: solo cambios en el dispatcher `executeDiagnosticCommand_` (separación de condiciones y extracción del alias); no se alteró código fuera de esa función.
+- Parseo aislado de la función completa: PASS. Conteo de funciones antes/después: 263/263. Prueba de navegador, backend real y endpoints: pendiente; no se afirma validación de integración.
