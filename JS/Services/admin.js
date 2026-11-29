@@ -11413,7 +11413,20 @@ function ensureReplacedImagesInventoryColumns(sheet) {
     });
 }
 function getReplacedImagesReadSchema_(){
-    const sheet=getSpreadsheet().getSheetByName(SHEET_NAMES.IMAGENES_REEMPLAZADAS);
+    const spreadsheet = getSpreadsheet();
+    const expectedName = SHEET_NAMES.IMAGENES_REEMPLAZADAS;
+    // Resuelve pequeñas variaciones invisibles del nombre (espacios Unicode,
+    // BOM o diferencias de espaciado); no crea ni modifica hojas.
+    const normalizeSheetName_ = value => String(value || "")
+        .normalize("NFKC").replace(/[\\u200B-\\u200D\\uFEFF]/g, "")
+        .replace(/\\s+/g, "").toLowerCase();
+    let sheet = spreadsheet.getSheetByName(expectedName);
+    if (!sheet) {
+        const target = normalizeSheetName_(expectedName);
+        sheet = spreadsheet.getSheets().find(candidate =>
+            normalizeSheetName_(candidate.getName()) === target
+        ) || null;
+    }
     const requiredHeaders=["origen_registro","tipo_mime","ubicacion_original","fecha_creacion_drive","fecha_deteccion","url_visualizacion","ubicacion_actual","ultima_auditoria_id","tipo_registro","estado_organizacion","error_organizacion","fecha_organizacion","estado_previo_papelera","ultima_operacion_inventario_id","resultado_inventario","detalle_resultado_inventario","drive_folder_id","formato_archivo","tamano_bytes","fecha_modificacion_drive","referencias_catalogo_json","asociacion_estado","asociacion_confianza","asociacion_candidatos_json"];
     if(!sheet)return {sheet:null,headers:[],missingHeaders:requiredHeaders};
     const baseHeaders=["id_reemplazo","fecha_reemplazo","tipo_contenido","registro_id","campo","archivo_drive_id","nombre_archivo","url_anterior","sustituida_por_url","referencia_texto","estado"];
