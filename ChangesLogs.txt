@@ -2409,3 +2409,7 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Se desconecta el observador al reconstruir la lista y al cerrar el modal. La carga del lightbox y el uso de IndexedDB/ObjectURL permanecen sin cambios.
 - Validación: parseo V8 aislado PASS; harness efímero de intersección, callback repetido, nodo desconectado, observer obsoleto, request invalidada y fallback PASS; Code Review estático PASS.
 - No se realizaron pruebas visuales reales ni mediciones de RAM/latencia; Beta cerrada, sin operaciones remotas.
+
+
+2026-11-28 | Limpieza FAST-OPS-05
+- Eliminados los respaldos temporales inicial y R1 tras Code Review y comparación del archivo funcional. Commit: `f8113bea`. Se verificó que ambos paths ya no existen en GPSpedia2.2.5_work.

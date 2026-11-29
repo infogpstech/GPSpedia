@@ -1693,3 +1693,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Parseo V8 PASS; harness IntersectionObserver PASS para intersección, callback repetido, nodo desconectado, observer obsoleto, request invalidada y fallback; compare con backups PASS; Code Review Safety & Side Effects PASS.
 - Sin navegador real ni medición cuantitativa de RAM/latencia; impacto real NO MEDIDO. Sin Apps Script/Drive/Spreadsheet ni deployment (Beta cerrada).
 - Siguiente: retirar ambos backups tras revisión, actualizar HEAD final y continuar con el siguiente hallazgo independiente de rendimiento. Validación visual/métrica real queda pendiente hasta entorno autorizado.
+
+
+### Cierre y limpieza FAST-OPS-05
+- Backups inicial/R1 eliminados después de Code Review y compare en commit `f8113bea7af3d2acf6dfd11a049cef8cc91fed2b`; ambos paths verificados ausentes.
+- Código funcional permanece en `JS/Frontend/ui.js`; commits `62f4e5ce` y `c37424a0`. Los cambios documentales se registraron antes de limpieza.
+- Pendientes: validación visual real Android/escritorio y medición cuantitativa de RAM/latencia; no ejecutadas por ausencia de navegador/entorno autorizado y Beta cerrada.
+- Siguiente paso técnico disponible: auditar el coste de reconstrucción/filtrado del DOM en `renderList()` para bibliotecas grandes; no implementar virtualización sin análisis de selección, scroll, accesibilidad y lightbox.
