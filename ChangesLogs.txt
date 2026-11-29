@@ -2642,3 +2642,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Tareas_Activas.md: se corrigió el encabezado inicial que permanecía en «implementación en curso» para reflejar implementación local completada; se mantienen pendientes validación visual e integrada.
 - Auditoria.txt y checkpoint.md: se documentó la corrección de trazabilidad.
 - No se modificó código funcional ni se ejecutaron pruebas reales o despliegues.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-CONSOLE-ERROR-LOG-01
+- `JS/Frontend/ui.js` (líneas 8578–9248 y 13728–13769): se añadió registro estructurado de errores y advertencias de la Biblioteca de imágenes en la consola de desarrollador y en la traza diagnóstica; incluye ubicación, etapa, acción, tipo/código y redacción de URLs e identificadores largos.
+- `JS/Frontend/ui.js` (líneas 9007–9038): al recibir un estado de esquema distinto de `ready` o fallar la carga del inventario, se solicita una vez por apertura el diagnóstico read-only de almacenamiento y se registra el resultado de resolución de hoja y validación de encabezados.
+- `JS/Frontend/ui.js` (líneas 9239–9248): los fallos de operaciones por lote se registran sin exponer el identificador del registro.
+- Commits funcionales: `9ecd78b450f733aea48db55b84c0d2123f69c648`; corrección de revisión `d666ef6d2abf7d1bef883eab482f03f114aff58b`.
