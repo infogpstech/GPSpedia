@@ -763,9 +763,13 @@ export async function openImageLibraryModal({
             bulkActionInProgress = false;
         }
         selectedIds.clear();
-        if (!inTrash) await loadData();
-        else await loadTrash();
-        await saveCache_();
+        try {
+            if (!inTrash) await loadData();
+            else await loadTrash();
+            await saveCache_();
+        } catch (error) {
+            logStage_("bulk.refresh", error);
+        }
         render();
     }
     function close() {
