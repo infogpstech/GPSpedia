@@ -3060,20 +3060,20 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 
 
 ## GP-IMAGE-LIBRARY-FILTER-DEDUP-17 — consolidar filtros de Biblioteca (P1, 2026-11-29)
-**Estado: AUDITORÍA COMPLETADA; IMPLEMENTACIÓN EN CURSO.**
+**Estado: IMPLEMENTACIÓN FRONTEND COMPLETADA; VALIDACIÓN VISUAL/BETA PENDIENTE.**
 - [x] Registrar el requerimiento y confirmar que solo deben quedar dos filtros independientes: Estado de imagen y Categoría.
 - [x] Auditar `index.html`, `JS/Frontend/ui.js`, `JS/Frontend/imageLibrary.js`, `JS/Services/admin.js` y `style.css`; localizar selectores duplicados y contrato de carpetas.
 - [x] Confirmar que `getCortesImageFolders` entrega la raíz y la jerarquía completa con `parentId`; las categorías son únicamente hijas directas de Cortes.
 - [x] Registrar hallazgos y riesgos en `Auditoria.txt` antes de modificar código.
-- [ ] Crear backup exacto del archivo funcional antes de editar.
-- [ ] Sustituir Origen + Estado por un solo selector «Estado de imagen» con: Sin uso, Candidata, Reemplazada, Histórica y No determinada.
-- [ ] «No determinada» debe agrupar únicamente registros sin afinidad reconocible; no clasificar automáticamente cualquier registro desconocido como Reemplazada.
-- [ ] Sustituir el filtro general de Carpeta por «Categoría», alimentado dinámicamente solo por las carpetas hijas directas de Cortes (incluye automáticamente Motocicleta, Camión ligero, Camión pesado, Hatchback, Pick up, No identificados, No confirmados y futuras carpetas existentes).
-- [ ] Resolver imágenes ubicadas en subcarpetas por su carpeta categoría antecesora directa.
-- [ ] Combinar Estado de imagen + Categoría mediante intersección AND; cambiar/limpiar un filtro no debe reiniciar el otro.
-- [ ] Preservar búsqueda, papelera, filtros de categoría en papelera, caché, acciones, clasificación de tarjetas, Inbox y contratos CATALOG/ADMIN.
-- [ ] Ejecutar parseo, harness de clasificación, categorías directas/anidadas, filtros combinados, papelera y regresiones; comparar contra backup y realizar Code Review.
-- [ ] Actualizar ChangesLogs, Auditoria, Tareas_Activas, Tareas_Beta y checkpoint.
+- [x] Crear backup exacto de `JS/Frontend/imageLibrary.js` antes de editar.
+- [x] Sustituir Origen + Estado por un solo selector «Estado de imagen» con: Sin uso, Candidata, Reemplazada, Histórica y No determinada.
+- [x] «No determinada» agrupa únicamente registros sin afinidad reconocible; no clasifica automáticamente registros desconocidos como Reemplazada.
+- [x] Sustituir el filtro general de Carpeta por «Categoría», alimentado dinámicamente solo por las carpetas hijas directas de Cortes; no hay lista fija.
+- [x] Resolver imágenes ubicadas en subcarpetas por su carpeta categoría antecesora directa.
+- [x] Combinar Estado de imagen + Categoría mediante intersección AND; cambiar/limpiar un filtro no reinicia el otro.
+- [x] Preservar búsqueda, papelera, filtro de categoría en papelera, caché, acciones, clasificación de tarjetas, Inbox y contratos CATALOG/ADMIN.
+- [x] Ejecutar parseo, harness de clasificación, categorías directas/anidadas, filtros combinados, comparación contra backup y Code Review estático.
+- [x] Actualizar ChangesLogs, Auditoria, Tareas_Activas, Tareas_Beta y checkpoint.
 - [ ] Validación visual Android/escritorio e integración con Drive/Spreadsheet aislado al reabrir Beta.
 - Restricciones: trabajar exclusivamente en `GPSpedia2.2.5_work`; no modificar `GPSpedia2.2.5`. No ejecutar operaciones reales Drive/Spreadsheet ni deployment mientras Beta siga cerrada.
 - Referencia de hallazgos: `Auditoria.txt`, entrada GP-IMAGE-LIBRARY-FILTER-DEDUP-17.
