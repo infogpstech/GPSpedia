@@ -2255,3 +2255,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - imageLibrary logStage_() ahora llama callback opcional onDiagnostic y la integración UI reenvía al logger central logDeveloperOperation_().
 - Comparación API contra pre-cambio: únicamente JS/Frontend/imageLibrary.js y JS/Frontend/ui.js entre cambios funcionales. Parseo/runtime local no ejecutados por limitación de conectividad del entorno.
 - Siguiente: revisión cache y operaciones de inventario; auditoría comparativa de alcance y code review aún pendientes.
+
+
+## 2026-11-29 — extensión autodiagnóstico transversal
+- Se agrega al alcance la consola central de desarrollador con comandos de autodiagnóstico para FEEDBACK/Inbox, WRITE, CATALOG, ADMIN y frontend/API.
+- Auditoría inicial indica health/debug nominal disponible en WRITE/FEEDBACK/CATALOG, pero sin pruebas funcionales; ADMIN ya dispone de dispatcher diagnóstico limitado y prueba read-only de almacenamiento de imágenes.
+- Pendiente: capturar fallos por etapas y trazas sanitizadas en panel central, catalogar comandos read-only/mock, ejecutar harness efímero y comparar blobs antes/después.
+- No realizar mutaciones remotas Drive/Spreadsheet ni deployment; Beta permanece cerrada. Este requisito queda registrado antes de modificar código.
