@@ -3037,3 +3037,23 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 ### GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — logger de reconciliación final
 - [x] Render diferido durante lote mantiene visible el botón y spinner hasta la finalización.
 - [ ] Registrar errores de refresco final de lote en consola central antes de Code Review final.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — cierre de implementación local (2026-11-29)
+**Estado: IMPLEMENTACIÓN FRONTEND COMPLETADA; VALIDACIÓN VISUAL/BETA PENDIENTE.**
+- [x] Auditoría focal y registro previo de hallazgos.
+- [x] Plan documentado y backups exactos pre-edición / snapshots de revisión conservados.
+- [x] Carga inicial: primeras 12 imágenes con prioridad eager; listeners previos a src y decodificación tras carga.
+- [x] Barra de iconos expandible, expansión exclusiva y contracción al cambiar de opción/tocar fuera; reglas responsive compartidas.
+- [x] Escaneo Drive retirado de Biblioteca; acceso independiente en panel conservado.
+- [x] Errores/advertencias enviados a consola central; sin banners de error dentro de Biblioteca.
+- [x] Acciones de tarjeta en menú de tres puntos superior derecho.
+- [x] Barra contextual superior para selección múltiple.
+- [x] Papelera y borrado definitivo con iconografía distinta.
+- [x] Locks por acción/registro, spinner y bloqueo de repetición; acciones distintas siguen independientes; lote mantiene spinner hasta cierre.
+- [x] Captura centralizada del fallo de refresco final de lote.
+- [x] Parseo V8 normalizado, harness de locks/expansión, balance CSS, comparación contra backups y Code Review estático PASS.
+- [x] Auditoría, ChangesLogs, checkpoint y Beta checklist actualizados.
+- [ ] Prueba visual real en Android/móvil y escritorio, incluyendo carga inmediata, menús y animaciones.
+- [ ] Prueba integrada con datos aislados en Drive/Spreadsheet y revisión de restaurar/mover/borrar.
+- **Límites:** Beta cerrada; no se ejecutaron servicios remotos ni deployment. No modificar la rama base.

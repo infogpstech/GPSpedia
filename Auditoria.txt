@@ -3523,3 +3523,15 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - En la comprobación de cierre se detectó que la lectura final de refresco de inventario/papelera en `bulkAction_()` podía rechazar fuera del logger central. El control de lock se libera en finally, pero el error podría quedar solo como rechazo de evento.
 - Se añadirá captura focal `bulk.refresh` con `logStage_()` alrededor de la consulta final, preservando el render final y sin modificar servicios.
 - Se registra el hallazgo antes de corregir; backup exacto actual requerido.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — Code Review final y comparación (2026-11-29)
+- Resultado: **Code Review estático PASS** para el alcance de frontend. Las observaciones de las rondas previas se corrigieron y quedaron documentadas antes de cada corrección.
+- Parseo V8 con imports/exports normalizados: `JS/Frontend/imageLibrary.js` PASS; `JS/Frontend/ui.js` PASS.
+- Harness efímero de `runLockedAction_()`: PASS para bloqueo de segunda invocación de misma acción/registro, ejecución de otra acción independiente, spinner, liberación de lock, propagación de error y reintento posterior. Harness de expansión: PASS, solo un botón expandido a la vez.
+- Validación estática: primeros 12 thumbnails `loading=eager`, listeners instalados antes de asignar src, decodificación posterior al render; menú contextual posicionado arriba a la derecha; barra de selección superior; Font Awesome 6.4 disponible en index.html línea 15; escaneo ausente de Biblioteca y entrada directa `auditDriveBtn.onclick → openAuditDriveModal` preservada.
+- Errores/advertencias: no se crean banners ni mensajes de error de carga en el contenido; `logStage_()` y `reportWarnings_()` mantienen salida a consola y logger central. La etiqueta de estado de esquema ya no expone el literal de error.
+- Locks: acción individual por clave acción/registro; lote comparte locks por elemento; render diferido durante lote conserva visible el botón/spinner hasta terminar; refresco final de lote captura errores mediante `bulk.refresh`.
+- Comparación exacta contra blobs pre-edición: `imageLibrary.js` original `18ebafa5e3b47fc2380878eb9fcc6a2c6b24bddb`, final `86f56fb313600a5b05e863bd4b4239663bf7d331`; `ui.js` original `eaf6b4e638dbd5a6d0e07dff3990af6240b5dd28`, final `77fc021b948dcc23dd4328a06046bc2a3dcca3d2`; `style.css` original `c7cd42bdf1f278965cebff9b28773c7e730392d9`, final `e8d4f30f5c4a020d0ef4e58606d048be05d9bb1d`. CSS original conservado íntegramente como prefijo; ui mantiene 266 funciones y elimina únicamente la inyección `onScan`; imageLibrary conserva las 38 funciones originales y agrega 5 helpers sin eliminar funciones existentes. Las 11 acciones de servicio en `imageLibrary.js` permanecen idénticas.
+- No se modificaron servicios, `api-config.js`, `index.html`, contratos de ADMIN, operaciones remotas, ni datos Drive/Spreadsheet. No se detectaron cambios ajenos al alcance en los tres archivos comparados.
+- Límite: no se ejecutó navegador, Apps Script runtime, Drive/Spreadsheet reales ni deployment. Beta permanece cerrada; validación visual móvil/escritorio e integración remota siguen pendientes.

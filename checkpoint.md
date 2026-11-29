@@ -2329,3 +2329,14 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commit de protección de spinner de lote: `2cd324d0ba77ee1efca55e35775d806bc80d86be`; ajuste de formato: `14831535f02d79a08d317477991db245fbc5d2d5`.
 - Parseo PASS; harness de locks PASS. Revisión adicional identificó la necesidad de registrar un fallo de reconciliación final de lote en consola central.
 - Siguiente paso: backup exacto del blob `e0a0d81bb440708b2dd1d85df9a668c0f10166ad`, captura de error y revisión final.
+
+
+## Checkpoint FINAL — GP-IMAGE-LIBRARY-UX-TOOLBAR-01 (2026-11-29)
+- Rama de trabajo: `GPSpedia2.2.5_work`. HEAD final de implementación antes del cierre documental: `2fdad917c8613697abd563ef667d00426df197e5`. Árbol: `8238774eacd4f408ae65d0fe46e7493e48edadaf`.
+- Rama base `GPSpedia2.2.5`: SHA `d9acc68d889985c2e2f42fe3a02e502efc86ead1`; no se realizaron escrituras en ella. El estado de protección que devuelve la API es false; esto no altera la instrucción de no modificarla.
+- Archivos funcionales: `JS/Frontend/imageLibrary.js` blob final `86f56fb313600a5b05e863bd4b4239663bf7d331` (796 líneas); `JS/Frontend/ui.js` `77fc021b948dcc23dd4328a06046bc2a3dcca3d2` (17,802 líneas); `style.css` `e8d4f30f5c4a020d0ef4e58606d048be05d9bb1d` (8,734 líneas).
+- Commits principales: documentación/plan `63d674ba19e5f6dd8a26522d02e61875d0f16c04`; snapshots iniciales `8fc00321aacb8222476de37c8ce92355e56f71cb`; implementación inicial `598639a79120fc76bb45ecd060d6337668f432ab`; correcciones de Code Review `632f60ea229e3b8574a0602a5513a4af93331890`, `7232df4a7a802293ebb8f4b95dc06f8b3e34edf2`, `7336b532bccd86c59c85f2a5ad470f0c2788bff7`, `2cd324d0ba77ee1efca55e35775d806bc80d86be`, `14831535f02d79a08d317477991db245fbc5d2d5`, `2fdad917c8613697abd563ef667d00426df197e5`.
+- Backups exactos conservados en `Olds/Backups/GP-IMAGE-LIBRARY-UX-TOOLBAR-01-20261129/`: imageLibrary original `18ebafa5e3b47fc2380878eb9fcc6a2c6b24bddb`; ui original `eaf6b4e638dbd5a6d0e07dff3990af6240b5dd28`; CSS original `c7cd42bdf1f278965cebff9b28773c7e730392d9`; snapshots REVIEW-01 a REVIEW-05 preservados.
+- Resultado: Code Review estático PASS. Parseo V8 normalizado imageLibrary/ui PASS; harness lock y expansión PASS; CSS balanceado; funciones preexistentes conservadas; contratos de servicio idénticos; CSS original íntegro como prefijo. Ver Auditoria.txt y ChangesLogs.txt.
+- Pendiente: pruebas visuales en móvil/escritorio y pruebas integradas reales de Drive/Spreadsheet, restauración/movimiento/borrado; Beta cerrada, por lo que no se ejecutaron navegador, Apps Script, operaciones remotas ni deployment.
+- Siguiente paso: cuando Beta se reabra, probar visualmente Biblioteca en Android y escritorio, validar menú contextual/locks y confirmar operaciones de papelera/restauración/borrado con datos aislados. No desplegar ni modificar rama base sin autorización.

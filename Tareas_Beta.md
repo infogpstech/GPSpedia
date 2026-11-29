@@ -77,3 +77,15 @@ El detalle técnico y el orden de implementación se mantienen en `Tareas_Activa
 - [ ] Probar spinner y bloqueo de doble clic para papelera, eliminación definitiva, restauración, movimiento y acciones de lote; comprobar que otra acción independiente sigue disponible.
 - [ ] Verificar sin regresiones filtros, búsqueda, papelera, detalles, lightbox, caché y sesión/roles.
 - No ejecutar hasta reapertura explícita de Beta y disponibilidad de datos/recursos de prueba aislados.
+
+
+## GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — resultados locales y pendientes Beta
+- [x] Parseo V8 normalizado de imageLibrary.js y ui.js.
+- [x] Harness de exclusión de doble acción, independencia de acción distinta, spinner, liberación del lock, rechazo y reintento.
+- [x] Harness de expansión exclusiva de botones.
+- [x] Revisión estática: menú tres puntos, barra superior, prioridad de imágenes, ausencia de errores visuales, escáner independiente.
+- [x] Comparación contra snapshots y Code Review estático.
+- [ ] Verificar visualmente carga inmediata en Android y escritorio.
+- [ ] Verificar tacto fuera, accesibilidad, menús, filas/cuadrícula, selección múltiple y reduced-motion en navegador real.
+- [ ] Verificar papelera/restauración/movimiento/eliminación con Drive y Spreadsheet aislados.
+- No ejecutar pruebas Beta ni deployment mientras la fase permanezca cerrada.

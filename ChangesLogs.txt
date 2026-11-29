@@ -2742,3 +2742,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 
 2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — reconciliación final
 - Se detectó que un rechazo de la consulta final tras un lote podía escapar del logger central. Se registró añadir captura `bulk.refresh`; sin cambios de servicios.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — implementación frontend y Code Review estático
+- `JS/Frontend/imageLibrary.js` (líneas 7–15, 24–30, 56–141, 152–244, 286–339, 381–448, 453–535, 640–770, 781–790): barra de acciones con iconos expandibles, filtros separados, retirada del callback de escaneo, forwarding de advertencias/errores al logger central, carga prioritaria de imágenes, menús contextuales en tarjetas, locks/spinners por acción/registro, acciones de papelera/restauración/borrado y render diferido durante lotes. Contratos y 11 llamadas de servicio conservados.
+- `JS/Frontend/ui.js` (líneas 8591–8601): eliminada la inyección `onScan` desde la Biblioteca. La entrada independiente del escáner continúa enlazada a `openAuditDriveModal` en línea 8442.
+- `style.css` (líneas 8694–8734): estilos locales para filtros, barra de iconos expandibles, menú de tres puntos, barra superior de selección, spinner, responsive y reduced-motion; reglas previas preservadas.
+- Commits funcionales/correcciones: `598639a79120fc76bb45ecd060d6337668f432ab`, `632f60ea229e3b8574a0602a5513a4af93331890`, `7232df4a7a802293ebb8f4b95dc06f8b3e34edf2`, `7336b532bccd86c59c85f2a5ad470f0c2788bff7`, `2cd324d0ba77ee1efca55e35775d806bc80d86be`, `14831535f02d79a08d317477991db245fbc5d2d5`, `2fdad917c8613697abd563ef667d00426df197e5`.
+- Validaciones ejecutadas: parseo V8 normalizado PASS para imageLibrary/ui; harness de locks y expansión PASS; CSS 1712 llaves de apertura/cierre; diff comparativo contra backups; 38 funciones originales de imageLibrary preservadas + 5 helpers; ui 266 funciones antes/después; 11 llamadas de servicio sin cambios. No se ejecutaron pruebas browser, Apps Script, Drive/Spreadsheet reales ni deployment.
