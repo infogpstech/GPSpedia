@@ -2007,7 +2007,10 @@ function doPostInternal_(e) {
             case 'driveCommand':
                 response = handleDriveCommand(payload, logMessage);
                 break;
-            case 'diagnoseReplacedImagesStorage':\n                response = handleDiagnoseReplacedImagesStorage_(payload);\n                break;\n            case 'getReplacedImages':
+            case 'diagnoseReplacedImagesStorage':
+                response = handleDiagnoseReplacedImagesStorage_(payload);
+                break;
+            case 'getReplacedImages':
                 response = handleGetReplacedImages(payload, logMessage);
                 break;
             case 'getCortesImageTrash':
