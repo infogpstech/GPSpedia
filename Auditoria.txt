@@ -2772,3 +2772,31 @@ Resultado: Code Review estático PASS dentro del alcance. Sin hallazgos bloquean
 - No mostrar botones destructivos en tarjetas de papelera; solo lectura/visualización en esta etapa.
 - Verificar búsqueda, filtros normales, selección individual/múltiple, estados bloqueados, toolbar móvil/escritorio, navegación entre Biblioteca/Papelera y ausencia de apertura externa de Google Drive.
 - Se crearán respaldos exactos antes de editar. Las validaciones serán estáticas y harness simulado; no se afirmarán pruebas reales de Drive, Apps Script ni navegador por Beta cerrada.
+
+## GP-IMAGE-LIBRARY-TRASH-UX-07 — implementación y revisión estática (2026-11-28)
+
+### Cambios implementados
+- ADMIN: nueva acción de solo lectura `getCortesImageTrash`. Busca archivos `trashed=true` de tipo imagen y devuelve únicamente los que conservan exactamente un padre verificable dentro del árbol `Cortes`; descarta los que no permiten demostrar esa ubicación. Limita la respuesta a 1,000 elementos e informa truncamiento real.
+- Seguridad: la acción pasa por el flujo existente `assertDeveloperSession(payload)`; no modifica archivos, carpetas ni Spreadsheet y no añade restauración ni eliminación definitiva.
+- API: `JS/Frontend/api-config.js` registra la acción en ADMIN.
+- UI: el botón superior alterna entre Biblioteca y Papelera interna; la consulta usa ADMIN y ya no abre `drive.google.com/drive/trash`. El filtro `trash` consulta el conjunto de archivos trashed de Drive, que no depende de filas eliminadas de `Imagenes_Reemplazadas`.
+- Selección: la acción contextual «Borrar» se representa en el menú de cada tarjeta fuera de Papelera y queda deshabilitada cuando las capacidades de seguridad no la permiten. La acción masiva aparece cuando hay selección y queda deshabilitada si algún elemento no es elegible. En Papelera no se exponen acciones destructivas.
+- Responsive: la barra de acciones de selección conserva distribución horizontal en móvil, con ajuste por espacio disponible.
+
+### Code Review — Safety & Side Effects
+- Se verificó que la nueva acción ADMIN es de solo lectura: no contiene llamadas de escritura a Drive ni a Spreadsheet.
+- Se verificó la restricción de tipo MIME, la raíz Cortes configurada y la comprobación de padre único mediante `getSingleParentFolderInsideCortes()`; no se expone la papelera global.
+- Se conservaron las reglas existentes de referencias, identidad, estado y evidencia de escáner para el borrado normal. La nueva consulta no altera esas capacidades.
+- Se verificó que el modo Papelera usa un conjunto separado y no modifica el snapshot normal ni añade operaciones de restauración/borrado definitivo.
+- Diff contra respaldos exactos: únicamente `JS/Frontend/ui.js`, `JS/Services/admin.js`, `JS/Frontend/api-config.js`, `index.html` y `style.css`; no se detectaron archivos funcionales ajenos.
+
+### Validaciones ejecutadas
+- Parseo V8 de `admin.js`: PASS.
+- Parseo de módulo de `ui.js` y `api-config.js` después de retirar solo las declaraciones import/export para el análisis sintáctico: PASS.
+- Registro del endpoint, llamada interna, filtro de Papelera, ausencia de navegación externa y condiciones de visibilidad/seguridad de botones: PASS.
+- Harness lógico efímero de la barra de selección (sin selección, elegible, no elegible y vista Papelera): 4/4 PASS.
+- Balance de llaves CSS: PASS.
+- Git compare desde el checkpoint inicial: solo los cinco archivos funcionales previstos fueron modificados en esta fase.
+
+### Límites
+No se ejecutaron navegador real, Android/escritorio, Apps Script, Drive ni Spreadsheet. No se desplegó el código ADMIN. Beta permanece cerrada; la consulta real de la Papelera y la visualización de miniaturas quedan pendientes de validación integrada autorizada.
