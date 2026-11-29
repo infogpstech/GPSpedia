@@ -9449,7 +9449,12 @@ export async function openReplacedImagesModal(options = {}) {
     if (statusFilter) statusFilter.onchange = () => { selectedIds.clear(); if (statusFilter.value === "trash") { isTrashView = true; void loadTrashData(); } else { isTrashView = false; renderList(filterInput ? filterInput.value : ""); } };
     if (categoryFilter) categoryFilter.onchange = () => { if (directoryFilter) directoryFilter.value = "all"; if (sectionFilter) sectionFilter.value = "all"; selectedIds.clear(); renderList(filterInput ? filterInput.value : ""); };
     [sectionFilter,directoryFilter].forEach(control=>{if(control)control.onchange=()=>{selectedIds.clear();renderList(filterInput?filterInput.value:"");};});
-    if (refreshBtn) refreshBtn.onclick = () => { if (statusFilter && statusFilter.value === "trash") void loadTrashData(); else void loadData(); void loadFolders(); };
+    if (refreshBtn) refreshBtn.onclick = async () => {
+        await loadFolders();
+        if (!isCurrentRequest()) return;
+        if (statusFilter && statusFilter.value === "trash") await loadTrashData();
+        else await loadData();
+    };
     if (trashViewButton) trashViewButton.onclick = () => {
         if (statusFilter) statusFilter.value = statusFilter.value === "trash" ? "all" : "trash";
         selectedIds.clear();
@@ -9538,7 +9543,8 @@ export async function openReplacedImagesModal(options = {}) {
     if (gridViewBtn) gridViewBtn.setAttribute('aria-pressed', 'true');
     // Renderizar la cuadrícula y consultar inventario inmediatamente; no esperar IndexedDB.
     renderList(filterInput ? filterInput.value : '');
-    void loadFolders();
+    await loadFolders();
+    if (!isCurrentRequest()) return;
     if (statusFilter && statusFilter.value === "trash") {
         isTrashView = true;
         await loadTrashData();
