@@ -3177,3 +3177,9 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - UI: comandos de catálogo y consulta por nombre aplicados usando el respaldo exacto como fuente; commit `81764108`. El archivo supera el límite de lectura fiable del conector después del cambio, por lo que se verificará el diff por commit.
 - ADMIN: commit `8f470dc9` amplía catálogo de servicios/funciones y añade probes seguros: `ADMIN`/`ping` ejecutan una respuesta local equivalente al ping (`pong`) y la validación de sesión no accede a datos. `diagnoseReplacedImagesStorage` queda catalogada pero no se ejecuta porque requiere acceso a Spreadsheet/Drive.
 - Los tiempos de ping/validación se registran; el catálogo no se presenta como ejecución real cuando el probe queda `not_run`. Sin runtime real.
+
+
+## GP-DEV-CONSOLE-DIAGNOSTICS-15 — probes y errores (2026-11-29)
+- ADMIN comparte `runDeveloperConsolePingProbe_()` entre el caso real `ping` del dispatcher y el diagnóstico de función, evitando simular una respuesta independiente. Commit `0a59713c`.
+- UI agrega ubicación de error y trace redactado para fallos de catálogo/consulta por nombre. Commit `658d3b44`.
+- Revisión estática de diffs: cambios limitados al parser de consola y al handler de diagnóstico/acción ping. Sin prueba runtime; no se ejecuta `diagnoseReplacedImagesStorage` por requerir datos externos.
