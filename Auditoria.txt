@@ -3032,3 +3032,36 @@ Auditoría estática de fuentes GitHub. No se ejecutaron navegador real, Android
 ### Limpieza de respaldos — GP-IMAGE-LIBRARY-DELETE-POSTCOMMIT-RECOVERY-11 (2026-11-28)
 - Después de la comparación byte-exacta y Code Review estático se retiraron los dos respaldos temporales. Blob inicial `2dc7f2453696064d08fb336b0fde49bdb6813ca2`, eliminación commit `459a493beec705083677cdd860bc796c7c0a8396`; blob R1 `c170b971aabcd0d1ae3d05ccbbdd51d003fa6289`, eliminación commit `0143e36c20d24ac2b1c2b667f8618bf77f496581`.
 - La reconstrucción inversa del archivo UI final coincide byte por byte con el backup inicial; al revertir únicamente la normalización R1 coincide byte por byte con el backup R1. No quedan respaldos temporales de esta tarea.
+
+
+## GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12 — auditoría inicial (2026-11-29)
+
+### Alcance
+Menú contextual por imagen en la papelera interna de Biblioteca, restauración de archivos Drive Trash, eliminación permanente, comprobación de la acción Mover y filtro de categorías por carpetas hijas directas de Cortes.
+
+### Hallazgos verificados en fuente
+1. `JS/Frontend/ui.js`, `getReplacedImageCapabilities_()`: las filas de la papelera se generan como `tipo_registro="papelera_drive"`, `origen_registro="drive_trash"`, `estado="en_papelera"` e ID sintético `TRASH:<driveId>`. Ninguna capacidad actual (`canMove/canRecover/canDownload/canTrash`) se habilita para ese tipo/estado. El constructor del menú deshabilita el botón de tres puntos cuando `menuPanel.childElementCount===0`; por eso el menú de papelera aparece vacío/deshabilitado.
+2. `JS/Frontend/api-config.js` ya declara `restoreReplacedImageFromTrash` y `permanentlyDeleteReplacedImage` como acciones ADMIN, pero `JS/Services/admin.js` no contiene ni los casos del switch ni handlers para esos nombres; tampoco se incluyen en `isSharedMutationAction_()`. Son rutas huérfanas de frontend sin implementación de servicio.
+3. `handleRecoverReplacedImage()` restaura una imagen histórica a una celda de Cortes y cambia el estado del historial; no sirve para sacar un archivo arbitrario de Drive Trash. `handleGetCortesImageTrash_()` sí devuelve ID real, MIME, tamaño, carpeta padre y ruta, limitando la lista a imágenes en papelera con padre único verificable dentro de Cortes (máximo 1,000).
+4. No existe borrado permanente individual. La API avanzada Drive se utiliza ya mediante `Drive.Permissions.list`; el nuevo handler debe exigir archivo en Trash, MIME imagen, padre único dentro de Cortes, ausencia confirmada de referencias activas y borrado/read-back con API avanzada. Si la API no está disponible o no se puede verificar el borrado, devolver error sin simular éxito. El borrado permanente es irreversible.
+5. La acción Mover existe en UI y ADMIN para registros válidos del inventario. ADMIN valida identidad, tipo/estado, MIME, origen/destino dentro de Cortes, referencias activas, actualiza ubicación de Spreadsheet y revierte Drive/metadata si falla. La UI usa el destino del selector de carpetas. Sin embargo, `referenceSafe` exige `referenceCheckStatus="verified"`; los registros confirmados por auditoría de inventario con estado `not_required` quedan sin `canMove`, aunque el handler ADMIN admite `sin_uso_detectado`. Se puede habilitar únicamente esa clase explícitamente confirmada, manteniendo revalidación de referencias en ADMIN.
+6. `handleGetCortesImageFolders()` devuelve el árbol completo con `id/name/path/parentId`. `loadFolders()` ya construye el filtro Categoría a partir de carpetas cuyo `parentId===rootFolderId` (hijas directas de Cortes), y el filtro actual recorre ancestros de `drive_folder_id`. No obstante, el HTML conserva opciones estáticas antiguas como sedán/SUV hasta que termina la carga; los registros sin `drive_folder_id` no pueden asociarse por su ruta; y en vista papelera `categoryMatch`/filtro de carpeta se omiten expresamente (`isTrashView || ...`).
+7. Los elementos de papelera sí incluyen `drive_folder_id` del padre y `ubicacion_actual` como ruta, por lo que el filtro por categoría puede funcionar sin consultas adicionales a Drive: resolver primero por ID y usar ruta ya suministrada como fallback. Las categorías deben ser solo carpetas hijas directas de Cortes; los descendientes se incluyen por su ancestro inmediato de categoría.
+8. La consulta de papelera, la carga de carpetas y las miniaturas usan procesos secuenciales/lazy existentes. Mantener el límite de 1,000, no descargar imágenes ni ejecutar barridos Drive en el frontend.
+
+### Riesgos / decisiones
+- No confundir restauración de historial con restauración de archivo en Drive Trash.
+- No permitir borrado permanente de archivos fuera del árbol Cortes, con MIME distinto de imagen, padre ambiguo, archivo no trashed, referencias activas o referencias no verificables.
+- La restauración debe validar el ID real (no confiar en el ID sintético del cliente), el estado Trash, MIME y padre; después verificar que Drive lo sacó de Trash y conserva su carpeta original.
+- La eliminación permanente requiere Drive Advanced Service y verificación de no existencia; no reemplazarla por `setTrashed(true)`.
+- El movimiento actual se preserva y se habilita para registros scanner-confirmed-unused solo si la UI tiene evidencia de `not_required`; ADMIN volverá a validar referencias antes de mover.
+- Beta permanece cerrada: no ejecutar acciones contra Drive/Spreadsheet reales, no desplegar Apps Script ni realizar borrados de prueba. Solo validación local estática/harness.
+
+### Plan de implementación
+1. Registrar tarea y crear backups exactos de UI, ADMIN, HTML y registros.
+2. ADMIN: registrar las dos rutas ya declaradas en el switch y auditoría de mutaciones; implementar restauración de archivo desde Trash y borrado permanente con validaciones y read-back estrictos.
+3. UI: reconocer archivos `drive_trash` y mostrar en el menú Restaurar y Eliminar definitivamente; retirar la tarjeta solo tras recibos explícitos confirmados. Mantener acciones normales de biblioteca y Mover.
+4. UI: corregir elegibilidad de Mover para registros de auditoría verificados `not_required`; mantener guardas ADMIN.
+5. Categorías: mantener solo opciones dinámicas de carpetas hijas directas de Cortes, resolver carpeta por ID/ruta, aplicar filtro también en papelera y conservar el filtro de carpeta exacta.
+6. Validar parseo V8, harnesses de capacidades/rutas/IDs, recibos, rechazo de casos inseguros, movimiento/rollback estático, filtro raíz/descendientes/ruta y comparación byte-exacta. Code Review y limpieza de backups después.
+7. Actualizar ChangesLogs, Tareas_Activas y checkpoint; confirmar Pages, sin afirmar pruebas remotas.
