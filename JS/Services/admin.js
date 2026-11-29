@@ -12269,22 +12269,30 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
 
 function handleDiagnoseDeveloperConsoleBackend_(payload, developerContext) {
     const startedAt = Date.now();
-    const stages = [{ stage: "dispatcher", status: "completed", message: "Acción recibida y enrutada." }];
-    if (!developerContext || developerContext.role !== "Desarrollador") {
-        throw new Error("El diagnóstico de backend requiere una sesión de Desarrollador.");
+    if (!developerContext || developerContext.role !== "Desarrollador") throw new Error("El diagnóstico de backend requiere una sesión de Desarrollador.");
+    const services = [
+        { name: "ADMIN", description: "Dispatcher del servicio administrativo", status: "available", readOnly: true },
+        { name: "Frontend/API", description: "Ruteo de acciones, transportes y captura de errores", status: "catalogued", readOnly: true },
+        { name: "Images", description: "Diagnóstico del almacenamiento de imágenes sustituidas", status: "available", readOnly: true }
+    ];
+    const functions = [
+        { name: "diagnoseDeveloperConsoleBackend", description: "Validación de sesión y dispatcher de diagnóstico" },
+        { name: "diagnoseReplacedImagesStorage", description: "Diagnóstico del almacenamiento de imágenes (requiere consulta separada)" },
+        { name: "ping", description: "Ping al servicio ADMIN (requiere consulta separada)" }
+    ];
+    const mode = String(payload && payload.mode || "summary"), name = String(payload && payload.name || "").trim();
+    if (mode === "catalog") return { status: "success", services, functions, durationMs: Date.now() - startedAt, readOnly: true };
+    if (mode === "service" || mode === "function") {
+        const list = mode === "service" ? services : functions, found = list.find(item => item.name.toLowerCase() === name.toLowerCase());
+        if (!found) return { status: "not_found", mode, name, availableNames: list.map(item => item.name), durationMs: Date.now() - startedAt, readOnly: true };
+        return { status: "success", mode, name: found.name, description: found.description, availability: found.status || "registered", stages: [
+            { stage: "session-validation", status: "completed", durationMs: 0 },
+            { stage: "catalog-resolution", status: "completed", durationMs: Date.now() - startedAt },
+            { stage: "execution", status: "not_run", message: "La inspección del catálogo no ejecuta la función." }
+        ], readOnly: true, durationMs: Date.now() - startedAt, message: "Estado catalogado; la ejecución real requiere el comando específico de diagnóstico autorizado." };
     }
-    stages.push({ stage: "session-validation", status: "completed", message: "Contexto de Desarrollador validado." });
-    return {
-        status: "success",
-        diagnostic: "GP-DEV-CONSOLE-DIAGNOSTICS-15",
-        service: "GPSpedia-Admin",
-        version: ADMIN_SERVICE_VERSION,
-        timestamp: new Date().toISOString(),
-        stages,
-        capabilities: { readOnly: true, spreadsheetAccessTested: false, driveAccessTested: false },
-        durationMs: Date.now() - startedAt,
-        message: "Diagnóstico básico de dispatcher y sesión completado; no se consultaron Drive ni Spreadsheet."
-    };
+    const stages = [{ stage: "dispatcher", status: "completed", message: "Acción recibida y enrutada." }, { stage: "session-validation", status: "completed", message: "Contexto de Desarrollador validado." }];
+    return { status: "success", diagnostic: "GP-DEV-CONSOLE-DIAGNOSTICS-15", service: "GPSpedia-Admin", version: ADMIN_SERVICE_VERSION, timestamp: new Date().toISOString(), stages, capabilities: { readOnly: true, spreadsheetAccessTested: false, driveAccessTested: false }, durationMs: Date.now() - startedAt, message: "Diagnóstico de dispatcher y sesión completado; no se consultaron Drive ni Spreadsheet." };
 }
 
 function handleDiagnoseReplacedImagesStorage_(payload) {
