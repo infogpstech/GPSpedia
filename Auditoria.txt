@@ -3129,3 +3129,11 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Commits funcionales incrementales UI: `0ffb0aa0` (comandos/traza) y `3f5bfa3e` (retención entre sesiones del panel).
 - Límite de validación: revisión de código y comprobación focal del parser/handler por lectura; no browser runtime, pruebas automatizadas (prohibidas por política de cierre Beta), peticiones remotas, operaciones Drive/Spreadsheet ni deployment. El ping y diagnóstico solo podrán ejecutarse desde el panel en entorno autorizado.
 - Próximo paso: revisar code review focal de UI y diff/backups; checkpoint/commit documental; luego instrumentar `api-config.js` para trazas correlacionadas de transporte, parseo y response (redactadas) y checkpoint separado.
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — fase 2 (2026-11-29)
+- `JS/Frontend/api-config.js`: añadido registro de etapas route/endpoint/transport/JSON parsing para las peticiones encaminadas por `routeActionInternal_`; registra trace token local, acción/servicio, bytes, resultado y errores clasificados, sin incluir payload, token ni URL completa.
+- Las trazas se agregan al buffer compartido `window.gpsepediaDiagnosticTrace` (si la consola se inicializó), con límite 120 entradas. Error messages se redactan para URLs y cadenas de IDs largas antes de guardar.
+- Commits API: `bc3bdf6c` y `461288c1` (redacción).
+- Limitación: el trace token es correlación interna del ciclo de router, no el requestId real de iframe; el transport aún no expone el ID iframe. La traza requiere que la consola haya inicializado el buffer; fuera de sesión del panel no persiste.
+- No se realizó parse V8, browser, llamada real, test suite, mutación ni deployment. Fase 2 aún requiere code review focal y checkpoint documental.
