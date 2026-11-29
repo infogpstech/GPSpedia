@@ -2756,3 +2756,13 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - [x] Hallazgo: escapes duplicados en regex de redacción URL.
 - [x] Corregido en UI y API (`4f06389e`, `7b9302d8`) y revisado literal textual.
 - [ ] Parser/runtime/browser sigue pendiente.
+
+
+### GP-DEV-CONSOLE-DIAGNOSTICS-15 — continuación de auditoría (2026-11-29)
+- [x] Verificar rama de trabajo y recuperar checkpoint; consultar normas y README. `contexto_personal.md` no está presente en la rama.
+- [x] Registrar auditoría focal en `Auditoria.txt` y checkpoint de continuidad.
+- [ ] Completar auditoría integral y review de bloques relevantes antes de edición.
+- [ ] Backups exactos pre-edición.
+- [ ] Implementar catálogo de servicios/probes read-only, lista de funciones y diagnóstico individual con etapas, errores y tiempos; interfaz de comandos allowlist.
+- [ ] Review comparativa exacta, validación estática focal, ChangesLogs/checkpoint/commit y cleanup.
+- **Límites:** Beta cerrada; sin runtime real, navegador, deployment ni mutaciones. No ejecutar comandos arbitrarios. Proceso de lectura/actualización secuencial para limitar carga.
