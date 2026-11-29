@@ -1998,3 +1998,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Backups pre-edición de UI/API/ADMIN/index creados en carpeta temporal de tarea.
 - UI commit `0ffb0aa0`: comandos `help`, `frontend`, `trace last`, `admin ping`, `images diagnose`, `clear`, captura global de errores y buffer 120 entradas. Fix `3f5bfa3e` conserva el buffer entre sesiones del panel.
 - Próximo paso: revisión focal y comparación con backups; después fase 2 API transport tracing. No se ejecutó browser, runtime Apps Script, test suite, llamada remota, mutación ni deployment. Beta cerrada.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, fase 2 API)
+- `JS/Frontend/api-config.js` commits `bc3bdf6c` y `461288c1`: traces de ruteo/endpoint/transporte/parse JSON, acción/servicio/bytes/error clasificado; sin payloads; redacción básica de URLs/IDs.
+- Limitación identificada: token trace interno no corresponde al request ID de iframe; el transport no expone actualmente ese ID. La traza solo se registra si el buffer frontend ya está inicializado.
+- Próximo: revisión focal de cambios y backups, luego extender ADMIN con diagnóstico read-only y errores por etapas redactados. No se ejecutaron suites, runtime browser/Apps Script, solicitudes remotas, mutaciones ni deployment.
