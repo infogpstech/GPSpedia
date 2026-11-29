@@ -1909,3 +1909,56 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Backups retirados: inicial blob `2dc7f2453696064d08fb336b0fde49bdb6813ca2`, commit de eliminación `459a493beec705083677cdd860bc796c7c0a8396`; R1 blob `c170b971aabcd0d1ae3d05ccbbdd51d003fa6289`, commit de eliminación `0143e36c20d24ac2b1c2b667f8618bf77f496581`. No quedan temporales de esta tarea.
 - Pages workflow run `46220479721` estaba queued para el commit de limpieza `459a493b...`; el run del commit funcional `a438b533...` fue cancelado por commits posteriores. No se declara CI aprobado; consultar el workflow final cuando termine.
 - No se desplegó ADMIN ni se realizaron operaciones reales Drive/Spreadsheet. Beta continúa cerrada.
+
+
+## Checkpoint — GP-IMAGE-LIBRARY-TRASH-ACTIONS-CATEGORY-FILTER-12 (2026-11-29)
+
+### Git / continuidad
+- Repositorio: \`infogpstech/GPSpedia\`.
+- Rama de trabajo exclusiva: \`GPSpedia2.2.5_work\`.
+- Rama base protegida: \`GPSpedia2.2.5\`, SHA observado \`d9acc68d889985c2e2f42fe3a02e502efc86ead1\`; no se realizaron escrituras en ella.
+- HEAD antes de este checkpoint: \`67b28bce9175f4a0487ef1b47aebd74f74153655\`. Comparación base/trabajo: \`behind_by=0\`.
+- Leídos NORMAS_DESAROLLO.md, README.md, checkpoint, Tareas_Activas, Auditoria, ChangesLogs y Tareas_Beta. \`contexto_personal.md\` no existe en la rama. Beta permanece cerrada.
+
+### Hallazgos corregidos
+1. Las tarjetas de papelera se identifican como \`drive_trash\` / \`papelera_drive\`, pero las capacidades normales no les concedían acciones; el botón de tres puntos quedaba deshabilitado. UI ahora identifica \`TRASH:<driveId>\` y expone “Restaurar imagen” y “Eliminar definitivamente”.
+2. \`api-config.js\` ya declaraba las dos rutas, pero ADMIN carecía de switch/handlers y de registro en \`isSharedMutationAction_()\`. ADMIN ahora conecta y audita ambas rutas bajo la guarda compartida.
+3. Restauración de Drive Trash: valida ID, MIME image/*, estado en papelera y padre único dentro de Cortes; restaura al padre original, verifica el resultado y, ante fallo después de iniciar, intenta revertir al padre original y a Trash. No se confunde con \`recoverReplacedImage\`, que restaura historial a una celda.
+4. Eliminación permanente: solo imagen en Trash, padre único dentro de Cortes, metadata avanzada coincidente (ID/MIME/trashed/padre), cero referencias activas y cero referencias no verificables. Usa \`Drive.Files.delete\` o \`remove\` si está disponible y exige 404/Not Found en read-back. Si falta el servicio o no se verifica la ausencia, devuelve error. El log secundario no invalida recibos ya confirmados.
+5. Movimiento existente conserva validaciones ADMIN y transacción Drive/Spreadsheet con rollback. UI ahora permite mover registros scanner-confirmed-unused con \`referenceCheckStatus=not_required\`, dado que ADMIN vuelve a verificar referencias antes de mover. Si la barra de destino está oculta, el primer clic en Mover la abre y solicita elegir destino; evita mover silenciosamente a Cortes raíz.
+6. Categorías: el filtro usa dinámicamente carpetas hijas directas de Cortes; descendientes se incluyen al recorrer ancestros. Resuelve ubicación por \`drive_folder_id\` o ruta almacenada cuando el ID falta. Categoría y carpeta aplican también a papelera. Se quitó la lista estática Sedán/SUV; las cargas de carpetas e inventario son secuenciales.
+7. Tarjetas de papelera identifican el estado real y la fecha de modificación en Drive.
+
+### Archivos funcionales
+- \`JS/Services/admin.js\`: handlers restaurar y borrar definitivamente, registro de mutaciones compartidas, verificaciones Drive y recibos.
+- \`JS/Frontend/ui.js\`: menú de papelera, confirmación por recibo, capacidades Mover, selector de destino, resolución de carpeta por ruta/ID, filtros y carga secuencial.
+- \`index.html\`: opciones de categoría dinámicas con estado de carga.
+- \`JS/Frontend/api-config.js\` ya tenía las rutas ADMIN y no requirió cambios. CSS sin cambios.
+
+### Commits principales
+- ADMIN: \`e1893c0687b5009c6201c17beb7738fd3bd0b72f\`, \`471f78304e0a5f1202d1830594ec11fd96e23044\`, \`3dc5f82dd78cdf0dfd248d833dd36697e227371b\`, \`4ab6df1ef10117a197ade9b10ca2016519dde3f5\`, \`36e65b8abda98d96d6de06d9f6e382cb95debea2\`, \`1f66d9779a118c84e3b5fbc8e9fa5fd615ce828e\`.
+- UI: \`c70b2bc6984d55c91111603e719d17709c4eb6dc\`, \`6a91e24d98348e1fd3921a2686c2db5dbbca1d52\`, \`a8e7d8517aa2af7fc9f8b6e078bde478fbafca13\`, \`d607e14ddb3480f426c16021be4238651fb42b4b\`, \`1d60d5b5552ce18b29184dc9ce0fc8dbe498091d\`, \`5774f0127df98d343682a47d4999054e1f4c26aa\`, \`146101cdc1e860a60b3f937f2781b0027466884e\`, \`519404a64cd3cac4f2ca278bd26de35305b163fe\`.
+- HTML: \`d699cb8735345647ef3a70867f479188ff51a8f5\`.
+- Auditoría: \`2e381c2e9be9d46710eb67f3c1568021756cd753\`; tareas: \`f85fdcea5e798adda487873b0330490a45570765\`, \`67b28bce9175f4a0487ef1b47aebd74f74153655\`; ChangesLogs: \`49a5cbad98ba4274a6fc7b166a9a4dbe36e92868\`.
+- Respaldos exactos de siete archivos comprobados por igualdad de SHA de blob (7/7) y retirados después de revisión. Commits de limpieza: \`68e464e440043c4a49b0ad9f55749eeab6ab06cb\`, \`ce6a806c4f13455a8542bf9458a631639f1db3f0\`, \`e9a02acdffd6594c39e7f69e40fb77ffadb9bd0b\`, \`c18e5c3ae70251be4961455e389b1f84362a78ae\`, \`43c1dd0b8385ecc1ac358ff804811f8ec8c9d241\`, \`a81d0185c6dc17b34d9caf89c655a198f343d723\`, \`fac5faf5e631f0b5c701d800ea00fde49c0e199b\`.
+
+### Validación local
+- Parseo V8 de UI y ADMIN: PASS.
+- Harness de ADMIN: 10/10 PASS; incluye restauración y ubicación original, rechazo de archivos fuera de Trash, recibo de borrado con 404, bloqueo de referencias activas, bloqueo de archivo no trashed, rechazo si el archivo sigue visible y protección ante metadata vacía.
+- Harness UI/capacidades/rutas: 15/15 PASS.
+- Harness categorías: 7/7 PASS; ID, fallback por ruta, categorías descendientes, exclusión de categoría ajena, carpetas hijas directas y filtros en Trash.
+- CSS con llaves balanceadas; HTML inicial de categoría dinámico; revisión estática de movimiento y rollback PASS.
+- No se ejecutaron navegador real, dispositivo Android, Apps Script runtime, Drive/Spreadsheet reales, borrados/restauraciones reales ni deployment ADMIN. No se midió RAM física. No se declara comportamiento remoto confirmado.
+
+### Pendientes / siguiente paso
+1. Consultar el resultado del último GitHub Pages workflow después del commit final de este checkpoint.
+2. Antes de usar las acciones en producción, desplegar ADMIN de forma autorizada y verificar que Advanced Drive Service exponga Files.delete/remove y que el read-back 404 funcione. Beta sigue cerrada, por lo que no se hizo.
+3. Al reabrir Beta, probar con archivos de prueba dentro de Cortes: restauración a carpeta original, bloqueo de permanente cuando haya referencias y borrado permanente verificado; después comprobar que las tarjetas desaparezcan al refrescar.
+4. Verificar en Android la apertura de menú, filtro de categoría y movimiento; las pruebas actuales son estáticas/harness, no navegador.
+5. Tarea separada registrada: \`GP-IMAGE-LIBRARY-FOLDER-CREATION-CONTRACT-13\` — UI envía \`name,parentFolderId\` pero ADMIN espera \`category,brand,model\`; no se corrigió en esta tarea.
+
+### Límites
+- No modificar la rama base protegida.
+- No ejecutar operaciones reales Drive/Spreadsheet ni despliegues mientras Beta esté cerrada.
+- La eliminación permanente es irreversible y solo debe mostrarse como completada con recibo y ausencia verificada de Drive.
+- Mantener llamadas secuenciales, sin descargas de imágenes ni procesos paralelos añadidos.
