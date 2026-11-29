@@ -12422,93 +12422,125 @@ function getOrCreateUnusedImagesFolder(rootFolder) {
 /**
  * Envía a la papelera una imagen administrada, conservando la posibilidad de recuperación.
  */
-function handleDeleteReplacedImage(payload,logMessage,developerContext){
-    const idReemplazo=String(payload&&payload.id_reemplazo||"").trim();if(!idReemplazo)throw new Error("ID de registro de imagen requerido.");
-    const lock=LockService.getScriptLock();let lockAcquired=false;try{lockAcquired=lock.tryLock(0);}catch(e){lockAcquired=false;}if(!lockAcquired){const busyError=new Error("ADMIN está ocupado con otra operación. Reintenta el envío a papelera en unos instantes.");busyError.code="ADMIN_BUSY";throw busyError;}
-    let postCommitActivity=null,result=null;
-    try{
-        const sheetRep=getOrCreateReplacedImagesSheet(),headers=ensureReplacedImagesInventoryColumns(sheetRep);
-        const existing=findReplacedImageRecordById(sheetRep,idReemplazo);if(!existing)throw new Error("Registro de imagen no encontrado.");
-        const row=existing.values,type=getReplacedImageRecordType(row,headers);
-        const status=String(row[10]||(type==="sin_uso_detectado"?"sin_uso_detectado":"historica"));
-        if (type === "candidata_aporte" && status !== "cancelada" && status !== "en_papelera") throw new Error("Las imágenes candidatas solo pueden enviarse a papelera después de descartar el aporte.");
-        let rowIndex=existing.rowIndex;
-        const driveId=getReplacedImageRecordIdentity_(row,headers,true);
-        const allowed=type==="sin_uso_detectado"?["sin_uso_detectado","requiere_revision"]:type==="candidata_aporte"?["cancelada"]:["historica","restablecida","requiere_revision"];
-        if(status!=="en_papelera"&&(!isKnownReplacedImageStatus_(type,status)||!allowed.includes(status)))throw new Error("El estado del registro no permite enviar esta imagen a papelera.");
-        const verified=runAdminDriveWorkOutsideScriptLock_(
+function handleDeleteReplacedImage(payload, logMessage, developerContext) {
+    const id = String(payload && payload.id_reemplazo || "").trim();
+    if (!id) throw new Error("ID de registro de imagen requerido.");
+
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(0)) {
+        const busyError = new Error("ADMIN está ocupado con otra operación. Reintenta en unos instantes.");
+        busyError.code = "ADMIN_BUSY";
+        throw busyError;
+    }
+
+    let activity = null;
+    try {
+        const sheet = getOrCreateReplacedImagesSheet();
+        const headers = ensureReplacedImagesInventoryColumns(sheet);
+        const existing = findReplacedImageRecordById(sheet, id);
+        if (!existing) throw new Error("Registro de imagen no encontrado.");
+
+        const row = existing.values;
+        const type = getReplacedImageRecordType(row, headers);
+        const status = String(row[10] || (type === "sin_uso_detectado" ? "sin_uso_detectado" : "historica")).trim();
+        if (type === "candidata_aporte" && status !== "cancelada" && status !== "en_papelera") {
+            throw new Error("Las imágenes candidatas solo pueden borrarse después de descartar el aporte.");
+        }
+        const allowed = type === "sin_uso_detectado"
+            ? ["sin_uso_detectado", "requiere_revision", "en_papelera"]
+            : type === "candidata_aporte"
+                ? ["cancelada", "en_papelera"]
+                : ["historica", "restablecida", "requiere_revision", "en_papelera"];
+        if (!isKnownReplacedImageStatus_(type, status) || !allowed.includes(status)) {
+            throw new Error("El estado del registro no permite borrar esta imagen.");
+        }
+
+        const driveId = getReplacedImageRecordIdentity_(row, headers, true);
+        const originIndex = headers.indexOf("origen_registro");
+        const auditIndex = headers.indexOf("ultima_auditoria_id");
+        const operationIndex = headers.indexOf("ultima_operacion_inventario_id");
+        const resultIndex = headers.indexOf("resultado_inventario");
+        const scannerConfirmedUnused = type === "sin_uso_detectado" &&
+            status === "sin_uso_detectado" &&
+            originIndex >= 0 && String(row[originIndex] || "").trim() === "auditoria_drive" &&
+            String(row[2] || "").trim() === "inventario_sin_uso" &&
+            auditIndex >= 0 && String(row[auditIndex] || "").trim() !== "" &&
+            operationIndex >= 0 && String(row[operationIndex] || "").trim() !== "" &&
+            resultIndex >= 0 && String(row[resultIndex] || "").trim() !== "";
+
+        // Los resultados confirmados por el escáner no repiten el barrido global.
+        // Los registros históricos conservan la comprobación para no retirar del catálogo
+        // un archivo que todavía tenga referencias activas.
+        if (!scannerConfirmedUnused) {
+            const references = collectActiveDriveReferences();
+            const active = references.references.get(driveId) || [];
+            if (active.length) throw new Error("La imagen todavía tiene referencias activas y no se puede enviar a papelera.");
+            if (references.unverifiableReferenceCount > 0) {
+                throw new Error("Hay referencias de Drive que no se pudieron interpretar; revisa el inventario antes de borrar.");
+            }
+        }
+
+        const verified = runAdminDriveWorkOutsideScriptLock_(
             lock,
-            "ADMIN_TRASH_IMAGE_"+idReemplazo,
+            "ADMIN_TRASH_IMAGE_" + id,
             () => {
-                const file=DriveApp.getFileById(driveId);
-                const trashed=file.isTrashed(),mime=String(file.getMimeType()||"");
-                if(status==="en_papelera"){
-                    if(trashed&&mime.startsWith("image/"))return {file,alreadyTrashed:true,sourcePath:""};
-                    throw new Error("El historial indica en_papelera, pero Drive no confirma ese estado; requiere revisión.");
+                const file = DriveApp.getFileById(driveId);
+                if (!String(file.getMimeType() || "").startsWith("image/")) {
+                    throw new Error("El archivo asociado al registro no es una imagen.");
                 }
-                if(trashed)throw new Error("La imagen ya se encuentra en la papelera de Google Drive.");
-                if(!mime.startsWith("image/"))throw new Error("El archivo asociado al registro no es una imagen.");
-                const root=getCortesRootFolder(),source=getSingleParentFolderInsideCortes(file,root.getId());
-                return {file,alreadyTrashed:false,sourcePath:getFolderPathInsideCortes(source,root.getId())};
+                const alreadyTrashed = file.isTrashed();
+                if (!alreadyTrashed) {
+                    file.setTrashed(true);
+                    if (file.isTrashed() !== true) {
+                        throw new Error("Google Drive no confirmó el traslado a su papelera.");
+                    }
+                }
+                return { fileName: file.getName(), alreadyTrashed };
             },
-            driveResult => {
-                const latestHeaders=ensureReplacedImagesInventoryColumns(sheetRep);
-                const latest=findReplacedImageRecordById(sheetRep,idReemplazo);
-                if(!latest)throw new Error("El registro desapareció durante la verificación Drive; no se modificó.");
-                const latestRow=latest.values;
-                if(String(latestRow[10]||(type==="sin_uso_detectado"?"sin_uso_detectado":"historica"))!==status||
-                    getReplacedImageRecordType(latestRow,latestHeaders)!==type||
-                    getReplacedImageRecordIdentity_(latestRow,latestHeaders,true)!==driveId) {
-                    throw new Error("El registro cambió durante la verificación Drive; vuelve a intentar.");
+            () => {
+                const latest = findReplacedImageRecordById(sheet, id);
+                if (!latest) throw new Error("El registro desapareció durante la operación; no se modificó otra fila.");
+                const latestHeaders = ensureReplacedImagesInventoryColumns(sheet);
+                if (getReplacedImageRecordType(latest.values, latestHeaders) !== type ||
+                    getReplacedImageRecordIdentity_(latest.values, latestHeaders, true) !== driveId) {
+                    throw new Error("La identidad del registro cambió durante el traslado a papelera.");
                 }
-                return {record:latest,file:driveResult.file,alreadyTrashed:driveResult.alreadyTrashed===true,sourcePath:driveResult.sourcePath||""};
+                return latest;
             }
         );
-        rowIndex=verified.record.rowIndex;
-        if(verified.alreadyTrashed)return {status:"success",message:"La imagen ya estaba en papelera.",unchanged:true};
-        const file=verified.file,sourcePath=verified.sourcePath;
-        // El escáner es la fuente de validación de referencias para registros inequívocos
-        // de inventario sin uso. Evitar repetir su barrido global en la operación de papelera.
-        const originIndex=headers.indexOf("origen_registro");
-        const contentType=String(row[2]||"").trim();
-        const auditIndex=headers.indexOf("ultima_auditoria_id");
-        const operationIndex=headers.indexOf("ultima_operacion_inventario_id");
-        const resultIndex=headers.indexOf("resultado_inventario");
-        const scannerConfirmedUnused=type==="sin_uso_detectado"&&status==="sin_uso_detectado"&&
-            originIndex>=0&&String(row[originIndex]||"").trim()==="auditoria_drive"&&contentType==="inventario_sin_uso"&&
-            auditIndex>=0&&String(row[auditIndex]||"").trim()!==""&&
-            operationIndex>=0&&String(row[operationIndex]||"").trim()!==""&&
-            resultIndex>=0&&String(row[resultIndex]||"").trim()!=="";
-        if(!scannerConfirmedUnused){
-            const references=collectActiveDriveReferences(),active=references.references.get(driveId)||[];
-            if(active.length)throw new Error("Operación bloqueada: la imagen mantiene referencias activas en una o más hojas del Spreadsheet.");
-            if(references.unverifiableReferenceCount>0)throw new Error("Operación bloqueada: existen referencias de Drive no interpretables en el Spreadsheet.");
+
+        // El archivo ya está en Drive Trash. Ahora se elimina únicamente su fila de
+        // inventario; si esta escritura falla, el reintento detectará el archivo en papelera
+        // y podrá completar la retirada de la fila sin borrar el archivo definitivamente.
+        const current = findReplacedImageRecordById(sheet, id);
+        if (!current || current.rowIndex !== verified.rowIndex) {
+            throw new Error("El archivo está en la papelera, pero la fila cambió. Reintenta para completar la limpieza del inventario.");
         }
-        setReplacedImageTrashPreviousStatusVerified_(sheetRep,rowIndex,headers,status);
-        try{
-            file.setTrashed(true);
-            if(file.isTrashed()!==true)throw new Error("Drive no confirmó el traslado del archivo a papelera.");
-            setReplacedImageHistoryStatusVerified_(sheetRep,rowIndex,"en_papelera");
-        }catch(operationError){
-            let rollbackError=null;
-            try{
-                if(file.isTrashed()){file.setTrashed(false);if(file.isTrashed()!==false)throw new Error("Drive no confirmó la restauración del archivo.");}
-                setReplacedImageHistoryStatusVerified_(sheetRep,rowIndex,status);
-            }catch(error){
-                rollbackError=error;
-                try{setReplacedImageHistoryStatusVerified_(sheetRep,rowIndex,"requiere_revision");}catch(reviewError){}
-            }
-            if(rollbackError)throw new Error("Falló el traslado a papelera y no se confirmó la compensación: "+operationError.message+"; "+rollbackError.message);
-            throw new Error("No se pudo completar el traslado a papelera; la operación fue revertida: "+operationError.message);
+        sheet.deleteRow(current.rowIndex);
+        SpreadsheetApp.flush();
+        if (findReplacedImageRecordById(sheet, id)) {
+            throw new Error("Drive movió la imagen a papelera, pero Spreadsheet no confirmó la eliminación de su fila.");
         }
-        postCommitActivity={developerContext,idReemplazo,details:"Imagen "+file.getName()+" enviada a papelera desde "+sourcePath+"; estado previo: "+status+"; resultado: correcto.",driveId};
-        result={status:"success",message:"La imagen fue enviada a la papelera de Google Drive. Esta acción no equivale a una eliminación irreversible."};
-    }finally{if(lockAcquired&&(typeof lock.hasLock!=="function"||lock.hasLock()))lock.releaseLock();}
-    if(postCommitActivity){
-        recordImageAdministrationActivity(postCommitActivity.developerContext,"admin_image_trash",postCommitActivity.idReemplazo,postCommitActivity.details);
-        logMessage&&logMessage("Inventario e historial de imágenes","La imagen "+postCommitActivity.driveId+" fue enviada a la papelera de Google Drive.");
+
+        activity = {
+            fileName: verified.values[6] || row[6] || driveId,
+            driveId,
+            alreadyTrashed: false
+        };
+    } finally {
+        if (typeof lock.hasLock !== "function" || lock.hasLock()) lock.releaseLock();
     }
-    return result;
+
+    if (activity) {
+        const details = "Imagen " + activity.fileName + " (" + activity.driveId +
+            ") trasladada a la papelera nativa de Google Drive y fila retirada de Imagenes_Reemplazadas.";
+        recordImageAdministrationActivity(developerContext, "admin_image_trash", id, details);
+        logMessage && logMessage("Biblioteca de imágenes", details);
+    }
+    return {
+        status: "success",
+        message: "Imagen enviada a la papelera de Google Drive y registro retirado de la Biblioteca."
+    };
 }
 function handleRestoreReplacedImageFromTrash(payload,logMessage,developerContext){
     const id=String(payload&&payload.id_reemplazo||"").trim();if(!id)throw new Error("ID de registro de imagen requerido.");
