@@ -740,23 +740,23 @@ export async function openImageLibraryModal({
         try {
             for (const item of chosen) {
                 const recordKey = recordKey_(item);
-            const itemAction = action === "permanent" ? "delete-permanent" : action;
-            const completed = await runLockedAction_(null, itemAction, recordKey, async () => {
-                try {
-                    if (action === "trash") await trashItem_(item);
-                    else if (action === "restore") await restoreItem_(item);
-                    else if (action === "permanent") {
-                        const id = fileId_(item);
-                        const response = await call_("permanentlyDeleteReplacedImage", { fileId: id });
-                        if (!response || response.status !== "success" || response.permanentlyDeleted !== true ||
-                            (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
-                            throw new Error(response && response.message || "No se confirmó la eliminación permanente.");
+                const itemAction = action === "permanent" ? "delete-permanent" : action;
+                const completed = await runLockedAction_(null, itemAction, recordKey, async () => {
+                    try {
+                        if (action === "trash") await trashItem_(item);
+                        else if (action === "restore") await restoreItem_(item);
+                        else if (action === "permanent") {
+                            const id = fileId_(item);
+                            const response = await call_("permanentlyDeleteReplacedImage", { fileId: id });
+                            if (!response || response.status !== "success" || response.permanentlyDeleted !== true ||
+                                (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
+                                throw new Error(response && response.message || "No se confirmó la eliminación permanente.");
+                            }
+                            trashRecords = trashRecords.filter(record => recordKey_(record) !== recordKey_(item));
+                            if (typeof offline.removeThumbnail === "function") await offline.removeThumbnail(id).catch(() => {});
                         }
-                        trashRecords = trashRecords.filter(record => recordKey_(record) !== recordKey_(item));
-                        if (typeof offline.removeThumbnail === "function") await offline.removeThumbnail(id).catch(() => {});
-                    }
-                } catch (error) { logStage_("bulk." + action, error); }
-            });
+                    } catch (error) { logStage_("bulk." + action, error); }
+                });
                 if (completed === false) logStage_("bulk." + action + ".already-running", new Error("La misma acción ya está en ejecución para este registro."), "warn");
             }
         } finally {
