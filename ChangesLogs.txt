@@ -2428,3 +2428,11 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 2026-11-28 | Limpieza final FAST-OPS-06
 - Retirado el backup temporal de JS/Frontend/ui.js después de Code Review y comparación; commit 7f00a19df4a5cd12cc54e4c6072835c4e1f8ffd6. El blob se verificó antes de eliminarlo.
 - No quedan temporales de FAST-OPS-06. Validación visual Android/escritorio, RAM/latencia real e integración remota continúan pendientes/no verificadas por Beta cerrada.
+
+2026-11-28 | GP-IMAGE-LIBRARY-TRASH-UX-07
+- `JS/Services/admin.js`: añadida la acción ADMIN de solo lectura `getCortesImageTrash`, que consulta imágenes trashed y limita la respuesta a archivos con padre único verificable dentro de `Cortes`; límite de 1,000 resultados con indicador de truncamiento.
+- `JS/Frontend/api-config.js`: registrada la acción `getCortesImageTrash` bajo ADMIN.
+- `JS/Frontend/ui.js`: el botón de Papelera alterna la vista interna; la consulta obtiene los archivos desde ADMIN en lugar de abrir Google Drive; el filtro `trash` usa el conjunto independiente de archivos en papelera. La acción contextual «Borrar» permanece visible y se deshabilita cuando las capacidades no permiten la operación; la acción masiva se muestra al seleccionar y respeta las mismas validaciones.
+- `index.html`: añadido el filtro Papelera y actualizadas las etiquetas del acceso interno.
+- `style.css`: ajustada la distribución horizontal y responsive de la barra de selección y el estado visual de acciones deshabilitadas.
+- Validación estática: parseo ADMIN/UI/API PASS; condiciones de ruta, alcance, filtro y botones PASS; harness lógico toolbar 4/4 PASS; balance CSS PASS. Sin pruebas reales de Drive/Spreadsheet/Apps Script ni navegador.
