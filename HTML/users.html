@@ -1198,6 +1198,7 @@ async function resetUserSessions(userId, username, btnElement) {
             btnElement.disabled = true;
         }
         const result = await postToAction('resetUserSessions', {
+            userId: currentUser.ID || currentUser.id,
             targetUserId: userId,
             sessionToken: currentUser.SessionToken
         });
