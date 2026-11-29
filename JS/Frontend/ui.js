@@ -8926,124 +8926,90 @@ export async function openReplacedImagesModal(options = {}) {
     };
 
     const loadData = async () => {
-        // Primero hidratar la instantánea persistente de esta cuenta; después revalidar en ADMIN.
+        // Hidratar caché local y después reconstruir la instantánea desde las fuentes
+        // oficiales: CATALOG para aportes y ADMIN para el inventario persistente.
         try {
             if (typeof offline.getReplacedImagesLibraryCache === "function") {
                 const persisted = await offline.getReplacedImagesLibraryCache(ownerId);
                 if (persisted && isCurrentRequest() &&
                     (!replacedImagesLibraryCache_ || replacedImagesLibraryCache_.ownerId !== ownerId ||
                         Number(persisted.timestamp || 0) >= Number(replacedImagesLibraryCache_.timestamp || 0))) {
-                    cachedReplaced = persisted.data;
-                    cachedReview = persisted.review;
+                    cachedReplaced = Array.isArray(persisted.data) ? persisted.data : [];
+                    cachedReview = Array.isArray(persisted.review) ? persisted.review : [];
                     schemaStatus = persisted.schemaStatus;
                     schemaReady = schemaStatus === "ready";
                     referenceCheckStatus = "unavailable";
-                    schemaWarnings = persisted.warnings;
-                    replacedImagesLibraryCache_ = {
-                        ...persisted, ownerId, referenceCheckStatus: "unavailable"
-                    };
+                    schemaWarnings = Array.isArray(persisted.warnings) ? persisted.warnings : [];
+                    replacedImagesLibraryCache_ = { ...persisted, ownerId, referenceCheckStatus: "unavailable" };
                     renderList(filterInput ? filterInput.value : "");
                 }
             }
         } catch (cacheError) {
             logImageLibraryDiagnostic_("read-local-cache", cacheError, { cache: "replacedImagesLibrary" }, "warning");
-            console.debug("[IMÁGENES] No se pudo leer la instantánea local; se continuará con ADMIN.");
+            console.debug("[IMÁGENES] No se pudo leer la instantánea local; se continuará con las fuentes oficiales.");
         }
         if (listContainer && !cachedReplaced.length && !cachedReview.length) {
-            listContainer.innerHTML = '<div class="replaced-images-empty"><i class="fa-solid fa-spinner fa-spin"></i> Consultando «Imagenes_Reemplazadas»...</div>';
+            listContainer.innerHTML = '<div class="replaced-images-empty"><i class="fa-solid fa-spinner fa-spin"></i> Actualizando el inventario de imágenes...</div>';
         }
         try {
-            let response = await routeActionWithRetry('getReplacedImages', getDeveloperSessionPayload(), {
+            let imageInventoryCandidates = [];
+            let candidateSnapshotWarning = "";
+            try {
+                const candidateSnapshot = await routeActionWithRetry("getContributionCandidates", {
+                    ...getDeveloperSessionPayload(), limit: 500, includeImageInventoryCandidates: true
+                }, {
+                    timeoutMs: 45000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest,
+                    onDiagnosticTrace: traceImageLibraryRequest_
+                });
+                if (!candidateSnapshot || candidateSnapshot.status !== "success" ||
+                    !Array.isArray(candidateSnapshot.imageInventoryCandidates)) {
+                    throw new Error(candidateSnapshot && candidateSnapshot.message || "CATALOG no confirmó las imágenes candidatas.");
+                }
+                imageInventoryCandidates = candidateSnapshot.imageInventoryCandidates;
+            } catch (catalogError) {
+                candidateSnapshotWarning = "CATALOG no pudo actualizar los candidatos: " +
+                    String(catalogError && catalogError.message || catalogError);
+                logImageLibraryDiagnostic_("catalog-candidates", catalogError, { action: "getContributionCandidates" }, "warning");
+            }
+            if (!isCurrentRequest()) return;
+            const response = await routeActionWithRetry("getReplacedImages", {
+                ...getDeveloperSessionPayload(), imageInventoryCandidates
+            }, {
                 timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest,
                 onDiagnosticTrace: traceImageLibraryRequest_
             });
             if (!isCurrentRequest()) return;
-            if (!response || response.status !== "success" || !Array.isArray(response.data)) {
-                throw new Error(response && response.message || "ADMIN no confirmó una instantánea válida de la Biblioteca.");
+            if (!response || response.status !== "success" || !Array.isArray(response.data) ||
+                !Array.isArray(response.review)) {
+                throw new Error(response && response.message || "ADMIN no confirmó una instantánea válida del inventario.");
             }
-
-            let catalogCandidateRecords = [];
-            let candidateSnapshotWarning = "";
-            let historyRecords = response && Array.isArray(response.data) ? response.data : [];
-            let reviewRecords = response && Array.isArray(response.review) ? response.review : [];
-
-            // CATALOG no debe bloquear la lectura primaria de Spreadsheet ni consultarse
-            // en cada apertura cuando la hoja ya contiene registros.
-            if (!historyRecords.length && !reviewRecords.length && String(response && response.schemaStatus || "") === "ready") {
-                try {
-                    const candidateSnapshot = await routeActionWithRetry("getContributionCandidates", {
-                        ...getDeveloperSessionPayload(), limit: 500, includeImageInventoryCandidates: true
-                    }, { timeoutMs: 30000, maxAttempts: 2, retryDelayMs: 400, shouldContinue: isCurrentRequest,
-                        onDiagnosticTrace: traceImageLibraryRequest_ });
-                    if (!candidateSnapshot || candidateSnapshot.status !== "success" ||
-                        !Array.isArray(candidateSnapshot.imageInventoryCandidates)) {
-                        throw new Error(candidateSnapshot && candidateSnapshot.message || "CATALOG no confirmó los candidatos de inventario.");
-                    }
-                    catalogCandidateRecords = Array.isArray(candidateSnapshot.candidates) ? candidateSnapshot.candidates : [];
-                    if (candidateSnapshot.imageInventoryCandidates.length) {
-                        response = await routeActionWithRetry("getReplacedImages", {
-                            ...getDeveloperSessionPayload(),
-                            imageInventoryCandidates: candidateSnapshot.imageInventoryCandidates
-                        }, { timeoutMs: 120000, maxAttempts: 2, retryDelayMs: 500, shouldContinue: isCurrentRequest,
-                            onDiagnosticTrace: traceImageLibraryRequest_ });
-                        if (!isCurrentRequest()) return;
-                    }
-                } catch (catalogError) {
-                    candidateSnapshotWarning = "No se pudo actualizar el inventario de imágenes candidatas desde CATALOG: " +
-                        String(catalogError && catalogError.message || catalogError);
-                    logImageLibraryDiagnostic_("catalog-candidates", catalogError, {
-                        action: "getContributionCandidates"
-                    }, "warning");
-                }
-            }
-
-            if (!isCurrentRequest()) return;
-            historyRecords = response && Array.isArray(response.data) ? response.data : [];
-            reviewRecords = response && Array.isArray(response.review) ? response.review : [];
-            cachedReplaced = historyRecords.length ? historyRecords : catalogCandidateRecords
-                .filter(candidate => candidate && candidate.payload && String(candidate.payload.image || "").trim())
-                .map(candidate => {
-                    const imageReference = String(candidate.payload.image).trim();
-                    return {
-                        id_reemplazo: "CATALOG:" + String(candidate.eventId || ""),
-                        tipo_registro: "candidata_aporte",
-                        estado: "requiere_revision",
-                        origen_registro: "catalog_candidate",
-                        archivo_drive_id: imageReference,
-                        url_anterior: imageReference,
-                        url_visualizacion: imageReference,
-                        nombre_archivo: String(candidate.vehicleLabel || "Imagen candidata de aporte"),
-                        referencia_texto: String(candidate.vehicleLabel || ""),
-                        campo: String(candidate.kind || ""),
-                        tipo_mime: "image/*",
-                        formato_archivo: "Candidato",
-                        tamano_bytes: null,
-                        tamano_bytes_estado: "unavailable",
-                        drive_folder_id: ""
-                    };
-                });
-            const currentIds = new Set(cachedReplaced.map(item => String(item.id_reemplazo || "")));
+            cachedReplaced = response.data;
+            cachedReview = response.review;
+            const currentIds = new Set(cachedReplaced.concat(cachedReview).map(item => String(item.id_reemplazo || "")));
             selectedIds.forEach(id => { if (!currentIds.has(id)) selectedIds.delete(id); });
-            cachedReview = reviewRecords;
-            schemaStatus = String(response && response.schemaStatus || "not_initialized");
+            schemaStatus = String(response.schemaStatus || "error");
             schemaReady = schemaStatus === "ready";
-            referenceCheckStatus = String(response && response.referenceCheckStatus || "unavailable");
-            schemaWarnings = response && Array.isArray(response.warnings) ? response.warnings : [];
+            referenceCheckStatus = String(response.referenceCheckStatus || "unavailable");
+            schemaWarnings = Array.isArray(response.warnings) ? response.warnings : [];
             if (candidateSnapshotWarning) schemaWarnings = schemaWarnings.concat([candidateSnapshotWarning]);
             if (schemaStatus !== "ready") {
-                const schemaReason = schemaStatus === "not_initialized"
-                    ? "ADMIN no resolvió la hoja «Imagenes_Reemplazadas» en el Spreadsheet configurado."
-                    : "ADMIN devolvió un esquema de Biblioteca que requiere revisión: " + schemaStatus;
+                const schemaReason = response.message || "ADMIN devolvió un esquema de Biblioteca que requiere revisión: " + schemaStatus;
                 void diagnoseImageStorageProblem_("sheet-resolution", schemaReason, {
                     schemaStatus,
-                    missingHeaders: Array.isArray(response && response.missingHeaders) ? response.missingHeaders : [],
-                    availableSheetNames: Array.isArray(response && response.availableSheetNames) ? response.availableSheetNames : [],
-                    storageIdentity: response && response.storageIdentity || null
+                    missingHeaders: Array.isArray(response.missingHeaders) ? response.missingHeaders : [],
+                    availableSheetNames: Array.isArray(response.availableSheetNames) ? response.availableSheetNames : [],
+                    storageIdentity: response.storageIdentity || null
                 });
             } else if (referenceCheckStatus === "unavailable" || referenceCheckStatus === "unverifiable") {
                 logImageLibraryDiagnostic_("reference-check", new Error("No se pudieron verificar todas las referencias activas del inventario."), {
-                    referenceCheckStatus,
-                    warnings: schemaWarnings.slice(0, 8)
+                    referenceCheckStatus, warnings: schemaWarnings.slice(0, 8)
+                }, "warning");
+            }
+            if (response.feedbackCandidateSync && Array.isArray(response.feedbackCandidateSync.errors) &&
+                response.feedbackCandidateSync.errors.length) {
+                logImageLibraryDiagnostic_("feedback-candidate-sync", new Error("Algunas sugerencias de Feedback no pudieron registrarse."), {
+                    failedCount: response.feedbackCandidateSync.errors.length,
+                    errors: response.feedbackCandidateSync.errors.slice(0, 10)
                 }, "warning");
             }
             replacedImagesLibraryCache_ = {
@@ -9059,23 +9025,21 @@ export async function openReplacedImagesModal(options = {}) {
         } catch (error) {
             if (!isCurrentRequest()) return;
             logImageLibraryDiagnostic_("load-inventory", error, {
-                action: "getReplacedImages",
+                action: "getContributionCandidates/getReplacedImages",
                 cachedRecords: cachedReplaced.length,
                 cachedReviewRecords: cachedReview.length
             }, "error");
-            void diagnoseImageStorageProblem_("load-inventory-diagnostic", error, {
-                action: "getReplacedImages"
-            });
+            void diagnoseImageStorageProblem_("load-inventory-diagnostic", error, { action: "getReplacedImages" });
             if (cachedReplaced.length || cachedReview.length) {
                 renderList(filterInput ? filterInput.value : "");
                 if (listContainer) {
                     const note = document.createElement("div");
                     note.className = "replaced-images-cache-note";
-                    note.textContent = "No se pudo actualizar desde ADMIN. Se conserva la última copia local; las acciones permanecen deshabilitadas hasta verificar el inventario.";
+                    note.textContent = "No se pudo actualizar el inventario desde sus fuentes oficiales. Se conserva la última copia local; las acciones permanecen deshabilitadas hasta verificar el estado.";
                     listContainer.prepend(note);
                 }
             } else if (listContainer) {
-                listContainer.textContent = "Error al cargar el inventario e historial: " + error.message;
+                listContainer.textContent = "Error al cargar el inventario de imágenes: " + String(error && error.message || error);
             }
         }
     };
@@ -18794,7 +18758,8 @@ export async function loadAndRenderInbox(options = {}) {
         if (!result || result.status !== 'success' || !Array.isArray(result.data)) {
             throw new Error(result && result.message ? result.message : 'El servidor devolvió una página de Inbox inválida.');
         }
-        if (!ownReportsOnly && String(cursor == null ? "0" : cursor) === "0" &&
+        if (!ownReportsOnly && ["contributions", "all"].includes(inboxRequestSection_) &&
+            String(cursor == null ? "0" : cursor) === "0" &&
             ["desarrollador", "jefe", "supervisor"].includes(normalizeUiRole_(requestContext.role))) {
             try {
                 const sessionPayload = getSessionPayload_();
