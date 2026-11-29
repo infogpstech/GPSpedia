@@ -2887,3 +2887,11 @@ Beta permanece cerrada. No ejecutar operaciones reales en Drive/Spreadsheet, no 
 - Plan: PLAN_RECONSTRUCCION_BIBLIOTECA_IMAGENES.md. Backups exactos pre-edición en Olds/Backups/GP-IMAGE-LIBRARY-REBUILD-01-20261129; no borrarlos.
 - Beta cerrada: sin mutaciones remotas ni deployment. No crear suites; usar harnesses efímeros.
 - No se modificó código funcional en esta fase.
+
+
+### Etapa 2A — semántica persistente de papelera (2026-11-29)
+**Estado: cambios de fuente aplicados; validación y Code Review pendientes.**
+- ADMIN conserva la fila en Imagenes_Reemplazadas con estado en_papelera después de confirmar Drive Trash.
+- getCortesImageTrash combina registros persistentes y archivos heredados sin fila; restaura estado previo y ubicación; eliminación permanente retira la fila solo después de confirmar 404 en Drive.
+- UI actualizada para reconocer inventoryRowRetained, reconciliar estado en_papelera y purgar miniaturas al eliminar definitivamente.
+- No hubo operaciones remotas ni deployment.

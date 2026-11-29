@@ -2203,3 +2203,10 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Commit: 8dbcf7e6b6873e0fe0c43fc163b52a7621080f8b (docs: plan image library rebuild and preserve original files).
 - El commit contiene el plan, auditoría, backlog, changelog, checkpoint y diez respaldos exactos de los archivos que pueden intervenir en la reconstrucción.
 - HEAD de trabajo tras el commit: 8dbcf7e6b6873e0fe0c43fc163b52a7621080f8b.
+
+
+## GP-IMAGE-LIBRARY-REBUILD-01 — checkpoint etapa 2A (2026-11-29)
+- Cambios de fuente: JS/Services/admin.js y JS/Frontend/ui.js.
+- Borrado normal ahora debe conservar la fila con estado en_papelera; getCortesImageTrash devuelve registros persistentes y compatibilidad con archivos heredados; restauración repone estado previo; borrado definitivo elimina la fila solo tras confirmar ausencia Drive.
+- UI actualizada al contrato inventoryRowRetained y a la vista de papelera basada en registros persistentes.
+- Pendiente: parser sintáctico, harness efímero de transiciones, inspección de diff y Code Review. No se ejecutaron Drive/Sheets reales, Apps Script ni navegador.

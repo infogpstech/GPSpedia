@@ -2663,3 +2663,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - Auditoria.txt, Tareas_Activas.md y checkpoint.md actualizados con tarea y hallazgos iniciales.
 - Incorporados respaldos exactos de index.html, style.css, ui.js, api-config.js, offline.js, imageObjectUrlCache.js, admin.js, feedback.js, write.js y catalog.js en Olds/Backups/GP-IMAGE-LIBRARY-REBUILD-01-20261129.
 - No se modificó código funcional ni recursos remotos en esta fase.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 — etapa 2A: persistencia de papelera
+- JS/Services/admin.js: handleDeleteReplacedImage ahora conserva la fila y verifica estado en_papelera tras confirmar Drive Trash; se añadió búsqueda única por archivo_drive_id. handleGetCortesImageTrash combina filas persistentes marcadas y archivos heredados sin registro. La restauración actualiza estado_previo_papelera/ubicación y la eliminación permanente retira la fila solo tras verificar ausencia Drive.
+- JS/Frontend/ui.js: la reconciliación de borrado exige el registro persistente en_papelera; la UI acepta el nuevo recibo inventoryRowRetained, muestra registros del inventario en papelera y purga miniatura al borrar definitivamente.
+- No se ejecutaron Drive/Sheets reales, Apps Script runtime ni navegador; cambios de fuente local únicamente. Harness efímero y revisión sintáctica pendientes antes de considerar cerrada la etapa.

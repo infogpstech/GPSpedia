@@ -3369,3 +3369,9 @@ Determinar si alguna optimización histórica FAST-OPS alteró la resolución de
 - La UI actual ya cuenta con grid/list, Lightbox, filtros, búsqueda, carpetas, selección múltiple, papelera y operaciones de archivos. Debe conservarse el escáner y las integraciones externas.
 - contexto_personal.md no existe. Tareas_Activas.md declara Beta cerrada y prohíbe nuevas suites; se respetará mediante pruebas efímeras y sin operaciones remotas mutables ni deployment.
 - Plan registrado en PLAN_RECONSTRUCCION_BIBLIOTECA_IMAGENES.md. Esta fase es documental; no se modificó código ni recursos remotos.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-REBUILD-01 — implementación etapa 2A
+- Se modificó JS/Services/admin.js para conservar el registro al enviar una imagen a papelera, listar filas marcadas en_papelera, restaurar el estado anterior y eliminar la fila solo después de confirmar eliminación permanente en Drive.
+- Se modificó JS/Frontend/ui.js para consumir el nuevo contrato de papelera, reconciliar por id_reemplazo y limpiar miniatura tras eliminación definitiva.
+- Validación de fuente/Code Review pendiente; no se ejecutaron operaciones remotas ni deployment.

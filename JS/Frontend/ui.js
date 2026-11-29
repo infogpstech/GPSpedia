@@ -9104,11 +9104,19 @@ export async function openReplacedImagesModal(options = {}) {
         const driveId = String(getLibraryImageReference(item &&
             (item.archivo_drive_id || item.url_visualizacion || item.url_anterior)) || "").trim();
         if (!recordId || !/^[A-Za-z0-9_-]+$/.test(driveId)) return false;
+        const previousStatus = String(item.estado || "historica");
+        const trashed = Object.assign({}, item, {
+            estado: "en_papelera",
+            estado_previo_papelera: previousStatus,
+            driveTrashVerified: true,
+            inventoryRecord: true
+        });
         cachedReplaced = cachedReplaced.filter(record => String(record.id_reemplazo || "") !== recordId);
         cachedReview = cachedReview.filter(record => String(record.id_reemplazo || "") !== recordId);
+        cachedTrash = cachedTrash.filter(record => String(record.id_reemplazo || "") !== recordId);
+        cachedTrash.unshift(trashed);
         selectedIds.delete(recordId);
         invalidateLibraryRecordIndex();
-        await offline.removeThumbnail(driveId).catch(() => {});
         return true;
     };
 
@@ -9126,9 +9134,10 @@ export async function openReplacedImagesModal(options = {}) {
             });
             if (!isCurrentRequest() || !inventory || inventory.status !== "success" ||
                 !Array.isArray(inventory.data) || !Array.isArray(inventory.review)) return false;
-            const remainsInInventory = inventory.data.concat(inventory.review).some(record =>
-                String(record && record.id_reemplazo || "").trim() === recordId);
-            if (remainsInInventory) return false;
+            const trashedRecord = inventory.data.concat(inventory.review).find(record =>
+                String(record && record.id_reemplazo || "").trim() === recordId &&
+                String(record && record.estado || "").trim() === "en_papelera");
+            if (!trashedRecord) return false;
 
             const trash = await routeActionWithRetry("getCortesImageTrash", getDeveloperSessionPayload(), {
                 timeoutMs: 30000, maxAttempts: 1, shouldContinue: isCurrentRequest
@@ -9136,7 +9145,7 @@ export async function openReplacedImagesModal(options = {}) {
             if (!isCurrentRequest() || !trash || trash.status !== "success" || !Array.isArray(trash.data)) return false;
             const confirmedInTrash = trash.data.some(file =>
                 String(file && file.archivo_drive_id || "").trim() === driveId &&
-                String(file && file.id_reemplazo || "").trim() === "TRASH:" + driveId);
+                String(file && file.id_reemplazo || "").trim() === recordId);
             if (!confirmedInTrash) return false;
 
             await removeConfirmedLibraryImage(item);
@@ -9440,7 +9449,7 @@ export async function openReplacedImagesModal(options = {}) {
         filtered.forEach((rep, index) => {
             const capabilities = getReplacedImageCapabilities_(rep, schemaReady, referenceCheckStatus, getUiSessionContext_()?.role);
             const { isUnused, isCandidate, status } = capabilities;
-            const isTrashRecord = isTrashView && rep.origen_registro === "drive_trash";
+            const isTrashRecord = isTrashView && (String(rep.estado || "") === "en_papelera" || String(rep.origen_registro || "") === "drive_trash");
             const statusLabel = isTrashRecord ? "En papelera de Google Drive" :
                 isCandidate ? (status === "requiere_revision" ? "Pendiente de revisión" : status === "en_uso" ? "Aporte aceptado" : status.replace(/_/g, " ")) :
                 isUnused ? (status === "sin_uso_detectado" ? "Sin uso detectado" : status.replace(/_/g, " ")) :
@@ -9466,9 +9475,8 @@ export async function openReplacedImagesModal(options = {}) {
             };
             const trashFileId = isTrashView
                 ? String(getLibraryImageReference(rep.archivo_drive_id || rep.url_visualizacion) || "").trim() : "";
-            const isDriveTrashItem = isTrashView && rep.origen_registro === "drive_trash" &&
-                /^[A-Za-z0-9_-]{20,}$/.test(trashFileId) &&
-                String(rep.id_reemplazo || "") === "TRASH:" + trashFileId;
+            const isDriveTrashItem = isTrashView && /^[A-Za-z0-9_-]{20,}$/.test(trashFileId) &&
+                (String(rep.estado || "") === "en_papelera" || String(rep.origen_registro || "") === "drive_trash");
             if (isDriveTrashItem) {
                 addMenuAction("fa-rotate-left", "Restaurar imagen", "Restaurando...", async () => {
                     const response = await routeAction("restoreReplacedImageFromTrash", {
@@ -9481,6 +9489,7 @@ export async function openReplacedImagesModal(options = {}) {
                     }
                     cachedTrash = cachedTrash.filter(item => String(item.archivo_drive_id || "") !== trashFileId);
                     selectedIds.delete(String(rep.id_reemplazo || ""));
+                    if (response.inventoryRestored) await loadData();
                     logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen restaurada a su carpeta original."), "success");
                     if (response.activityLogWarning) logDeveloperOperation_("[IMÁGENES] " + response.activityLogWarning, "warning");
                     renderList(filterInput ? filterInput.value : "");
@@ -9496,6 +9505,8 @@ export async function openReplacedImagesModal(options = {}) {
                     }
                     cachedTrash = cachedTrash.filter(item => String(item.archivo_drive_id || "") !== trashFileId);
                     selectedIds.delete(String(rep.id_reemplazo || ""));
+                    await offline.removeThumbnail(trashFileId).catch(() => {});
+                    await syncLibraryCacheSnapshot();
                     logDeveloperOperation_("[IMÁGENES] " + (response.message || "Imagen eliminada permanentemente de Drive."), "success");
                     if (response.activityLogWarning) logDeveloperOperation_("[IMÁGENES] " + response.activityLogWarning, "warning");
                     renderList(filterInput ? filterInput.value : "");
@@ -9544,7 +9555,8 @@ export async function openReplacedImagesModal(options = {}) {
                 if (!isCurrentRequest()) return;
                 const receiptConfirmed = response && response.status === "success" &&
                     String(response.id_reemplazo || "") === String(rep.id_reemplazo || "") &&
-                    response.driveTrashed === true && response.inventoryRowRemoved === true;
+                    response.driveTrashed === true && response.inventoryRowRetained === true &&
+                    response.inventoryStatus === "en_papelera";
                 if (!receiptConfirmed) {
                     if (await reconcileImageDeletionAfterError(rep)) return;
                     throw actionError || new Error("ADMIN no confirmó el traslado a Drive Trash ni la retirada del registro. La imagen se conserva en la Biblioteca.");
@@ -9768,7 +9780,8 @@ export async function openReplacedImagesModal(options = {}) {
             if (!isCurrentRequest()) throw new Error("La sesión cambió durante la eliminación.");
             const receiptConfirmed = response && response.status === "success" &&
                 String(response.id_reemplazo || "") === String(item.id_reemplazo || "") &&
-                response.driveTrashed === true && response.inventoryRowRemoved === true;
+                response.driveTrashed === true && response.inventoryRowRetained === true &&
+                response.inventoryStatus === "en_papelera";
             if (!receiptConfirmed) {
                 if (await reconcileImageDeletionAfterError(item)) return;
                 throw actionError || new Error("ADMIN no confirmó la eliminación de «" + (item.nombre_archivo || item.id_reemplazo) + "». El registro se conserva en la Biblioteca.");
