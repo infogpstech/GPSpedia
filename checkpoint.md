@@ -2048,3 +2048,9 @@ Continuación 2026-11-28: se añadió el commit 3918a30d para plegar el texto de
 - `services` y `functions list` consultan catálogo backend; `service diagnose ADMIN` y `function diagnose ping` realizan probe local de respuesta `pong`; `function diagnose diagnoseDeveloperConsoleBackend` valida contexto sin acceso a datos.
 - `diagnoseReplacedImagesStorage` se identifica como lectura que requiere Spreadsheet/Drive y queda `not_run`; no se habilitó acceso remoto ni ejecución arbitraria.
 - Auditoría actualizada en commit 47ecff32ebe29e7843c276075b2fa836c41f8c39. Pendiente revisión por diff, validación estática y cierre documental. UI >1 MB: el conector no devuelve contenido al fetch tras la actualización, pero el blob previo fue respaldado íntegramente.
+
+
+## Checkpoint — GP-DEV-CONSOLE-DIAGNOSTICS-15 (2026-11-29, ubicación de errores)
+- ADMIN commit `0a59713c`: probe ping compartido con dispatcher `ping`, y error de nombre inexistente informa ubicación.
+- UI commit `658d3b44`: errores de catálogo/diagnóstico agregan ubicación y trace redactado.
+- Auditoría actualizada en `46be5c4bab73985c403d9264dd4f9cf858cb27b4`. Pendiente revisar todos los diffs, ampliar catálogo solo con acciones seguras, validar sintaxis estática si disponible y cierre.
