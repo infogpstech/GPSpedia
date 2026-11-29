@@ -3241,3 +3241,11 @@ Menú contextual por imagen en la papelera interna de Biblioteca, restauración 
 - Comparación exacta contra backup: fuente final = fuente original con una única línea agregada en el payload; PASS. Diff del commit limitado a esa línea.
 - No se ejecutó llamada AUTH real ni se revocaron sesiones; prueba de integración/navegador pendiente por Beta cerrada.
 - Commit funcional: `3186de80eaf9df9c50aa52ad0f8ccc5d88df0d80`. Backup exacto conservado como blob Git fuera del árbol: `c7f21a9b9f8e9185774638ab438ec99b2d8bf4bf`.
+
+
+2026-11-29 | GP-IMAGE-LIBRARY-DRIVE-TRASH-04 — reconciliación de estado documental
+- Auditoría de consistencia de registros: la entrada inicial en Tareas_Activas.md todavía indica «implementación pendiente» y conserva checks funcionales sin marcar, pero una sección posterior del mismo archivo registra la implementación completa y los commits funcionales 04dd0812, 9cf7c287, 2dd21831, dd0256e7, b3884041, be9fe3e3, 8500e272 y 0448a586.
+- El checkpoint de implementación y los registros de Auditoria.txt/ChangesLogs.txt confirman que ADMIN mueve a Drive Trash y elimina la fila de Imagenes_Reemplazadas tras confirmar el traslado; UI sincroniza snapshot/purga miniaturas y el acceso a papelera abre Drive Trash. La revisión estática registrada fue PASS.
+- La evidencia también deja explícito que no se ejecutaron navegador, Drive/Spreadsheet reales ni Apps Script runtime; el código ADMIN no se desplegó al microservicio remoto y Beta permanece cerrada.
+- Hallazgo: contradicción documental histórica, no defecto funcional nuevo demostrado. Decisión: reconciliar únicamente el estado/checklist de la entrada inicial para reflejar implementación local completada y mantener pendientes la validación integrada, visual y el despliegue ADMIN. No modificar código funcional ni alterar la rama base.
+- Respaldo exacto pre-edición del documento: blob Git `0c487b961452c4669b60726ca757ca10f7c68d85` (contenido idéntico al original).
