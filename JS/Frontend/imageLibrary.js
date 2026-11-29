@@ -388,6 +388,7 @@ export async function openImageLibraryModal({
         reportWarnings_();
         records = uniqueRecords_(response.data.filter(item => !isInTrash_(item) && !isVehicleContributionImage_(item)));
         reviewRecords = Array.isArray(response.review) ? response.review.filter(item => !isVehicleContributionImage_(item)) : [];
+        refreshCategoryOptions_();
         await saveCache_();
         setStatus_(schemaStatus === "ready"
             ? "Inventario actualizado. " + records.length + " imágenes disponibles."
@@ -764,6 +765,7 @@ export async function openImageLibraryModal({
                 throw new Error(response && response.message || "ADMIN no confirmó la eliminación definitiva del archivo y su registro.");
             }
             trashRecords = trashRecords.filter(record => recordKey_(record) !== recordKey_(item));
+            refreshCategoryOptions_();
             if (typeof offline.removeThumbnail === "function") await offline.removeThumbnail(id).catch(() => {});
             await saveCache_();
             setStatus_("Imagen y registro eliminados definitivamente; caché invalidada.", "success");
