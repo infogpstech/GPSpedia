@@ -158,3 +158,12 @@
 - No se modifican el logo, el título, sus tamaños, dimensiones, transformaciones, alineación ni el contenido del encabezado. Tampoco se cambian las dimensiones ni el orden de los botones; conservan la capa Z superior ya aplicada.
 - Objetivo: que el ancho intrínseco del archivo de logo no pueda desplazar horizontalmente el grupo ni sacar el botón X del viewport.
 - Verificación: cambio CSS aislado al anclaje de acciones; pendiente comprobación visual en móvil y escritorio.
+
+
+## Margen interior de acciones del modal de detalle de corte — 2026-12-11
+- Se añadió únicamente `padding:6px 6px 0 0` al grupo `.detail-modal-header-actions` anclado a `#detalleCompleto`: deja 6 px de separación respecto al borde superior y al derecho.
+- Se mantienen sin cambios la posición de anclaje, el tamaño y orden de los botones, el gap entre ellos, sus capas Z, el logo y el resto del encabezado.
+- Archivo: `style.css`.
+- Commit: `0b334d06fe41479a65320531de77f5f07d5f91ef` — `Restore detail styles and add small action inset`.
+- Recuperación: el archivo de estilos se restauró íntegramente desde el commit previo `e6675eaf0ade7ecbc1e5226925de4a62de07578a` antes de aplicar el margen, preservando las reglas anteriores.
+- Validación: cambio CSS acotado; pendiente comprobación visual en móvil y escritorio.
