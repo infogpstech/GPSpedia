@@ -371,6 +371,12 @@ function handleAppendExistingVehicleCut_(preparedRequest) {
         const priorRows=readVehicleContributionLedgerRows_(ledger);
         materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,vehicleId,priorRows,[]);
         fresh=readSupplementaryVehicleSnapshot_(sheet,vehicleId);
+        if(acceptedVinPrefix){
+            const duplicate=checkVinDuplicateInSheet(sheet,acceptedVinPrefix,vehicleId);
+            if(duplicate)throw new Error("VIN ya está registrado para: "+duplicate.modelName);
+            const pendingVin=findVehicleContributionVinConflict_(spreadsheet,acceptedVinPrefix,vehicleId,readVehicleContributionLedgerRows_(ledger));
+            if(pendingVin)throw new Error("El VIN ya está reservado por otro aporte del vehículo "+pendingVin.vehicleId+". No se registró un aporte pendiente.");
+        }
         if(![1,2,3].some(slot=>!contributionCutSlotOccupied_(fresh.rowValues,slot))) {
             throw new Error("Los tres espacios de corte están ocupados. No se registró un aporte pendiente ni se modificó la información existente.");
         }
