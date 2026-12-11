@@ -1808,17 +1808,17 @@ function handleGetDropdownData() {
  */
 
 function readCatalogVehicleProjection_(vehicleId, spreadsheetRef) {
-    const requestedId = normalizeCatalogVehicleId_(vehicleId, "Consulta de proyección dirigida");
+    const requestedId = normalizeCatalogVehicleId_(vehicleId, "Consulta física dirigida");
     const spreadsheet = spreadsheetRef || getSpreadsheet();
     const cortesSheet = spreadsheet.getSheetByName(SHEET_NAMES.CORTES);
     const lastRow = cortesSheet ? Number(cortesSheet.getLastRow()) || 0 : 0;
     const lastColumn = cortesSheet ? Number(cortesSheet.getLastColumn()) || 0 : 0;
     if (!cortesSheet || lastRow < 2 || lastColumn < 1) {
-        throw new Error("El vehículo solicitado no existe en la proyección vigente de CATALOG.");
+        throw new Error("El vehículo solicitado no existe en la hoja oficial Cortes.");
     }
+
     const columnMap = getCortesColumnMap(cortesSheet);
     const idColumn = Number(columnMap.id) || COLS_CORTES.id;
-    const vinColumn = Number(columnMap.vin) || 0;
     const rowCount = lastRow - 1;
     const ids = cortesSheet.getRange(2, idColumn, rowCount, 1).getValues();
     const matches = [];
@@ -1826,51 +1826,27 @@ function readCatalogVehicleProjection_(vehicleId, spreadsheetRef) {
         if (sameCatalogVehicleId_(row && row[0], requestedId)) matches.push(index);
     });
     if (matches.length > 1) {
-        throw new Error("El ID del vehículo aparece duplicado en CATALOG; no se devolvió una proyección ambigua.");
+        throw new Error("El ID del vehículo aparece duplicado en Cortes; no se devolvió una ficha ambigua.");
     }
     if (matches.length !== 1) {
-        throw new Error("El vehículo solicitado no existe en la proyección vigente de CATALOG.");
+        throw new Error("El vehículo solicitado no existe en la hoja oficial Cortes.");
     }
-    const targetIndex = matches[0];
-    const targetRow = targetIndex + 2;
-    const vinRows = vinColumn > 0 && vinColumn <= lastColumn
-        ? cortesSheet.getRange(2, vinColumn, rowCount, 1).getValues()
-        : [];
-    const fullRow = cortesSheet.getRange(targetRow, 1, 1, lastColumn).getValues()[0];
-    const feedbackLikeEventCounts = readFeedbackLikeEventCounts_(spreadsheet);
-    const targetVehicle = mapCatalogVehicleRowForProjection_(fullRow, columnMap, feedbackLikeEventCounts, {});
-    if (!targetVehicle) throw new Error("No se pudo leer la fila vigente del vehículo solicitado.");
-    targetVehicle.id = requestedId;
-    const vehicles = ids.map((row, index) => {
-        const rawId = row && row[0] !== null && row[0] !== undefined ? String(row[0]).trim() : "";
-        if (!rawId) return null;
-        if (index === targetIndex) return targetVehicle;
-        return { id: rawId, vin: vinRows[index] ? vinRows[index][0] : null };
-    }).filter(Boolean);
-    const projected = projectVehicleContributionEvents_(vehicles, readVehicleContributionEvents_(spreadsheet));
-    const targetMatches = projected.filter(vehicle => vehicle && sameCatalogVehicleId_(vehicle.id, requestedId));
-    if (targetMatches.length !== 1) {
-        throw new Error(targetMatches.length
-            ? "El ID del vehículo aparece duplicado en CATALOG; no se devolvió una proyección ambigua."
-            : "El vehículo solicitado no existe en la proyección vigente de CATALOG.");
-    }
-    return targetMatches[0];
-}
 
+    const targetRow = matches[0] + 2;
+    const fullRow = cortesSheet.getRange(targetRow, 1, 1, lastColumn).getValues()[0];
+    const vehicle = mapCatalogVehicleRowForPhysicalModal_(fullRow, columnMap);
+    if (!vehicle) throw new Error("No se pudo leer la fila física del vehículo solicitado en Cortes.");
+    vehicle.id = requestedId;
+    return vehicle;
+}
 function handleGetVehicleProjection_(payload = {}) {
     verifyCatalogVehicleEditSession_(payload);
     const vehicleId = normalizeCatalogVehicleId_(payload && payload.vehicleId, "Consulta de proyección dirigida");
     const vehicle = readCatalogVehicleProjection_(vehicleId);
     if (!vehicle || !sameCatalogVehicleId_(vehicle.id, vehicleId)) {
-        throw new Error("El vehículo solicitado no existe en la proyección vigente de CATALOG.");
+        throw new Error("El vehículo solicitado no existe en la hoja oficial Cortes.");
     }
-    const matches = [vehicle];
-    if (matches.length !== 1) {
-        throw new Error(matches.length
-            ? "El ID del vehículo aparece duplicado en CATALOG; no se devolvió una proyección ambigua."
-            : "El vehículo solicitado no existe en la proyección vigente de CATALOG.");
-    }
-    return { status: "success", vehicle: matches[0], source: "spreadsheet", readOnly: true };
+    return { status: "success", vehicle, source: SHEET_NAMES.CORTES, readOnly: true };
 }
 
 function normalizeContributionCollaboratorName_(value) {
