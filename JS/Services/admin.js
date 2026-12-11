@@ -46,7 +46,9 @@ function getAdminSessionContext_(payload, allowedRoles) {
 /** Consume el actor local de sesión; la caché fría se resuelve desde Users/ActiveSessions. */
 function assertDeveloperSession(payload){return getAdminSessionContext_(payload,["desarrollador"]);}
 function assertModalEditSession(payload){return getAdminSessionContext_(payload,["desarrollador","jefe","supervisor"]);}
-const ADMIN_MODAL_EDIT_ACTIONS = new Set(["getDropdownData","updateVehicleField","uploadAdminImage","getAdminImageUploadStatus","getReplacedImages","resolveVehicleContributionCandidate","resolveFeedbackImageCandidate"]);
+function assertVehicleEditSession(payload){return getAdminSessionContext_(payload,["desarrollador","jefe","supervisor","tecnico","tecnico_exterior"]);}
+const ADMIN_VEHICLE_EDIT_ACTIONS = new Set(["updateVehicleField","uploadAdminImage","getAdminImageUploadStatus"]);
+const ADMIN_MODAL_EDIT_ACTIONS = new Set(["getDropdownData","getReplacedImages","resolveVehicleContributionCandidate","resolveFeedbackImageCandidate"]);
 const ADMIN_MODAL_EDIT_FIELDS = new Set([
  "categoria","modelo","versionesAplicables","tipoEncendido","anoDesde","anoHasta","vin","notaImportante",
  "apertura","cableAlimen","cableAlimen2","cableAlimen3",
@@ -1925,7 +1927,7 @@ function doPostInternal_(e) {
         catalogAction = String(action || "");
         auditPayload = payload;
 
-        const developerContext = action === 'ping' ? null : (ADMIN_MODAL_EDIT_ACTIONS.has(action) ? assertModalEditSession(payload) : assertDeveloperSession(payload));
+        const developerContext = action === 'ping' ? null : (ADMIN_VEHICLE_EDIT_ACTIONS.has(action) ? assertVehicleEditSession(payload) : (ADMIN_MODAL_EDIT_ACTIONS.has(action) ? assertModalEditSession(payload) : assertDeveloperSession(payload)));
         if (action !== "ping" && isSharedMutationAction_(action)) {
             try { auditEvent = beginAdminAuditEvent_(action, payload, developerContext, startTime); }
             catch (auditError) {
