@@ -650,6 +650,31 @@ async function saveFieldSilently(vehicleId, fieldName, value, expectedCurrentVal
     }
 }
 
+function applyAdminImageToLocalCatalog_(vehicleId, fieldName, imageUrl) {
+    const catalog = getState().catalogData;
+    if (!catalog || !Array.isArray(catalog.cortes)) return false;
+    const cleanVehicleId = String(vehicleId);
+    const cleanImageUrl = String(imageUrl || "");
+    const updateCollection = records => {
+        if (!Array.isArray(records)) return records;
+        return records.map(record => String(record && record.id) === cleanVehicleId
+            ? { ...record, [fieldName]: cleanImageUrl }
+            : record);
+    };
+    const updatedCatalog = {
+        ...catalog,
+        cortes: updateCollection(catalog.cortes)
+    };
+    if (Array.isArray(catalog.cortesPhysical)) {
+        updatedCatalog.cortesPhysical = updateCollection(catalog.cortesPhysical);
+    }
+    setState({ catalogData: updatedCatalog });
+    // La persistencia local es secundaria: el servidor CATALOG sigue siendo la fuente de verdad.
+    Promise.resolve(offline.saveCatalog(updatedCatalog)).catch(error =>
+        console.warn("No se pudo persistir localmente la imagen confirmada:", error && error.name || "StorageError"));
+    return true;
+}
+
 function commitAdminImageReplacementBaseline_(vehicleId, fieldName, imageUrl, expectedSession = null) {
     const cleanVehicleId = String(vehicleId);
     const session = getCurrentEditOwnerContext_();
@@ -1031,6 +1056,9 @@ async function submitAdminImageUploadOperation(operation, imgElement, expectedSe
         String(operation.vehicleId) + "::" + operation.fieldName,
         { value: currentImageUrl, eventId: String(response.currentSourceEventId || response.eventId || operation.expectedSourceEventId || "") }
     );
+    // Reflejar la URL ya confirmada en ambas copias locales que consume el modal.
+    // Así no reaparece la imagen anterior al reconstruir la ficha o cambiar de sección.
+    applyAdminImageToLocalCatalog_(operation.vehicleId, operation.fieldName, currentImageUrl);
 
     const baselinePersisted = commitAdminImageReplacementBaseline_(
         operation.vehicleId, operation.fieldName, currentImageUrl, editSession
@@ -2615,9 +2643,20 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
     // El modal consume la copia física de Cortes, separada del ledger de contribuciones.
     const modalSource = catalogData && Array.isArray(catalogData.cortesPhysical) ? catalogData.cortesPhysical : null;
     const physicalModalItem = modalSource && modalSource.find(c => String(c.id) === String(item.id));
-    const activeItem = physicalModalItem || (modalSource
-        ? { ...item, tipoCorte1: '', tipoCorte2: '', tipoCorte3: '', ubicacionCorte1: '', ubicacionCorte2: '', ubicacionCorte3: '', colorCableCorte1: '', colorCableCorte2: '', colorCableCorte3: '', configRelay1: '', configRelay2: '', configRelay3: '', imgCorte1: '', imgCorte2: '', imgCorte3: '' }
-        : item);
+    // CortesPhysical conserva los datos físicos de referencia, pero las imágenes
+    // deben proceder de la ficha CATALOG vigente. De lo contrario, una copia física
+    // antigua vuelve a mostrar la URL anterior después de reemplazar una imagen.
+    const projectedImageFields = {};
+    ADMIN_IMAGE_UPLOAD_FIELDS.forEach(fieldName => {
+        if (item && Object.prototype.hasOwnProperty.call(item, fieldName)) {
+            projectedImageFields[fieldName] = item[fieldName];
+        }
+    });
+    const activeItem = physicalModalItem
+        ? { ...physicalModalItem, ...projectedImageFields }
+        : (modalSource
+            ? { ...item, tipoCorte1: '', tipoCorte2: '', tipoCorte3: '', ubicacionCorte1: '', ubicacionCorte2: '', ubicacionCorte3: '', colorCableCorte1: '', colorCableCorte2: '', colorCableCorte3: '', configRelay1: '', configRelay2: '', configRelay3: '', imgCorte1: '', imgCorte2: '', imgCorte3: '' }
+            : item);
     // Preparar listas de edición mientras el usuario consulta el detalle, sin bloquear su apertura.
     if (!dropdownOptions && !dropdownOptionsPromise) precargarDropdownOptions().catch(() => {});
     const ownerId = String(currentUser && (currentUser.ID || currentUser.id) || '').trim();
