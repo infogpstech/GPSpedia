@@ -118,6 +118,9 @@ const CATALOG_FEED_ALLOWED_OPERATIONS_ = Object.freeze({
         "addVehicleToProblem", "removeVehicleFromProblem", "updatePysItem", "updateTutorialItem", "addTutorial"])
 });
 const CATALOG_FEED_ALLOWED_COLLECTIONS_ = Object.freeze({
+    WRITE: Object.freeze({
+        addOrUpdateCut: "cortes", addSupplementaryInfo: "cortes", addVinToVehicle: "cortes"
+    }),
     FEEDBACK: Object.freeze({
         recordLike: "cortes", suggestYear: "cortes",
         addProblem: "pys", addSolution: "pys", addPrevention: "pys",
@@ -597,7 +600,7 @@ function publishCatalogChangeForActor_(payload, actor, feed, resolver) {
     const requestId = String(source.requestId || "").trim();
     const change = source.change && typeof source.change === "object" && !Array.isArray(source.change) ? source.change : null;
     if (!userId || !sessionToken) throw new Error("La publicación del catálogo requiere una sesión activa.");
-    if (service !== "FEEDBACK") throw new Error("Solo FEEDBACK puede publicar deltas del catálogo desde el navegador.");
+    if (!["FEEDBACK", "WRITE"].includes(service)) throw new Error("El servicio no puede publicar deltas del catálogo desde el navegador.");
     const allowed = CATALOG_FEED_ALLOWED_OPERATIONS_[service];
     if (!allowed || !allowed.has(operation)) throw new Error("La operación no está autorizada para publicar cambios del catálogo.");
     const expectedCollection = CATALOG_FEED_ALLOWED_COLLECTIONS_[service][operation];
