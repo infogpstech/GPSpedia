@@ -103,7 +103,8 @@ La lógica de estos componentes se encuentra resguardada de forma privada bajo l
 - **Subida Reanudable (Resumable Upload Directo):** Basado en el estudio técnico de factibilidad (`Estudio_Factibilidad_YouTube.md`), la transferencia de vídeo se realiza directamente desde el navegador a la sesión reanudable de YouTube Data API v3 (`videos.insert`), evitando timeouts y el límite de 50 MB de Google Apps Script.
 - **Configuración Permanente de Publicación:** Visibilidad estricta como *No listado* (`unlisted`), audiencia definida como *No contenido para niños*, sin etiquetas avanzadas arbitrarias ni remixes.
 - **Generación Contextual Inteligente:** Propuesta automática de título y descripción basada en marca, modelo, versión de equipamiento y años del vehículo, o bien en el tema/problema para tutoriales y PyS.
-- **Flujo de Aprobación Interna en Inbox:** Cada vídeo cargado entra en estado pendiente y se somete a revisión en el Inbox del equipo supervisor (`Desarrollador`, `Gefe`, `Supervisor`), asociándose al vehículo o tutorial únicamente tras su aprobación.
+- **Flujo de aprobación para tutoriales y PyS:** Los vídeos enviados desde los formularios de tutoriales y Problemas y Soluciones entran en estado pendiente y se someten a revisión en el Inbox del equipo supervisor (`Desarrollador`, `Gefe`, `Supervisor`).
+- **Aporte directo de vídeo desde la ficha vehicular:** Los vídeos enviados desde el botón `+` del modal de detalle se asocian directamente al vehículo, sin crear una solicitud pendiente ni requerir aprobación.
 
 ### Módulo Extendido de Problemas y Soluciones (PyS)
 - **Vinculación Bidireccional de Vehículos:** Capacidad de asociar modelos de vehículos a problemas específicos desde el buscador de PyS y desde el menú contextual (+) del modal de detalle del vehículo.
