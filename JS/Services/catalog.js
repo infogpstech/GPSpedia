@@ -1162,8 +1162,6 @@ function projectVehicleContributionEvents_(vehicles, sourceEvents) {
                     }
                 }
             } else if (event.kind === "opening") {
-                const expectedText=String(payload.text||"").trim(),expectedImage=String(payload.image||"").trim();
-                const currentText=String(vehicle.apertura||"").trim(),currentImage=String(vehicle.imgApertura||"").trim();
                 // El botón + envía una actualización explícita: prevalece el último
                 // evento aceptado, sin convertir la apertura en candidata de aprobación.
                 vehicle.apertura=payload.text||"";
@@ -1223,9 +1221,7 @@ function projectVehicleContributionEvents_(vehicles, sourceEvents) {
                         !Object.prototype.hasOwnProperty.call(expected,"vin")||!Object.prototype.hasOwnProperty.call(next,"vin"))
                         throw new Error("El ledger contiene un registro VIN compuesto inválido; se canceló la proyección completa.");
                     const currentVersions=String(vehicle.versionesAplicables||"").trim();
-                    const expectedVersions=String(expected.versionesAplicables||"").trim();
                     const currentVin=JSON.stringify(readVinPrefixes(vehicle.vin));
-                    const expectedVin=JSON.stringify(readVinPrefixes(expected.vin));
                     const nextPrefixes=readVinPrefixes(next.vin);
                     const nextVinJson=JSON.stringify(nextPrefixes);
                     if(conflictedVinEventIds.has(String(event.eventId||""))){
@@ -1248,13 +1244,9 @@ function projectVehicleContributionEvents_(vehicles, sourceEvents) {
                     sources.versionesAplicables=source;sources.vin=source;
                 }else{
                     const currentValue=vehicle[field]===undefined||vehicle[field]===null?"":String(vehicle[field]);
-                    const expectedValue=payload.expectedCurrentValue===undefined||payload.expectedCurrentValue===null?"":String(payload.expectedCurrentValue);
                     const currentSource=sources[field];
-                    const expectedSourceId=String(event.supersedesEventId||"").trim();
                     const comparableCurrent=vinField?JSON.stringify(readVinPrefixes(vehicle.vin)):
                         (imageField&&currentValue?normalizeAndValidateImageId(currentValue):currentValue);
-                    const comparableExpected=vinField?JSON.stringify(readVinPrefixes(payload.expectedCurrentValue)):
-                        (imageField&&expectedValue?normalizeAndValidateImageId(expectedValue):expectedValue);
                     const comparableNext=vinField?JSON.stringify(readVinPrefixes(payload.value)):
                         (imageField&&payload.value?normalizeAndValidateImageId(String(payload.value)):String(payload.value==null?"":payload.value));
                     if(vinField&&conflictedVinEventIds.has(String(event.eventId||""))){
