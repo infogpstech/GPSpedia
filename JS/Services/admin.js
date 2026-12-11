@@ -7704,7 +7704,8 @@ function materializeAdminVehicleFieldUpdateInCortes_(vehicleId, fieldName, value
     }
 
     const lock = LockService.getScriptLock();
-    if (!lock.tryLock(10000)) throw new Error("No se pudo obtener el bloqueo para actualizar la hoja «Cortes».");
+    const acquiredLock = !lock.hasLock();
+    if (acquiredLock && !lock.tryLock(10000)) throw new Error("No se pudo obtener el bloqueo para actualizar la hoja «Cortes».");
 
     try {
         // Evita que un reintento antiguo sobrescriba una edición posterior del mismo campo.
@@ -7742,11 +7743,24 @@ function materializeAdminVehicleFieldUpdateInCortes_(vehicleId, fieldName, value
         }
         return { rowIndex, column, verified: true, superseded: false };
     } finally {
-        if (lock.hasLock()) lock.releaseLock();
+        if (acquiredLock && lock.hasLock()) lock.releaseLock();
     }
 }
 
 function appendAdminVehicleFieldUpdate_(vehicleId,fieldName,valueToStore,expectedCurrentValue,expectedSourceEventId,modalContext,logMessage) {
+    const lock = LockService.getScriptLock();
+    const acquiredLock = !lock.hasLock();
+    if (acquiredLock && !lock.tryLock(10000)) {
+        throw new Error("Otra edición está actualizando el catálogo. Conserva los datos y vuelve a intentar.");
+    }
+    try {
+        return appendAdminVehicleFieldUpdateLocked_(vehicleId,fieldName,valueToStore,expectedCurrentValue,expectedSourceEventId,modalContext,logMessage);
+    } finally {
+        if (acquiredLock && lock.hasLock()) lock.releaseLock();
+    }
+}
+
+function appendAdminVehicleFieldUpdateLocked_(vehicleId,fieldName,valueToStore,expectedCurrentValue,expectedSourceEventId,modalContext,logMessage) {
     const cleanVehicleId=String(vehicleId||"").trim(),sourceEventId=String(expectedSourceEventId||"").trim();
     if(!cleanVehicleId)throw new Error("ID de vehículo no válido.");
     if(expectedCurrentValue===undefined)throw new Error("La edición requiere la versión esperada del campo.");
