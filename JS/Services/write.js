@@ -383,12 +383,13 @@ function handleAppendExistingVehicleCut_(preparedRequest) {
         event=appendVehicleContributionEvent_({spreadsheet,ledgerSheet:ledger,vehicleId,opId,kind:"cut",payload:contributionPayload,operationHash,actorId:preparedRequest.actorId,actorName:preparedRequest.collaboratorName});
         const rows=readVehicleContributionLedgerRows_(ledger);
         vinConflictAfterAppend=acceptedVinPrefix?findVehicleContributionVinConflict_(spreadsheet,acceptedVinPrefix,vehicleId,rows):null;
-        if(vinConflictAfterAppend)candidateReviewPending=true;
-        else{
-            const reconciliation=materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,vehicleId,rows,[event.eventId]);
-            const materialized=reconciliation.resultsByEventId[event.eventId]||{slotIndex:null,candidateReviewPending:true};
-            slotIndex=materialized.slotIndex;candidateReviewPending=materialized.candidateReviewPending===true;
-        }
+        // La colisión de VIN no debe convertir el corte en una solicitud pendiente:
+        // se registra el corte en su espacio libre y la validación de VIN queda separada.
+        const reconciliation=materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,vehicleId,rows,[event.eventId]);
+        const materialized=reconciliation.resultsByEventId[event.eventId]||{slotIndex:null,candidateReviewPending:true};
+        slotIndex=materialized.slotIndex;
+        if(!slotIndex)throw new Error("No se pudo guardar el corte en un espacio disponible de la fila del vehículo.");
+        candidateReviewPending=false;
     }finally{lock.releaseLock();}
     [cutImageUrl,vehicleImageUrl].filter(Boolean).forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true}))Logger.log("El aporte quedó registrado, pero la imagen permanece pendiente de reconciliación: "+url);}catch(error){Logger.log("El aporte quedó registrado, pero no se pudo actualizar el journal de imágenes: "+String(error&&error.message||error));}});
     let message=slotIndex?"Corte agregado exitosamente.":"El corte se conservó como candidato porque los espacios disponibles están ocupados.";
@@ -1859,7 +1860,10 @@ function handleAddSupplementaryInfo(payload) {
             if(hasFeed){const field=["cableAlimen","cableAlimen2","cableAlimen3"].find((key,index)=>hasSupplementaryValue_(normalizedPlan.updates[key])||hasSupplementaryValue_(prepared[["imgCableAlimen","imgCableAlimen2","imgCableAlimen3"][index]]));const imageField=field==="cableAlimen2"?"imgCableAlimen2":field==="cableAlimen3"?"imgCableAlimen3":"imgCableAlimen";const eventPayload={text:String(field?normalizedPlan.updates[field]||"":"").trim(),image:String(field?prepared[imageField]||"":"").trim()};const event=appendVehicleContributionEvent_({spreadsheet,ledgerSheet:ledger,vehicleId:payload.vehicleId,opId:feedOpId,kind:"feed",payload:eventPayload,actorId:payload.__sharedSessionActor&&payload.__sharedSessionActor.userId||"",actorName});events.push({event,kind:"feed",payload:eventPayload});}
             const rows=ledger?readVehicleContributionLedgerRows_(ledger):[];
             const reconciliation=ledger?materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,payload.vehicleId,rows,events.map(entry=>entry.event.eventId)):{resultsByEventId:{}};
-            events.forEach(entry=>{const result=reconciliation.resultsByEventId[entry.event.eventId]||{candidateReviewPending:true};candidateReviewPending=candidateReviewPending||result.candidateReviewPending===true;if(entry.kind==="feed")slotIndex=result.slotIndex;});
+            events.forEach(entry=>{const result=reconciliation.resultsByEventId[entry.event.eventId]||{candidateReviewPending:true};if(entry.kind==="feed")slotIndex=result.slotIndex;});
+            if(hasFeed&&!slotIndex)throw createSupplementaryInfoError_("SUPPLEMENTARY_FEED_NOT_MATERIALIZED","No se pudo guardar la alimentación en un espacio libre de la fila del vehículo.");
+            // Los aportes del botón + no se envían a revisión: el éxito exige escritura física confirmada.
+            candidateReviewPending=false;
             if(hasSupplementaryValue_(normalizedPlan.updates.notaImportante))noteResult=handleAddSupplementaryInfoLocked({vehicleId:payload.vehicleId,notaImportante:normalizedPlan.updates.notaImportante,timestamp:payload.timestamp},actorName,sheet);
         }finally{lock.releaseLock();}
         uploaded.forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true}))Logger.log("Aporte registrado; carga pendiente de reconciliación: "+String(url));}catch(error){Logger.log("Aporte registrado; ImageUploadLedger pendiente: "+String(error&&error.message||error));}});
