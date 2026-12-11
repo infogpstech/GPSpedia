@@ -52,6 +52,7 @@ La plataforma utiliza una arquitectura desacoplada:
 ### Rendimiento, Caché y Sincronización Silenciosa
 - **Estrategia "Stale-While-Revalidate":** GPSpedia realiza una carga instantánea de los datos técnicos desde la base de datos local (IndexedDB) en el arranque. De forma inmediata y no-bloqueante, realiza una reconciliación en segundo plano contra el servidor para descargar los datos más recientes.
 - **Sincronización Silenciosa de Datos:** Las modificaciones, adiciones o eliminaciones de fichas técnicas se actualizan e inyectan reactivamente en caliente en el DOM. Esto se realiza de manera 100% silenciosa en segundo plano, sin interferir con el scroll actual del usuario, el foco del buscador, ni cerrar los modales activos.
+- **Sincronización Universal por Vehículo:** Las altas de vehículos y los aportes de cortes, aperturas, alimentación y VIN publican un delta canónico identificado por el ID del vehículo. Los clientes activos consultan el feed central cada 5 segundos y aplican únicamente la ficha afectada, sin reconstruir todo el catálogo; ante fallos temporales, el intervalo aumenta progresivamente hasta 30 segundos.
 - **Sistema de Carga Silenciosa de Imágenes:** Las imágenes se pre-cargan en segundo plano de manera fluida antes de ser mostradas. Las tarjetas del catálogo implementan una carga diferida (lazy loading) e inteligente, recuperando imágenes optimizadas de tamaño adecuado para reducir el consumo de datos móviles (ahorro de ancho de banda).
 
 ### Robustecimiento de PWA y Compatibilidad Móvil
