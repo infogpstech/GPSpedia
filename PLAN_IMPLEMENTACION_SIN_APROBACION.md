@@ -43,7 +43,7 @@ Permitir que cualquier usuario con una sesión activa edite información de un v
 - [x] Rechazar nuevos cortes cuando los tres espacios estén ocupados, sin crear un candidato por falta de capacidad.
 - [ ] Completar pruebas de integración contra los servicios reales de Google Apps Script.
 - [ ] Verificar en dispositivos distintos la recepción automática de cambios.
-- [ ] Revisar y retirar cualquier ruta residual que convierta aportes nuevos válidos en candidatos de aprobación.
+- [x] Revalidar los aportes dentro de la transacción y rechazar conflictos de capacidad o VIN antes de registrar eventos nuevos; los candidatos históricos o los fallos de integridad no se convierten en una aprobación de aportes válidos.
 
 ## Limitaciones de las pruebas de esta etapa
 
