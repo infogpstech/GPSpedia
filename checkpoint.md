@@ -66,3 +66,13 @@
 - Los cortes del botón + se materializan en un espacio libre de la fila del vehículo incluso si existe una colisión concurrente del VIN; esa validación ya no convierte el corte en candidato de aprobación. Si no se confirma un espacio físico, WRITE devuelve un error real en lugar de éxito pendiente.
 - La alimentación suplementaria exige que la materialización en `Cortes` devuelva un espacio físico. Si no se confirma, WRITE devuelve error y no comunica que el aporte quedó registrado para revisión.
 - Pendiente: comprobar sintaxis de los archivos modificados, revisar diff completo y confirmar los commits en la rama. La verificación contra la Spreadsheet real requiere ejecutar el servicio desplegado.
+
+
+## Revisión del flujo de aportes del botón + — 2026-12-11
+- Alcance confirmado: optimizar el tiempo de respuesta sin perder contenido, imagen, vehículo de destino, identidad del colaborador ni trazabilidad del aporte.
+- En `JS/Frontend/ui.js` se restauró la persistencia local y recuperación idempotente de las operaciones del modal que se habían retirado indebidamente. Se conserva el mismo identificador y el mismo contenido al reintentar; no se eliminan los mecanismos que evitan duplicados o pérdida de aportes.
+- El aviso de almacenamiento local ya no se presenta al usuario. La confirmación visible de éxito es `Aporte registrado con éxito.`.
+- La actualización completa del catálogo después de la escritura ya no bloquea la respuesta del formulario: se ejecuta en segundo plano después de que WRITE confirma el aporte. Así el refresco visual no añade su latencia al tiempo de espera del usuario.
+- Auditoría de rutas: los aportes nuevos de corte, apertura y alimentación se materializan directamente en `Cortes`; no requieren aprobación humana cuando hay un espacio disponible. Se mantienen la validación de sesión/colaborador, el ledger append-only con actor y payload, la idempotencia, los bloqueos de concurrencia, la comprobación de capacidad y la verificación de escritura. Estos controles preservan autoría, contenido y consistencia, no son una aprobación.
+- Las listas oficiales de tipo de corte y configuración relay siguen cargándose desde el servicio porque son validaciones del catálogo, no una aprobación. La recuperación de operaciones pendientes es local y se conserva para permitir reintentos seguros.
+- Pendiente de esta revisión: confirmar la ruta de errores de imagen para los tres formularios, revisar el caso de conflicto concurrente de apertura/alimentación y validar sintaxis/diff. No modificar `main`.
