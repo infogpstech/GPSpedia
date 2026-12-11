@@ -537,10 +537,10 @@ async function verifyAdminVehicleFieldUpdateProjectionFrontend_(vehicleId,fieldN
         const candidates=Array.isArray(vehicle.contributionCandidates)?vehicle.contributionCandidates:[],candidate=candidates.find(item=>String(item&&item.eventId||"")===String(eventId||""));
         const matchesValue=normalizeAdminFieldProjectionValueClient_(rawValue)===normalizeAdminFieldProjectionValueClient_(proposedValue);
         if(matchesValue&&sourceEventId===String(eventId||""))return{candidateReviewPending:false,projectionVerification:"applied",currentValue,currentSourceEventId:sourceEventId,message:"La versión quedó registrada y confirmada en la proyección CATALOG."};
-        if(candidate)return{candidateReviewPending:true,projectionVerification:"candidate",currentValue,currentSourceEventId:sourceEventId,candidateReason:String(candidate.reason||candidate.reasonCode||candidate.message||"Conflicto de proyección"),message:"La versión quedó registrada, pero CATALOG la conserva como candidata para revisión."};
-        if(matchesValue)return{candidateReviewPending:false,superseded:true,projectionVerification:"superseded",currentValue,currentSourceEventId:sourceEventId,message:"El valor ya aparece en CATALOG por una actualización posterior; se conserva la versión vigente."};
-        return{candidateReviewPending:true,projectionVerification:"not_applied",currentValue,currentSourceEventId:sourceEventId,message:"La versión quedó registrada, pero no se reflejó en CATALOG. Requiere revisión."};
-    }catch(error){return{candidateReviewPending:true,projectionVerification:"unavailable",currentValue:undefined,currentSourceEventId:"",verificationError:String(error&&error.message||error),message:"La versión se registró, pero no se pudo verificar su aplicación en CATALOG. Actualiza la ficha antes de continuar."};}
+        if(candidate)return{candidateReviewPending:true,projectionVerification:"candidate",currentValue,currentSourceEventId:sourceEventId,candidateReason:String(candidate.reason||candidate.reasonCode||candidate.message||"Conflicto de proyección"),message:"La versión quedó registrada como candidata por un conflicto que requiere resolución."};
+        if(sourceEventId&&sourceEventId!==String(eventId||""))return{candidateReviewPending:false,superseded:true,projectionVerification:"superseded",currentValue,currentSourceEventId:sourceEventId,message:"Una actualización posterior estableció el valor vigente; se conserva esa versión."};
+        return{candidateReviewPending:false,projectionVerification:"not_applied",currentValue,currentSourceEventId:sourceEventId,message:"CATALOG todavía no confirma la actualización. Actualiza la ficha y vuelve a intentarlo."};
+    }catch(error){return{candidateReviewPending:false,projectionVerification:"unavailable",currentValue:undefined,currentSourceEventId:"",verificationError:String(error&&error.message||error),message:"No se pudo verificar la actualización en CATALOG. Actualiza la ficha antes de continuar."};}
 }
 async function loadCatalogImageProjection_(vehicleId,fieldName,status){
     const response=await routeAction("getVehicleProjection",{vehicleId:String(vehicleId||"").trim(),...getDeveloperSessionPayload()}),vehicle=response&&response.vehicle;
@@ -571,6 +571,9 @@ async function saveFieldSilently(vehicleId, fieldName, value, expectedCurrentVal
         }
         const projectionResult=await verifyAdminVehicleFieldUpdateProjectionFrontend_(cleanVehicleId,fieldName,value,result.eventId);
         Object.assign(result,projectionResult);
+        if (result.projectionVerification === "not_applied" || result.projectionVerification === "unavailable") {
+            throw new Error(result.message || "No se pudo confirmar la actualización en CATALOG.");
+        }
         if (result.candidateReviewPending === true || result.superseded === true) {
             const projectedValue = result.currentValue !== undefined ? result.currentValue : expectedValue;
             const projectedEventId = String(result.currentSourceEventId || expectedSourceEventId || "");
