@@ -561,7 +561,7 @@ export function showSavingIndicator(status, message = "") {
 function getCurrentEditOwnerContext_() {
     const context = getUiSessionContext_();
     const role = String(context && context.role || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-    return context && ["desarrollador", "jefe", "supervisor", "tecnico", "tecnico_exterior"].includes(role) ? context : null;
+    return context && role === "desarrollador" ? context : null;
 }
 
 function getEditBackupStore_(ownerId) {
@@ -2735,7 +2735,7 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
 
     const userRole = normalizeUiRole_(getUiSessionContext_()?.role || "");
     const canPrintVehicle = ["desarrollador", "jefe", "supervisor"].includes(userRole);
-    const canEditVehicle = ["desarrollador", "jefe", "supervisor", "tecnico", "tecnico_exterior"].includes(userRole);
+    const canEditVehicle = userRole === "desarrollador";
 
     // Imprimir ficha técnica: Supervisor, Jefe y Desarrollador.
     if (canPrintVehicle) {
@@ -14882,6 +14882,7 @@ export function openAddVideoModal(item) {
             initialTitle: meta.title,
             initialDescription: meta.description,
             contentType: "corte",
+            requireApproval: false,
             referenceId: item.id,
             metadata: {
                 marca: item.marca,
