@@ -99,7 +99,10 @@ function verifyCatalogDeveloperSession_(payload) {
     return verifyCatalogSessionForRoles_(payload,["desarrollador"],"Desarrollador","consultar candidatos");
 }
 function verifyCatalogModalEditSession_(payload) {
-    return verifyCatalogSessionForRoles_(payload,["desarrollador","jefe","supervisor"],"Desarrollador, Jefe o Supervisor","consultar la proyección");
+    return verifyCatalogSessionForRoles_(payload,["desarrollador","jefe","supervisor"],"Desarrollador, Jefe o Supervisor","consultar funciones administrativas del modal");
+}
+function verifyCatalogVehicleEditSession_(payload) {
+    return verifyCatalogSessionForRoles_(payload,["desarrollador","jefe","supervisor","tecnico","tecnico_exterior"],"una cuenta activa","consultar la proyección del vehículo");
 }
 
 
@@ -568,7 +571,7 @@ function publishCatalogResetForActor_(payload, actor, feed) {
     const role = normalizeCatalogRole_(actor && actor.role);
     const validRoles = ["desarrollador", "jefe", "supervisor", "tecnico", "tecnico_exterior"];
     if (!validRoles.includes(role)) throw new Error("La sesión no tiene un rol válido para publicar cambios del catálogo.");
-    if ((service === "ADMIN" || (service === "WRITE" && operation === "freezeCortesIds") ||
+    if ((service === "ADMIN" && !["updateVehicleField", "uploadAdminImage"].includes(operation) || (service === "WRITE" && operation === "freezeCortesIds") ||
         (service === "FEEDBACK" && ["updatePysItem", "updateTutorialItem", "addTutorial"].includes(operation))) &&
         role !== "desarrollador") {
         throw new Error("Solo Desarrollador puede publicar esta actualización del catálogo.");
@@ -1831,7 +1834,7 @@ function readCatalogVehicleProjection_(vehicleId, spreadsheetRef) {
 }
 
 function handleGetVehicleProjection_(payload = {}) {
-    verifyCatalogModalEditSession_(payload);
+    verifyCatalogVehicleEditSession_(payload);
     const vehicleId = normalizeCatalogVehicleId_(payload && payload.vehicleId, "Consulta de proyección dirigida");
     const vehicle = readCatalogVehicleProjection_(vehicleId);
     if (!vehicle || !sameCatalogVehicleId_(vehicle.id, vehicleId)) {
