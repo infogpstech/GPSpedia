@@ -34,6 +34,7 @@ import { openImageLibraryModal } from './imageLibrary.js';
 // Sincronización entre dispositivos mediante el feed central de revisiones CATALOG.
 // El feed se consulta sin caché; solo se descarga el catálogo completo cuando hay cambios.
 let catalogFeedCursor_ = 0;
+let catalogFeedInitialized_ = false;
 let catalogFeedPollInFlight_ = false;
 let catalogFeedPollTimer_ = null;
 async function pollCentralCatalogChanges_() {
@@ -47,12 +48,15 @@ async function pollCentralCatalogChanges_() {
                 throw new Error("El feed CATALOG devolvió una revisión inválida.");
             }
             const changes = Array.isArray(feed.changes) ? feed.changes : [];
-            if (feed.resetRequired === true || changes.length > 0) needsRefresh = true;
+            const currentRevision = Number(feed.currentRevision);
+            if (changes.length > 0 || (feed.resetRequired === true &&
+                (!catalogFeedInitialized_ || currentRevision > catalogFeedCursor_))) needsRefresh = true;
             const nextCursor = Number(feed.nextCursor);
             if (!Number.isSafeInteger(nextCursor) || nextCursor < catalogFeedCursor_) {
                 throw new Error("El cursor del feed CATALOG no avanzó de forma válida.");
             }
             catalogFeedCursor_ = nextCursor;
+            catalogFeedInitialized_ = true;
             pageCount += 1;
             if (feed.hasMore !== true || pageCount >= 5) break;
         } while (true);
