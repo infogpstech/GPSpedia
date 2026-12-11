@@ -575,6 +575,12 @@ const FEEDBACK_CATALOG_TUTORIAL_CHANGE_ACTIONS_ = new Set(["updateTutorialItem",
 function attachFeedbackCatalogChange_(action, payload, response) {
     if (!response || typeof response !== "object" || response.status !== "success") return response;
     const source = payload && typeof payload === "object" ? payload : {};
+    if (action === "submitVideoDirectly") {
+        const vehicleId = String(source.referenceId || response.referenceId || "").trim();
+        if (vehicleId) response.catalogChange = { collection: "cortes", recordId: vehicleId, operation: "upsert" };
+        else response.catalogResetRequired = true;
+        return response;
+    }
     if (action === "recordLike") {
         if (response.alreadyLiked !== true) {
             const vehicleId = String(source.vehicleId || "").trim();
