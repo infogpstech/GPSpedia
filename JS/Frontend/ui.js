@@ -557,7 +557,7 @@ export function showSavingIndicator(status, message = "") {
 function getCurrentEditOwnerContext_() {
     const context = getUiSessionContext_();
     const role = String(context && context.role || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-    return context && ["desarrollador", "jefe", "supervisor"].includes(role) ? context : null;
+    return context && ["desarrollador", "jefe", "supervisor", "tecnico", "tecnico_exterior"].includes(role) ? context : null;
 }
 
 function getEditBackupStore_(ownerId) {
@@ -2730,10 +2730,11 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
     headerActions.appendChild(shareBtn);
 
     const userRole = normalizeUiRole_(getUiSessionContext_()?.role || "");
-    const canPrintOrEditVehicle = ["desarrollador", "jefe", "supervisor"].includes(userRole);
+    const canPrintVehicle = ["desarrollador", "jefe", "supervisor"].includes(userRole);
+    const canEditVehicle = ["desarrollador", "jefe", "supervisor", "tecnico", "tecnico_exterior"].includes(userRole);
 
     // Imprimir ficha técnica: Supervisor, Jefe y Desarrollador.
-    if (canPrintOrEditVehicle) {
+    if (canPrintVehicle) {
         const printBtn = document.createElement("button");
         printBtn.type = "button";
         printBtn.setAttribute("aria-label", "Imprimir ficha técnica");
@@ -2744,7 +2745,7 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
         headerActions.appendChild(printBtn);
     }
 
-    if (canPrintOrEditVehicle) {
+    if (canEditVehicle) {
         if (inEditMode) {
             // Botón Restablecer (↩️)
             const resetBtn = document.createElement("button");
