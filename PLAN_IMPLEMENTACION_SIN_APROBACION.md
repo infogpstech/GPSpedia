@@ -31,7 +31,7 @@ Permitir que únicamente los usuarios con rol `Desarrollador` accedan al modo de
 4. **Validación**
    - Comprobar sintaxis de los servicios y módulos modificados.
    - Probar que los aportes solo ocupen espacios vacíos y que los conflictos de capacidad se rechacen.
-   - Verificar que la edición y la publicación del feed acepten sesiones activas de los roles operativos.
+   - Verificar que el frontend solo muestre y active la edición in-modal para Desarrollador, mientras que las aportaciones continúen disponibles para cualquier sesión activa válida.
    - Revisar el comportamiento entre dispositivos y los flujos reales de Apps Script antes de dar por concluida la tarea.
 
 ## Avance registrado
