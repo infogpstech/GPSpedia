@@ -14619,8 +14619,12 @@ function openAddCutForModelModal(item, options = {}) {
                 submitBtn.disabled = false;
                 submitBtn.innerText = "Agregar Corte";
             }
-            logDeveloperOperation_("[CORTES] Error al agregar corte: " + String(error && error.message ? error.message : error), "error");
-            showGlobalError("No se pudo agregar el corte. Inténtalo de nuevo.");
+            const contributionErrorText = String(error && error.message ? error.message : error);
+            logDeveloperOperation_("[CORTES] Error al agregar corte: " + contributionErrorText, "error");
+            if ((error && /Image|Upload/i.test(String(error.name || "") + " " + String(error.code || ""))) ||
+                /imagen|image|drive|upload|carga/i.test(contributionErrorText)) {
+                showGlobalError("Error al subir imagen.");
+            }
         } finally {
             submitInProgress = false;
             if (pendingOperation && !pendingOperationLoadFailed) submitBtn.disabled = false;
@@ -14820,7 +14824,7 @@ export function openAddAperturaModal(item) {
         try{if(!pendingOperation){const image=await readSupplementaryImageDataUrl_(fileInput.files&&fileInput.files[0]);const payload={vehicleId:String(item.id),apertura:textarea.value,imgApertura:image};
                 pendingOperation=await createSupplementaryModalPendingOperation_(item.id,"opening",payload);textarea.readOnly=true;fileInput.disabled=true;}
             await submitSupplementaryModalOperation_(pendingOperation,"opening",item.id,modal,"Apertura agregada con éxito.");
-        }catch(error){console.error(error);notice.textContent=String(error&&error.message||error);notice.style.display="block";submitBtn.disabled=false;submitBtn.innerText=pendingOperation?"Reintentar guardado pendiente":"Agregar Apertura";}
+        }catch(error){console.error(error);const message=String(error&&error.message||error);const imageFailure=(error&&/Image|Upload/i.test(String(error.name||"")+" "+String(error.code||"")))||/imagen|image|drive|upload|carga/i.test(message);notice.textContent=imageFailure?"Error al subir imagen.":"";notice.style.display=imageFailure?"block":"none";submitBtn.disabled=false;submitBtn.innerText=pendingOperation?"Reintentar guardado pendiente":"Agregar Apertura";}
         finally{submitting=false;}
     };
 }
@@ -14853,7 +14857,7 @@ export function openAddFeedModal(item) {
         try{if(!pendingOperation){const image=await readSupplementaryImageDataUrl_(fileInput.files&&fileInput.files[0]);const payload={vehicleId:String(item.id),cableAlimen:textarea.value,imgCableAlimen:image};
                 pendingOperation=await createSupplementaryModalPendingOperation_(item.id,"feed",payload);textarea.readOnly=true;fileInput.disabled=true;}
             await submitSupplementaryModalOperation_(pendingOperation,"feed",item.id,modal,"Cable de alimentación agregado con éxito.");
-        }catch(error){console.error(error);notice.textContent=String(error&&error.message||error);notice.style.display="block";submitBtn.disabled=false;submitBtn.innerText=pendingOperation?"Reintentar guardado pendiente":"Agregar Alimentación";}
+        }catch(error){console.error(error);const message=String(error&&error.message||error);const imageFailure=(error&&/Image|Upload/i.test(String(error.name||"")+" "+String(error.code||"")))||/imagen|image|drive|upload|carga/i.test(message);notice.textContent=imageFailure?"Error al subir imagen.":"";notice.style.display=imageFailure?"block":"none";submitBtn.disabled=false;submitBtn.innerText=pendingOperation?"Reintentar guardado pendiente":"Agregar Alimentación";}
         finally{submitting=false;}
     };
 }
