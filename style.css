@@ -8836,3 +8836,45 @@ textarea.rich-text-source[hidden] { display:none !important; }
     position:relative !important;
     z-index:32 !important;
 }
+
+
+/* GP-UX-DETAIL-ACTIONS-ALIGN-01 — botones en una sola línea y con la misma caja. */
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    align-content:center !important;
+    gap:4px;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > button {
+    position:relative !important;
+    top:0 !important;
+    right:0 !important;
+    bottom:auto !important;
+    left:auto !important;
+    align-self:center !important;
+    flex:0 0 40px !important;
+    width:40px !important;
+    min-width:40px !important;
+    height:40px !important;
+    min-height:40px !important;
+    max-height:40px !important;
+    box-sizing:border-box !important;
+    margin:0 !important;
+    transform:none;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > .info-close-btn {
+    line-height:1 !important;
+    padding:0 !important;
+}
+@media (max-width:560px) {
+    #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > button {
+        flex-basis:36px !important;
+        width:36px !important;
+        min-width:36px !important;
+        height:36px !important;
+        min-height:36px !important;
+        max-height:36px !important;
+    }
+}
