@@ -8949,3 +8949,20 @@ textarea.rich-text-source[hidden] { display:none !important; }
         max-height:36px !important;
     }
 }
+
+
+/* GP-UX-DETAIL-ACTIONS-INDEPENDENT-ANCHOR-01 — acciones ancladas al panel, no al ancho intrínseco del logo. */
+#modalDetalle[data-modal-type="corte"] #detalleCompleto {
+    position:relative !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
+    position:static !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
+    position:absolute !important;
+    top:0 !important;
+    right:0 !important;
+    bottom:auto !important;
+    left:auto !important;
+    z-index:9999 !important;
+}
