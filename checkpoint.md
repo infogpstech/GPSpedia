@@ -103,3 +103,11 @@
 - Se conserva exclusivamente la regla de ancho máximo del logo: `max-width:80% !important`. Las reglas anteriores de altura, ancho automático, alineación y distribución vuelven a gobernar el encabezado.
 - Se conserva el comportamiento JavaScript existente que coloca el nombre del modelo junto al logo y solo lo mueve debajo cuando no cabe horizontalmente.
 - Commit de reversión: `b17734de402f18d8b5e979d91b6ef8ff2a54b22a`.
+
+
+## Capa superior y anclaje de acciones del modal de corte — 2026-12-11
+- Se añadió el bloque `GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY` en `style.css`.
+- La barra de herramientas del encabezado establece el contexto de posicionamiento; el grupo de acciones queda anclado con `top:0` y `right:0`, en una capa superior (`z-index:30`) al logo.
+- Los botones de compartir, editar e imprimir, y especialmente el botón de cierre, permanecen en la capa superior. El cierre queda al extremo derecho del grupo y no depende del ancho intrínseco del logo, evitando que una imagen grande lo empuje fuera del viewport.
+- Se mantiene la regla previa de ancho máximo del logo al 80 % y no se cambian la altura, alineación ni el flujo del título.
+- Commit: `cb99b0c1d579d8cf0913ec7dc4cb012b6cd95c2b`.
