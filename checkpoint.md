@@ -4,7 +4,7 @@
 - Repositorio: `infogpstech/GPSpedia`.
 - Rama de trabajo: `GPSpedia2.2.5_work`.
 - Rama base protegida: `main` (no modificar).
-- Incidencia activa: las ediciones del modal de detalle mostraban confirmación de éxito, pero no actualizaban la fila física correspondiente en la hoja `Cortes`.
+- Incidencias activas: persistencia de ediciones del modal en `Cortes` y aislamiento de la fuente de datos del modal para que use exclusivamente la hoja oficial `Cortes`.
 
 ## Diagnóstico confirmado en el código
 - `handleUpdateVehicleField()` validaba los datos y llamaba a `appendAdminVehicleFieldUpdate_()`.
@@ -26,6 +26,16 @@
 - Antes de escribir, el materializador vuelve a comprobar el último evento aceptado del mismo vehículo/campo para impedir que un reintento antiguo sobrescriba una edición posterior. Las cargas de imagen supersedidas se marcan como no activas y pasan a reconciliación.
 - La anexión del evento y su materialización ahora comparten el mismo bloqueo de script, evitando que dos ediciones administrativas concurrentes intercalen la escritura de la hoja.
 - Si el evento ya se anexó pero la escritura física falla, la operación ya no comunica éxito: informa que el evento quedó en `AportesVehiculo` y que requiere reconciliación.
+
+
+## Corrección de fuente de datos del modal de detalle
+- Commits:
+  - `d20e8b3c877157347f190dfd1f5649fc03c943b4` — `Build detail modal records only from Cortes`.
+  - `c0b5f42f7183ca75eadcda6e593a05fa9e6e9449` — `Use only Cortes data in vehicle detail modal`.
+- Diagnóstico: el modal ya consultaba `cortesPhysical`, pero después mezclaba encima todos los campos editables de `item`, que procedía de la proyección del catálogo construida con `AportesVehiculo`. Esa superposición podía mostrar datos e imágenes distintos de los almacenados en `Cortes`. No se encontró una lectura de `ImageUploadEvents` desde `ui.js` ni desde `catalog.js`; esa hoja es un journal de cargas en el servicio administrativo.
+- `catalog.js` ahora construye `cortesPhysical` directamente desde las filas y columnas de `Cortes`, sin aplicar eventos de `AportesVehiculo`, votos de `FeedbackLikes`, ni ordenamiento de cortes derivado de otras hojas. La proyección complementaria permanece separada para el catálogo general.
+- `mostrarDetalleModal()` ahora usa únicamente la fila física de `cortesPhysical`. Ya no superpone campos ni imágenes del objeto de navegación y no abre una ficha si no puede encontrar el vehículo en la fuente física; muestra un aviso para actualizar el catálogo.
+- La hoja `ImageUploadEvents` queda reservada al seguimiento, integridad y reconciliación de cargas; no es fuente de imágenes ni datos de la ficha.
 
 ## Validación pendiente
 - Confirmar los diffs y la ubicación exacta de los commits en la rama de trabajo.
