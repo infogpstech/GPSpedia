@@ -111,3 +111,10 @@
 - Los botones de compartir, editar e imprimir, y especialmente el botón de cierre, permanecen en la capa superior. El cierre queda al extremo derecho del grupo y no depende del ancho intrínseco del logo, evitando que una imagen grande lo empuje fuera del viewport.
 - Se mantiene la regla previa de ancho máximo del logo al 80 % y no se cambian la altura, alineación ni el flujo del título.
 - Commit: `cb99b0c1d579d8cf0913ec7dc4cb012b6cd95c2b`.
+
+
+## Alineación uniforme de acciones del modal de corte — 2026-12-11
+- Se corrigió el desplazamiento vertical del botón de cierre: se neutralizan explícitamente `top`, `right`, `bottom`, `left` y `transform` heredados del estilo global del cierre.
+- Todos los botones dentro de `.detail-modal-header-actions` se mantienen en una sola fila, centrados verticalmente y con cajas de igual tamaño: 40 px en escritorio y 36 px en móvil.
+- El grupo conserva el anclaje superior derecho y la capa sobre el logo. No se modifica el límite de anchura del logo (80 %) ni la disposición logo/título.
+- Commit: `0a2001bf018aa8e8b7c1e4b592a73d302b7f16b5`.
