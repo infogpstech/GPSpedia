@@ -2544,7 +2544,7 @@ function materializeVehicleContributionEvent_(spreadsheet,sheet,vehicleId,event,
         return{slotIndex,candidateReviewPending:vinPending};
     }
     if(kind==="opening"){
-        const current=readSupplementaryVehicleSnapshot_(sheet,vehicleId),text=String(payload.text||"").trim(),image=String(payload.image||"").trim(),oldText=String(current.vehicle.apertura||"").trim(),oldImage=String(current.vehicle.imgApertura||"").trim();
+        const current=readSupplementaryVehicleSnapshot_(sheet,vehicleId);
         const openingUpdates=[{column:COLS_CORTES.apertura,value:payload.text||""},{column:COLS_CORTES.imgApertura,value:payload.image||""}];
         openingUpdates.forEach(update=>sheet.getRange(current.rowIndex,update.column).setValue(update.value));
         SpreadsheetApp.flush();
@@ -2567,11 +2567,11 @@ function materializeVehicleContributionEvent_(spreadsheet,sheet,vehicleId,event,
 }
 
 function materializeVehicleVinRegistrationEvent_(sheet,vehicleId,event){
-    const snapshot=readSupplementaryVehicleSnapshot_(sheet,vehicleId),payload=event.payload||{},expected=payload.expectedCurrentValue||{},next=payload.value||{},vinColumn=getVinColumnIndex(sheet);
+    const snapshot=readSupplementaryVehicleSnapshot_(sheet,vehicleId),payload=event.payload||{},next=payload.value||{},vinColumn=getVinColumnIndex(sheet);
     if(!vinColumn)throw new Error("La hoja «Cortes» no contiene una columna VIN.");
     const currentVersions=String(snapshot.vehicle.versionesAplicables||"").trim(),currentVin=parseVinCollection(sheet.getRange(snapshot.rowIndex,vinColumn).getValue());
-    const expectedVersions=String(expected.versionesAplicables||"").trim(),expectedVin=parseVinCollection(expected.vin),nextVersions=String(next.versionesAplicables||"").trim(),nextVin=parseVinCollection(next.vin);
-    const currentJson=JSON.stringify(currentVin),expectedJson=JSON.stringify(expectedVin),nextJson=JSON.stringify(nextVin);
+    const nextVersions=String(next.versionesAplicables||"").trim(),nextVin=parseVinCollection(next.vin);
+    const currentJson=JSON.stringify(currentVin),nextJson=JSON.stringify(nextVin);
     if(currentVersions===nextVersions&&currentJson===nextJson)return{candidateReviewPending:false,alreadyMaterialized:true};
     // Las actualizaciones VIN explícitas se aplican sobre el estado vigente.
     // Los duplicados entre vehículos se siguen rechazando en la validación siguiente.
