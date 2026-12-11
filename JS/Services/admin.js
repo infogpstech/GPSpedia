@@ -7692,6 +7692,39 @@ function normalizeAdminFieldProjectionValue_(value) {
     return text;
 }
 
+function materializeAdminVehicleFieldUpdateInCortes_(vehicleId, fieldName, valueToStore) {
+    const cleanVehicleId = String(vehicleId || "").trim();
+    const sheet = getSpreadsheet().getSheetByName(SHEET_NAMES.CORTES);
+    if (!sheet) throw new Error("No se encontró la hoja «Cortes» para materializar la edición.");
+
+    const column = fieldName === "vin" ? getVinColumnIndex(sheet) : Number(COLS_CORTES[fieldName]);
+    if (!Number.isInteger(column) || column < 1 || column > sheet.getLastColumn()) {
+        throw new Error("No se encontró una columna física válida en «Cortes» para el campo '" + fieldName + "'.");
+    }
+
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(10000)) throw new Error("No se pudo obtener el bloqueo para actualizar la hoja «Cortes».");
+
+    try {
+        const rowIndex = findUniqueAdminVehicleRow_(sheet, cleanVehicleId);
+        const cell = sheet.getRange(rowIndex, column);
+        const expected = normalizeAdminFieldProjectionValue_(valueToStore);
+        const current = normalizeAdminFieldProjectionValue_(cell.getValue());
+        if (current !== expected) {
+            cell.setValue(valueToStore);
+            SpreadsheetApp.flush();
+        }
+
+        const persisted = normalizeAdminFieldProjectionValue_(cell.getValue());
+        if (persisted !== expected) {
+            throw new Error("La hoja «Cortes» no confirmó por lectura posterior el campo '" + fieldName + "'.");
+        }
+        return { rowIndex, column, verified: true };
+    } finally {
+        if (lock.hasLock()) lock.releaseLock();
+    }
+}
+
 function appendAdminVehicleFieldUpdate_(vehicleId,fieldName,valueToStore,expectedCurrentValue,expectedSourceEventId,modalContext,logMessage) {
     const cleanVehicleId=String(vehicleId||"").trim(),sourceEventId=String(expectedSourceEventId||"").trim();
     if(!cleanVehicleId)throw new Error("ID de vehículo no válido.");
@@ -7720,9 +7753,10 @@ function appendAdminVehicleFieldUpdate_(vehicleId,fieldName,valueToStore,expecte
             String(existing[4]||"")!=="vehicle_update"||String(existing[10]||"").trim()!==sourceEventId)
             throw new Error("La clave idempotente de esta edición ya está asociada a otro contenido.");
         const duplicateEventId = String(existing[0]);
+        const materialization = materializeAdminVehicleFieldUpdateInCortes_(cleanVehicleId, fieldName, valueToStore);
         return { status:"success",duplicate:true,eventId:duplicateEventId,opId,fieldName,value:valueToStore,
             expectedCurrentValue:expected,expectedSourceEventId:sourceEventId,folderSyncWarning:false,
-            projectionVerification:"pending_frontend" };
+            materializedInCortes:materialization.verified, projectionVerification:"verified_backend" };
     }
     const eventId="EV-"+Utilities.getUuid(),createdAt=new Date().toISOString();
     ledgerSheet.appendRow([eventId,opId,cleanVehicleId,operationHash,"vehicle_update",JSON.stringify(payloadData),
@@ -7734,11 +7768,20 @@ function appendAdminVehicleFieldUpdate_(vehicleId,fieldName,valueToStore,expecte
     if(!persisted||String(persisted[1]||"")!==opId||String(persisted[2]||"")!==cleanVehicleId||
         String(persisted[4]||"")!=="vehicle_update"||String(persisted[10]||"").trim()!==sourceEventId)
         throw new Error("No se pudo verificar la actualización versionada después de anexarla.");
+    // AportesVehiculo conserva el historial versionado; Cortes debe recibir también
+    // la versión materializada para que la hoja maestra y sus consumidores directos no queden obsoletos.
+    let materialization;
+    try {
+        materialization = materializeAdminVehicleFieldUpdateInCortes_(cleanVehicleId, fieldName, valueToStore);
+    } catch (materializationError) {
+        throw new Error("El evento "+eventId+" quedó registrado en AportesVehiculo, pero no se pudo materializar en Cortes. Requiere reconciliación: "+String(materializationError.message||materializationError));
+    }
     const folderMetadataFields=new Set(["categoria","modelo","versionesAplicables","tipoEncendido","anoDesde","anoHasta","imagenVehiculo"]);
     const folderSyncWarning=folderMetadataFields.has(fieldName);
-    if(logMessage)logMessage("Edición In-Modal","Se anexó la versión del campo '"+fieldName+"' para el vehículo "+cleanVehicleId+"; la comprobación de proyección corresponde al frontend.");
+    if(logMessage)logMessage("Edición In-Modal","Se guardó la versión del campo '"+fieldName+"' en AportesVehiculo y se verificó su escritura en Cortes, fila "+materialization.rowIndex+".");
     return { status:"success",duplicate:false,eventId,opId,fieldName,value:valueToStore,expectedCurrentValue:expected,
-        expectedSourceEventId:sourceEventId,folderSyncWarning,projectionVerification:"pending_frontend" };
+        expectedSourceEventId:sourceEventId,folderSyncWarning,materializedInCortes:materialization.verified,
+        projectionVerification:"verified_backend" };
 }
 
 function handleUpdateVehicleField(payload,logMessage,modalContext) {
