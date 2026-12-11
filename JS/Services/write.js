@@ -2575,7 +2575,7 @@ function materializeVehicleVinRegistrationEvent_(sheet,vehicleId,event){
     if(currentVersions===nextVersions&&currentJson===nextJson)return{candidateReviewPending:false,alreadyMaterialized:true};
     // Las actualizaciones VIN explícitas se aplican sobre el estado vigente.
     // Los duplicados entre vehículos se siguen rechazando en la validación siguiente.
-    const added=nextVin.filter(prefix=>!expectedVin.includes(prefix));
+    const added=nextVin.filter(prefix=>!currentVin.includes(prefix));
     for(const prefix of added){const conflict=findVehicleContributionVinConflict_(getSpreadsheet(),prefix,vehicleId);if(conflict)return{candidateReviewPending:true};}
     sheet.getRange(snapshot.rowIndex,COLS_CORTES.versionesAplicables).setValue(nextVersions);
     sheet.getRange(snapshot.rowIndex,vinColumn).setValue(JSON.stringify(nextVin));
