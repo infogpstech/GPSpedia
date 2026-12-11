@@ -362,7 +362,9 @@ export function openYouTubeUploadModal(options = {}) {
     content.innerHTML = `
         <button type="button" class="info-close-btn" id="yt-modal-close-btn" aria-label="Cerrar carga de vídeo">&times;</button>
         <h2 id="yt-upload-modal-title" style="display:flex; align-items:center; gap:8px; text-align:left; padding-right:48px;"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i> Subir Vídeo a YouTube</h2>
-        <p style="font-size:0.85em; color:var(--text-disabled); margin-bottom:12px;">El vídeo se subirá como «No listado» y requerirá aprobación previa antes de publicarse en GPSpedia.</p>
+        <p style="font-size:0.85em; color:var(--text-disabled); margin-bottom:12px;">${requireApproval
+            ? "El vídeo se subirá como «No listado» y requerirá aprobación previa antes de publicarse en GPSpedia."
+            : "El vídeo se subirá como «No listado» y se agregará directamente a la ficha del vehículo, sin aprobación."}</p>
         <form id="yt-upload-form" style="display:flex; flex-direction:column; gap:12px;">
             <div class="form-group">
                 <label for="yt-video-file" style="font-weight:600;">Seleccionar Archivo de Vídeo <span style="color:#dc3545;">*</span></label>
@@ -448,7 +450,9 @@ export function openYouTubeUploadModal(options = {}) {
                 setYouTubeUploadInitialValues_(titleInput, descInput, record.title || initialTitle, record.description || initialDescription);
                 fileInfo.textContent = "Archivo recuperable: " + String(record.fileName || "vídeo guardado") + " (" + Number(record.fileSize || 0) + " bytes).";
                 resumeNote.textContent = record.status === "uploaded"
-                    ? "La transferencia ya terminó. Al continuar se enviará o recuperará la solicitud de aprobación sin volver a subir el archivo."
+                    ? (requireApproval
+                        ? "La transferencia ya terminó. Al continuar se enviará o recuperará la solicitud de aprobación sin volver a subir el archivo."
+                        : "La transferencia ya terminó. Al continuar se agregará el vídeo a la ficha sin volver a subir el archivo.")
                     : "Se encontró una transferencia interrumpida. Puedes continuar desde el último bloque confirmado por YouTube.";
                 resumeNote.style.display = "block";
                 submitBtn.innerHTML = '<i class="fa-solid fa-rotate"></i> Reanudar subida';
