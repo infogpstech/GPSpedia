@@ -8843,8 +8843,8 @@ textarea.rich-text-source[hidden] { display:none !important; }
     display:flex !important;
     flex-direction:row !important;
     flex-wrap:nowrap !important;
-    align-items:center !important;
-    align-content:center !important;
+    align-items:flex-start !important;
+    align-content:flex-start !important;
     gap:4px;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > button {
@@ -8853,7 +8853,7 @@ textarea.rich-text-source[hidden] { display:none !important; }
     right:0 !important;
     bottom:auto !important;
     left:auto !important;
-    align-self:center !important;
+    align-self:flex-start !important;
     flex:0 0 40px !important;
     width:40px !important;
     min-width:40px !important;
