@@ -8911,7 +8911,7 @@ textarea.rich-text-source[hidden] { display:none !important; }
     margin:0 !important;
     padding:0 !important;
     transform:none !important;
-    z-index:30 !important;
+    z-index:9999 !important;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > button {
     position:relative !important;
@@ -8929,14 +8929,14 @@ textarea.rich-text-source[hidden] { display:none !important; }
     margin:0 !important;
     padding:0 !important;
     transform:none !important;
-    z-index:31 !important;
+    z-index:10000 !important;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > .info-close-btn {
     display:inline-flex !important;
     align-items:center !important;
     justify-content:center !important;
     line-height:1 !important;
-    z-index:32 !important;
+    z-index:10001 !important;
 }
 @media (max-width:560px) {
     #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > button {
