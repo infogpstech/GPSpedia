@@ -2509,8 +2509,7 @@ function getVehicleContributionCandidateStatus_(spreadsheet,vehicleSnapshot,targ
     const vehicleId=String(vehicleSnapshot&&vehicleSnapshot.vehicle&&vehicleSnapshot.vehicle.id||"").trim();if(!vehicleId)return true;
     const vehicle=vehicleSnapshot.vehicle||{},normalizedKind=String(kind||"").toLowerCase();
     if(normalizedKind==="feed")return getVehicleContributionFeedSlotIndex_(vehicleSnapshot,targetEventId,rows)===null;
-    // Las aperturas enviadas desde el botón + son actualizaciones explícitas;
-    // una escritura posterior reemplaza la anterior sin pasar por revisión.
+    if(normalizedKind==="opening")return false; // Las aperturas del botón + se aplican directamente.
     const entries=rows.map((row,index)=>{let payload={};try{payload=JSON.parse(String(row[5]||"{}"));}catch(error){}return{eventId:String(row[0]||""),opId:String(row[1]||""),vehicleId:String(row[2]||""),kind:String(row[4]||"").toLowerCase(),payload,status:String(row[9]||"").toLowerCase(),rowIndex:index+2};})
         .filter(entry=>entry.opId&&entry.vehicleId===vehicleId&&entry.kind===normalizedKind&&entry.status==="accepted").sort((a,b)=>a.rowIndex-b.rowIndex);
     let occupied=Boolean(String(vehicle.apertura||"").trim()||String(vehicle.imgApertura||"").trim());
