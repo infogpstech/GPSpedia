@@ -149,3 +149,12 @@
 - Único cambio funcional: prioridad de apilamiento del grupo de acciones y sus botones. Contenedor `z-index:9999`, botones `z-index:10000` y botón X `z-index:10001`.
 - No se modificaron propiedades de posición, coordenadas, dimensiones, alineación, márgenes, separación ni tamaño del logo. Se conserva exactamente la posición XY existente.
 - Verificación: diff limitado a tres declaraciones `z-index`; sin pruebas visuales en dispositivo.
+
+
+## Anclaje independiente de botones del modal de corte — 2026-12-11
+- Commit CSS: `1f6724a47efae4db2c04f5a86dee08b631bf76b9` — `Anchor cut detail actions independently of brand logo width`.
+- El grupo de compartir, editar, imprimir y cerrar deja de usar la barra del encabezado como referencia de posicionamiento. Se ancla en la esquina superior derecha del panel estable `#detalleCompleto`, con `top:0; right:0`.
+- La barra conserva su disposición Grid; solo deja de ser el bloque de referencia para el posicionamiento absoluto de las acciones. El panel se establece como referencia de posicionamiento sin alterar su geometría.
+- No se modifican el logo, el título, sus tamaños, dimensiones, transformaciones, alineación ni el contenido del encabezado. Tampoco se cambian las dimensiones ni el orden de los botones; conservan la capa Z superior ya aplicada.
+- Objetivo: que el ancho intrínseco del archivo de logo no pueda desplazar horizontalmente el grupo ni sacar el botón X del viewport.
+- Verificación: cambio CSS aislado al anclaje de acciones; pendiente comprobación visual en móvil y escritorio.
