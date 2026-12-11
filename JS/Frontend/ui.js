@@ -2682,25 +2682,17 @@ function createDetailParagraph(label, text, modeOverride = null) {
 
 export function mostrarDetalleModal(item, isNavigation = false, navOptions = {}) {
     const { catalogData, currentUser } = getState();
-    // El modal consume la copia física de Cortes, separada del ledger de contribuciones.
+    // La ficha de detalle se alimenta exclusivamente de la fila física de Cortes.
+    // No se mezclan campos, imágenes ni metadatos procedentes de proyecciones o journals.
     const modalSource = catalogData && Array.isArray(catalogData.cortesPhysical) ? catalogData.cortesPhysical : null;
-    const physicalModalItem = modalSource && modalSource.find(c => String(c.id) === String(item.id));
-    // CortesPhysical conserva los datos físicos, pero no incorpora las versiones
-    // aceptadas en AportesVehiculo. Todos los campos editables deben prevalecer desde
-    // la proyección CATALOG; limitar la mezcla a imágenes deja obsoletos texto, cables,
-    // VIN, apertura y configuración de cortes al volver a abrir el modal.
-    const projectedEditableFields = {};
-    ADMIN_MODAL_EDIT_FIELDS.forEach(fieldName => {
-        if (item && Object.prototype.hasOwnProperty.call(item, fieldName)) {
-            projectedEditableFields[fieldName] = item[fieldName];
-        }
-    });
-    const activeItem = physicalModalItem
-        ? { ...physicalModalItem, ...projectedEditableFields,
-            contributionSources: item && item.contributionSources || physicalModalItem.contributionSources }
-        : (modalSource
-            ? { ...item, tipoCorte1: '', tipoCorte2: '', tipoCorte3: '', ubicacionCorte1: '', ubicacionCorte2: '', ubicacionCorte3: '', colorCableCorte1: '', colorCableCorte2: '', colorCableCorte3: '', configRelay1: '', configRelay2: '', configRelay3: '', imgCorte1: '', imgCorte2: '', imgCorte3: '' }
-            : item);
+    const physicalModalItem = modalSource && modalSource.find(c => String(c.id) === String(item && item.id));
+    if (!physicalModalItem) {
+        showSavingIndicator("error", modalSource
+            ? "No se encontró este vehículo en la hoja oficial Cortes. Actualiza el catálogo antes de abrir el detalle."
+            : "No se pudo verificar la información de Cortes. Actualiza el catálogo antes de abrir el detalle.");
+        return false;
+    }
+    const activeItem = { ...physicalModalItem };
     // Preparar listas de edición mientras el usuario consulta el detalle, sin bloquear su apertura.
     if (!dropdownOptions && !dropdownOptionsPromise) precargarDropdownOptions().catch(() => {});
     const ownerId = String(currentUser && (currentUser.ID || currentUser.id) || '').trim();
