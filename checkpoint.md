@@ -58,3 +58,11 @@
 - Se retiró el aviso visible «Operación guardada localmente. Se está enviando al servidor con una clave única de recuperación» y los bloqueos de formularios provocados por operaciones locales ajenas.
 - El cierre exitoso del aporte se presenta como «Aporte registrado con éxito». La sincronización visual posterior no transforma una escritura confirmada en una solicitud de aprobación.
 - Pendiente: ajustar WRITE para que los aportes del botón + se materialicen directamente en la fila física de `Cortes` y nunca se devuelvan como candidatos pendientes; validar sintaxis y revisar diffs.
+
+
+## Continuación — materialización directa en Cortes
+- Commit: `a279a6479be29e937379d6fbb7eff87da704de1f` — `Materialize modal contributions directly in Cortes`.
+- Archivo: `JS/Services/write.js`.
+- Los cortes del botón + se materializan en un espacio libre de la fila del vehículo incluso si existe una colisión concurrente del VIN; esa validación ya no convierte el corte en candidato de aprobación. Si no se confirma un espacio físico, WRITE devuelve un error real en lugar de éxito pendiente.
+- La alimentación suplementaria exige que la materialización en `Cortes` devuelva un espacio físico. Si no se confirma, WRITE devuelve error y no comunica que el aporte quedó registrado para revisión.
+- Pendiente: comprobar sintaxis de los archivos modificados, revisar diff completo y confirmar los commits en la rama. La verificación contra la Spreadsheet real requiere ejecutar el servicio desplegado.
