@@ -364,9 +364,16 @@ function handleAppendExistingVehicleCut_(preparedRequest) {
     const lock=LockService.getScriptLock();if(!lock.tryLock(0)){const busy=new Error("WRITE_BUSY");busy.code="WRITE_BUSY";throw busy;}
     let event=null,slotIndex=null,vinConflictAfterAppend=null,candidateReviewPending=false;
     try{
-        const fresh=readSupplementaryVehicleSnapshot_(sheet,vehicleId);
+        let fresh=readSupplementaryVehicleSnapshot_(sheet,vehicleId);
         if(acceptedVinPrefix){const duplicate=checkVinDuplicateInSheet(sheet,acceptedVinPrefix,vehicleId);if(duplicate)throw new Error("VIN ya está registrado para: "+duplicate.modelName);}
         const ledger=getVehicleContributionLedgerSheet_(spreadsheet);
+        // Materializar primero los aportes aceptados anteriores y reservar capacidad real.
+        const priorRows=readVehicleContributionLedgerRows_(ledger);
+        materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,vehicleId,priorRows,[]);
+        fresh=readSupplementaryVehicleSnapshot_(sheet,vehicleId);
+        if(![1,2,3].some(slot=>!contributionCutSlotOccupied_(fresh.rowValues,slot))) {
+            throw new Error("Los tres espacios de corte están ocupados. No se registró un aporte pendiente ni se modificó la información existente.");
+        }
         event=appendVehicleContributionEvent_({spreadsheet,ledgerSheet:ledger,vehicleId,opId,kind:"cut",payload:contributionPayload,operationHash,actorId:preparedRequest.actorId,actorName:preparedRequest.collaboratorName});
         const rows=readVehicleContributionLedgerRows_(ledger);
         vinConflictAfterAppend=acceptedVinPrefix?findVehicleContributionVinConflict_(spreadsheet,acceptedVinPrefix,vehicleId,rows):null;
