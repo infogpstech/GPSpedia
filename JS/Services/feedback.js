@@ -762,7 +762,7 @@ const FEEDBACK_ACTION_PERMISSIONS = Object.freeze({
     closeInboxConversation: ["Desarrollador", "Jefe", "Supervisor"],
     getRichTextMode: null, invalidateRichTextModeCache: ["Desarrollador"],
     getActivityLogs: ["Desarrollador", "Jefe", "Supervisor"], recordVehicleView: null, clearActivityLogs: ["Desarrollador"],
-    initYouTubeUpload: null, getVideoApprovalByOperation: null, submitVideoForApproval: null,
+    initYouTubeUpload: null, getVideoApprovalByOperation: null, submitVideoForApproval: null, submitVideoDirectly: null,
     approveVideo: ["Desarrollador"], rejectVideo: ["Desarrollador"]
 });
 const FEEDBACK_PUBLIC_ACTIONS = new Set(["getPysData", "sendContactForm"]);
@@ -911,6 +911,9 @@ function doPostInternal_(e) {
                 break;
             case 'submitVideoForApproval':
                 response = handleSubmitVideoForApproval(payload);
+                break;
+            case 'submitVideoDirectly':
+                response = handleSubmitVideoDirectly(payload);
                 break;
             case 'approveVideo':
                 response = handleApproveVideo(payload);
@@ -5860,6 +5863,47 @@ function handleGetVideoApprovalByOperation(payload) {
         referenceId: String(record.data.referenceId || ""),
         videoUrl: String(record.data.videoUrl || "")
     };
+}
+
+function handleSubmitVideoDirectly(payload) {
+    const source = payload && typeof payload === "object" ? payload : {};
+    const operationId = String(source.opVideoId || "").trim();
+    const actualVideoId = String(source.videoId || "").trim();
+    const canonicalUrl = normalizeInboxVideoUrl_(source.videoUrl, actualVideoId);
+    const contentType = String(source.contentType || "");
+    const referenceId = String(source.referenceId || "").trim();
+    const userId = String(source.userId || "").trim();
+    if (!/^[A-Za-z0-9_-]{20,80}$/.test(operationId)) throw new Error("Identificador de operación de vídeo inválido.");
+    if (contentType !== "corte") throw new Error("El registro directo solo está disponible para vídeos aportados desde la ficha de un vehículo.");
+    if (!referenceId || !userId || !/^[A-Za-z0-9_-]{11}$/.test(actualVideoId) || !canonicalUrl) {
+        throw new Error("No se pudo validar el vídeo o el destino del aporte.");
+    }
+    const destination = getVideoApprovalTarget_({ contentType, referenceId });
+    if (!destination || !destination.record || !destination.sheet || !destination.videoColumn) {
+        throw new Error("El vehículo de destino no existe o no permite asociar un vídeo.");
+    }
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(0)) throw new Error("Hay otra actualización en curso. Conserva la operación y vuelve a intentarlo.");
+    try {
+        const current = String(destination.sheet.getRange(destination.record.rowIndex, destination.videoColumn).getValue() || "").trim();
+        if (current && current !== canonicalUrl) {
+            throw new Error("El vehículo ya tiene un vídeo asociado. No se reemplazó el contenido existente.");
+        }
+        if (!current) {
+            destination.sheet.getRange(destination.record.rowIndex, destination.videoColumn).setValue(canonicalUrl);
+            SpreadsheetApp.flush();
+            const saved = String(destination.sheet.getRange(destination.record.rowIndex, destination.videoColumn).getValue() || "").trim();
+            if (saved !== canonicalUrl) throw new Error("No se pudo confirmar la incorporación del vídeo a la ficha.");
+        }
+        markYouTubeUploadReservationSubmitted_({ opVideoId: operationId, userId, contentType, referenceId });
+        return {
+            status: "success", opVideoId: operationId, videoUrl: canonicalUrl,
+            approvalStatus: "not_required", alreadyPresent: Boolean(current),
+            message: current ? "El vídeo ya estaba asociado a esta ficha." : "Vídeo agregado directamente a la ficha."
+        };
+    } finally {
+        lock.releaseLock();
+    }
 }
 
 function handleSubmitVideoForApproval(payload) {
