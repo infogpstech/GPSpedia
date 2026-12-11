@@ -88,3 +88,11 @@
 - La descripción histórica del commit `e96163c4c60240ff58b1ff62717268d3ce4d7bed` quedó supersedida parcialmente: la persistencia local, la recuperación y el reintento idempotente de los formularios se restauraron en `3b89572a66c73b336d2dfd788e075ad1db4cff7f`. Solo se ocultó el aviso técnico al usuario y se desacopló el refresco del catálogo.
 - El cambio de `JS/Services/write.js` del commit `a279a6479be29e937379d6fbb7eff87da704de1f` se conserva tras revisión porque cumple el plan `PLAN_IMPLEMENTACION_SIN_APROBACION.md`: los aportes nuevos se escriben directamente en `Cortes`, no esperan aprobación; los conflictos de capacidad se rechazan. Se verificó que la autoría y el payload se mantienen en `AportesVehiculo` mediante `actorId`, `actorName` y `payloadJson`.
 - El commit `6c70379d28991c5a127b33acbc51649cb528090b` evita que una comprobación de VIN repetida durante la materialización impida guardar el corte independiente: el VIN se valida antes de anexar el evento bajo el bloqueo de escritura; una colisión posterior se informa por separado y no convierte el corte en una aprobación.
+
+
+## Ajuste del encabezado del modal de detalle de corte — 2026-12-11
+- Se actualizó `style.css` con el bloque `GP-UX-DETAIL-BRAND-LOGO-80`.
+- El logo de marca conserva una altura fija de 66 px en escritorio y móvil; el ancho permanece automático para mantener la proporción original y queda limitado a un máximo del 80 % del ancho horizontal disponible en el encabezado.
+- Los controles de compartir, editar, imprimir y cerrar quedan en una capa superior, anclados a la esquina superior derecha del encabezado. No participan en el flujo de altura del logo ni pueden ser desplazados fuera del encabezado por una imagen de proporciones extremas.
+- El título del modelo y el divisor quedan debajo del área del logo; se mantiene el alcance limitado al modal de detalle de corte (`data-modal-type="corte"`).
+- Commit: `ceff99cf9d29277d1ee5c6a11b1594fcb9af5efc`.
