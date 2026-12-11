@@ -1164,12 +1164,10 @@ function projectVehicleContributionEvents_(vehicles, sourceEvents) {
             } else if (event.kind === "opening") {
                 const expectedText=String(payload.text||"").trim(),expectedImage=String(payload.image||"").trim();
                 const currentText=String(vehicle.apertura||"").trim(),currentImage=String(vehicle.imgApertura||"").trim();
-                if((currentText||currentImage)&&(currentText!==expectedText||currentImage!==expectedImage)){
-                    candidates.push({eventId:event.eventId,opId:event.opId,kind:event.kind,reason:"opening_already_filled",payload});
-                    return;
-                }
-                vehicle.apertura=vehicle.apertura||payload.text||"";
-                vehicle.imgApertura=vehicle.imgApertura|| (payload.image?normalizeAndValidateImageId(String(payload.image)):null);
+                // El botón + envía una actualización explícita: prevalece el último
+                // evento aceptado, sin convertir la apertura en candidata de aprobación.
+                vehicle.apertura=payload.text||"";
+                vehicle.imgApertura=payload.image?normalizeAndValidateImageId(String(payload.image)):null;
                 const openingSource={eventId:event.eventId,opId:event.opId,operationHash:event.operationHash};
                 sources.apertura=openingSource;sources.imgApertura=openingSource;
             } else if (event.kind === "feed") {
@@ -1237,10 +1235,8 @@ function projectVehicleContributionEvents_(vehicles, sourceEvents) {
                         const source={eventId:event.eventId,opId:event.opId,operationHash:event.operationHash};
                         sources.versionesAplicables=source;sources.vin=source;return;
                     }
-                    if(currentVersions!==expectedVersions||currentVin!==expectedVin){
-                        candidates.push({eventId:event.eventId,opId:event.opId,kind:event.kind,reason:"field_conflict",
-                            payload:Object.assign({},payload,{currentValue:{versionesAplicables:vehicle.versionesAplicables,vin:vehicle.vin}})});return;
-                    }
+                    // Las ediciones explícitas desde el modal se aplican sin aprobación.
+                    // La detección de VIN duplicado y los límites de capacidad permanecen activos.
                     const prefixes=nextPrefixes;
                     const parts=String(next.versionesAplicables||"").split(/[,/\\;]+/).map(value=>value.trim()).filter(Boolean);
                     const maxAllowed=Math.max(1,Math.min(3,parts.length||1));
@@ -1268,10 +1264,8 @@ function projectVehicleContributionEvents_(vehicles, sourceEvents) {
                     if(comparableCurrent===comparableNext){
                         sources[field]={eventId:event.eventId,opId:event.opId,operationHash:event.operationHash};return;
                     }
-                    if(comparableCurrent!==comparableExpected||(expectedSourceId&&(!currentSource||String(currentSource.eventId)!==expectedSourceId))){
-                        const candidatePayload=Object.assign({},payload,{currentValue:vehicle[field],currentSourceEventId:currentSource&&currentSource.eventId||""});
-                        candidates.push({eventId:event.eventId,opId:event.opId,kind:event.kind,reason:"field_conflict",payload:candidatePayload});return;
-                    }
+                    // El último evento aceptado del usuario prevalece sobre la instantánea
+                    // anterior del modal; una edición normal no queda pendiente de aprobación.
                     if(vinField){
                         const prefixes=readVinPrefixes(payload.value);
                         const versionParts=String(vehicle.versionesAplicables||"").split(/[,/\\;]+/).map(value=>value.trim()).filter(Boolean);
