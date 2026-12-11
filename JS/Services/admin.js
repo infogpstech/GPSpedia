@@ -7755,6 +7755,7 @@ function appendAdminVehicleFieldUpdate_(vehicleId,fieldName,valueToStore,expecte
         const duplicateEventId = String(existing[0]);
         const materialization = materializeAdminVehicleFieldUpdateInCortes_(cleanVehicleId, fieldName, valueToStore);
         return { status:"success",duplicate:true,eventId:duplicateEventId,opId,fieldName,value:valueToStore,
+            currentValue:valueToStore,currentSourceEventId:duplicateEventId,
             expectedCurrentValue:expected,expectedSourceEventId:sourceEventId,folderSyncWarning:false,
             materializedInCortes:materialization.verified, projectionVerification:"verified_backend" };
     }
@@ -7779,7 +7780,8 @@ function appendAdminVehicleFieldUpdate_(vehicleId,fieldName,valueToStore,expecte
     const folderMetadataFields=new Set(["categoria","modelo","versionesAplicables","tipoEncendido","anoDesde","anoHasta","imagenVehiculo"]);
     const folderSyncWarning=folderMetadataFields.has(fieldName);
     if(logMessage)logMessage("Edición In-Modal","Se guardó la versión del campo '"+fieldName+"' en AportesVehiculo y se verificó su escritura en Cortes, fila "+materialization.rowIndex+".");
-    return { status:"success",duplicate:false,eventId,opId,fieldName,value:valueToStore,expectedCurrentValue:expected,
+    return { status:"success",duplicate:false,eventId,opId,fieldName,value:valueToStore,
+        currentValue:valueToStore,currentSourceEventId:eventId,expectedCurrentValue:expected,
         expectedSourceEventId:sourceEventId,folderSyncWarning,materializedInCortes:materialization.verified,
         projectionVerification:"verified_backend" };
 }
