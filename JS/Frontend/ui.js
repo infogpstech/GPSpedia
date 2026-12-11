@@ -583,23 +583,27 @@ function normalizeAdminFieldProjectionValueClient_(value) {
     return text;
 }
 async function verifyAdminVehicleFieldUpdateProjectionFrontend_(vehicleId,fieldName,proposedValue,eventId){
-    try{
-        const response=await routeAction("getVehicleProjection",{vehicleId:String(vehicleId||"").trim(),...getDeveloperSessionPayload()}),vehicle=response&&response.vehicle;
-        if(!response||response.status!=="success"||!vehicle||String(vehicle.id||"").trim()!==String(vehicleId||"").trim())throw new Error("CATALOG no devolvió la proyección vigente del vehículo.");
-        const source=vehicle.contributionSources&&vehicle.contributionSources[fieldName],rawValue=vehicle[fieldName],currentValue=String(rawValue==null?"":rawValue).trim(),sourceEventId=String(source&&source.eventId||"");
-        const candidates=Array.isArray(vehicle.contributionCandidates)?vehicle.contributionCandidates:[],candidate=candidates.find(item=>String(item&&item.eventId||"")===String(eventId||""));
-        const matchesValue=normalizeAdminFieldProjectionValueClient_(rawValue)===normalizeAdminFieldProjectionValueClient_(proposedValue);
-        if(matchesValue&&sourceEventId===String(eventId||""))return{candidateReviewPending:false,projectionVerification:"applied",currentValue,currentSourceEventId:sourceEventId,message:"La versión quedó registrada y confirmada en la proyección CATALOG."};
-        if(candidate)return{candidateReviewPending:true,projectionVerification:"candidate",currentValue,currentSourceEventId:sourceEventId,candidateReason:String(candidate.reason||candidate.reasonCode||candidate.message||"Conflicto de proyección"),message:"La versión quedó registrada como candidata por un conflicto que requiere resolución."};
-        if(sourceEventId&&sourceEventId!==String(eventId||""))return{candidateReviewPending:false,superseded:true,projectionVerification:"superseded",currentValue,currentSourceEventId:sourceEventId,message:"Una actualización posterior estableció el valor vigente; se conserva esa versión."};
-        return{candidateReviewPending:false,projectionVerification:"not_applied",currentValue,currentSourceEventId:sourceEventId,message:"CATALOG todavía no confirma la actualización. Actualiza la ficha y vuelve a intentarlo."};
-    }catch(error){return{candidateReviewPending:false,projectionVerification:"unavailable",currentValue:undefined,currentSourceEventId:"",verificationError:String(error&&error.message||error),message:"No se pudo verificar la actualización en CATALOG. Actualiza la ficha antes de continuar."};}
+    const response=await routeAction("getVehicleProjection",{vehicleId:String(vehicleId||"").trim(),...getDeveloperSessionPayload()}),vehicle=response&&response.vehicle;
+    if(!response||response.status!=="success"||!vehicle||String(vehicle.id||"").trim()!==String(vehicleId||"").trim()){
+        throw new Error("Cortes no devolvió la fila física vigente del vehículo.");
+    }
+    const rawValue=vehicle[fieldName],currentValue=String(rawValue==null?"":rawValue).trim();
+    const matchesValue=normalizeAdminFieldProjectionValueClient_(rawValue)===normalizeAdminFieldProjectionValueClient_(proposedValue);
+    if(matchesValue){
+        return {candidateReviewPending:false,projectionVerification:"verified_cortes",currentValue,currentSourceEventId:"",
+            message:"El valor quedó confirmado mediante lectura directa de la hoja Cortes."};
+    }
+    return {candidateReviewPending:false,superseded:true,projectionVerification:"superseded_cortes",currentValue,currentSourceEventId:"",
+        message:"La hoja Cortes contiene otro valor vigente; se conserva el dato físico y no se sustituye por una proyección externa."};
 }
 async function loadCatalogImageProjection_(vehicleId,fieldName,status){
     const response=await routeAction("getVehicleProjection",{vehicleId:String(vehicleId||"").trim(),...getDeveloperSessionPayload()}),vehicle=response&&response.vehicle;
-    if(!response||response.status!=="success"||!vehicle||String(vehicle.id||"").trim()!==String(vehicleId||"").trim())throw new Error("No se pudo recuperar la proyección vigente de CATALOG para reconciliar la imagen.");
-    const source=vehicle.contributionSources&&vehicle.contributionSources[fieldName],currentImageUrl=String(vehicle[fieldName]==null?"":vehicle[fieldName]).trim();
-    return Object.assign({},status||{},{currentImageUrl,currentSourceEventId:String(source&&source.eventId||""),superseded:!!(status&&status.newImageUrl&&currentImageUrl!==String(status.newImageUrl))});
+    if(!response||response.status!=="success"||!vehicle||String(vehicle.id||"").trim()!==String(vehicleId||"").trim()){
+        throw new Error("No se pudo recuperar la fila física vigente de Cortes para reconciliar la imagen.");
+    }
+    const currentImageUrl=String(vehicle[fieldName]==null?"":vehicle[fieldName]).trim();
+    return Object.assign({},status||{},{currentImageUrl,currentSourceEventId:"",
+        superseded:!!(status&&status.newImageUrl&&currentImageUrl!==String(status.newImageUrl))});
 }
 
 async function saveFieldSilently(vehicleId, fieldName, value, expectedCurrentValue) {
