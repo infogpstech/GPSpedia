@@ -381,9 +381,9 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
             const publication = await publishCatalogResetAfterMutation_("ADMIN", action, payload, result);
             if (publication && publication.catalogSyncPending) result.catalogSyncPending = true;
         }
-        if (service === "FEEDBACK" && result.status === "success" &&
+        if (["FEEDBACK", "WRITE"].includes(service) && result.status === "success" &&
             result.catalogChange && typeof result.catalogChange === "object") {
-            return await publishCatalogChangeAfterMutation_("FEEDBACK", action, payload, result);
+            return await publishCatalogChangeAfterMutation_(service, action, payload, result);
         }
         if (service === "FEEDBACK" && result.status === "success" &&
             result.catalogResetRequired === true && result.dryRun !== true) {
@@ -430,7 +430,8 @@ async function routeActionInternal_(action, payload = {}, serviceOverride = null
             return await publishCatalogResetAfterMutation_("FEEDBACK", action, payload, result);
         }
         if (service === "WRITE" && WRITE_CATALOG_RESET_ACTIONS_.has(action) &&
-            result.status === "success" && result.alreadyPresent !== true && result.dryRun !== true) {
+            result.status === "success" && result.alreadyPresent !== true &&
+            !result.catalogChange && result.dryRun !== true) {
             return await publishCatalogResetAfterMutation_("WRITE", action, payload, result);
         }
         return result;
