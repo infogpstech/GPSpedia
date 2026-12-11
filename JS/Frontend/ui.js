@@ -13726,18 +13726,26 @@ export function openExpandMenuModal(item) {
     const existing = document.getElementById("expand-menu-modal");
     if (existing) existing.remove();
 
-    // Calculate available slots
-    let cutsCount = 0;
-    if (item.tipoCorte1) cutsCount++;
-    if (item.tipoCorte2) cutsCount++;
-    if (item.tipoCorte3) cutsCount++;
-    const cutsAvailable = 3 - cutsCount;
+    // Calcular espacios con el mismo criterio de ocupación que WRITE:
+    // un campo parcial o una imagen ya registrada también reserva el espacio.
+    const cutsAvailable = [1, 2, 3].filter(slot => {
+        const suffix = String(slot);
+        const hasContent = [
+            item["tipoCorte" + suffix],
+            item["ubicacionCorte" + suffix],
+            item["colorCableCorte" + suffix],
+            item["configRelay" + suffix],
+            item["imgCorte" + suffix],
+            item["colaboradorCorte" + suffix]
+        ].some(value => String(value == null ? "" : value).trim() !== "");
+        return !hasContent && item["activaTestigo" + suffix] !== true;
+    }).length;
 
-    let feedsCount = 0;
-    if (item.cableAlimen) feedsCount++;
-    if (item.cableAlimen2) feedsCount++;
-    if (item.cableAlimen3) feedsCount++;
-    const feedsAvailable = 3 - feedsCount;
+    const feedsAvailable = [1, 2, 3].filter(slot => {
+        const suffix = slot === 1 ? "" : String(slot);
+        return !String(item["cableAlimen" + suffix] || "").trim() &&
+            !String(item["imgCableAlimen" + suffix] || "").trim();
+    }).length;
 
     // Lógica para determinar la cantidad de versiones y la disponibilidad del botón "Agregar VIN"
     function countEquipmentVersionsFrontend(versionesStr) {
