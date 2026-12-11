@@ -141,3 +141,11 @@
 - Todos los botones comparten la misma alineación superior y caja uniforme: 40×40 px en escritorio y 36×36 px en móvil. El icono X queda centrado dentro de su botón, sin desplazamientos independientes.
 - Se conserva la capa superior respecto al logo. No se modifican el tamaño, la posición ni la distribución del logo y del nombre del modelo.
 - Verificación realizada: revisión estática del bloque CSS y su prioridad al final de la hoja. Pendiente comprobación visual en móvil y escritorio.
+
+
+## Prioridad Z de acciones sobre el logo — modal de detalle de corte
+- Commit CSS: `b224c5de8e31f6c5dd1df3e8196aebdc05e649cf` — `Raise cut detail header actions above brand logo`.
+- Archivo: `style.css`.
+- Único cambio funcional: prioridad de apilamiento del grupo de acciones y sus botones. Contenedor `z-index:9999`, botones `z-index:10000` y botón X `z-index:10001`.
+- No se modificaron propiedades de posición, coordenadas, dimensiones, alineación, márgenes, separación ni tamaño del logo. Se conserva exactamente la posición XY existente.
+- Verificación: diff limitado a tres declaraciones `z-index`; sin pruebas visuales en dispositivo.
