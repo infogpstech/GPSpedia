@@ -5873,6 +5873,8 @@ function handleSubmitVideoDirectly(payload) {
     const contentType = String(source.contentType || "");
     const referenceId = String(source.referenceId || "").trim();
     const userId = String(source.userId || "").trim();
+    const actor = source.__feedbackActor;
+    if (!actor || String(actor.userId || "").trim() !== userId) throw new Error("La sesión no coincide con el usuario que inició la subida.");
     if (!/^[A-Za-z0-9_-]{20,80}$/.test(operationId)) throw new Error("Identificador de operación de vídeo inválido.");
     if (contentType !== "corte") throw new Error("El registro directo solo está disponible para vídeos aportados desde la ficha de un vehículo.");
     if (!referenceId || !userId || !/^[A-Za-z0-9_-]{11}$/.test(actualVideoId) || !canonicalUrl) {
