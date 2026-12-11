@@ -1167,14 +1167,14 @@ export async function getCatalogChanges(cursor = 0, limit = 50, sessionPayload =
     if (!Number.isInteger(normalizedLimit) || normalizedLimit < 1 || normalizedLimit > 50) throw new TypeError("El límite del feed debe estar entre 1 y 50.");
     let outcome = "network_error", httpStatus = null;
     const startedAt = Date.now();
-    const query = "?catalogFeed=1&cursor=" + encodeURIComponent(normalizedCursor) + "&limit=" + encodeURIComponent(normalizedLimit);
+    const query = "?catalogFeed=1&cursor=" + encodeURIComponent(normalizedCursor) + "&limit=" + encodeURIComponent(normalizedLimit) + "&_=" + encodeURIComponent(String(Date.now()));
     try {
         let response;
         try {
             const feedbackEndpoint = await getConfiguredServiceEndpoint_("CATALOG");
             response = await runCatalogRequestWithRetry(async signal => {
                 const current = await fetch(feedbackEndpoint + query, {
-                    method: "GET", redirect: "follow", signal
+                    method: "GET", redirect: "follow", cache: "no-store", headers: { "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache" }, signal
                 });
                 const status = Number(current && current.status);
                 if (!current || !Number.isInteger(status) || status < 100 || status > 599) {
