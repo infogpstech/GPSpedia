@@ -96,3 +96,10 @@
 - Los controles de compartir, editar, imprimir y cerrar quedan en una capa superior, anclados a la esquina superior derecha del encabezado. No participan en el flujo de altura del logo ni pueden ser desplazados fuera del encabezado por una imagen de proporciones extremas.
 - El título del modelo y el divisor quedan debajo del área del logo; se mantiene el alcance limitado al modal de detalle de corte (`data-modal-type="corte"`).
 - Commit: `ceff99cf9d29277d1ee5c6a11b1594fcb9af5efc`.
+
+
+## Corrección del encabezado del modal de detalle de corte — 2026-12-11
+- A petición del usuario, se revirtieron los cambios de distribución introducidos en `style.css` por el bloque `GP-UX-DETAIL-BRAND-LOGO-80`: ya no se fuerzan nuevas filas, alineación superior, posición absoluta de acciones, dimensiones de botones ni cambios de posición del título/divisor.
+- Se conserva exclusivamente la regla de ancho máximo del logo: `max-width:80% !important`. Las reglas anteriores de altura, ancho automático, alineación y distribución vuelven a gobernar el encabezado.
+- Se conserva el comportamiento JavaScript existente que coloca el nombre del modelo junto al logo y solo lo mueve debajo cuando no cabe horizontalmente.
+- Commit de reversión: `b17734de402f18d8b5e979d91b6ef8ff2a54b22a`.
