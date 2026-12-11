@@ -111,8 +111,8 @@ function markCatalogSync_(){try{localStorage.setItem(CATALOG_LAST_SYNC_KEY,Strin
 
 const VALIDATION_TIMEOUT_MS = 8000;
 const LOCK_WAIT_TIMEOUT_MS = 5000;
-const CATALOG_POLL_INTERVAL_MS = 45000;
-const CATALOG_POLL_MAX_INTERVAL_MS = 300000;
+const CATALOG_POLL_INTERVAL_MS = 5000;
+const CATALOG_POLL_MAX_INTERVAL_MS = 30000;
 const CATALOG_POLL_LEASE_KEY = "gpsepedia_catalog_poll_lease";
 const CATALOG_POLL_LEASE_MS = 60000;
 const CATALOG_SYNC_SIGNAL_KEY = "gpsepedia_catalog_sync_signal";
