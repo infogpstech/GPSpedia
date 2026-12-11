@@ -6,7 +6,7 @@ import { createPrintableQrDataUrl } from './printQr.js';
 // - Contain all functions that directly manipulate the DOM.
 // - Use document.createElement, not HTML strings.
 
-import { getFeedbackItems, getInboxRecipients, getInboxConversations, getInboxMessages, createInboxConversation, sendInboxMessage, markInboxRead, markInboxUnread, deleteInboxConversation, archiveInboxConversation, closeInboxConversation as apiCloseInboxConversation, sendContactForm, addTutorial, replyToFeedback, markAsResolved, deleteFeedbackItem, clearActivityLogs, clearSensitiveLogs, checkAllServicesHealth, checkServiceHealth, getActivityLogs, recordVehicleView, routeAction, setCutUseful, getMyUsefulCuts, reportProblem, suggestYear, suggestCutChange, approveVideo, rejectVideo, getRichTextMode, loadRichTextMode, setRichTextMode, routeActionWithRetry } from './api-config.js';
+import { getFeedbackItems, getInboxRecipients, getInboxConversations, getInboxMessages, createInboxConversation, sendInboxMessage, markInboxRead, markInboxUnread, deleteInboxConversation, archiveInboxConversation, closeInboxConversation as apiCloseInboxConversation, sendContactForm, addTutorial, replyToFeedback, markAsResolved, deleteFeedbackItem, clearActivityLogs, clearSensitiveLogs, checkAllServicesHealth, checkServiceHealth, getActivityLogs, recordVehicleView, routeAction, setCutUseful, getMyUsefulCuts, reportProblem, suggestYear, suggestCutChange, approveVideo, rejectVideo, getRichTextMode, loadRichTextMode, setRichTextMode, routeActionWithRetry, getCatalogChanges } from './api-config.js';
 import { getState, setState, subscribe } from './state.js';
 import { getBrowserServiceTrafficSnapshot } from './serviceTelemetry.js';
 import * as offline from './offline.js';
@@ -30,6 +30,55 @@ import { getDriveStorageCriticalState } from './driveStorageAlerts.js';
 import { getOrCreateTermsDeviceId, getDeviceTermsAcceptance, getDeviceTermsSyncStatus, saveDeviceTermsAcceptance } from './termsDeviceAcceptance.js';
 import { parseDeveloperConsoleConfirmation } from './developerConsoleConfirmation.js';
 import { openImageLibraryModal } from './imageLibrary.js';
+
+// Sincronización entre dispositivos mediante el feed central de revisiones CATALOG.
+// El feed se consulta sin caché; solo se descarga el catálogo completo cuando hay cambios.
+let catalogFeedCursor_ = 0;
+let catalogFeedPollInFlight_ = false;
+let catalogFeedPollTimer_ = null;
+async function pollCentralCatalogChanges_() {
+    if (catalogFeedPollInFlight_ || (typeof document !== "undefined" && document.hidden)) return;
+    catalogFeedPollInFlight_ = true;
+    try {
+        let pageCount = 0, needsRefresh = false;
+        do {
+            const feed = await getCatalogChanges(catalogFeedCursor_, 50);
+            if (!feed || feed.status !== "success" || !Number.isSafeInteger(Number(feed.currentRevision))) {
+                throw new Error("El feed CATALOG devolvió una revisión inválida.");
+            }
+            const changes = Array.isArray(feed.changes) ? feed.changes : [];
+            if (feed.resetRequired === true || changes.length > 0) needsRefresh = true;
+            const nextCursor = Number(feed.nextCursor);
+            if (!Number.isSafeInteger(nextCursor) || nextCursor < catalogFeedCursor_) {
+                throw new Error("El cursor del feed CATALOG no avanzó de forma válida.");
+            }
+            catalogFeedCursor_ = nextCursor;
+            pageCount += 1;
+            if (feed.hasMore !== true || pageCount >= 5) break;
+        } while (true);
+        if (needsRefresh) {
+            const response = await routeAction("getCatalogData", { forceRefresh: true });
+            if (!response || response.status !== "success" || !response.data || !Array.isArray(response.data.cortes)) {
+                throw new Error("CATALOG no devolvió un catálogo completo después de detectar cambios.");
+            }
+            await performSilentSync(response.data);
+        }
+    } catch (error) {
+        console.warn("No se pudo sincronizar el catálogo central; se reintentará en el siguiente ciclo:", error && error.message || error);
+    } finally {
+        catalogFeedPollInFlight_ = false;
+    }
+}
+function startCentralCatalogChangePolling_() {
+    if (catalogFeedPollTimer_ !== null || typeof window === "undefined") return;
+    pollCentralCatalogChanges_();
+    catalogFeedPollTimer_ = window.setInterval(pollCentralCatalogChanges_, 30000);
+    window.addEventListener("focus", pollCentralCatalogChanges_);
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) pollCentralCatalogChanges_();
+    });
+}
+startCentralCatalogChangePolling_();
 
 // Las aprobaciones de vídeo PyS entregan un upsert verificado por FEEDBACK.
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
