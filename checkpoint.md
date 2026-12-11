@@ -83,3 +83,8 @@
 - Commits de esta revisión: `3b89572a66c73b336d2dfd788e075ad1db4cff7f` y `7815c868c48f3399f97cbc52108bded0bf6ecf8a`.
 
 - Ajuste adicional en `JS/Services/write.js` (`6c70379d28991c5a127b33acbc51649cb528090b`): una colisión concurrente de VIN ya no impide materializar el corte nuevo en un espacio libre ni lo convierte en candidato de aprobación. El corte se registra en `Cortes`; la colisión del VIN se conserva como estado separado. El cambio está limitado a la ruta del botón + para cortes; las demás rutas mantienen su validación habitual.
+
+## Aclaración de continuidad sobre los commits anteriores
+- La descripción histórica del commit `e96163c4c60240ff58b1ff62717268d3ce4d7bed` quedó supersedida parcialmente: la persistencia local, la recuperación y el reintento idempotente de los formularios se restauraron en `3b89572a66c73b336d2dfd788e075ad1db4cff7f`. Solo se ocultó el aviso técnico al usuario y se desacopló el refresco del catálogo.
+- El cambio de `JS/Services/write.js` del commit `a279a6479be29e937379d6fbb7eff87da704de1f` se conserva tras revisión porque cumple el plan `PLAN_IMPLEMENTACION_SIN_APROBACION.md`: los aportes nuevos se escriben directamente en `Cortes`, no esperan aprobación; los conflictos de capacidad se rechazan. Se verificó que la autoría y el payload se mantienen en `AportesVehiculo` mediante `actorId`, `actorName` y `payloadJson`.
+- El commit `6c70379d28991c5a127b33acbc51649cb528090b` evita que una comprobación de VIN repetida durante la materialización impida guardar el corte independiente: el VIN se valida antes de anexar el evento bajo el bloqueo de escritura; una colisión posterior se informa por separado y no convierte el corte en una aprobación.
