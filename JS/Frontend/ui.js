@@ -638,8 +638,25 @@ async function saveFieldSilently(vehicleId, fieldName, value, expectedCurrentVal
         }
         adminModalFieldVersions.set(versionKey,{value:result.currentValue!==undefined?result.currentValue:(result.value!==undefined?result.value:value),
             eventId:String(result.currentSourceEventId||result.eventId||expectedSourceEventId)});
+        const confirmedValue = result.currentValue!==undefined?result.currentValue:(result.value!==undefined?result.value:value);
         if(editedItemBuffer&&String(editedItemBuffer.id)===cleanVehicleId)
-            editedItemBuffer[fieldName]=result.currentValue!==undefined?result.currentValue:(result.value!==undefined?result.value:value);
+            editedItemBuffer[fieldName]=confirmedValue;
+        if (originalItemBackup && String(originalItemBackup.id) === cleanVehicleId) {
+            originalItemBackup[fieldName] = confirmedValue;
+            if (originalItemBackup.contributionSources) {
+                originalItemBackup.contributionSources[fieldName] = { eventId: String(result.currentSourceEventId || result.eventId || expectedSourceEventId) };
+            }
+            try {
+                const owner = getCurrentEditOwnerContext_();
+                if (owner && owner.userId === originalItemBackupOwnerId) {
+                    getEditBackupStore_(owner.userId).write(cleanVehicleId, originalItemBackup);
+                }
+            } catch (backupError) {
+                console.warn("No se pudo actualizar la base local del campo confirmado:", backupError && backupError.name || "StorageError");
+            }
+        }
+        applyAdminFieldToLocalCatalog_(cleanVehicleId, fieldName, confirmedValue,
+            result.currentSourceEventId || result.eventId || expectedSourceEventId);
         if (result.folderSyncWarning) showSavingIndicator("warning", "Versión registrada; la organización de la carpeta requiere revisión");
         else showSavingIndicator("success", "Versión registrada y confirmada en CATALOG");
         return true;
@@ -648,6 +665,31 @@ async function saveFieldSilently(vehicleId, fieldName, value, expectedCurrentVal
         showSavingIndicator("error", "Error al guardar");
         return false;
     }
+}
+
+function applyAdminFieldToLocalCatalog_(vehicleId, fieldName, value, eventId) {
+    const catalog = getState().catalogData;
+    if (!catalog || !Array.isArray(catalog.cortes)) return false;
+    const cleanVehicleId = String(vehicleId);
+    const updateCollection = records => {
+        if (!Array.isArray(records)) return records;
+        return records.map(record => {
+            if (String(record && record.id) !== cleanVehicleId) return record;
+            const updated = { ...record, [fieldName]: value };
+            if (eventId) {
+                updated.contributionSources = {
+                    ...(record.contributionSources || {}),
+                    [fieldName]: { eventId: String(eventId) }
+                };
+            }
+            return updated;
+        });
+    };
+    const updatedCatalog = { ...catalog, cortes: updateCollection(catalog.cortes) };
+    setState({ catalogData: updatedCatalog });
+    Promise.resolve(offline.saveCatalog(updatedCatalog)).catch(error =>
+        console.warn("No se pudo persistir localmente el campo confirmado:", error && error.name || "StorageError"));
+    return true;
 }
 
 function applyAdminImageToLocalCatalog_(vehicleId, fieldName, imageUrl) {
@@ -2643,17 +2685,19 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
     // El modal consume la copia física de Cortes, separada del ledger de contribuciones.
     const modalSource = catalogData && Array.isArray(catalogData.cortesPhysical) ? catalogData.cortesPhysical : null;
     const physicalModalItem = modalSource && modalSource.find(c => String(c.id) === String(item.id));
-    // CortesPhysical conserva los datos físicos de referencia, pero las imágenes
-    // deben proceder de la ficha CATALOG vigente. De lo contrario, una copia física
-    // antigua vuelve a mostrar la URL anterior después de reemplazar una imagen.
-    const projectedImageFields = {};
-    ADMIN_IMAGE_UPLOAD_FIELDS.forEach(fieldName => {
+    // CortesPhysical conserva los datos físicos, pero no incorpora las versiones
+    // aceptadas en AportesVehiculo. Todos los campos editables deben prevalecer desde
+    // la proyección CATALOG; limitar la mezcla a imágenes deja obsoletos texto, cables,
+    // VIN, apertura y configuración de cortes al volver a abrir el modal.
+    const projectedEditableFields = {};
+    ADMIN_MODAL_EDIT_FIELDS.forEach(fieldName => {
         if (item && Object.prototype.hasOwnProperty.call(item, fieldName)) {
-            projectedImageFields[fieldName] = item[fieldName];
+            projectedEditableFields[fieldName] = item[fieldName];
         }
     });
     const activeItem = physicalModalItem
-        ? { ...physicalModalItem, ...projectedImageFields }
+        ? { ...physicalModalItem, ...projectedEditableFields,
+            contributionSources: item && item.contributionSources || physicalModalItem.contributionSources }
         : (modalSource
             ? { ...item, tipoCorte1: '', tipoCorte2: '', tipoCorte3: '', ubicacionCorte1: '', ubicacionCorte2: '', ubicacionCorte3: '', colorCableCorte1: '', colorCableCorte2: '', colorCableCorte3: '', configRelay1: '', configRelay2: '', configRelay3: '', imgCorte1: '', imgCorte2: '', imgCorte3: '' }
             : item);
