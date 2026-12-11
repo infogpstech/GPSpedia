@@ -5,20 +5,22 @@ Rama protegida: `main` (no modificar).
 
 ## Objetivo
 
-Permitir que cualquier usuario con una sesión activa edite información de un vehículo desde el modo in-modal y agregue información nueva desde el botón `+`, sin autorización de administrador ni revisión previa. Los cambios confirmados deben reflejarse en el catálogo central y sincronizarse automáticamente con los dispositivos conectados.
+Permitir que únicamente los usuarios con rol `Desarrollador` accedan al modo de edición in-modal, con la restricción aplicada en el frontend y sin incorporar una validación de rol en backend para esa función. Cualquier usuario con sesión activa puede aportar información nueva desde el botón `+` sin aprobación posterior. Los cambios confirmados deben reflejarse en el catálogo central y sincronizarse automáticamente con los dispositivos conectados.
 
 ## Alcance y criterios
 
 1. **Edición in-modal**
-   - Aplicar directamente los cambios de texto, datos e imágenes.
-   - No exigir rol de administrador para autorizar la edición.
-   - Mantener identificación de sesión, auditoría, control de concurrencia e integridad de archivos.
+   - Mostrar el botón y permitir entrar al modo de edición exclusivamente cuando el rol de la sesión sea `Desarrollador`.
+   - Aplicar esta restricción en el frontend; no añadir ni depender de una autorización de rol del backend para esta función.
+   - Mantener identificación de sesión, respaldo local, control de concurrencia e integridad de archivos para el flujo permitido.
 
 2. **Aportes del botón `+`**
-   - Guardar directamente los aportes nuevos y completar únicamente campos vacíos.
-   - No reemplazar información existente desde este flujo.
+   - Guardar directamente nuevos cortes, aperturas, cables de alimentación, vídeos de YouTube, VIN y relaciones entre vehículos y problemas.
+   - Ninguno de estos aportes debe crear una solicitud pendiente ni requerir aprobación posterior.
+   - Completar únicamente espacios vacíos; no reemplazar información existente desde este flujo.
    - Si no existe capacidad disponible, rechazar la operación con un mensaje claro; no crear una aprobación pendiente.
-   - Mantener controles de VIN duplicado, capacidad, formatos e idempotencia.
+   - Mantener controles de VIN duplicado, capacidad, formatos, sesión e idempotencia.
+   - El vídeo subido desde el botón `+` del modal de vehículo se asocia directamente a la ficha. Los demás flujos de subida de YouTube conservan su aprobación.
 
 3. **Sincronización**
    - Publicar una revisión en el feed central después de confirmar cada escritura.
@@ -41,6 +43,10 @@ Permitir que cualquier usuario con una sesión activa edite información de un v
 - [x] Añadir consulta periódica del feed y actualización del catálogo cuando cambie la revisión.
 - [x] Revalidar dentro de la transacción los campos de apertura y alimentación antes de guardar un aporte nuevo.
 - [x] Rechazar nuevos cortes cuando los tres espacios estén ocupados, sin crear un candidato por falta de capacidad.
+- [x] Restringir en el frontend el acceso al modo de edición in-modal al rol Desarrollador.
+- [x] Separar el vídeo aportado desde el botón + del modal de vehículo del flujo general de aprobación: registrar el vídeo directamente en la ficha.
+- [ ] Probar el registro directo de vídeo en Apps Script y confirmar que no crea una fila pendiente en Inbox.
+- [ ] Verificar que usuarios con roles distintos de Desarrollador no vean ni puedan activar el modo de edición.
 - [ ] Completar pruebas de integración contra los servicios reales de Google Apps Script.
 - [ ] Verificar en dispositivos distintos la recepción automática de cambios.
 - [x] Revalidar los aportes dentro de la transacción y rechazar conflictos de capacidad o VIN antes de registrar eventos nuevos; los candidatos históricos o los fallos de integridad no se convierten en una aprobación de aportes válidos.
