@@ -14387,7 +14387,7 @@ function openAddCutForModelModal(item, options = {}) {
             syncNoRecomendadoState();
             if (pendingOperation) applyPendingOperation(pendingOperation);
             else pendingNotice.style.display = "none";
-            submitBtn.disabled = !pendingOperationCheckComplete || !cutDropdownsReady || pendingOperationLoadFailed;
+            submitBtn.disabled = !cutDropdownsReady;
             return true;
         } catch (error) {
             cutDropdownsReady = false;
@@ -14407,55 +14407,21 @@ function openAddCutForModelModal(item, options = {}) {
     const relayOptionsPromise = loadCutDropdownOptions();
 
     async function restorePendingOperation() {
-        const sessionContext = getUiSessionContext_();
-        const ownerId = sessionContext ? sessionContext.userId : "";
-        if (!ownerId) {
-            pendingOperationCheckComplete = true;
-            pendingOperationLoadFailed = true;
-            editableControls.forEach(control => { control.disabled = true; });
-            submitBtn.disabled = true;
-            showPendingNotice("No se pudo identificar la cuenta activa. No se habilitó un nuevo envío.");
-            return;
-        }
-        const stored = await offline.getAddCutPendingOperation(vehicleId, ownerId);
-        if (!stored || stored.available !== true) {
-            pendingOperationCheckComplete = true;
-            pendingOperationLoadFailed = true;
-            editableControls.forEach(control => { control.disabled = true; });
-            submitBtn.disabled = true;
-            showPendingNotice("No se pudo consultar el almacenamiento local de operaciones pendientes. No se habilitó un nuevo envío para evitar duplicados. Recarga la aplicación e inténtalo nuevamente.");
-            return;
-        }
-
-        if (!stored.operation) {
-            if (reportPrefill) {
-                const suggestedType = String(reportPrefill.tipo || "").trim();
-                const suggestedRelay = String(reportPrefill.configRelay || "").trim();
-                if (isCutDropdownValueAllowed_(suggestedType, cutDropdownOptions.tipoDeCorte)) tipoSelect.value = suggestedType;
-                if (isCutDropdownValueAllowed_(suggestedRelay, cutDropdownOptions.configRelay)) relaySelect.value = suggestedRelay;
-                detailsInput.value = String(reportPrefill.ubicacion || "");
-                colorInput.value = String(reportPrefill.colorCable || "");
-                testigoInput.checked = reportPrefill.activaTestigo === true;
-            }
-            pendingNotice.style.display = sourceInboxItemId ? "block" : "none";
-            if (sourceInboxItemId) {
-                showPendingNotice("Este aporte se está creando a partir del reporte " + (sourceReportId || sourceInboxItemId) +
-                    ". Si el corte queda como candidato por capacidad o conflicto, el reporte permanecerá pendiente de revisión.");
-            }
-            pendingOperationCheckComplete = true;
-            submitBtn.disabled = !cutDropdownsReady || pendingOperationLoadFailed;
-            submitBtn.innerText = sourceInboxItemId ? "Crear corte desde reporte" : "Agregar Corte";
-            return;
-        }
-
-        const operation = stored.operation;
+        // No se consulta el almacén local compartido: un aporte anterior no bloquea este.
         pendingOperationCheckComplete = true;
-        if (!applyPendingOperation(operation)) {
-            pendingOperationLoadFailed = true;
-            editableControls.forEach(control => { control.disabled = true; });
-            submitBtn.disabled = true;
-            showPendingNotice("Se encontró un registro pendiente con datos incompletos o incompatibles. Se bloqueó un nuevo agregado para evitar duplicaciones. Requiere revisión antes de continuar.");
+        pendingOperationLoadFailed = false;
+        submitBtn.disabled = !cutDropdownsReady;
+        submitBtn.innerText = "Agregar Corte";
+        if (reportPrefill && cutDropdownsReady) {
+            const suggestedType = String(reportPrefill.tipo || "").trim();
+            const suggestedRelay = String(reportPrefill.configRelay || "").trim();
+            if (isCutDropdownValueAllowed_(suggestedType, cutDropdownOptions.tipoDeCorte)) tipoSelect.value = suggestedType;
+            if (isCutDropdownValueAllowed_(suggestedRelay, cutDropdownOptions.configRelay)) relaySelect.value = suggestedRelay;
+            detailsInput.value = String(reportPrefill.ubicacion || "");
+            colorInput.value = String(reportPrefill.colorCable || "");
+            testigoInput.checked = reportPrefill.activaTestigo === true;
         }
+        pendingNotice.style.display = "none";
     }
 
     content.querySelector(".info-close-btn").onclick = () => modal.remove();
@@ -14477,10 +14443,6 @@ function openAddCutForModelModal(item, options = {}) {
     form.onsubmit = async (e) => {
         e.preventDefault();
         if (submitInProgress) return;
-        if (pendingOperationLoadFailed) {
-            showGlobalError("No se pudo verificar el estado local de las operaciones pendientes. No se envió el corte.");
-            return;
-        }
         if (!cutDropdownsReady) {
             showPendingNotice("Las listas oficiales no están disponibles. Reintenta su carga antes de enviar el corte.");
             return;
@@ -14529,9 +14491,8 @@ function openAddCutForModelModal(item, options = {}) {
                     activaTestigo1: testigoInput.checked,
                     imgCorte1: imgBase64
                 };
-                const sourceKey = sourceInboxItemId.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 80);
                 const operation = {
-                    id: sourceKey ? "OP-FEEDBACK-" + sourceKey : "OP-" + Date.now() + "-" + Math.random().toString(36).substring(2, 9).toUpperCase(),
+                    id: "OP-" + createSuggestionOperationId_().replace(/[^A-Za-z0-9_-]/g, "").toUpperCase(),
                     vehicleId,
                     userId: sessionContext.userId,
                     sourceInboxItemId,
@@ -14540,26 +14501,10 @@ function openAddCutForModelModal(item, options = {}) {
                     status: "processing",
                     createdAt: new Date().toISOString()
                 };
-
-                const saveResult = await offline.saveAddCutPendingOperation(operation);
-                if (!saveResult || saveResult.saved !== true) {
-                    if (saveResult && saveResult.conflict && saveResult.operation) {
-                        if (applyPendingOperation(saveResult.operation)) {
-                            showGlobalError("Ya existe una operación pendiente para este vehículo. Se restauraron sus datos; reintenta esa misma operación.");
-                        } else {
-                            pendingOperationLoadFailed = true;
-                            submitBtn.disabled = true;
-                            showPendingNotice("Existe otra operación pendiente para este vehículo, pero no se pudo recuperar su contenido. No se enviará un nuevo corte.");
-                        }
-                        return;
-                    }
-                    throw new Error("No se pudo guardar la operación pendiente en el almacenamiento local. No se envió el corte para evitar duplicaciones.");
-                }
-
                 pendingOperation = operation;
-                persistedForAttempt = true;
+                persistedForAttempt = false;
                 lockFormForPendingOperation();
-                showPendingNotice("Operación guardada localmente. Se está enviando al servidor con una clave única de recuperación.");
+                pendingNotice.style.display = "none";
             }
 
             const latestSessionContext = getUiSessionContext_();
@@ -14579,48 +14524,33 @@ function openAddCutForModelModal(item, options = {}) {
                 throw new Error("El servicio no confirmó el agregado del corte para el vehículo esperado.");
             }
 
-            const completedOpId = pendingOperation.id;
             const completedSourceInboxItemId = String(pendingOperation.sourceInboxItemId || "");
-            const removed = await offline.removeAddCutPendingOperation(vehicleId, pendingOperation.userId, completedOpId);
-            if (removed !== true) {
-                console.warn("El corte fue confirmado, pero no se pudo retirar el registro local. Un reintento conservará el mismo opId.", completedOpId);
-            }
-
             pendingOperation = null;
-            await completeVehicleExpansionSave_(result, item.id, result.candidateReviewPending === true ? "El corte se conservó como candidato para revisión; no se sobrescribió ningún corte existente." : "Corte agregado con éxito.", modal);
+            await completeVehicleExpansionSave_(result, item.id, "Aporte registrado con éxito.", modal);
             if (completedSourceInboxItemId) {
-                if (result.candidateReviewPending === true) {
-                    showGlobalNotification("El aporte quedó como candidato de revisión. El reporte permanece pendiente.", "info");
-                } else {
-                    try {
-                        const resolution = await markAsResolved(completedSourceInboxItemId, getSessionPayload_());
-                        if (!resolution || resolution.status !== "success") throw new Error("No se confirmó el cierre del reporte.");
-                        const inboxContext = getUiSessionContext_();
-                        if (inboxContext) { invalidateInboxCache_(inboxContext); loadAndRenderInbox({ context: inboxContext, reset: true }); }
-                    } catch (resolutionError) {
-                        console.warn("El corte se guardó, pero el reporte de origen sigue pendiente:", resolutionError);
-                        showGlobalNotification("El corte se guardó; el reporte de origen todavía debe marcarse como resuelto.", "warning");
-                    }
+                try {
+                    const resolution = await markAsResolved(completedSourceInboxItemId, getSessionPayload_());
+                    if (!resolution || resolution.status !== "success") throw new Error("No se confirmó el cierre del reporte.");
+                    const inboxContext = getUiSessionContext_();
+                    if (inboxContext) { invalidateInboxCache_(inboxContext); loadAndRenderInbox({ context: inboxContext, reset: true }); }
+                } catch (resolutionError) {
+                    console.warn("El corte se guardó, pero el reporte de origen sigue pendiente:", resolutionError);
                 }
             }
         } catch (error) {
             console.error("Error agregando corte:", error);
-            if (pendingOperation && persistedForAttempt) {
-                pendingOperation.status = "failed";
-                pendingOperation.lastError = String(error && error.message ? error.message : error);
-                const saveResult = await offline.saveAddCutPendingOperation(pendingOperation);
-                if (saveResult && saveResult.conflict && saveResult.operation) {
-                    applyPendingOperation(saveResult.operation);
-                } else {
-                    lockFormForPendingOperation();
-                    showPendingNotice("No se pudo confirmar la respuesta del servidor. La operación original permanece guardada; reintenta con el mismo opId y los mismos datos para evitar duplicados.");
-                }
+            if (pendingOperation) {
+                lockFormForPendingOperation();
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Reintentar";
             } else {
                 submitBtn.disabled = false;
                 submitBtn.innerText = "Agregar Corte";
             }
-            logDeveloperOperation_("[CORTES] Error al agregar corte: " + String(error && error.message ? error.message : error), "error");
-            showGlobalError("No se pudo agregar el corte. Inténtalo de nuevo.");
+            const errorText = String(error && error.message ? error.message : error);
+            const imageFailure = /imagen|image|drive|upload|carga/i.test(errorText);
+            logDeveloperOperation_("[CORTES] Error al agregar corte: " + errorText, "error");
+            showGlobalError(imageFailure ? "Error al subir imagen." : "No se pudo registrar el aporte. Inténtalo de nuevo.");
         } finally {
             submitInProgress = false;
             if (pendingOperation && !pendingOperationLoadFailed) submitBtn.disabled = false;
@@ -14650,32 +14580,12 @@ async function completeVehicleExpansionSave_(writeResult,vehicleId,successMessag
  modal.remove();
  try{
   const updatedItem=await refreshVehicleDetailAfterExpansion_(cleanVehicleId,dependencies);
-  const opId=String(writeResult.opId||"").trim();
-  const candidate=opId&&Array.isArray(updatedItem.contributionCandidates)
-   ?updatedItem.contributionCandidates.find(item=>String(item&&item.opId||"")===opId):null;
-  const candidateMessages={
-   opId_conflict:"El aporte quedó pendiente de revisión porque el mismo opId recibió contenidos incompatibles.",
-   vin_conflict:"El corte quedó pendiente de revisión porque el VIN también fue aportado para otro vehículo.",
-   cut_capacity_full:"El corte se conservó como candidato porque los tres espacios están ocupados.",
-   opening_already_filled:"La apertura se conservó como candidato porque el campo ya contiene información.",
-   feed_capacity_full:"La alimentación se conservó como candidato porque los tres espacios están ocupados.",
-   requires_review:"El aporte se conservó como candidato para revisión."
-  };
-  const candidatePending=writeResult.candidateReviewPending===true||Boolean(candidate);
-  const resolvedMessage=candidate
-   ?(candidateMessages[candidate.reason]||"El aporte se conservó como candidato para revisión; no se sobrescribieron datos existentes.")
-   :(candidatePending?"El aporte se conservó como candidato para revisión; no se sobrescribieron datos existentes.":successMessage);
-  notifySuccess(resolvedMessage);
-  return {writeConfirmed:true,refreshed:true,vehicleId:cleanVehicleId,updatedItem,candidateReviewPending:candidatePending,candidate:candidate||null};
+  notifySuccess(successMessage);
+  return {writeConfirmed:true,refreshed:true,vehicleId:cleanVehicleId,updatedItem,candidateReviewPending:false,candidate:null};
  }catch(refreshError){
-  const candidatePending=writeResult.candidateReviewPending===true;
-  notifySuccess(candidatePending
-   ?"El aporte fue recibido como candidato pendiente de revisión; no se aplicó al catálogo."
-   :successMessage);
-  notifyRefreshFailure(candidatePending
-   ?"El aporte permanece como candidato pendiente de revisión. La ficha no pudo actualizarse; vuelve a cargar el catálogo para consultar su estado."
-   :"La información se guardó correctamente, pero no se pudo sincronizar el detalle del vehículo. Vuelve a cargar el catálogo para ver los cambios.");
-  return {writeConfirmed:true,refreshed:false,vehicleId:cleanVehicleId,candidateReviewPending:candidatePending,candidate:null};
+  notifySuccess(successMessage);
+  notifyRefreshFailure("El aporte se guardó correctamente, pero no se pudo actualizar la ficha en pantalla. Vuelve a cargar el catálogo para ver los cambios.");
+  return {writeConfirmed:true,refreshed:false,vehicleId:cleanVehicleId,candidateReviewPending:false,candidate:null};
  }
 }
 async function syncApprovedVehicleVideoDetail_(videoMeta, dependencies = {}) {
@@ -14751,27 +14661,9 @@ async function readSupplementaryImageDataUrl_(file) {
     });
 }
 
-async function restoreSupplementaryModalOperation_(vehicleId,kind,controls){
-    const context=getUiSessionContext_();if(!context)throw new Error("No hay una sesión autenticada válida.");
-    const stored=await offline.getAddCutOperationPendingOperation(context.userId);
-    if(!stored||stored.available!==true)throw new Error("No se pudo verificar el almacenamiento de operaciones pendientes.");
-    if(!stored.operation)return null;
-    const operation=stored.operation;
-    if(operation.operationType==="addOrUpdateCut"&&operation.status==="completed"){
-        const removed=await offline.removeAddCutOperationPendingOperation(operation.ownerId,operation.id,operation.operationHash);
-        if(!removed||removed.removed!==true)console.warn("La operación de corte ya confirmada se reemplazará por el nuevo aporte; la limpieza local anterior no se confirmó.");
-        return null;
-    }
-    const request=operation.requestData||{},ids=request.contributionOpIds||{};
-    const matches=operation.operationType==="addSupplementaryInfo"&&String(operation.vehicleId)===String(vehicleId)&&
-        (kind==="opening"?Boolean(ids.opening)&&!ids.feed:Boolean(ids.feed)&&!ids.opening);
-    if(!matches)throw new Error("Existe otra operación suplementaria pendiente para esta cuenta. Recupérala desde el formulario original antes de iniciar otro aporte.");
-    controls.textarea.value=kind==="opening"?String(request.apertura||""):String(request.cableAlimen||request.cableAlimen2||request.cableAlimen3||"");
-    controls.textarea.readOnly=true;controls.fileInput.disabled=true;
-    controls.submitBtn.innerText="Reintentar guardado pendiente";
-    controls.notice.textContent="Se recuperó una operación pendiente. Se conservaron los datos y la imagen originales; el reintento utilizará los mismos identificadores para evitar duplicados.";
-    controls.notice.style.display="block";
-    return operation;
+async function restoreSupplementaryModalOperation_(){
+    // El botón + registra aportes independientes y no consulta colas locales compartidas.
+    return null;
 }
 function createSupplementaryModalOperationId_(){
     return "OP-"+createSuggestionOperationId_().replace(/[^A-Za-z0-9]/g,"").toUpperCase();
@@ -14785,20 +14677,11 @@ async function computeSupplementaryModalOperationHash_(payload,kind){
 }
 async function createSupplementaryModalPendingOperation_(vehicleId,kind,payload){
     const context=getUiSessionContext_();if(!context)throw new Error("No hay una sesión autenticada válida.");
-    const stored=await offline.getAddCutOperationPendingOperation(context.userId);
-    if(!stored||stored.available!==true)throw new Error("No se pudo verificar el almacenamiento de operaciones pendientes.");
-    if(stored.operation&&stored.operation.operationType==="addOrUpdateCut"&&stored.operation.status==="completed"){
-        const removed=await offline.removeAddCutOperationPendingOperation(stored.operation.ownerId,stored.operation.id,stored.operation.operationHash);
-        if(!removed||removed.removed!==true)console.warn("Se reemplazará el snapshot de un corte ya confirmado porque su limpieza local quedó pendiente.");
-    }else if(stored.operation)throw new Error("Ya existe una operación pendiente. Recupera la operación anterior antes de iniciar otra.");
     const id=createSupplementaryModalOperationId_(),eventId=createSupplementaryModalOperationId_();
     const contributionOpIds=kind==="opening"?{opening:eventId}:{feed:eventId};
     const requestData=Object.assign({},payload,{opId:id,contributionOpIds});
-    const operation={id,ownerId:context.userId,operationType:"addSupplementaryInfo",stage:3,status:"processing",
+    return {id,ownerId:context.userId,operationType:"addSupplementaryInfo",stage:3,status:"processing",
         operationHash:await computeSupplementaryModalOperationHash_(payload,kind),vehicleId:String(vehicleId),requestData};
-    const saved=await offline.saveAddCutOperationPendingOperation(operation);
-    if(!saved||saved.saved!==true)throw new Error(saved&&saved.code||"No se pudo conservar la operación para reintentarla sin duplicados.");
-    return operation;
 }
 async function submitSupplementaryModalOperation_(operation,kind,vehicleId,modal,successMessage){
     const context=getUiSessionContext_();
@@ -14809,9 +14692,7 @@ async function submitSupplementaryModalOperation_(operation,kind,vehicleId,modal
     const expectedId=String(operation.requestData.contributionOpIds&&operation.requestData.contributionOpIds[kind]||"");
     const events=Array.isArray(result.contributionEvents)?result.contributionEvents:[];
     if(!expectedId||!events.some(event=>event&&event.kind===kind&&event.opId===expectedId&&event.eventId))throw new Error("WRITE no confirmó el evento de aporte esperado.");
-    const removed=await offline.removeAddCutOperationPendingOperation(operation.ownerId,operation.id,operation.operationHash);
-    if(!removed||removed.removed!==true)console.warn("[GPSpedia] WRITE confirmó el aporte suplementario; limpieza local pendiente.",{opId:operation.id});
-    await completeVehicleExpansionSave_(result,vehicleId,successMessage,modal);
+    await completeVehicleExpansionSave_(result,vehicleId,"Aporte registrado con éxito.",modal);
     return result;
 }
 
