@@ -132,3 +132,12 @@
 - Se corrigió únicamente el botón `.info-close-btn` dentro de `.detail-modal-header-actions` del modal de corte: se fuerza alineación al inicio de la fila (`align-self:flex-start`), centrado interno del icono, tamaño de 40×40 px, posición estática dentro del flex y eliminación de transformaciones heredadas.
 - El botón X comparte ahora el borde superior y la fila de acciones de compartir, editar e imprimir; no se alteraron el logo, el título, el límite de anchura ni la posición del resto de botones.
 - Pendiente: comprobación visual en móvil y escritorio.
+
+
+## Alineación conjunta de acciones del modal de detalle de corte
+- Commit CSS: `f12799236a2b2106a500ee7cee7326eca91636df` — `Anchor cut detail actions top right in one aligned row`.
+- Archivo modificado: `style.css`.
+- El contenedor de acciones (compartir, editar, imprimir y cerrar) queda anclado en `top: 0; right: 0`, en una sola fila horizontal y alineado al borde superior.
+- Todos los botones comparten la misma alineación superior y caja uniforme: 40×40 px en escritorio y 36×36 px en móvil. El icono X queda centrado dentro de su botón, sin desplazamientos independientes.
+- Se conserva la capa superior respecto al logo. No se modifican el tamaño, la posición ni la distribución del logo y del nombre del modelo.
+- Verificación realizada: revisión estática del bloque CSS y su prioridad al final de la hoja. Pendiente comprobación visual en móvil y escritorio.
