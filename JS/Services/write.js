@@ -405,7 +405,11 @@ function handleAddOrUpdateCut(payload) {
             opIdError.code = "WRITE_OP_ID_REQUIRED";
             throw opIdError;
         }
-        return handleAppendExistingVehicleCut_(preparedRequest);
+        const existingResult = handleAppendExistingVehicleCut_(preparedRequest);
+        if (existingResult && existingResult.status === "success" && existingResult.vehicleId) {
+            existingResult.catalogChange = { collection: "cortes", recordId: String(existingResult.vehicleId), operation: "upsert" };
+        }
+        return existingResult;
     }
     // Las solicitudes modernas reservan su ID append-only antes del lock físico.
     // Si hay contención, el reintento con el mismo opId recupera la misma reserva.
@@ -433,6 +437,7 @@ function handleAddOrUpdateCut(payload) {
     }
     // La versión del feed se asigna después de confirmar y liberar la transacción física.
     if (result && result.status === "success" && result.vehicleId) {
+        result.catalogChange = { collection: "cortes", recordId: String(result.vehicleId), operation: "upsert" };
         try { result.catalogVersion = nextWriteCatalogSourceVersion_(result.vehicleId); }
         catch (versionError) {
             result.catalogResetRequired = true;
@@ -1862,7 +1867,8 @@ function handleAddSupplementaryInfo(payload) {
             contributionEvents:events.map(entry=>({eventId:entry.event.eventId,opId:entry.event.opId,kind:entry.kind,createdAt:entry.event.createdAt,duplicate:entry.event.duplicate===true})),
             contributionEventId:events.length?events[0].event.eventId:"",operationHash:events.length?events[0].event.operationHash:"",
             duplicate:events.length>0&&events.every(entry=>entry.event.duplicate===true),slotIndex,apertureSaved:isOpening&&!candidateReviewPending,
-            noteSaved:Boolean(noteResult&&noteResult.status==="success"),catalogResetRequired:true,candidateReviewPending};
+            noteSaved:Boolean(noteResult&&noteResult.status==="success"),catalogResetRequired:true,
+            catalogChange:{collection:"cortes",recordId:String(payload.vehicleId),operation:"upsert"},candidateReviewPending};
     }
     let preparedPayload=Object.assign({},payload),uploadedUrls=[];
     const hasImages=["imgApertura","imgCableAlimen","imgCableAlimen2","imgCableAlimen3"].some(field=>hasSupplementaryValue_(payload[field]));
@@ -1872,7 +1878,7 @@ function handleAddSupplementaryInfo(payload) {
     let result;
     try{result=handleAddSupplementaryInfoLocked(preparedPayload,actorName,sheet);}
     finally{legacyLock.releaseLock();}
-    if(result&&result.status==="success"){uploadedUrls.forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true}))Logger.log("La información suplementaria se guardó, pero la carga permanece pendiente de reconciliación: "+String(url));}catch(error){Logger.log("La información suplementaria se guardó, pero no se pudo actualizar ImageUploadLedger: "+String(error&&error.message||error));}});try{result.catalogVersion=nextWriteCatalogSourceVersion_(payload.vehicleId);}catch(error){result.catalogResetRequired=true;Logger.log("La información suplementaria se guardó, pero no se pudo reservar versión de catálogo: "+String(error&&error.message||error));}}
+    if(result&&result.status==="success"){uploadedUrls.forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true}))Logger.log("La información suplementaria se guardó, pero la carga permanece pendiente de reconciliación: "+String(url));}catch(error){Logger.log("La información suplementaria se guardó, pero no se pudo actualizar ImageUploadLedger: "+String(error&&error.message||error));}});result.catalogChange={collection:"cortes",recordId:String(payload.vehicleId),operation:"upsert"};try{result.catalogVersion=nextWriteCatalogSourceVersion_(payload.vehicleId);}catch(error){result.catalogResetRequired=true;Logger.log("La información suplementaria se guardó, pero no se pudo reservar versión de catálogo: "+String(error&&error.message||error));}}
     return result;
 }
 
@@ -4056,6 +4062,7 @@ function handleAddVinToVehicleLocked(payload, collaboratorName) {
         const savedVin=JSON.stringify(parseVinCollection(sheet.getRange(latest.rowIndex,vinColumnIndex).getValue()));
         if(savedVersions!==updatedVersionsStr||savedVin!==nextVinJson){const error=new Error("No se pudo confirmar la escritura VIN en la fila del vehículo.");error.code="VIN_ROW_WRITE_UNCONFIRMED";throw error;}
         return{status:"success",message:"VIN registrado correctamente.",vehicleId,opId,vinPrefix:prefix,vinCollection:update.collection,versionesAplicables:updatedVersionsStr,
-            contributionEventId:event.eventId,duplicate:event.duplicate===true,catalogResetRequired:true};
+            contributionEventId:event.eventId,duplicate:event.duplicate===true,catalogResetRequired:true,
+            catalogChange:{collection:"cortes",recordId:String(vehicleId),operation:"upsert"}};
     }finally{lock.releaseLock();}
 }
