@@ -1575,6 +1575,22 @@ function mapCatalogVehicleRowForProjection_(row, columnMap, feedbackLikeEventCou
     });
     return orderedVehicle;
 }
+function mapCatalogVehicleRowForPhysicalModal_(row, columnMap) {
+    const vehicle = mapRowToObject(row, columnMap, IMAGE_FIELDS_CORTES);
+    if (!vehicle) return null;
+    if (vehicle.id !== null && vehicle.id !== undefined && String(vehicle.id).trim()) {
+        try { vehicle.id = normalizeCatalogVehicleId_(vehicle.id, "Registro físico de Cortes"); }
+        catch (error) { /* conservar IDs históricos para que la validación del modal los rechace si son ambiguos */ }
+    }
+    // La copia física conserva el orden y los valores de las columnas de Cortes.
+    // No incorpora votos, aportes, eventos de imagen ni datos de otras hojas.
+    if (vehicle.videoGuiaDesarmeUrl) {
+        vehicle.Video = normalizeYouTubeUrl(vehicle.videoGuiaDesarmeUrl);
+        delete vehicle.videoGuiaDesarmeUrl;
+    }
+    return vehicle;
+}
+
 function readCatalogContributionProjectionVehicles_(spreadsheetRef, includeSourceEvents = false) {
     const spreadsheet = spreadsheetRef || getSpreadsheet();
     const cortesSheet = spreadsheet.getSheetByName(SHEET_NAMES.CORTES);
@@ -1631,18 +1647,23 @@ function handleGetCatalogData(payload = {}) {
     const categoryCounts = {};
     const feedbackLikeEventCounts = readFeedbackLikeEventCounts_(spreadsheet);
 
+    let cortesPhysicalData = [];
     if (cortesSheet) {
         const cortesColumnMap = getCortesColumnMap(cortesSheet);
         const data = cortesSheet.getDataRange().getValues();
         data.shift();
-        cortesData = data
-          .filter(row => row && row[0])
-          .map(row => mapCatalogVehicleRowForProjection_(row, cortesColumnMap, feedbackLikeEventCounts, categoryCounts))
-          .filter(Boolean);
+        const physicalRows = data.filter(row => row && row[0]);
+        // Fuente exclusiva del modal: mapeo directo de las filas físicas de Cortes.
+        cortesPhysicalData = physicalRows
+            .map(row => mapCatalogVehicleRowForPhysicalModal_(row, cortesColumnMap))
+            .filter(Boolean);
+        // El catálogo general puede conservar sus proyecciones complementarias,
+        // pero nunca se reutilizan para construir cortesPhysicalData.
+        cortesData = physicalRows
+            .map(row => mapCatalogVehicleRowForProjection_(row, cortesColumnMap, feedbackLikeEventCounts, categoryCounts))
+            .filter(Boolean);
     }
-    // Copia física independiente; no contiene cortes reconstruidos desde AportesVehiculo.
-    const cortesPhysicalData = cortesData.map(vehicle => ({ ...vehicle }));
-    // La proyección ledger se conserva para el catálogo general.
+    // La proyección ledger se conserva únicamente para el catálogo general.
     cortesData = projectVehicleContributionEvents_(cortesData, readVehicleContributionEvents_(spreadsheet));
     allData.cortes = cortesData;
     allData.cortesPhysical = cortesPhysicalData;
