@@ -18,11 +18,13 @@
   - `9b0452436d1795ce3487ac42cbb10d48c9b85900` — `Return materialized vehicle field version`.
   - `e7f537441022fcc28e23f75b929ebeecb8e73fdd` — `Protect materialized edits from stale retries`.
   - `e9c35d4a9397f1d8710b4e5a9509c4aaffdc82ef` — `Reject superseded admin image uploads`.
+  - `bd957a5778da874831604d6ac9bb863cec27386a` — `Serialize admin field append and materialization`.
 - Archivo: `JS/Services/admin.js`.
 - Se añadió `materializeAdminVehicleFieldUpdateInCortes_()`: localiza de forma única el vehículo, resuelve la columna (incluido el encabezado dinámico VIN), escribe el valor y comprueba la celda mediante lectura posterior.
 - Las ediciones nuevas y los reintentos idempotentes llaman al materializador. La respuesta de éxito incluye `materializedInCortes` y `projectionVerification: "verified_backend"`.
 - La respuesta también devuelve `currentValue` y `currentSourceEventId`, necesarios para que el flujo de reemplazo de imagen registre el valor nuevo y su evento fuente (en lugar de conservar por error la URL anterior).
 - Antes de escribir, el materializador vuelve a comprobar el último evento aceptado del mismo vehículo/campo para impedir que un reintento antiguo sobrescriba una edición posterior. Las cargas de imagen supersedidas se marcan como no activas y pasan a reconciliación.
+- La anexión del evento y su materialización ahora comparten el mismo bloqueo de script, evitando que dos ediciones administrativas concurrentes intercalen la escritura de la hoja.
 - Si el evento ya se anexó pero la escritura física falla, la operación ya no comunica éxito: informa que el evento quedó en `AportesVehiculo` y que requiere reconciliación.
 
 ## Validación pendiente
