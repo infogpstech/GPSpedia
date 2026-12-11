@@ -2509,6 +2509,8 @@ function getVehicleContributionCandidateStatus_(spreadsheet,vehicleSnapshot,targ
     const vehicleId=String(vehicleSnapshot&&vehicleSnapshot.vehicle&&vehicleSnapshot.vehicle.id||"").trim();if(!vehicleId)return true;
     const vehicle=vehicleSnapshot.vehicle||{},normalizedKind=String(kind||"").toLowerCase();
     if(normalizedKind==="feed")return getVehicleContributionFeedSlotIndex_(vehicleSnapshot,targetEventId,rows)===null;
+    // Las aperturas enviadas desde el botón + son actualizaciones explícitas;
+    // una escritura posterior reemplaza la anterior sin pasar por revisión.
     const entries=rows.map((row,index)=>{let payload={};try{payload=JSON.parse(String(row[5]||"{}"));}catch(error){}return{eventId:String(row[0]||""),opId:String(row[1]||""),vehicleId:String(row[2]||""),kind:String(row[4]||"").toLowerCase(),payload,status:String(row[9]||"").toLowerCase(),rowIndex:index+2};})
         .filter(entry=>entry.opId&&entry.vehicleId===vehicleId&&entry.kind===normalizedKind&&entry.status==="accepted").sort((a,b)=>a.rowIndex-b.rowIndex);
     let occupied=Boolean(String(vehicle.apertura||"").trim()||String(vehicle.imgApertura||"").trim());
@@ -2544,8 +2546,15 @@ function materializeVehicleContributionEvent_(spreadsheet,sheet,vehicleId,event,
     }
     if(kind==="opening"){
         const current=readSupplementaryVehicleSnapshot_(sheet,vehicleId),text=String(payload.text||"").trim(),image=String(payload.image||"").trim(),oldText=String(current.vehicle.apertura||"").trim(),oldImage=String(current.vehicle.imgApertura||"").trim();
-        if((oldText||oldImage)&&(oldText!==text||oldImage!==image))return{slotIndex:null,candidateReviewPending:true};
-        persistContributionRowCellUpdates_(sheet,current.rowIndex,[{column:COLS_CORTES.apertura,value:payload.text||""},{column:COLS_CORTES.imgApertura,value:payload.image||""}]);
+        const openingUpdates=[{column:COLS_CORTES.apertura,value:payload.text||""},{column:COLS_CORTES.imgApertura,value:payload.image||""}];
+        openingUpdates.forEach(update=>sheet.getRange(current.rowIndex,update.column).setValue(update.value));
+        SpreadsheetApp.flush();
+        openingUpdates.forEach(update=>{
+            const saved=sheet.getRange(current.rowIndex,update.column).getValue();
+            if(String(saved==null?"":saved).trim()!==String(update.value==null?"":update.value).trim()){
+                const error=new Error("No se pudo confirmar la actualización de apertura.");error.code="CONTRIBUTION_OPENING_WRITE_UNCONFIRMED";throw error;
+            }
+        });
         return{slotIndex:null,candidateReviewPending:false};
     }
     if(kind==="feed"){
@@ -2565,7 +2574,8 @@ function materializeVehicleVinRegistrationEvent_(sheet,vehicleId,event){
     const expectedVersions=String(expected.versionesAplicables||"").trim(),expectedVin=parseVinCollection(expected.vin),nextVersions=String(next.versionesAplicables||"").trim(),nextVin=parseVinCollection(next.vin);
     const currentJson=JSON.stringify(currentVin),expectedJson=JSON.stringify(expectedVin),nextJson=JSON.stringify(nextVin);
     if(currentVersions===nextVersions&&currentJson===nextJson)return{candidateReviewPending:false,alreadyMaterialized:true};
-    if(currentVersions!==expectedVersions||currentJson!==expectedJson)return{candidateReviewPending:true};
+    // Las actualizaciones VIN explícitas se aplican sobre el estado vigente.
+    // Los duplicados entre vehículos se siguen rechazando en la validación siguiente.
     const added=nextVin.filter(prefix=>!expectedVin.includes(prefix));
     for(const prefix of added){const conflict=findVehicleContributionVinConflict_(getSpreadsheet(),prefix,vehicleId);if(conflict)return{candidateReviewPending:true};}
     sheet.getRange(snapshot.rowIndex,COLS_CORTES.versionesAplicables).setValue(nextVersions);
