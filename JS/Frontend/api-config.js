@@ -7,7 +7,7 @@
 // 1. CONFIGURACIÓN
 export const API_ENDPOINTS = Object.freeze({
     AUTH: "https://script.google.com/macros/s/AKfycbwdmZCYmfq6ODjpOt_Ebjf_z6MZg5vsl1rD_sTEe45YiYX9WE8LXIa8cO9vSa5jwWruTQ/exec",
-    CATALOG: "https://script.google.com/macros/s/AKfycbwNA0zE6ZUws8tEIRoL-M_jj1sCmU3y5rLLPYs0nxBwk8hxJYqhQjL1WhV-T_kNzUGb/exec",
+    CATALOG: "https://script.google.com/macros/s/AKfycbzh-duKmpSeb4yLhRPv-nlyPvGXhRmHp29ziJpscR0BjLbyzyEHQjCIViQwytg5xT4/exec",
     WRITE: "https://script.google.com/macros/s/AKfycbzK8xrsRNgKIuNyp1_vxMvfwJtLZeMuU_7XNxzpGnrkMrYsUsDkW5LHWhAQsU_uG5yoiA/exec",
     FEEDBACK: "https://script.google.com/macros/s/AKfycbyCmFwzxb38C6ctwZgu2Kbk6lgXuSBjY5p8ZYm2As0NWBTKSHjIbOHpionhc1blb3gVHw/exec",
     UTILITIES: "https://script.google.com/macros/s/AKfycbz4o70pO45BHIFKCWyM3i3JtfVrYPUVzEEsCwdnn4GzFntcypt9R_7ottZ_yXgLUL5V/exec",
