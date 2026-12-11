@@ -8801,3 +8801,133 @@ textarea.rich-text-source[hidden] { display:none !important; }
     font-weight:650;
     font-variant-numeric:tabular-nums;
 }
+
+
+/* GP-UX-DETAIL-BRAND-LOGO-80 — altura constante, ancho automático y controles superpuestos. */
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
+    position:relative;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:66px auto auto auto;
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    overflow:visible;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-title {
+    grid-column:1;
+    grid-row:1;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    height:66px;
+    min-height:66px;
+    box-sizing:border-box;
+    padding:0 !important;
+    margin:0 !important;
+    align-items:flex-start;
+    justify-content:flex-start;
+    overflow:hidden !important;
+    transform:none !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
+    display:block;
+    flex:0 1 auto;
+    width:auto !important;
+    height:66px !important;
+    min-height:66px !important;
+    max-height:66px !important;
+    max-width:80% !important;
+    margin:0 !important;
+    object-fit:contain;
+    object-position:left center;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
+    position:absolute;
+    top:0;
+    right:0;
+    z-index:20;
+    grid-column:auto;
+    grid-row:auto;
+    display:flex;
+    align-items:flex-start;
+    justify-content:flex-end;
+    flex-wrap:nowrap;
+    width:auto;
+    max-width:100%;
+    min-width:0;
+    gap:5px;
+    padding:0 !important;
+    margin:0;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions .share-modal-btn,
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > .info-close-btn {
+    position:relative !important;
+    z-index:21;
+    flex:0 0 36px;
+    width:36px;
+    min-width:36px;
+    height:36px;
+    min-height:36px;
+    box-sizing:border-box;
+    padding:3px;
+    border:1px solid var(--gp-color-border, #b8c2cc);
+    border-radius:8px;
+    background:var(--gp-color-surface, var(--card-bg, #fff));
+    box-shadow:0 2px 7px rgba(0,0,0,.22);
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > .info-close-btn {
+    flex-basis:36px;
+    width:36px;
+    min-width:36px;
+    height:36px;
+    min-height:36px;
+    margin:0 !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-title-text,
+#modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
+    grid-column:1;
+    grid-row:2;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    transform:none !important;
+    margin:0;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-divider {
+    grid-column:1;
+    grid-row:3;
+    transform:none !important;
+    margin:6px 0 2px !important;
+    width:100%;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-saving-indicator {
+    grid-column:1;
+    grid-row:4;
+}
+@media (max-width:560px) {
+    #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
+        grid-template-columns:minmax(0,1fr);
+        grid-template-rows:66px auto auto auto;
+    }
+    #modalDetalle[data-modal-type="corte"] .detail-modal-title,
+    #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
+        height:66px !important;
+        min-height:66px !important;
+        max-height:66px !important;
+    }
+    #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
+        max-width:80% !important;
+    }
+    #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
+        gap:3px;
+    }
+    #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions .share-modal-btn,
+    #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > .info-close-btn {
+        flex-basis:32px;
+        width:32px;
+        min-width:32px;
+        height:32px;
+        min-height:32px;
+    }
+}
