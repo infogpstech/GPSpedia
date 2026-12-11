@@ -385,7 +385,7 @@ function handleAppendExistingVehicleCut_(preparedRequest) {
         vinConflictAfterAppend=acceptedVinPrefix?findVehicleContributionVinConflict_(spreadsheet,acceptedVinPrefix,vehicleId,rows):null;
         // La colisión de VIN no debe convertir el corte en una solicitud pendiente:
         // se registra el corte en su espacio libre y la validación de VIN queda separada.
-        const reconciliation=materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,vehicleId,rows,[event.eventId]);
+        const reconciliation=materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,vehicleId,rows,[event.eventId],true);
         const materialized=reconciliation.resultsByEventId[event.eventId]||{slotIndex:null,candidateReviewPending:true};
         slotIndex=materialized.slotIndex;
         if(!slotIndex)throw new Error("No se pudo guardar el corte en un espacio disponible de la fila del vehículo.");
@@ -2611,7 +2611,7 @@ function materializeVehicleVinRegistrationEvent_(sheet,vehicleId,event){
     }
     return{candidateReviewPending:false,alreadyMaterialized:false};
 }
-function materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,vehicleId,ledgerRows,targetEventIds){
+function materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,vehicleId,ledgerRows,targetEventIds,allowCutWithVinConflict){
     const rows=Array.isArray(ledgerRows)?ledgerRows:[],targets=new Set((Array.isArray(targetEventIds)?targetEventIds:[]).map(String)),byOpId=new Map(),conflicts=new Set();
     rows.forEach((row,index)=>{
         const opId=String(row[1]||"");if(!opId)return;
@@ -2630,7 +2630,7 @@ function materializeVehicleContributionEventsForVehicle_(spreadsheet,sheet,vehic
             payload,actorId:entry.actorId,actorName:entry.actorName,status:entry.status,supersedesEventId:entry.supersedesEventId};
         let result={candidateReviewPending:false};
         if(["cut","opening","feed"].includes(entry.kind)){
-            if(entry.kind==="cut"&&payload.vinPrefix&&findVehicleContributionVinConflict_(spreadsheet,payload.vinPrefix,vehicleId,rows))result={candidateReviewPending:true};
+            if(entry.kind==="cut"&&allowCutWithVinConflict!==true&&payload.vinPrefix&&findVehicleContributionVinConflict_(spreadsheet,payload.vinPrefix,vehicleId,rows))result={candidateReviewPending:true};
             else result=materializeVehicleContributionEvent_(spreadsheet,sheet,vehicleId,event,rows);
         }else if(entry.kind==="vehicle_update"&&payload.fieldName==="vin_registration"){
             result=materializeVehicleVinRegistrationEvent_(sheet,vehicleId,event);
