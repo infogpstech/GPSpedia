@@ -40,7 +40,7 @@ function getAdminSessionContext_(payload, allowedRoles) {
  const id = trusted.userId.trim(), requested = String(payload.userId || id).trim(), role = trusted.role.trim().toLowerCase();
  if (!id || requested !== id || !Array.isArray(allowedRoles) || !allowedRoles.includes(role)) throw new Error("Acceso denegado: sesión no autorizada.");
  const fullName = String(trusted.fullName || "").trim();
- const displayRole=role==="desarrollador"?"Desarrollador":role==="jefe"?"Jefe":"Supervisor";
+ const displayRole=role==="desarrollador"?"Desarrollador":role==="jefe"?"Jefe":role==="supervisor"?"Supervisor":role==="tecnico_exterior"?"Técnico exterior":"Técnico";
  return {userId:id,role:displayRole,fullName,userName:fullName||"Usuario",epoch:trusted.epoch};
 }
 /** Consume el actor local de sesión; la caché fría se resuelve desde Users/ActiveSessions. */
