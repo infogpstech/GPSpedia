@@ -5784,13 +5784,21 @@ textarea.rich-text-source[hidden] { display:none !important; }
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > .info-close-btn {
     position:static !important;
+    inset:auto !important;
+    align-self:flex-start !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
     flex:0 0 40px;
     width:40px;
     min-width:40px;
     height:40px;
     min-height:40px;
+    box-sizing:border-box;
     margin:0 !important;
     padding:0 2px;
+    transform:none !important;
+    line-height:1 !important;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-meta {
     margin-top:-6px;
