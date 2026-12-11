@@ -8727,6 +8727,9 @@ function handleUploadAdminImage(payload, logMessage, modalContext) {
         if (!fieldEvent || fieldEvent.status !== "success" || !fieldEvent.eventId) {
             throw new Error("AportesVehiculo no confirmó la nueva versión de imagen.");
         }
+        if (fieldEvent.superseded === true || fieldEvent.materializedInCortes === false) {
+            throw new Error("Otra edición posterior estableció la versión vigente. La imagen cargada no se marcará como activa y requiere reconciliación.");
+        }
         const projectedCurrentImageUrl = fieldEvent.currentValue !== undefined
             ? String(fieldEvent.currentValue || "").trim() : expectedImageUrl;
         let historyWarning = "";
