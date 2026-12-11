@@ -49,3 +49,12 @@
 
 ## Próximo paso
 - Revisar el cambio comprometido y completar la validación de escritura física. No modificar `main` ni declarar resuelta la incidencia hasta verificar las celdas reales de `Cortes`.
+
+
+## Corrección en curso — aportes desde el botón + del modal
+- Commit: `e96163c4c60240ff58b1ff62717268d3ce4d7bed` — `Send modal vehicle contributions directly to WRITE`.
+- Archivo: `JS/Frontend/ui.js`.
+- Los formularios de corte, apertura y alimentación del botón + ya no consultan ni dependen de la cola local compartida para habilitar un aporte nuevo. Los identificadores idempotentes se conservan en memoria durante el intento y su reintento dentro del modal.
+- Se retiró el aviso visible «Operación guardada localmente. Se está enviando al servidor con una clave única de recuperación» y los bloqueos de formularios provocados por operaciones locales ajenas.
+- El cierre exitoso del aporte se presenta como «Aporte registrado con éxito». La sincronización visual posterior no transforma una escritura confirmada en una solicitud de aprobación.
+- Pendiente: ajustar WRITE para que los aportes del botón + se materialicen directamente en la fila física de `Cortes` y nunca se devuelvan como candidatos pendientes; validar sintaxis y revisar diffs.
