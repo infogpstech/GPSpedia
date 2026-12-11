@@ -32,9 +32,13 @@
 - Commits:
   - `d20e8b3c877157347f190dfd1f5649fc03c943b4` — `Build detail modal records only from Cortes`.
   - `c0b5f42f7183ca75eadcda6e593a05fa9e6e9449` — `Use only Cortes data in vehicle detail modal`.
-- Diagnóstico: el modal ya consultaba `cortesPhysical`, pero después mezclaba encima todos los campos editables de `item`, que procedía de la proyección del catálogo construida con `AportesVehiculo`. Esa superposición podía mostrar datos e imágenes distintos de los almacenados en `Cortes`. No se encontró una lectura de `ImageUploadEvents` desde `ui.js` ni desde `catalog.js`; esa hoja es un journal de cargas en el servicio administrativo.
+  - `2ac2a778a33bc4d2c51e46e16dd07f4568bc28fa` — `Read directed vehicle details only from Cortes`.
+  - `0aa47a4dfde4098a9e5a03d34db44928171b3444` — `Verify modal edits against physical Cortes rows`.
+- Diagnóstico: el modal ya consultaba `cortesPhysical`, pero después mezclaba encima todos los campos editables de `item`, que procedía de la proyección del catálogo construida con `AportesVehiculo`. Además, las verificaciones posteriores a la edición consultaban `getVehicleProjection`, que reconstruía la ficha con `AportesVehiculo` y `FeedbackLikes`. No se encontró una lectura directa de `ImageUploadEvents` desde `ui.js` ni desde `catalog.js`; esa hoja es un journal de cargas en el servicio administrativo.
 - `catalog.js` ahora construye `cortesPhysical` directamente desde las filas y columnas de `Cortes`, sin aplicar eventos de `AportesVehiculo`, votos de `FeedbackLikes`, ni ordenamiento de cortes derivado de otras hojas. La proyección complementaria permanece separada para el catálogo general.
 - `mostrarDetalleModal()` ahora usa únicamente la fila física de `cortesPhysical`. Ya no superpone campos ni imágenes del objeto de navegación y no abre una ficha si no puede encontrar el vehículo en la fuente física; muestra un aviso para actualizar el catálogo.
+- `getVehicleProjection` ahora devuelve una sola fila mapeada directamente desde `Cortes`, sin consultar `AportesVehiculo`, `FeedbackLikes` ni `ImageUploadEvents`.
+- La verificación de campos y la reconciliación de imágenes del frontend comparan sus resultados directamente con esa fila física de `Cortes`; ya no dependen de `contributionSources` ni de la proyección del ledger.
 - La hoja `ImageUploadEvents` queda reservada al seguimiento, integridad y reconciliación de cargas; no es fuente de imágenes ni datos de la ficha.
 
 ## Validación pendiente
