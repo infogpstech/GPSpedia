@@ -22,10 +22,13 @@ Permitir que únicamente los usuarios con rol `Desarrollador` accedan al modo de
    - Mantener controles de VIN duplicado, capacidad, formatos, sesión e idempotencia.
    - El vídeo subido desde el botón `+` del modal de vehículo se asocia directamente a la ficha. Los demás flujos de subida de YouTube conservan su aprobación.
 
-3. **Sincronización**
-   - Publicar una revisión en el feed central después de confirmar cada escritura.
-   - Consultar el feed sin utilizar respuestas HTTP almacenadas en caché.
-   - Actualizar el estado local cuando se detecten revisiones nuevas, sin pedir que se borre la caché manualmente.
+3. **Sincronización universal del catálogo**
+   - Publicar un delta canónico por ID de vehículo después de confirmar el alta de un vehículo, un corte, una apertura, un cable de alimentación o un VIN.
+   - El feed debe aceptar publicaciones de WRITE y resolver el snapshot desde CATALOG; el navegador no puede enviar snapshots propios.
+   - Aplicar el delta a la colección `cortes` en todos los clientes conectados, sin reconstruir el catálogo completo cuando el cambio afecta a un solo vehículo.
+   - Mantener el cursor incremental y la reconciliación completa únicamente cuando el feed indique reset o detecte una caché inconsistente.
+   - Reducir el intervalo de consulta de clientes activos a cinco segundos, con reintento progresivo hasta treinta segundos ante fallos temporales; refrescar al recuperar conexión o volver a la pestaña.
+   - Mantener la actualización silenciosa del DOM, sin perder búsqueda, scroll ni modales abiertos, y conservar la sincronización entre pestañas del mismo usuario.
    - Mantener los recursos estáticos y el funcionamiento offline del Service Worker.
 
 4. **Validación**
@@ -48,7 +51,10 @@ Permitir que únicamente los usuarios con rol `Desarrollador` accedan al modo de
 - [ ] Probar el registro directo de vídeo en Apps Script y confirmar que no crea una fila pendiente en Inbox.
 - [ ] Verificar que usuarios con roles distintos de Desarrollador no vean ni puedan activar el modo de edición.
 - [ ] Completar pruebas de integración contra los servicios reales de Google Apps Script.
-- [ ] Verificar en dispositivos distintos la recepción automática de cambios.
+- [x] Emitir deltas canónicos de la colección cortes para altas de vehículos, cortes, aperturas, alimentación y VIN desde WRITE.
+- [x] Autorizar en CATALOG la publicación de deltas WRITE y evitar el reset completo cuando la escritura incluye un delta.
+- [x] Reducir la consulta del feed para clientes activos a cinco segundos, con backoff de treinta segundos.
+- [ ] Verificar en dispositivos distintos la recepción automática de cambios y el refresco de la ficha afectada.
 - [x] Revalidar los aportes dentro de la transacción y rechazar conflictos de capacidad o VIN antes de registrar eventos nuevos; los candidatos históricos o los fallos de integridad no se convierten en una aprobación de aportes válidos.
 
 ## Limitaciones de las pruebas de esta etapa
