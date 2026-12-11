@@ -1820,7 +1820,7 @@ function handleAddSupplementaryInfo(payload) {
     const actorName=getAuthenticatedCollaborator(payload,SUPPLEMENTARY_INFO_ALLOWED_ROLES_);
     if(!payload||typeof payload!=="object"||!String(payload.vehicleId||"").trim())throw createSupplementaryInfoError_("SUPPLEMENTARY_INVALID_VEHICLE_ID","El ID del vehículo es requerido para agregar información suplementaria.");
     const spreadsheet=getSpreadsheet(),sheet=spreadsheet.getSheetByName(SHEET_NAMES.CORTES),snapshot=readSupplementaryVehicleSnapshot_(sheet,payload.vehicleId);
-    const normalizedPlan=buildSupplementaryInfoPlan_(payload,{}),isOpening=normalizedPlan.apertureRequested===true,hasFeed=normalizedPlan.slotIndex!==null;
+    let normalizedPlan=buildSupplementaryInfoPlan_(payload,snapshot.vehicle);const isOpening=normalizedPlan.apertureRequested===true,hasFeed=normalizedPlan.slotIndex!==null;
     const hasLedgerContribution=isOpening||hasFeed;
     if(payload.contributionOpIds!==undefined){
         const ids=payload.contributionOpIds,requestOpId=String(payload.opId||"").trim();
@@ -1834,7 +1834,9 @@ function handleAddSupplementaryInfo(payload) {
         const lock=LockService.getScriptLock();if(!lock.tryLock(0)){const busy=new Error("WRITE_BUSY");busy.code="WRITE_BUSY";throw busy;}
         const events=[];let noteResult=null,candidateReviewPending=false,slotIndex=null;
         try{
-            readSupplementaryVehicleSnapshot_(sheet,payload.vehicleId);
+            const latestSnapshot=readSupplementaryVehicleSnapshot_(sheet,payload.vehicleId);
+            // El botón + solo completa espacios vacíos; nunca sustituye contenido existente.
+            normalizedPlan=buildSupplementaryInfoPlan_(prepared,latestSnapshot.vehicle);
             if(isOpening){const eventPayload={text:String(normalizedPlan.updates.apertura||""),image:String(prepared.imgApertura||"")};const event=appendVehicleContributionEvent_({spreadsheet,ledgerSheet:ledger,vehicleId:payload.vehicleId,opId:openingOpId,kind:"opening",payload:eventPayload,actorId:payload.__sharedSessionActor&&payload.__sharedSessionActor.userId||"",actorName});events.push({event,kind:"opening",payload:eventPayload});}
             if(hasFeed){const field=["cableAlimen","cableAlimen2","cableAlimen3"].find((key,index)=>hasSupplementaryValue_(normalizedPlan.updates[key])||hasSupplementaryValue_(prepared[["imgCableAlimen","imgCableAlimen2","imgCableAlimen3"][index]]));const imageField=field==="cableAlimen2"?"imgCableAlimen2":field==="cableAlimen3"?"imgCableAlimen3":"imgCableAlimen";const eventPayload={text:String(field?normalizedPlan.updates[field]||"":"").trim(),image:String(field?prepared[imageField]||"":"").trim()};const event=appendVehicleContributionEvent_({spreadsheet,ledgerSheet:ledger,vehicleId:payload.vehicleId,opId:feedOpId,kind:"feed",payload:eventPayload,actorId:payload.__sharedSessionActor&&payload.__sharedSessionActor.userId||"",actorName});events.push({event,kind:"feed",payload:eventPayload});}
             const rows=ledger?readVehicleContributionLedgerRows_(ledger):[];
