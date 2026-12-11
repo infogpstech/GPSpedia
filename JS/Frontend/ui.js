@@ -14858,7 +14858,7 @@ export function openAddVideoModal(item) {
         <button type="button" class="info-close-btn" aria-label="Cerrar ventana">&times;</button>
         <h2><i class="fa-brands fa-youtube" style="color:#ff0000;"></i> Vídeo Guía de Desarme</h2>
         <p id="vehicle-video-context" style="font-size:0.85em; color:var(--text-disabled); margin-bottom:15px;"></p>
-        <p style="font-size:0.9em; margin-bottom:14px;">Los vídeos se suben como no listados y solo se muestran en la ficha después de aprobarse.</p>
+        <p style="font-size:0.9em; margin-bottom:14px;">El vídeo se subirá como no listado y se agregará directamente a esta ficha, sin aprobación.</p>
         <button type="button" id="btn-open-yt-upload" class="btn btn-primary" style="width:100%; background-color:#ff0000; border-color:#ff0000;">
             <i class="fa-solid fa-cloud-arrow-up"></i> Subir vídeo a YouTube
         </button>
