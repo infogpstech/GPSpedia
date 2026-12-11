@@ -81,3 +81,5 @@
 - En los formularios de corte, apertura y alimentación, los fallos de carga/lectura de imagen muestran únicamente `Error al subir imagen.`; los detalles técnicos permanecen en la consola/logs y los identificadores/datos de reintento se conservan.
 - El refresco del catálogo completo quedó desacoplado del tiempo de respuesta del aporte: el formulario muestra éxito tras la confirmación de WRITE y el refresco continúa en segundo plano. El refresco no se elimina porque mantiene actualizada la ficha abierta.
 - Commits de esta revisión: `3b89572a66c73b336d2dfd788e075ad1db4cff7f` y `7815c868c48f3399f97cbc52108bded0bf6ecf8a`.
+
+- Ajuste adicional en `JS/Services/write.js` (`6c70379d28991c5a127b33acbc51649cb528090b`): una colisión concurrente de VIN ya no impide materializar el corte nuevo en un espacio libre ni lo convierte en candidato de aprobación. El corte se registra en `Cortes`; la colisión del VIN se conserva como estado separado. El cambio está limitado a la ruta del botón + para cortes; las demás rutas mantienen su validación habitual.
