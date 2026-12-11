@@ -8886,3 +8886,66 @@ textarea.rich-text-source[hidden] { display:none !important; }
         max-height:36px !important;
     }
 }
+
+
+/* GP-UX-DETAIL-ACTIONS-TOP-RIGHT-02 — una sola fila, anclada arriba a la derecha. */
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
+    position:relative !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
+    position:absolute !important;
+    top:0 !important;
+    right:0 !important;
+    bottom:auto !important;
+    left:auto !important;
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:flex-start !important;
+    align-content:flex-start !important;
+    justify-content:flex-end !important;
+    gap:4px !important;
+    width:max-content !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    transform:none !important;
+    z-index:30 !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > button {
+    position:relative !important;
+    inset:auto !important;
+    top:0 !important;
+    align-self:flex-start !important;
+    flex:0 0 40px !important;
+    width:40px !important;
+    min-width:40px !important;
+    max-width:40px !important;
+    height:40px !important;
+    min-height:40px !important;
+    max-height:40px !important;
+    box-sizing:border-box !important;
+    margin:0 !important;
+    padding:0 !important;
+    transform:none !important;
+    z-index:31 !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > .info-close-btn {
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    line-height:1 !important;
+    z-index:32 !important;
+}
+@media (max-width:560px) {
+    #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > button {
+        flex-basis:36px !important;
+        width:36px !important;
+        min-width:36px !important;
+        max-width:36px !important;
+        height:36px !important;
+        min-height:36px !important;
+        max-height:36px !important;
+    }
+}
