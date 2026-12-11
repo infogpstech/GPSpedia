@@ -318,7 +318,8 @@ export function openYouTubeUploadModal(options = {}) {
         contentType = "corte",
         referenceId = null,
         metadata = {},
-        onSuccess = null
+        onSuccess = null,
+        requireApproval = true
     } = options;
 
     const existing = document.getElementById("youtube-upload-modal");
@@ -588,7 +589,9 @@ export function openYouTubeUploadModal(options = {}) {
             }
             let opVideoId = operationContext.opVideoId;
 
-            const previousOperation = await routeAction("getVideoApprovalByOperation", { opVideoId, userId, sessionToken });
+            const previousOperation = requireApproval
+                ? await routeAction("getVideoApprovalByOperation", { opVideoId, userId, sessionToken })
+                : { status: "success", found: false };
             if (uploadCancelled) throw new Error("La subida fue pausada por el usuario.");
             if (previousOperation && previousOperation.found) {
                 if (previousOperation.approvalStatus === "pending") {
@@ -698,34 +701,41 @@ export function openYouTubeUploadModal(options = {}) {
             uploadRecord.updatedAt = Date.now();
             await saveYouTubeUploadRecord_(uploadRecord);
 
-            progressStatus.textContent = "Enviando solicitud de aprobación...";
+            const videoUrl = "https://www.youtube.com/watch?v=" + finalVideoId;
+            progressStatus.textContent = requireApproval ? "Enviando solicitud de aprobación..." : "Guardando vídeo en la ficha...";
             progressBar.style.width = "98%";
             progressPercent.textContent = "98%";
-            const videoUrl = "https://www.youtube.com/watch?v=" + finalVideoId;
-            if (uploadCancelled) throw new Error("La subida fue pausada antes de enviar la aprobación.");
-            const submitRes = await routeAction("submitVideoForApproval", {
+            if (uploadCancelled) throw new Error("La subida fue pausada antes de confirmar el registro del vídeo.");
+            const submitAction = requireApproval ? "submitVideoForApproval" : "submitVideoDirectly";
+            const submitRes = await routeAction(submitAction, {
                 opVideoId, title: uploadRecord.title, description: uploadRecord.description,
                 contentType, referenceId, metadata: uploadRecord.metadata,
                 videoId: finalVideoId, videoUrl, userId, sessionToken
             });
-            if (!submitRes || submitRes.status !== "success" || submitRes.videoUrl !== videoUrl || submitRes.opVideoId !== opVideoId) {
-                throw new Error("El servidor no confirmó la solicitud. El archivo y su ID quedaron guardados para reintentar sin volver a subirlo.");
+            if (!submitRes || submitRes.status !== "success" || submitRes.videoUrl !== videoUrl ||
+                submitRes.opVideoId !== opVideoId || (requireApproval && submitRes.approvalStatus !== "pending") ||
+                (!requireApproval && submitRes.approvalStatus !== "not_required")) {
+                throw new Error(requireApproval
+                    ? "El servidor no confirmó la solicitud. El archivo y su ID quedaron guardados para reintentar sin volver a subirlo."
+                    : "El servidor no confirmó la incorporación directa a la ficha. El archivo y su ID quedaron guardados para reintentar sin volver a subirlo.");
             }
-            if (uploadCancelled) throw new Error("La solicitud pudo haberse enviado; el identificador se conserva para recuperar su estado.");
+            if (uploadCancelled) throw new Error("El registro pudo haberse completado; el identificador se conserva para recuperar la operación.");
 
             try { await deleteYouTubeUploadRecord_(opVideoId); }
-            catch (cleanupError) { console.warn("La solicitud fue guardada, pero el registro local no se pudo limpiar:", cleanupError); }
+            catch (cleanupError) { console.warn("El vídeo fue registrado, pero el registro local no se pudo limpiar:", cleanupError); }
             clearYouTubeOperationContext_(operationContext.storageKey, opVideoId);
             recoveredUploadRecord = null;
             progressBar.style.width = "100%";
             progressPercent.textContent = "100%";
-            progressStatus.textContent = "Vídeo enviado a aprobación.";
+            progressStatus.textContent = requireApproval ? "Vídeo enviado a aprobación." : "Vídeo agregado a la ficha.";
             isUploading = false;
             closeAfterUpload();
-            alert("Vídeo transferido a YouTube como no listado. Se creó la solicitud de aprobación; aparecerá en GPSpedia únicamente después de aprobarse.");
+            alert(requireApproval
+                ? "Vídeo transferido a YouTube como no listado. Se creó la solicitud de aprobación; aparecerá en GPSpedia únicamente después de aprobarse."
+                : "Vídeo transferido a YouTube como no listado y agregado directamente a la ficha, sin aprobación.");
             if (typeof onSuccess === "function") onSuccess({
                 title: uploadRecord.title, description: uploadRecord.description,
-                videoUrl, opVideoId, status: "pending"
+                videoUrl, opVideoId, status: requireApproval ? "pending" : "saved"
             });
         } catch (error) {
             console.error("Error en subida de vídeo:", error);
