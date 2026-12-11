@@ -124,3 +124,11 @@
 - Se ajustó el bloque `GP-UX-DETAIL-ACTIONS-ALIGN-01` para que el grupo de acciones se alinee verticalmente arriba (`align-items:flex-start`, `align-content:flex-start`) y horizontalmente a la derecha mediante el anclaje existente `top:0; right:0`.
 - Los botones mantienen una sola fila, dimensiones uniformes y la misma capa superior sobre el logo. No se cambia el tamaño máximo del logo ni la distribución de su título.
 - Commit: `8626403c82b0b3b40d0c74af76f3076e49cdfcef`.
+
+
+## Corrección de alineación del botón cerrar — modal de detalle de corte
+- Commit CSS: `3fea7e83edd96986de5dd7527ddc91da7b4b5350` — `Align cut detail modal close button with header actions`.
+- Archivo: `style.css`.
+- Se corrigió únicamente el botón `.info-close-btn` dentro de `.detail-modal-header-actions` del modal de corte: se fuerza alineación al inicio de la fila (`align-self:flex-start`), centrado interno del icono, tamaño de 40×40 px, posición estática dentro del flex y eliminación de transformaciones heredadas.
+- El botón X comparte ahora el borde superior y la fila de acciones de compartir, editar e imprimir; no se alteraron el logo, el título, el límite de anchura ni la posición del resto de botones.
+- Pendiente: comprobación visual en móvil y escritorio.
