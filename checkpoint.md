@@ -118,3 +118,9 @@
 - Todos los botones dentro de `.detail-modal-header-actions` se mantienen en una sola fila, centrados verticalmente y con cajas de igual tamaño: 40 px en escritorio y 36 px en móvil.
 - El grupo conserva el anclaje superior derecho y la capa sobre el logo. No se modifica el límite de anchura del logo (80 %) ni la disposición logo/título.
 - Commit: `0a2001bf018aa8e8b7c1e4b592a73d302b7f16b5`.
+
+
+## Alineación superior derecha de acciones del modal de corte — 2026-12-11
+- Se ajustó el bloque `GP-UX-DETAIL-ACTIONS-ALIGN-01` para que el grupo de acciones se alinee verticalmente arriba (`align-items:flex-start`, `align-content:flex-start`) y horizontalmente a la derecha mediante el anclaje existente `top:0; right:0`.
+- Los botones mantienen una sola fila, dimensiones uniformes y la misma capa superior sobre el logo. No se cambia el tamaño máximo del logo ni la distribución de su título.
+- Commit: `8626403c82b0b3b40d0c74af76f3076e49cdfcef`.
