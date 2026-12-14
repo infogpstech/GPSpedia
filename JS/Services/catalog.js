@@ -539,45 +539,40 @@ function buildCatalogPysSnapshot_(recordId) {
 function buildCatalogCortesSnapshot_(recordId, spreadsheetRef) {
     const spreadsheet = spreadsheetRef || getSpreadsheet();
     const sheet = spreadsheet.getSheetByName(SHEET_NAMES.CORTES);
-    const lastRow = sheet ? Number(sheet.getLastRow()) || 0 : 0;
-    const lastColumn = sheet ? Number(sheet.getLastColumn()) || 0 : 0;
-    if (!sheet || lastRow < 2 || lastColumn < 1) return null;
+    if (!sheet || Number(sheet.getLastRow()) < 2 || Number(sheet.getLastColumn()) < 1) return null;
 
     const columnMap = getCortesColumnMap(sheet);
-    const idColumn = Number(columnMap.id) || COLS_CORTES.id;
-    const vinColumn = Number(columnMap.vin) || 0;
-    const rowCount = lastRow - 1;
-    const ids = sheet.getRange(2, idColumn, rowCount, 1).getValues();
-    const vins = vinColumn
-        ? sheet.getRange(2, vinColumn, rowCount, 1).getValues()
-        : Array.from({ length: rowCount }, () => [null]);
+    // Una sola lectura física mantiene alineados ID, VIN y la fila objetivo
+    // frente a inserciones/ediciones concurrentes durante la reconstrucción.
+    const data = sheet.getDataRange().getValues();
+    data.shift();
+    const physicalRows = data.filter(row => row && row[0]);
     const target = String(recordId || "").trim();
     const projectionVehicles = [];
     let targetContextIndex = -1;
-    let targetSheetRow = -1;
+    let targetRow = null;
 
-    for (let index = 0; index < rowCount; index++) {
-        const rawId = String(ids[index] && ids[index][0] || "").trim();
-        if (!rawId) continue;
+    physicalRows.forEach(row => {
+        const rawId = String(row[(Number(columnMap.id) || COLS_CORTES.id) - 1] || "").trim();
         let normalizedId = rawId;
         try { normalizedId = normalizeCatalogVehicleId_(rawId, "Proyección de vehículo"); }
         catch (error) { /* conservar IDs históricos igual que el mapper canónico */ }
 
-        if (targetSheetRow < 0 && normalizedId === target) {
-            targetSheetRow = index + 2;
+        if (targetRow === null && normalizedId === target) {
+            targetRow = row;
             targetContextIndex = projectionVehicles.length;
         }
         projectionVehicles.push({
             id: normalizedId,
-            vin: vins[index] ? vins[index][0] : null
+            vin: columnMap.vin ? row[columnMap.vin - 1] : null
         });
-    }
+    });
 
-    if (targetSheetRow < 0 || targetContextIndex < 0) return null;
+    if (targetRow === null || targetContextIndex < 0) return null;
 
-    // Solo se lee completa la fila solicitada. El resto del contexto físico se
-    // limita a ID/VIN para conservar la detección global de colisiones VIN.
-    const targetRow = sheet.getRange(targetSheetRow, 1, 1, lastColumn).getValues()[0];
+    // Solo se mapea por completo el vehículo solicitado. El resto del contexto
+    // físico conserva ID/VIN para detectar colisiones globales sin proyectar
+    // todos los registros ni reconstruir otras colecciones del catálogo.
     const feedbackLikeEventCounts = readFeedbackLikeEventCounts_(spreadsheet);
     const targetProjection = mapCatalogVehicleRowForProjection_(
         targetRow, columnMap, feedbackLikeEventCounts, {}
@@ -601,7 +596,6 @@ function buildCatalogCortesSnapshot_(recordId, spreadsheetRef) {
         snapshot: Object.assign({}, snapshot, { __physicalSnapshot: physicalSnapshot })
     };
 }
-
 function resolveCanonicalCatalogChange_(change) {
     const collection = String(change.collection || "").trim().toLowerCase();
     const recordId = String(change.recordId || "").trim();
