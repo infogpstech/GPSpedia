@@ -320,3 +320,15 @@ Cambio acotado propuesto:
 - Excluir ping e invalidación de caché de sesión para evitar ruido.
 
 Límite: instrumentación de solicitudes POST. Las consultas GET del feed no se registrarán en esta primera etapa para evitar un volumen alto por sondeo; ya cuentan con medición efímera del lado del navegador. Los logs backend estarán sujetos a retención/cuotas de Apps Script/Cloud Logging.
+
+
+ADENDA A-008 — Instrumentación implementada y verificada
+- Se añadió gpsepediaLogBackendRequestTelemetry_() al límite doPost de WRITE, FEEDBACK, ADMIN y CATALOG.
+- Cada POST produce una línea Logger con event=GPSpediaBackendRequest, service, action, transportRequestId, logicalOperationId cuando el payload lo proporciona, adminAuditEventId cuando viene en la respuesta, durationMs, outcome, code, requestChars y responseChars.
+- El transportRequestId extraído por gpsepediaTransportReadPostEvent_() se usa para correlacionar cada intento HTTP con la traza local del iframe. No se agregó al payload de negocio ni se cambió el contrato de las acciones.
+- Los reintentos con opId/operationId/requestId estable quedan agrupados por logicalOperationId y diferenciados por transportRequestId. Las acciones sin ID lógico solo pueden correlacionarse por intento.
+- Se excluyen ping e __invalidateSessionActorCache. No se registran GET del feed para evitar ruido de polling.
+- Pruebas aisladas: helper ejecutado para los cuatro servicios; campos esperados presentes; no se encontraron userId, sessionToken, VIN, nombres de archivo ni hashes del payload en el registro; ping omitido; duración y resultado parseados; parser V8 de los cuatro archivos PASS.
+- Prueba del wrapper doPost: respuesta preservada en transporte iframe y directo, logging ejecutado en ambos y error convertido al mismo SERVICE_ERROR en el caso iframe: PASS.
+- Los respaldos exactos de los cuatro archivos coinciden con el estado previo a T-007 y se eliminarán después de Code Review.
+- Límite: Logger/Cloud Logs no equivale a un almacén de métricas persistente. La retención y disponibilidad dependen de Apps Script/Cloud Logging. No se desplegó.
