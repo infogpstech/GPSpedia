@@ -747,7 +747,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                         // Un evento nuevo/desconocido nunca se ignora: se recupera el snapshot canónico.
                         requiresFullSnapshot = true;
                         catalogDeltaChanges = null;
-                            catalogPhysicalChanges = null;
+                        catalogPhysicalChanges = null;
                         cursorToPersist = delta.currentRevision;
                     } else if (!catalogDeltaChanges.length) {
                         // PyS conserva su caché separada. No reconstruir ni reescribir
@@ -841,7 +841,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             }
             snapshotToApply = normalizeCatalogData(rawCatalogData);
             catalogDeltaChanges = null;
-                            catalogPhysicalChanges = null;
+            catalogPhysicalChanges = null;
         }
 
         if (!isCurrentLoad()) return;
