@@ -14647,7 +14647,11 @@ async function syncApprovedVehicleVideoDetail_(videoMeta, dependencies = {}) {
  const detailModal=getDetailModal();
  const shouldReopen=Boolean(detailModal&&detailModal.classList.contains("visible")&&detailModal.dataset.modalType==="corte"&&String(detailModal.dataset.vehicleId||"")===referenceId);
  try{
-  await refreshVehicleDetailAfterExpansion_(referenceId,{fetchCatalog:dependencies.fetchCatalog,updateCatalog:dependencies.updateCatalog,renderDetail:updatedItem=>{if(shouldReopen)renderDetail(updatedItem);}});
+  await refreshVehicleDetailAfterExpansion_(referenceId,null,{
+   fetchProjection:dependencies.fetchProjection,
+   updateCatalog:dependencies.updateCatalog,
+   renderDetail:updatedItem=>{if(shouldReopen)renderDetail(updatedItem);}
+  });
   return {applicable:true,refreshed:true,detailReopened:shouldReopen};
  }catch(error){
   notifyRefreshFailure("El vídeo fue aprobado, pero no se pudo sincronizar el catálogo del vehículo. Vuelve a cargar la información.");
