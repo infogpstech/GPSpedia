@@ -48,3 +48,10 @@ Archivo: JS/Frontend/auth.js
 Líneas: 114–115
 Cambio: el intervalo base de sondeo del catálogo se redujo de 5.000 a 3.000 ms y el límite máximo de backoff de 30.000 a 15.000 ms. No se modificaron otras líneas del archivo.
 Commit: 48fb07076003221cafcf6c8ba7d46ae7fbb86b02.
+
+
+ENTRADA 007
+Estado: implementado; revisión estática del diff realizada. Pruebas de ejecución y medición productiva pendientes.
+Archivo: HTML/add_cortes.html.
+Cambio: se eliminó verifySupplementaryCatalogWrite_() y sus dos invocaciones (envío suplementario y recuperación). La función realizaba una solicitud adicional getVehicleProjection a CATALOG después de que WRITE ya había confirmado la escritura y los eventos; sus errores se capturaban sin impedir la navegación. Se conservaron las validaciones de status, vehicleId, eventId/contributionOpIds, slotIndex en WRITE, limpieza de operaciones pendientes e idempotencia.
+Efecto esperado: una solicitud HTTP menos a CATALOG por aporte suplementario normal o recuperado. No se dispone de medición real de duración. Commit: 1be16134c01d7d221712f645ce3c735fa8b157a2.
