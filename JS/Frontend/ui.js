@@ -14609,7 +14609,8 @@ async function refreshVehicleDetailAfterExpansion_(vehicleId, writeResult = null
  const currentPhysical=currentCatalog.cortesPhysical;
  const matches=[];
  currentPhysical.forEach((vehicle,index)=>{
-  if(String(vehicle&&vehicle.id==null?"":vehicle&&vehicle.id).trim()===cleanVehicleId)matches.push(index);
+  const currentId=vehicle&&vehicle.id!=null?String(vehicle.id).trim():"";
+  if(currentId===cleanVehicleId)matches.push(index);
  });
  if(matches.length>1)throw new Error("El ID del vehículo aparece duplicado en cortesPhysical; no se modificó el estado local.");
  const nextPhysical=currentPhysical.slice();
@@ -14635,7 +14636,7 @@ async function completeVehicleExpansionSave_(writeResult,vehicleId,successMessag
  Promise.resolve().then(()=>refreshVehicleDetailAfterExpansion_(cleanVehicleId,writeResult,dependencies)).catch(refreshError=>{
   notifyRefreshFailure("El aporte se confirmó, pero no se pudo actualizar la ficha en pantalla: "+String(refreshError&&refreshError.message||refreshError));
  });
- return {writeConfirmed:true,refreshed:false,vehicleId:cleanVehicleId,candidateReviewPending:writeResult.candidateReviewPending===true,candidate:writeResult.candidate||null};
+ return {writeConfirmed:true,refreshed:false,vehicleId:cleanVehicleId,candidateReviewPending:false,candidate:null};
 }
 async function syncApprovedVehicleVideoDetail_(videoMeta, dependencies = {}) {
  const approvedVideo=videoMeta&&typeof videoMeta==="object"?videoMeta:{};
