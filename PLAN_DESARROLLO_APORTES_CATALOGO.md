@@ -126,3 +126,10 @@ Se conserva el reemplazo de imagen con archivo y fileId nuevos. No se implementa
 
 ### T-008 — Optimización de propagación entre sesiones
 A-009 detectó un sondeo exitoso cada 5 s y backoff hasta 30 s para sesiones de otros usuarios/dispositivos; BroadcastChannel solo cubre el mismo origen/navegador. Se reducirá el sondeo exitoso a 3 s y el backoff máximo a 15 s, manteniendo Web Locks, pestañas ocultas fuera del sondeo, deltas y snapshots de recuperación. Se estima 40% menos de espera máxima y 67% más consultas de feed por sesión activa estable. Esta medida reduce el tiempo hasta que otros clientes reflejan el aporte, no el tiempo de ejecución de la escritura en WRITE.
+
+
+### T-008 — Cierre de optimización de propagación
+En JS/Frontend/auth.js se ajustaron solo las constantes de polling: 5 s → 3 s y backoff máximo 30 s → 15 s. Se mantiene Web Locks, visibilidad, conectividad, deltas y recuperación por snapshot. La espera máxima teórica entre sondeos exitosos baja 40%, a cambio de aprox. 67% más consultas GET de feed por sesión activa estable. Parser V8 y revisión estática aprobados. Medición real y monitoreo de cuotas quedan pendientes de despliegue autorizado.
+
+### Estrategia de reemplazo de imágenes
+Se mantiene la sustitución mediante archivo y fileId nuevos. El cambio de ID activa la invalidación de miniaturas existente; el reemplazo in-place con ID constante queda fuera de alcance.
