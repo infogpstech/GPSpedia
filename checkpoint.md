@@ -246,3 +246,16 @@
 - Prueba aislada con mocks de ambos esquemas: aprobada; se comprobó ancho de encabezados, ancho de filas y conteos esperados.
 - Code Review estático registrado como aprobado para este cambio. No se ejecutó un parser completo ni servicios Apps Script, Sheets o Drive reales; no se desplegó.
 - Siguiente tarea: auditar la construcción del snapshot canónico CATALOG y diseñar una reducción segura de reconstrucciones globales, preservando la proyección de aportes y el snapshot físico del modal.
+
+
+## Continuación de desarrollo — T-002 / Snapshot canónico CATALOG (2026-12-14)
+- Rama: GPSpedia2.6_work. No modificar GPSpedia2.2.5_work ni main.
+- Auditoría A-002 registrada en Auditoría.txt.
+- Código: JS/Services/catalog.js, commit 91cd08067e881c7b419594475cabfdf87e743229.
+- Se añadió buildCatalogCortesSnapshot_(). Los deltas de Cortes ya no ejecutan la reconstrucción global handleGetCatalogData({forceRefresh:true}).
+- El constructor conserva una lectura coherente de Cortes, el contexto global ID/VIN, FeedbackLikes completo, AportesVehiculo completo y projectVehicleContributionEvents_() sin filtrar eventos. Solo mapea completamente el vehículo solicitado y conserva __physicalSnapshot separado.
+- Pruebas aisladas con mocks: equivalencia contra el constructor global para registro base, voto + aporte aceptado y conflicto VIN; reset/delete cuando no existe registro; parser JavaScript V8 PASS.
+- Code Review estático aprobado para la ruta Cortes. No se ejecutó Apps Script, Spreadsheet, Drive ni servicios desplegados.
+- El respaldo temporal exacto se eliminó después de la revisión.
+- T-002 sigue en curso: falta auditar e implementar la resolución dirigida de tutoriales. T-003 a T-007 continúan pendientes.
+- No se desplegó ningún servicio.
