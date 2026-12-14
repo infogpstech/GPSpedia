@@ -568,8 +568,8 @@ async function verifyAdminVehicleFieldUpdateProjectionFrontend_(vehicleId,fieldN
     return {candidateReviewPending:false,superseded:true,projectionVerification:"superseded_cortes",currentValue,currentSourceEventId:"",
         message:"La hoja Cortes contiene otro valor vigente; se conserva el dato físico y no se sustituye por una proyección externa."};
 }
-async function loadCatalogImageProjection_(vehicleId,fieldName,status){
-    const response=await routeAction("getVehicleProjection",{vehicleId:String(vehicleId||"").trim(),...getDeveloperSessionPayload()}),vehicle=response&&response.vehicle;
+function mergeCatalogImageProjection_(vehicleId,fieldName,status,response){
+    const vehicle=response&&response.vehicle;
     if(!response||response.status!=="success"||!vehicle||String(vehicle.id||"").trim()!==String(vehicleId||"").trim()){
         throw new Error("No se pudo recuperar la fila física vigente de Cortes para reconciliar la imagen.");
     }
@@ -751,8 +751,14 @@ async function resolvePendingAdminImageOperationsBeforeDiscard_(vehicleId) {
         .filter(([key, operation]) => key.startsWith(ownerVehicleKey + "::") && String(operation.ownerId || "") === ownerId)
         .map(([, operation]) => operation);
     for (const operation of operations) {
-        let status=await routeAction("getAdminImageUploadStatus",{...getDeveloperSessionPayload(),vehicleId:operation.vehicleId,fieldName:operation.fieldName,opId:operation.id});
-        status=await loadCatalogImageProjection_(operation.vehicleId,operation.fieldName,status);
+        // El journal de carga (ADMIN/Drive) y la fila física (CATALOG/Cortes)
+        // son lecturas independientes: solaparlas reduce la espera sin cambiar
+        // la validación ni el orden de las decisiones/reintentos posteriores.
+        const [statusResponse,projectionResponse]=await Promise.all([
+            routeAction("getAdminImageUploadStatus",{...getDeveloperSessionPayload(),vehicleId:operation.vehicleId,fieldName:operation.fieldName,opId:operation.id}),
+            routeAction("getVehicleProjection",{vehicleId:String(operation.vehicleId||"").trim(),...getDeveloperSessionPayload()})
+        ]);
+        const status=mergeCatalogImageProjection_(operation.vehicleId,operation.fieldName,statusResponse,projectionResponse);
         if (!isCurrentUiSessionContext_(editSession)) {
             throw new Error("La sesión cambió durante la consulta del reemplazo. La operación local se conserva para reconciliarla con la cuenta propietaria.");
         }
