@@ -384,3 +384,11 @@
 - La carpeta obtenida desde folderInfo se reutiliza para la imagen del corte y la del vehículo en la misma operación.
 - Cada imagen conserva su identidad y verificaciones independientes.
 - Revisión estática PASS. Pruebas reales de Drive/Sheets y medición productiva pendientes. No se desplegó.
+
+
+## Cierre T-014 — Acotar la confirmación de eventos nuevos del journal (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivo: JS/Services/write.js, appendImageUploadEvent_().
+- Commit: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
+- La búsqueda de UUID se limita a las filas nuevas desde antes de appendRow() hasta después de flush(); conserva coincidencia única y fallo cerrado.
+- Revisión estática PASS. Pruebas concurrentes reales y medición productiva pendientes. No se desplegó.
