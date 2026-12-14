@@ -108,3 +108,31 @@ Respaldo exacto: BACKUP_TEMP/catalog.js.pre-T002-tutorials.txt; blob original 53
 
 ## Resultado
 Code Review estático: APROBADO para la ruta de deltas de tutoriales. No se solicita reversión ni corrección. La aprobación no equivale a validación productiva ni autoriza despliegue.
+
+
+CODE REVIEW — T-003 / Agrupamiento de ImageUploadEvents
+Fecha: 2026-12-14
+Commit revisado: 81598cc855d6988a3d497f66e2db7b368469ed79.
+Archivo: JS/Services/admin.js
+Funciones: groupImageUploadEventsByTokensForAdmin_() y reconcileImageUploadEventsForAdmin_().
+Respaldo exacto: BACKUP_TEMP/admin.js.pre-T003.txt; blob original 925012554208ccd0c766e4488c54b3296165fd1b.
+
+## Safety & Side Effects
+- Se reemplazan hasta 100 búsquedas completas TextFinder por una lectura de la columna token limitada al lastRow capturado.
+- Se conserva la semántica de coincidencia exacta, sensible a mayúsculas y sin recortar el valor almacenado; solo se normalizan los tokens de entrada como antes.
+- Se conservan todos los eventos de cada token, el orden físico de filas y las lecturas completas de cada fila coincidente.
+- No se filtran estados, no se elige un evento ganador y no se cambia projectImageUploadEventsForAdmin_().
+- Los eventos anexados después del límite capturado no se mezclan en el lote actual; quedan para la siguiente ejecución. No se introduce caché entre solicitudes.
+- No se modifican las escrituras append-only, confirmaciones por eventId, Drive, referencias de imágenes, Cortes, AportesVehiculo ni paginación externa.
+- No se añade un índice persistente ni una nueva hoja.
+
+## Pruebas
+- Parser JavaScript V8 del archivo admin.js completo: PASS.
+- Comparación del agrupamiento nuevo con findImageUploadEventsByColumnValueForAdmin_() usando mocks: igualdad de contenido y orden PASS.
+- Tokens repetidos, mayúsculas/minúsculas, coincidencia exacta y celdas con espacios: PASS.
+- En el caso probado, una lectura de la columna token reemplaza tres búsquedas TextFinder; las lecturas de filas completas permanecen iguales.
+- Diff contra respaldo: solo JS/Services/admin.js, 34 adiciones y 6 eliminaciones.
+- No se ejecutó Spreadsheet/Drive real ni el endpoint ADMIN desplegado.
+
+## Resultado
+Code Review estático: APROBADO para el agrupamiento por token de ImageUploadEvents. No se solicita reversión ni corrección. No autoriza despliegue.
