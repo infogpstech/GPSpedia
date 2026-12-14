@@ -471,6 +471,96 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 - No declarar que la producción cumple este flujo hasta contrastar el código desplegado, las hojas y la caché real de al menos un dispositivo de prueba.
 
 
+
+### 7.14 Diagramas de extremo a extremo
+
+#### 7.14.1 Aporte, persistencia y publicación
+
+```mermaid
+flowchart TD
+    A["HTML/add_cortes.html"] --> B["Guardar operación pendiente local: opId + payload + hash"]
+    B --> C["POST a WRITE"]
+    C --> D["Validar sesión, vehículo, operación e idempotencia"]
+    D --> E["Preparar imagen: Base64/URL, MIME, tamaño y SHA-256"]
+    E --> F["ImageUploadEvents: reserved"]
+    F --> G["Buscar o crear archivo en Drive"]
+    G --> H["Verificar archivo y registrar pending"]
+    H --> I{"Tipo de aporte"}
+    I -->|Alta clásica| J["Cortes + Idempotencia"]
+    I -->|Corte/suplementario moderno| K["AportesVehiculo append-only"]
+    K --> L["Materializar evento en Cortes"]
+    J --> M["Confirmar persistencia"]
+    L --> M
+    M --> N["Buscar referencias y marcar imagen linked"]
+    N --> O["WRITE devuelve catalogChange"]
+    O --> P["Segunda solicitud: publicarCatalogChange a CATALOG"]
+    P --> Q["Reconstruir snapshot canónico y anexar revisión"]
+    Q --> R["Respuesta WRITE / verificación dirigida según ruta"]
+    R --> S["Limpiar snapshot local pendiente al confirmar"]
+```
+
+#### 7.14.2 Actualización de otros dispositivos
+
+```mermaid
+flowchart TD
+    A["Pestaña activa: polling 5 s (backoff hasta 30 s)"] --> B["Adquirir lease localStorage"]
+    B --> C["GET getCatalogChanges(cursor, limit=50)"]
+    C --> D{"Cursor y secuencia válidos"}
+    D -->|Sí, hay eventos| E["Aplicar upsert/delete por ID"]
+    D -->|Sí, sin eventos| F["Avanzar cursor sin bajar snapshot"]
+    D -->|Reset, hueco o cursor vencido| G["GET snapshot completo getCatalogData"]
+    E --> H["Actualizar cortes y cortesPhysical"]
+    F --> I["Mantener snapshot actual"]
+    G --> J["Normalizar snapshot completo"]
+    H --> K["Aplicar PyS en caché separada si corresponde"]
+    I --> K
+    J --> K
+    K --> L["IndexedDB: guardar snapshot + cursor en una transacción"]
+    L --> M["Guardar copia opcional en Cache Storage"]
+    M --> N["BroadcastChannel / storage"]
+    N --> O["Otras pestañas leen snapshot local y actualizan memoria"]
+```
+
+#### 7.14.3 Ciclo de imagen y caché local
+
+```mermaid
+flowchart TD
+    A["URL de imagen en snapshot físico"] --> B["Comparar vehículo/campo anterior y nuevo"]
+    B --> C{"¿Cambió URL?"}
+    C -->|Sí| D["Eliminar variantes antiguas/nuevas de miniatura en IndexedDB"]
+    C -->|No| E["Conservar miniatura existente"]
+    D --> F["Guardar snapshot y cursor"]
+    E --> F
+    F --> G["Precarga de imágenes de los últimos 15 vehículos"]
+    G --> H["Si falta miniatura: fetch + compresión PNG"]
+    H --> I["IndexedDB thumbnails: TTL 90 días / máximo 500"]
+    G --> J["Service Worker: imágenes network-first"]
+    J --> K["Cache Storage: respaldo hasta 150 imágenes"]
+    K --> L["Si no hay red: puede entregar copia offline anterior"]
+```
+
+#### 7.14.4 Lectura de los diagramas
+
+- El aporte se confirma primero en WRITE; publicar el delta en CATALOG es una segunda solicitud lógica. La publicación no es una escritura directa del navegador en el feed: CATALOG valida el origen y construye el snapshot.
+- El cliente no descarga todas las colecciones en un ciclo incremental normal. Descarga el feed, aplica solo los registros afectados y guarda el snapshot resultante. La descarga completa queda como recuperación ante reset, cursor inválido/vencido, ausencia de caché/cursor o evento no aplicable.
+- La caché de imágenes es independiente de la revisión del catálogo. Un delta puede actualizar los datos correctamente y, aun así, una capa de imagen conservar temporalmente una copia anterior si la URL no cambia o el dispositivo permanece offline.
+
+### 7.15 Matriz consolidada de solicitudes y operaciones
+
+| Escenario | Solicitudes HTTP lógicas observadas | Operaciones internas principales | Condición / observación |
+|---|---|---|---|
+| Alta de vehículo nuevo con corte e imagen | checkVehicle; checkOperation si corresponde; addOrUpdateCut; publishCatalogChange; getVehicleProjection | Validación, Idempotencia pending/completed, Drive, ImageUploadEvents, escritura de Cortes, publicación del snapshot | Estimación estática de hasta 5 solicitudes lógicas en el flujo normal descrito; varía con VIN, recuperación y fallos. |
+| Corte adicional en vehículo existente | checkOperation cuando se requiere; addOrUpdateCut; publishCatalogChange; getVehicleProjection | Drive por imagen, ledger AportesVehiculo, materialización en Cortes, ImageUploadEvents linked | El append del ledger es durable; la materialización puede reintentarse con el mismo opId. |
+| Apertura/alimentación suplementaria | addSupplementaryInfo; publishCatalogChange; getVehicleProjection/verificación según ruta | Preparar imágenes, append de eventos opening/feed, lectura ledger, materialización, vinculación | La verificación suplementaria posterior no revierte el aporte si falla; algunas rutas legacy escriben directamente en Cortes. |
+| Sondeo incremental normal | getCatalogChanges (una página, normalmente) | Leer estado/eventos retenidos, validar secuencia y devolver snapshots por ID | No debe llamar getCatalogData si el cursor está vigente y los eventos son aplicables. |
+| Recuperación de más de 50 eventos | getCatalogChanges por página | Hasta dos páginas normalmente dentro de la retención actual de 100; el cliente tiene máximo cinco iteraciones | Si falta una revisión o excede retención, requiere snapshot completo. |
+| Snapshot inicial o reset real | getCatalogFeedHead + getCatalogData | Leer revisión actual y reconstruir todas las colecciones; guardar snapshot/cursor | Dos solicitudes CATALOG separadas en la ruta inicial observada; el head no es por sí mismo una lectura del catálogo. |
+| PyS desalineado o sin caché | getPysData | Leer colección PyS y guardarla en localStorage | PyS tiene caché independiente; el feed evita esta llamada cuando la colección y cursor ya están alineados. |
+| Miniatura faltante para imagen nueva | No forma parte del POST del aporte; fetch de imagen desde el navegador | Descargar imagen, decodificar, comprimir PNG, guardar Blob en IndexedDB | Opcional y asíncrona; máximo dos compresiones simultáneas por pestaña. Puede ser una solicitud de imagen adicional. |
+
+**Advertencia de conteo:** la matriz expresa solicitudes lógicas reconocidas en el código. No equivale a número exacto de intentos HTTP por reintentos, ni a operaciones SpreadsheetApp/Drive dentro de cada servicio. El número real requiere telemetría por intento y pruebas instrumentadas en entorno aislado.
+
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
