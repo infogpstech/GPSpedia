@@ -495,3 +495,14 @@
 - **Commit:** `5392fb7027158f02810b6fe097d3e0e04338f17a`.
 - **Estado general:** T-022 sigue en curso; quedan otros recorridos de formulario. T-021 sigue en curso; su sub-tarea T-021.1 (reutilización del Blob en verificación ADMIN) ya quedó registrada.
 - **Siguiente análisis:** continuar T-021 revisando las rutas de carga, recuperación y reconciliación ADMIN/WRITE; no introducir paralelismo de Drive mientras las APIs síncronas y los journals compartidos no tengan un protocolo staged probado.
+
+
+## T-023.1 — Reutilización de respuesta ADMIN en edición de campos del modal (2026-12-14)
+- **Tarea realizada:** se eliminó el GET redundante `getVehicleProjection` del camino normal de edición de campos ordinarios cuando ADMIN ya confirmó la materialización física.
+- **Condición estricta del camino rápido:** `materializedInCortes === true`, `projectionVerification === "verified_backend"`, `eventId) y `currentSourceEventId) coinciden, existe `currentValue` y su valor normalizado coincide con el solicitado.
+- **Fallback conservado:** VIN, imágenes, candidato pendiente, superseded, evento/versión distinta, valor no coincidente o respuesta incompleta consultan `getVehicleProjection` dirigido.
+- **Integridad:** no se modificó el compare-and-set `expectedCurrentValue`/`expectedSourceEventId`, el ledger de eventos ni la materialización backend.
+- **Validación:** revisión estática PASS; simulación aislada PASS con un caso rápido sin GET y ocho escenarios especiales/inconsistentes que conservan fallback.
+- **Pendiente:** pruebas reales ADMIN/Sheets, concurrencia entre usuarios y medición productiva. No desplegado.
+- **Commit:** `1eba4fbd39ed00ebb6d31c6738ba58b264546389`.
+- **Siguiente paso:** completar T-023 revisando los flujos de imagen/VIN y los efectos locales de eventos concurrentes; T-021 y T-022 continúan con validación externa y tareas restantes.

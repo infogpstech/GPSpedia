@@ -184,3 +184,14 @@ ENTRADA 022 — T-022.2: paralelizar preparación de imágenes en Stage 3 (2026-
 - Revisión estática del cambio PASS. Simulación aislada PASS: ambas conversiones arrancan antes de esperar y los valores regresan a sus campos originales.
 - Prueba real en navegador/dispositivo y medición productiva pendientes. No desplegado.
 - Commit: `5392fb7027158f02810b6fe097d3e0e04338f17a`.
+
+
+ENTRADA 023 — T-023.1: reutilizar materialización confirmada en edición ADMIN (2026-12-14)
+- Archivo: JS/Frontend/ui.js; funciones hasVerifiedAdminFieldMaterializationFrontend_(), verifyAdminVehicleFieldUpdateProjectionFrontend_() y saveFieldSilently().
+- Antes, saveFieldSilently() ejecutaba getVehicleProjection después de updateVehicleField aunque ADMIN devolviera eventId, currentValue, currentSourceEventId, materializedInCortes=true y projectionVerification=verified_backend.
+- Cambio: se evita el GET solo cuando la respuesta prueba materialización física, coincidencia del eventId con currentSourceEventId, valor actual presente y equivalencia con el valor solicitado.
+- Se excluyen explícitamente VIN e imágenes. Se mantiene getVehicleProjection para respuestas incompletas, candidateReviewPending, superseded, evento/versión distinta, valor no coincidente o falta de confirmación física.
+- No se modifica el compare-and-set del backend, expectedCurrentValue, expectedSourceEventId ni la escritura del ledger.
+- Revisión estática del diff PASS. Simulación aislada PASS: el caso autoritativo no hace GET y ocho casos especiales/inconsistentes conservan la lectura dirigida.
+- No se probaron ADMIN/Sheets reales ni concurrencia de usuarios. No hay medición productiva. No desplegado.
+- Commit: `1eba4fbd39ed00ebb6d31c6738ba58b264546389`.

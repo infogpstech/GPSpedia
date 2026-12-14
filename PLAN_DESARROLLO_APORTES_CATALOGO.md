@@ -89,6 +89,8 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 ### Fase 4 — Edición in-modal del rol Desarrollador (T-023)
 - [ ] Auditar el flujo de edición de campos e imágenes, confirmación ADMIN, materialización en Cortes y publicación CATALOG.
 - [ ] Reutilizar la respuesta ADMIN y la proyección física/materializada cuando incluyan el valor y la versión/evento que acaba de confirmarse.
+- [x] T-023.1: para campos ordinarios, reutilizar la respuesta ADMIN únicamente si `materializedInCortes=true`, `projectionVerification=verified_backend`, `eventId=currentSourceEventId`, `currentValue` existe y coincide con el valor solicitado. VIN e imágenes conservan GET dirigido.
+- Estado T-023.1: implementación, revisión estática y simulación aislada PASS; validación real de ADMIN/Sheets pendiente.
 - [ ] Eliminar GET posteriores que repitan una confirmación ya autoritativa; mantener fallback dirigido cuando la respuesta no pueda demostrar el estado físico.
 - [ ] Paralelizar únicamente preparación de archivos y lecturas independientes; serializar las escrituras que compiten por el mismo vehículo/campo.
 - [ ] Aplicar en el modal el campo confirmado y el delta del catálogo sin cerrar/reabrir la ficha ni reconstruir todas las colecciones.

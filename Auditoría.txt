@@ -673,3 +673,14 @@ ADENDA DE IMPLEMENTACIÓN — HALLAZGO A-018.4 / T-022.2 (2026-12-14)
 - La caché WeakMap y todas las validaciones existentes permanecen dentro de `fileToBase64()`; no se cambió el contrato WRITE ni el payload persistido.
 - Revisión estática y simulación aislada PASS. No hay prueba real de navegador ni medición productiva. No desplegado.
 - Commit: `5392fb7027158f02810b6fe097d3e0e04338f17a`.
+
+
+ADENDA DE IMPLEMENTACIÓN — HALLAZGO A-018.2 / T-023.1 (2026-12-14)
+- Estado: implementado en frontend; revisión estática y simulación aislada PASS.
+- ADMIN ya devuelve `currentValue`, `currentSourceEventId`, `eventId`, `materializedInCortes=true` y `projectionVerification=verified_backend` después de verificar la materialización en Cortes.
+- `saveFieldSilently()` pasa ahora la respuesta completa al verificador. Para campos ordinarios, el camino rápido solo acepta la respuesta cuando el mismo eventId es el evento fuente vigente, el valor existe y coincide con el solicitado.
+- En ese caso se reutiliza la confirmación ADMIN y se evita una segunda solicitud HTTP `getVehicleProjection`.
+- VIN e imágenes se excluyen explícitamente. Cualquier respuesta incompleta, candidata pendiente, superseded, con eventId/sourceEventId distinto o valor diferente conserva la lectura física dirigida.
+- El backend y su compare-and-set `expectedCurrentValue`/`expectedSourceEventId` no se modificaron.
+- Simulación aislada PASS: camino normal sin GET y ocho condiciones especiales/inconsistentes con fallback. No equivale a pruebas reales de ADMIN/Sheets ni de concurrencia. No hay medición productiva y no se desplegó.
+- Commit: `1eba4fbd39ed00ebb6d31c6738ba58b264546389`.
