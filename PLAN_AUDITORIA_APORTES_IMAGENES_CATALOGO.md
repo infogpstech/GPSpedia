@@ -174,7 +174,7 @@ Las cantidades siguientes son solicitudes lógicas del flujo normal, no métrica
 | Paso 3: información suplementaria con `catalogChange` | `addSupplementaryInfo` → WRITE | `publishCatalogChange` → CATALOG | 2 |
 | Paso 2/3: verificación/actualización dirigida | `getVehicleProjection` → CATALOG | Ninguna | 1 adicional por verificación |
 
-El recorrido típico de un vehículo nuevo sin VIN y sin recuperación previa supone 4 solicitudes hasta confirmar el primer corte: `checkVehicle`, `checkOperation`, `addOrUpdateCut`, publicación automática del delta y `getVehicleProjection` (5 si se cuentan separadamente las dos llamadas originadas por `routeAction`). La llamada de publicación es una solicitud real adicional aunque esté oculta dentro de `routeAction`.
+El recorrido típico de un vehículo nuevo sin VIN y sin recuperación previa supone 5 solicitudes hasta confirmar el primer corte: `checkVehicle`, `checkOperation`, `addOrUpdateCut`, publicación automática del delta y `getVehicleProjection`. La llamada de publicación es una solicitud real adicional aunque esté oculta dentro de `routeAction`.
 
 Con información suplementaria se agregan `addSupplementaryInfo`, su publicación automática y `getVehicleProjection`: 3 solicitudes más. Por tanto, el recorrido completo típico puede alcanzar 8 solicitudes lógicas. El número baja cuando `checkOperation` se omite para un `opId` recién generado, o cambia si se introduce VIN, recuperación de Inbox o reintentos.
 
