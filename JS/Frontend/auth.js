@@ -171,7 +171,8 @@ async function applyCatalogBroadcastDelta_(message, user) {
         const changes = Array.isArray(message && message.catalogChanges) ? message.catalogChanges : null;
         const physicalChanges = Array.isArray(message && message.physicalChanges) ? message.physicalChanges : null;
         const revisions = Array.isArray(message && message.revisions) ? message.revisions : null;
-        if (!Number.isSafeInteger(previousCursor) || !Number.isSafeInteger(cursor) ||
+        if (!message || message.deltaVersion !== 1 ||
+            !Number.isSafeInteger(previousCursor) || previousCursor < 0 || !Number.isSafeInteger(cursor) ||
             cursor <= previousCursor || !changes || !changes.length || !physicalChanges || !revisions || !revisions.length) {
             return false;
         }
@@ -333,7 +334,10 @@ function ensureCatalogSyncChannel_() {
         });
     }
 }
-function broadcastCatalogSync_(user, refreshPys = false, catalogChanged = true, cursor = null, previousCursor = null) {
+function broadcastCatalogSync_(
+    user, refreshPys = false, catalogChanged = true, cursor = null, previousCursor = null,
+    catalogChanges = null, physicalChanges = null, revisions = null
+) {
     const userId = String(user && (user.ID || user.id) || "").trim();
     if (!userId) return;
     const message = {
@@ -344,10 +348,38 @@ function broadcastCatalogSync_(user, refreshPys = false, catalogChanged = true, 
         previousCursor: Number.isSafeInteger(previousCursor) && previousCursor >= 0 ? previousCursor : null,
         timestamp: Date.now()
     };
+    if (message.catalogChanged && Number.isSafeInteger(message.cursor) &&
+        Number.isSafeInteger(message.previousCursor) && message.cursor > message.previousCursor &&
+        Array.isArray(catalogChanges) && catalogChanges.length &&
+        Array.isArray(physicalChanges) && Array.isArray(revisions) && revisions.length) {
+        message.deltaVersion = 1;
+        message.catalogChanges = catalogChanges;
+        message.physicalChanges = physicalChanges;
+        message.revisions = revisions;
+    }
+
+    let serialized;
+    try {
+        serialized = JSON.stringify(message);
+        if (serialized.length > 750000) {
+            delete message.deltaVersion;
+            delete message.catalogChanges;
+            delete message.physicalChanges;
+            delete message.revisions;
+            serialized = JSON.stringify(message);
+        }
+    } catch (error) {
+        delete message.deltaVersion;
+        delete message.catalogChanges;
+        delete message.physicalChanges;
+        delete message.revisions;
+        try { serialized = JSON.stringify(message); } catch (serializationError) { return; }
+    }
+
     ensureCatalogSyncChannel_();
     try {
         if (catalogSyncChannel_) catalogSyncChannel_.postMessage(message);
-        else if (typeof localStorage !== "undefined") localStorage.setItem(CATALOG_SYNC_SIGNAL_KEY, JSON.stringify(message));
+        else if (typeof localStorage !== "undefined") localStorage.setItem(CATALOG_SYNC_SIGNAL_KEY, serialized);
     } catch (error) {}
 }
 function ensureCatalogPollListeners_() {
