@@ -163,3 +163,26 @@ Commits de código: 9043f0ef6e3b639dd928d428ea91282faa64c787; 2637f1437dd1539f24
 
 ## Resultado
 Code Review estático: APROBADO. No se solicita reversión. No autoriza despliegue.
+
+
+CODE REVIEW — T-008 / Reducción de latencia de propagación del catálogo
+Fecha: 2026-12-14
+Archivo: JS/Frontend/auth.js, líneas 114–115.
+Commit: 48fb07076003221cafcf6c8ba7d46ae7fbb86b02.
+
+## Safety & Side Effects
+- Únicamente se modificaron las constantes del intervalo de sondeo exitoso (5.000 → 3.000 ms) y el límite de backoff (30.000 → 15.000 ms).
+- No se modificaron el feed, el cursor, la aplicación de deltas, los resets, la carga completa, los snapshots, IndexedDB, cachés, BroadcastChannel, Web Locks ni las reglas de sesión.
+- Se conserva la pausa del sondeo cuando la pestaña está oculta o el navegador está offline. Al recuperar visibilidad/conexión se mantiene el sondeo inicial de 1.000 ms.
+- Web Locks sigue evitando solicitudes duplicadas entre pestañas del mismo usuario/origen cuando el navegador lo soporta. Sin Web Locks, cada pestaña puede seguir sondeando independientemente, como antes.
+- El sondeo estable más frecuente incrementa aproximadamente 67% las solicitudes GET del feed por sesión activa. Debe observarse cuota/carga después de un despliegue autorizado.
+
+## Verificaciones
+- Diff contra respaldo exacto: solo líneas 114 y 115; sin cambios adicionales; conteo de líneas 1.177 preservado: PASS.
+- Parser V8 del archivo completo: PASS.
+- Constantes verificadas: 3.000 ms y 15.000 ms: PASS.
+- Preservación de Web Locks, backoff exponencial, pausa por pestaña oculta, pausa offline y ruta delta: PASS.
+- No se ejecutaron pruebas de latencia con usuarios reales ni Apps Script/servicio desplegado.
+
+## Resultado
+Code Review estático: APROBADO. No requiere reversión. No autoriza despliegue.
