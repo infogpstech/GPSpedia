@@ -380,3 +380,21 @@ Archivo: JS/Services/admin.js, getImageUploadReferenceMap_().
 - No se ejecutaron Sheets/Apps Script reales ni mediciones productivas. No desplegado.
 
 Commit revisado: f5ae3f33fe7f239418232be46d307ba2a99a6747.
+
+
+T-019 — Revisión estática de confirmación append-only ADMIN (2026-12-14)
+
+Resultado: PASS (diff estático y simulación aislada).
+
+Archivo: JS/Services/admin.js, appendImageUploadEventForAdmin_().
+
+- previousLastRow se captura antes de appendRow().
+- SpreadsheetApp.flush() se mantiene antes de confirmar.
+- currentLastRow se captura después de flush(); el rango comienza en max(2, previousLastRow + 1) y termina en currentLastRow.
+- Se usa el mismo TextFinder con matchCase(true) y matchEntireCell(true).
+- Se conserva el requisito found.length === 1 y el mismo error de confirmación.
+- La ventana incluye filas concurrentes anexadas tras previousLastRow y antes de currentLastRow.
+- Simulación aislada PASS: una fila, anexado concurrente, duplicado dentro del intervalo, intervalo vacío e historial grande.
+- No se ejecutaron Sheets/Apps Script reales ni mediciones productivas. No desplegado.
+
+Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
