@@ -2242,10 +2242,14 @@ function appendImageUploadEvent_(sheet, event) {
 
 function readImageUploadEventsByToken_(sheet, token) {
     const cleanToken = String(token || "").trim();
-    if (!cleanToken || !sheet || sheet.getLastRow() < 2) return [];
-    const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, IMAGE_UPLOAD_EVENTS_HEADERS_.length).getValues();
-    return rows.map((values, index) => ({ rowIndex: index + 2, values }))
-        .filter(entry => String(entry.values[1] || "").trim() === cleanToken);
+    const lastRow = sheet && typeof sheet.getLastRow === "function" ? sheet.getLastRow() : 0;
+    if (!cleanToken || lastRow < 2) return [];
+    const matches = sheet.getRange(2, 2, lastRow - 1, 1)
+        .createTextFinder(cleanToken).matchCase(true).matchEntireCell(true).findAll();
+    return matches.map(match => {
+        const rowIndex = match.getRow();
+        return { rowIndex, values: sheet.getRange(rowIndex, 1, 1, IMAGE_UPLOAD_EVENTS_HEADERS_.length).getValues()[0] };
+    });
 }
 
 /**

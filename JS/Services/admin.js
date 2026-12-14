@@ -9773,13 +9773,22 @@ function getOrCreateImageUploadEventsSheetForAdmin_() {
     if(IMAGE_UPLOAD_EVENTS_HEADERS_.some((h,i)=>headers[i]!==h))throw new Error("La estructura de ImageUploadEvents no coincide con el contrato esperado.");
     return sheet;
 }
+function findImageUploadEventsByColumnValueForAdmin_(sheet,column,value) {
+    const clean=String(value||"").trim();
+    const lastRow=sheet&&typeof sheet.getLastRow==="function"?sheet.getLastRow():0;
+    if(!clean||lastRow<2)return [];
+    const matches=sheet.getRange(2,column,lastRow-1,1)
+        .createTextFinder(clean).matchCase(true).matchEntireCell(true).findAll();
+    return matches.map(match=>{
+        const rowIndex=match.getRow();
+        return {rowIndex,values:sheet.getRange(rowIndex,1,1,IMAGE_UPLOAD_EVENTS_HEADERS_.length).getValues()[0]};
+    });
+}
 function readImageUploadEventsByTokenForAdmin_(sheet,token) {
-    const clean=String(token||"").trim();
-    return readImageUploadEventsForAdmin_(sheet).filter(entry=>String(entry.values[1]||"").trim()===clean);
+    return findImageUploadEventsByColumnValueForAdmin_(sheet,2,token);
 }
 function findImageUploadEventsByOperationKeyForAdmin_(sheet,operationKey) {
-    const clean=String(operationKey||"").trim();
-    return readImageUploadEventsForAdmin_(sheet).filter(entry=>String(entry.values[2]||"").trim()===clean);
+    return findImageUploadEventsByColumnValueForAdmin_(sheet,3,operationKey);
 }
 function acquireAdminImageUploadOperationLease_(operationKey) {
     const cleanKey = String(operationKey || "").trim();
