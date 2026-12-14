@@ -533,7 +533,9 @@ function hasVerifiedAdminFieldMaterializationFrontend_(fieldName,proposedValue,e
     const imageFields=new Set(["imagenVehiculo","imgCorte1","imgCorte2","imgCorte3","imgApertura",
         "imgCableAlimen","imgCableAlimen2","imgCableAlimen3"]);
     const cleanEventId=String(eventId||"").trim();
-    if(fieldName==="vin"||imageFields.has(String(fieldName||""))||!cleanEventId||
+    // VIN conserva su validador especializado en ADMIN; su respuesta versionada
+    // también es reutilizable si el arreglo normalizado coincide exactamente.
+    if(imageFields.has(String(fieldName||""))||!cleanEventId||
         !adminResult||adminResult.materializedInCortes!==true||
         adminResult.projectionVerification!=="verified_backend"||
         adminResult.superseded===true||adminResult.candidateReviewPending===true||
