@@ -537,3 +537,17 @@
 - **Validación:** revisión estática PASS; simulación aislada PASS para URL/eventId en ambas colecciones y baseline. Navegador/IndexedDB real y concurrencia pendientes. No desplegado.
 - **Commit:** `527e417c8eae0b9658fc2730910c132bfd4c650d`.
 - **Siguiente paso exacto:** terminar la revisión de imagen/VIN y cerrar T-023 solo después de revisar las rutas de reconciliación y errores; después iniciar T-024 (propagación incremental en sesiones).
+
+
+## Cierre T-021.2 — eliminar verificaciones duplicadas de Drive en WRITE y ADMIN (2026-12-14)
+- **Tarea realizada:** se retiró una llamada redundante a `verifyImageUploadFile_()` en cada una de las rutas de carga WRITE y ADMIN cuando el journal permite recuperar el archivo por `fileId`.
+- **Archivos:** `JS/Services/write.js`, `uploadImageToDriveWithShortLedgerLocks_()`; `JS/Services/admin.js`, `uploadImageToDrive()`.
+- **Comportamiento conservado:** la llamada común a `verifyImageUploadFile_()` posterior al bloque condicional sigue verificando todos los casos: recuperación por `fileId`, búsqueda por nombre/token y creación nueva. Se mantienen MIME, tamaño, SHA-256, carpeta, token, metadatos, papelera, leases, journal, confirmaciones y manejo de errores.
+- **Respaldo:** blobs originales inmutables creados antes de editar: WRITE `2c746cea86a150c7ee505d33a4aad63f0b235848`; ADMIN `935c0241e660b2441842bd95aafd9279a3d18bff`.
+- **Comparación post-edición:** PASS. Cada archivo coincide exactamente con su respaldo salvo la eliminación de la llamada interior redundante y su rama `else` asociada.
+- **Code Review estático:** PASS. Los diffs de ambos commits contienen únicamente la eliminación prevista. La verificación común continúa antes de generar URL, actualizar descripción o continuar el journal.
+- **Simulación de rutas:** PASS para archivo recuperado por ID, encontrado por búsqueda temporal y recién creado. Cada ruta ejecuta la verificación común una sola vez.
+- **Commits:** WRITE `50259b739abde16cde530fdcea263f5ac4bbaecc`; ADMIN `4ce20823edef7f6f4b82d8c622f8eca1210e29fc`.
+- **Validación externa pendiente:** ejecución real en Apps Script/Drive/Sheets, pruebas de concurrencia y medición de latencia. No desplegado.
+- **Estado:** T-021.2 completada a nivel de código y revisión estática. T-021 permanece en curso.
+- **Siguiente paso exacto:** continuar T-021 con auditoría de reutilización de lecturas del journal y del mapa de referencias entre llamadas relacionadas, sin introducir caché compartida entre ejecuciones ni acotar el historial de reconciliación.
