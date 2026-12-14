@@ -2,10 +2,10 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- (Sin implementación activa.)
+- T-008 — Reducir la espera de propagación del catálogo entre sesiones (sondeo 5 s → 3 s).
 
 ## Bloqueadas / decisión pendiente
-- T-006 — Decidir si se conserva el reemplazo actual con fileId nuevo o se implementa reemplazo in-place con fileId/URL constante, versionado de contenido y actualización de cachés. El flujo actual no soporta fileId constante.
+- (T-006 resuelta) Se conserva reemplazo con archivo y fileId nuevos; no se implementa reemplazo in-place.
 
 ## Pendientes
 - (No hay tareas pendientes independientes de T-006 en el plan actual.)
