@@ -165,3 +165,7 @@ A-015 encontró que appendImageUploadEvent_() buscaba el UUID del evento nuevo e
 
 ### T-015 — Evitar lectura repetida de descripción en la búsqueda de archivos Drive
 A-016 detectó que findExistingImageUpload() consultaba getDescription() para archivos ya localizados por nombre temporal y encontrados nuevamente en folder.getFiles(). Se implementó un Map por fileId para omitir esa segunda lectura. El recorrido completo se conserva para recuperar archivos renombrados por token; no se reemplaza por búsquedas indexadas. La deduplicación, el fallo cerrado ante múltiples coincidencias y la verificación final de integridad permanecen. Simulación aislada de cinco escenarios y revisión estática PASS. Drive/Sheets reales y medición productiva pendientes. Commit: b29f2160afec23af63584566774c265ed1cecf90.
+
+
+### T-016 — Eliminar doble verificación del archivo recuperado
+La revisión de WRITE y ADMIN encontró que findExistingImageUpload() verificaba el contenido del archivo y sus consumidores repetían inmediatamente la misma verificación. Se añadió verifyBeforeReturn opcional: la función conserva su verificación por defecto, pero los seis consumidores actuales la omiten internamente porque todos verifican explícitamente después de recuperarla. Se actualizaron ambas definiciones globales; la versión ADMIN también adopta la búsqueda por Map/fileId de T-015. No se retira ninguna comprobación de integridad. Revisión estática PASS; validación con Drive/Sheets reales y medición productiva pendientes. No desplegado.
