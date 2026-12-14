@@ -53,6 +53,19 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - [ ] Separar duración total percibida, tiempo de red, procesamiento backend, operaciones Drive/Sheets, publicación y aplicación del cambio en UI.
 - [ ] Establecer una línea base reproducible; si no hay entorno real, declarar las mediciones como pendientes y no inventar resultados.
 
+### Registro parcial de T-020 — auditoría estática inicial (2026-12-14)
+- [x] Revisar el flujo del botón «+» del modal y su publicación incremental: se encontró una descarga posterior de `getCatalogData(forceRefresh:true)` aunque WRITE/CATALOG puede devolver `catalogVehicleProjection`.
+- [x] Revisar la edición in-modal de Desarrollador: `updateVehicleField` devuelve confirmación de materialización física y eventId, pero el frontend ejecuta después otro `getVehicleProjection`.
+- [x] Revisar publicación ADMIN: `updateVehicleField` y `uploadAdminImage` disparan reset wildcard del feed, no delta dirigido.
+- [x] Revisar preparación de imágenes Stage 3: dos lecturas FileReader independientes se esperan secuencialmente; Stage 2 ya usa Promise.all().
+- [x] Revisar cargas Drive backend: se mantienen secuenciales y no se considera seguro convertir APIs síncronas de Apps Script en Promise.all() sin protocolo staged.
+- [x] Revisar costo del snapshot CATALOG: la proyección dirigida del registro todavía lee Cortes y AportesVehiculo globales para preservar ID/VIN y validaciones.
+- [x] Confirmar instrumentación existente: duración/bytes por acción en navegador y telemetría POST backend; no existe desglose completo por etapa ni medición productiva.
+- [ ] Añadir medición segmentada y línea base reproducible en entorno de pruebas autorizado.
+- [ ] Completar análisis de las rutas de recuperación de imágenes y variaciones de concurrencia antes de cerrar T-020.
+- Registro detallado: Auditoría.txt, entrada A-018.
+- Estado: auditoría estática inicial registrada; T-020 continúa en curso. No se modificó código ni se desplegó.
+
 ### Fase 2 — Optimización del ciclo de imágenes (T-021)
 - [ ] Auditar selección, conversión, preparación, carga, recuperación, verificación, almacenamiento, publicación y renderizado.
 - [ ] Reutilizar resultados de preparación y metadatos dentro de la misma operación; aprovechar paralelismo para archivos independientes y operaciones previas que no dependan del resultado de otra.
