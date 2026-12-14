@@ -495,3 +495,18 @@ Efecto esperado: una lectura de descripción menos por cada archivo que coincide
 Pruebas aisladas de lógica: PASS para coincidencia por nombre, recuperación por token de archivo renombrado, duplicados por nombre, duplicados por token y archivo único coincidente por ambas vías. La simulación confirma que no se lee la descripción del archivo ya localizado por nombre. No equivale a ejecución real de Apps Script/Drive.
 
 Límites: no se midió latencia real ni se ejecutaron pruebas con Drive/Sheets reales.
+
+
+ENTRADA 017 — T-016: evitar doble lectura del contenido al recuperar archivos de imagen (2026-12-14)
+
+Alcance: JS/Services/write.js y JS/Services/admin.js; findExistingImageUpload() y sus consumidores de carga y reconciliación.
+
+Hallazgo: findExistingImageUpload() verificaba el archivo recuperado llamando verifyImageUploadFile_(), que obtiene el Blob de Drive para comprobar tamaño, SHA-256 y token. Los flujos actuales de WRITE y ADMIN volvían a ejecutar inmediatamente verifyImageUploadFile_() sobre el mismo archivo. Esto repetía la lectura remota del contenido y el cálculo de integridad dentro de una misma operación.
+
+Cambio aplicado: findExistingImageUpload() acepta el parámetro opcional verifyBeforeReturn. Su comportamiento predeterminado sigue verificando el archivo. Los seis puntos de llamada actuales pasan false únicamente porque cada consumidor realiza su propia verificación inmediatamente después; no se elimina la validación del flujo. Se actualizaron ambas definiciones de la función, presentes en write.js y admin.js. Además, la versión ADMIN adopta el Map por fileId para evitar releer la descripción de archivos que ya coinciden por nombre temporal, manteniendo el recorrido completo de carpeta aplicado en T-015.
+
+Integridad: las cargas recuperadas siguen pasando por verifyImageUploadFile_() antes de continuar. En la reconciliación ADMIN, la verificación sigue dentro del bloque que clasifica archivos alterados como requires_review. Los archivos obtenidos directamente por fileId también conservan sus verificaciones. Se mantienen MIME, tamaño, SHA-256, carpeta, token, metadatos y tratamiento de conflictos.
+
+Efecto esperado: para cada archivo recuperado por findExistingImageUpload() en los flujos revisados, se elimina una ejecución duplicada de verifyImageUploadFile_(), incluyendo una lectura getBlob() y los cálculos asociados. No se omite ninguna verificación obligatoria ni se afirma una reducción medida de latencia.
+
+Revisión estática: PASS. Se comprobaron los seis puntos de llamada: todos solicitan omitir la validación interna y todos conservan una validación explícita posterior. Ambas definiciones mantienen verificación predeterminada cuando no se proporciona false. No se ejecutaron servicios reales de Apps Script/Drive ni medición productiva. No se desplegó.
