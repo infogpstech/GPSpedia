@@ -584,3 +584,15 @@
 - **T-022 — formularios add_cortes.html y aportes del botón «+»:** completada a nivel de código y revisión estática. T-022.1 actualiza solo la proyección física del vehículo y evita el GET completo ordinario; T-022.2 paraleliza las imágenes suplementarias de Stage 3. A-028 confirmó que Stage 2 ya prepara en paralelo imagenVehiculo e imgCorte1 y que Stage 1 no tiene otra conversión de imagen en su envío.
 - **Validación externa pendiente para ambas:** Drive/Sheets/Apps Script reales, navegador/dispositivo, concurrencia y medición productiva. No desplegado.
 - **Siguiente tarea:** T-024 — auditar y optimizar la propagación incremental de CATALOG entre sesiones, conservando snapshot completo solo para carga inicial, recuperación o reset explícito. T-020 continúa pendiente de medición segmentada y revisión de recuperación/concurrencia; T-023 conserva pendiente el barrido final de rutas especiales y validación externa.
+
+
+## Cierre T-024.1 — aplicación incremental del feed CATALOG (2026-12-14)
+- **Implementación:** `JS/Frontend/auth.js`, `JS/Frontend/ui.js`, `JS/Frontend/state.js`.
+- El feed entrega deltas validados; `performSilentSync()` aplica la última revisión por recordId directamente a tarjetas afectadas y refresca Tutoriales/Relay/Logos solo cuando su colección cambió. El camino completo conserva `compareCatalogSnapshots()` para carga inicial, reset, recuperación y fallback.
+- Se eliminó trabajo redundante: normalización y recálculo de categorías cuando Cortes no cambió; reconstrucción de `cortesPhysical` sin cambios físicos; invalidación de miniaturas en deltas ajenos a Cortes. Para Cortes se conserva normalización y conteo.
+- Páginas PyS-only no reconstruyen ni reescriben el snapshot CATALOG; solo persisten el cursor. Eventos desconocidos o incompletos fuerzan snapshot completo.
+- **Concurrencia:** `state.js` expone revisión monotónica de catalogData. `auth.js` exige cursor y revisión alineados; revalida tras invalidación asíncrona, después de awaits del DOM y tras persistencia. Los mensajes cross-tab PyS-only solo avanzan cursor si coincide el cursor anterior.
+- **Code Review:** PASS. A-031 fue corregida; comparación confirmó que fuera de las funciones/rangos previstos auth.js y ui.js permanecen idénticos al baseline; state.js solo contiene la revisión monotónica prevista.
+- **Pruebas:** simulaciones aisladas PASS para coalescencia, altas/modificaciones/bajas, colecciones desconocidas, PyS-only, cursor/generación y carreras de persistencia. Balance estático de delimitadores/cadenas PASS. No hay suite de pruebas, scripts ni GitHub Actions en la rama. Apps Script/Sheets, navegador/dispositivo y concurrencia real pendientes. No desplegado.
+- **Commits:** implementación y salvaguardas registradas en ChangesLogs.txt y CodeReview.txt; commit documental de cierre `5e3419e82725b5cc41ca6423aacc0966b396d27d`, auditoría `d778347e4a1024ec8308f0cf4c9c88f93e324e22`, tareas `c72b9a5f363f9526460791cb96e88626ad6aaf46`.
+- **Siguiente tarea:** T-024.2 — propagar deltas a otras pestañas mediante BroadcastChannel con validación de cursor anterior/nuevo; fallback completo cuando no haya alineación demostrable.
