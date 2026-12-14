@@ -237,3 +237,12 @@
 - Verificar en entorno de pruebas la sincronización de dos sesiones y la sustitución de imágenes con URL constante.
 - Revisar los límites de telemetría: los transportes internos entre servicios no se observan desde el navegador.
 - Las normas `NORMAS_DESAROLLO.md`, `contexto_personal.md` y `Tareas_Activas.md` no se localizaron en esta rama.
+
+## Continuidad de implementación — GPSpedia 2.6 — 2026-12-14 (optimización FeedbackLikes)
+- Rama activa: `GPSpedia2.6_work`; no se modificó `GPSpedia2.2.5_work` ni `main`.
+- Se crearon los registros `Auditoría.txt`, `ChangesLogs.txt`, `Tareas.txt`, el plan `PLAN_DESARROLLO_APORTES_CATALOGO.md` y el informe `CodeReview.txt`.
+- `JS/Services/catalog.js`, función `readFeedbackLikeEventCounts_()`: la lectura de encabezados de `FeedbackLikes` se limita a 7 columnas. Se mantienen las lecturas de filas de 6 columnas para el esquema actual y 7 para el heredado.
+- Commit de código: `97f3255b66cc51102933b4ad643839189d1f1ab6`.
+- Prueba aislada con mocks de ambos esquemas: aprobada; se comprobó ancho de encabezados, ancho de filas y conteos esperados.
+- Code Review estático registrado como aprobado para este cambio. No se ejecutó un parser completo ni servicios Apps Script, Sheets o Drive reales; no se desplegó.
+- Siguiente tarea: auditar la construcción del snapshot canónico CATALOG y diseñar una reducción segura de reconstrucciones globales, preservando la proyección de aportes y el snapshot físico del modal.
