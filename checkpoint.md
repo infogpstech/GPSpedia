@@ -301,3 +301,12 @@
 - PASS: repetición operationKey/contenido conserva URL/fileId y no duplica archivo/eventos; contenido distinto con misma operationKey se rechaza; lease activa devuelve IMAGE_UPLOAD_IN_PROGRESS; recuperación desde reserved + archivo temporal reutiliza fileId; conflicto de dos fileId produce requires_review; fileId ausente anexa file_missing; linked repetido no duplica transición.
 - Sin cambios de código. No hubo dos ejecuciones Apps Script reales en paralelo ni pruebas con Drive/Sheets productivos.
 - T-005 cerrada. Próxima tarea: T-006, sincronización entre sesiones y reemplazo de imagen con URL/fileId constante en entorno de pruebas.
+
+
+## Estado T-006 — Sincronización y fileId constante (2026-12-14)
+- Auditoría A-007 en Auditoría.txt.
+- Las sesiones se sincronizan por BroadcastChannel entre pestañas y polling del feed en cada sesión. Reemplazo ADMIN actual crea un archivo nuevo y cambia fileId/URL; ese cambio se detecta y purga miniaturas anterior/nueva.
+- El reemplazo con fileId constante no está soportado: compareCatalogSnapshots() ignora cambios de cortesPhysical y no detecta contenido Drive si los campos siguen iguales; performSilentSync() retorna sin render; invalidateChangedCatalogImageThumbnails_() no purga; claves de miniatura IndexedDB/ObjectURL usan fileId+ancho sin contentHash.
+- Pruebas aisladas: mismo ID -> sin diff, sin acciones DOM y sin purga; ID nuevo -> diff, actualización de tarjeta/modal/estado y purga; clave de miniatura estable por fileId/ancho.
+- No existe API Drive in-place en el código actual; no se modificó ni se reemplazó contenido en Drive. Sin entorno real conectado.
+- T-006 queda bloqueada hasta decidir entre conservar reemplazo con ID nuevo o implementar versionado/hash de contenido y actualización Drive in-place.
