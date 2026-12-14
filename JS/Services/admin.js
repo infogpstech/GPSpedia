@@ -9414,8 +9414,7 @@ function reconcileImageUploadEventsForAdmin_(referenceMap, legacyTokens, legacyF
     const requestedTokens = Array.from(new Set(pageTokens
         .map(value => String(value || "").trim())
         .filter(Boolean)));
-    const scanLastRow = Number(sheet.getLastRow() || 0);
-    const grouped = groupImageUploadEventsByTokensForAdmin_(sheet, requestedTokens, scanLastRow);
+    const grouped = groupImageUploadEventsByTokensForAdmin_(sheet, requestedTokens, lastRow);
     const items = [], fileIds = [];
     const counts = { linked: 0, pending_unreferenced: 0, orphan_candidate: 0, file_missing: 0, requires_review: 0, errors: 0 };
     grouped.forEach((entries, token) => {
