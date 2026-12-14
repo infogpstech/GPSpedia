@@ -555,3 +555,28 @@ Integridad: no se modifica la fila del evento, UUID, columnas, append-only, flus
 Efecto esperado: la búsqueda de confirmación pasa de recorrer todo el historial a revisar solo el pequeño intervalo añadido durante la operación. Es consistente con appendImageUploadEvent_() de WRITE y con la estrategia de T-014.
 
 Simulación aislada PASS en cinco escenarios: una fila nueva, anexado concurrente, UUID duplicado en filas nuevas, ninguna fila nueva y journal con historial grande. No se ejecutaron Sheets/Apps Script reales ni mediciones productivas. No desplegado.
+
+
+ENTRADA 021 — A-017: delimitación de auditoría de rendimiento y plan focalizado (2026-12-14)
+
+Alcance autorizado: exclusivamente los recorridos de (1) carga/reemplazo de imágenes; (2) actualización de información desde los formularios de HTML/add_cortes.html; (3) aportes desde el botón «+» del modal de detalle; y (4) edición dentro del modal para el rol Desarrollador. No se autoriza una auditoría general de otros módulos o procesos. Las dependencias compartidas solo se revisarán en la medida en que intervengan directamente en estos cuatro recorridos.
+
+Hallazgos consolidados de auditorías y cambios previos:
+- La preparación Base64 de imagenVehiculo e imgCorte1 ya se inicia en paralelo mediante Promise.all() (T-012); la misma carpeta de Drive ya se reutiliza cuando una operación carga ambas imágenes (T-013).
+- La verificación de una imagen ya reutiliza un único Blob por ejecución (T-011), y la recuperación de archivos evita repetir la verificación interna cuando el consumidor la ejecuta inmediatamente después (T-016). Las búsquedas de Drive y lecturas del journal ya cuentan con optimizaciones parciales T-014, T-015, T-017, T-018 y T-019.
+- HTML/add_cortes.html ya no ejecuta getVehicleProjection después de addSupplementaryInfo (T-009). Para publicaciones nuevas de Cortes, el cliente puede reutilizar la proyección física devuelta por CATALOG; los duplicados, recuperaciones y respuestas incompletas conservan fallback (T-010).
+- El botón «+» conserva recuperación/idempotencia local; la respuesta del formulario no espera el refresco completo del catálogo, que continúa en segundo plano. Los aportes se materializan directamente en Cortes y mantienen ledger, autoría, capacidad y confirmación.
+- El feed ya resuelve deltas dirigidos para Cortes y Tutoriales; la carga inicial y los resets globales conservan snapshot completo. El polling exitoso se redujo a 3 s, pero no existe medición productiva que demuestre que aumentar su frecuencia sea la mejor optimización siguiente.
+- La edición in-modal de Desarrollador ya materializa campos en Cortes bajo bloqueo y devuelve datos de confirmación; la ruta exacta de consumo de esa respuesta y sus lecturas posteriores debe auditarse específicamente antes de proponer suprimir solicitudes.
+
+Oportunidades a verificar, no conclusiones de implementación:
+1. Medir tiempos separados de preparación, red, backend, Drive/Sheets, publicación CATALOG y aplicación visual; la telemetría backend actual mide el POST global, no todos esos segmentos.
+2. Comprobar si los archivos independientes pueden cargarse/prepararse en paralelo sin compartir una transición de reserva/lease o una escritura dependiente.
+3. Reutilizar proyecciones y confirmaciones autoritativas ya devueltas por WRITE/ADMIN/CATALOG para evitar GET posteriores redundantes; conservar fallback dirigido cuando falte versión, evento o confirmación física.
+4. Aplicar deltas confirmados directamente a la ficha y al elemento correspondiente del catálogo, recalculando solo derivados afectados; reservar el snapshot completo para carga inicial, recuperación o reset.
+5. En la edición ADMIN, comprobar si el resultado materializado contiene todo lo que el modal necesita y si se repite una consulta posterior; no omitir la comprobación de versión/evento ni la protección contra reintentos obsoletos.
+6. Ejecutar en paralelo solo lecturas/preparaciones independientes. Mantener serializadas las escrituras que compiten por el mismo vehículo/campo, la reserva de una misma imagen y los pasos dependientes del journal.
+
+Restricciones de integridad: no retirar MIME, tamaño, hash, token, carpeta, autoría, sesión, capacidad, unicidad, lease, idempotencia, verificación física, recuperación, orden de eventos ni protección contra escrituras obsoletas. No introducir cachés persistentes o snapshots entre operaciones sin invalidación completa demostrable. El reemplazo de imagen continuará usando fileId/URL nuevos; no se habilita reemplazo in-place.
+
+Límite de evidencia: esta entrada consolida resultados y commits previamente registrados en A-001 a A-016 y T-001 a T-019. No afirma que se haya ejecutado una nueva auditoría línea por línea de los cuatro recorridos ni que se hayan medido latencias productivas. Cada fase T-020 a T-025 exige auditoría específica de sus archivos antes de implementar. No se desplegaron servicios.
