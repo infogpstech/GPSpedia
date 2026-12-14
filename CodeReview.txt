@@ -289,3 +289,20 @@ Archivo revisado: JS/Services/write.js, handleAppendExistingVehicleCut_().
 - No se ejecutaron pruebas con Drive/Sheets reales ni medición productiva. No se desplegó.
 
 Commit revisado: 5099254a1f929452672c385ed90e4aea4d4b4287.
+
+
+T-014 — Revisión estática de acotación de búsqueda en append del journal (2026-12-14)
+
+Resultado: PASS (revisión estática del diff).
+
+Archivo revisado: JS/Services/write.js, appendImageUploadEvent_().
+
+- previousLastRow se captura antes de appendRow().
+- appendRow() y SpreadsheetApp.flush() se conservan.
+- currentLastRow se consulta después del flush.
+- La búsqueda exacta del UUID cubre [max(2, previousLastRow + 1), currentLastRow], incluyendo todas las filas nuevas visibles desde el inicio de la operación y por tanto posibles appends concurrentes en ese intervalo.
+- Se mantiene la condición matches.length === 1; cero o múltiples coincidencias continúan fallando de forma cerrada.
+- No se alteran columnas, valores, UUID, append-only, ni estados del journal.
+- No se ejecutaron pruebas reales/concurrentes con Sheets ni medición productiva. No se desplegó.
+
+Commit revisado: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
