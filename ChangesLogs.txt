@@ -102,3 +102,11 @@ ENTRADA 013 — T-015 (2026-12-14)
 - Se mantiene el recorrido folder.getFiles() completo para localizar archivos renombrados mediante token, además de deduplicación, fallo cerrado ante múltiples coincidencias y verificación final de integridad.
 - Pruebas aisladas de lógica: PASS en cinco escenarios de coincidencia/duplicidad y recuperación. Pruebas reales Drive/Sheets y medición productiva pendientes.
 - Commit: b29f2160afec23af63584566774c265ed1cecf90.
+
+
+ENTRADA 014 — T-016 (2026-12-14)
+- Archivos: JS/Services/write.js y JS/Services/admin.js.
+- Función: findExistingImageUpload().
+- Cambio: se añadió el parámetro opcional verifyBeforeReturn. Los seis consumidores actuales pasan false porque ya verifican explícitamente el archivo inmediatamente después de recuperarlo; la función conserva la verificación predeterminada para otros consumidores.
+- Se actualizaron ambas definiciones de la función. ADMIN también incorpora la búsqueda por Map/fileId de T-015, evitando una segunda lectura de descripción para archivos coincidentes por nombre sin retirar el recorrido completo.
+- Se conserva verifyImageUploadFile_() en todos los flujos antes de continuar. Revisión estática PASS; Drive/Sheets reales y medición productiva pendientes. No desplegado.
