@@ -115,6 +115,7 @@ const CATALOG_POLL_INTERVAL_MS = 3000;
 const CATALOG_POLL_MAX_INTERVAL_MS = 15000;
 const CATALOG_SYNC_SIGNAL_KEY = "gpsepedia_catalog_sync_signal";
 let catalogLoadController_ = null;
+let catalogMemoryCursor_ = null;
 let catalogFeedSetupNoticeLogged_ = false;
 const CATALOG_FEED_SETUP_NOTICE_KEY_ = "gpsepedia_catalog_feed_setup_notice";
 function isCatalogFeedNotInitializedError_(error) {
@@ -169,8 +170,9 @@ async function handleCatalogSyncMessage_(message) {
     if (!userId || !isCurrentSession(user) || String(message.userId || "") !== userId) return;
     try {
         if (message.catalogChanged === false) {
+            const cursor = Number.isSafeInteger(message.cursor) ? message.cursor : null;
+            if (Number.isSafeInteger(cursor)) catalogMemoryCursor_ = cursor;
             if (message.refreshPys === true) {
-                const cursor = Number.isSafeInteger(message.cursor) ? message.cursor : null;
                 loadPysData({ refresh: true })
                     .then(() => { if (Number.isSafeInteger(cursor)) setPysDataCursor(cursor); })
                     .catch(error => console.warn("No se pudo refrescar PyS desde otra pestaña:", error));
@@ -189,8 +191,15 @@ async function handleCatalogSyncMessage_(message) {
         const current = getState().catalogData;
         const changed = !offline.isCompleteCatalogSnapshot(current) ||
             offline.compareCatalogSnapshots(current, incoming).hasChanges;
-        if (!changed || !isCurrentSession(user)) return;
-        if (await performSilentSync(incoming) === true) markCatalogSync_();
+        if (!isCurrentSession(user)) return;
+        if (!changed) {
+            if (Number.isSafeInteger(localState.cursor)) catalogMemoryCursor_ = localState.cursor;
+            return;
+        }
+        if (await performSilentSync(incoming) === true) {
+            if (Number.isSafeInteger(localState.cursor)) catalogMemoryCursor_ = localState.cursor;
+            markCatalogSync_();
+        }
     } catch (error) {
         console.warn("No se pudo aplicar la sincronización recibida de otra pestaña:", error && error.message ? error.message : error);
     }
@@ -597,7 +606,6 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
     let cachedCursor = null;
     let pysDeltaChanges = [];
     let catalogDeltaChanges = null;
-                            catalogPhysicalChanges = null;
     let catalogPhysicalChanges = null;
 
     // 1. Renderizar primero la instantánea local junto con su cursor persistido.
@@ -638,6 +646,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                 throw new Error('No se confirmó el procesamiento del catálogo local.');
             }
             catalogLoaded = true;
+            catalogMemoryCursor_ = cachedCursor;
             if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
         } else if (cachedCatalog) {
             console.warn('Se descartó una caché de catálogo incompleta o con IDs inválidos.');
@@ -672,6 +681,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                     offline.compareCatalogSnapshots(currentCatalog, normalizedCached).hasChanges;
                 if (shouldRehydrate && processCatalogData(normalizedCached) !== true) throw new Error('No se confirmó el procesamiento del catálogo local.');
                 catalogLoaded = true;
+                catalogMemoryCursor_ = cachedCursor;
                 if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
             } else cachedCatalog = null;
         } catch (fallbackError) {
