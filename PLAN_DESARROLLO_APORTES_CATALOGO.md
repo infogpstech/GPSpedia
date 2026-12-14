@@ -1,0 +1,75 @@
+# Plan de desarrollo — Aportes, imágenes y sincronización CATALOG
+
+- Repositorio: infogpstech/GPSpedia
+- Rama: GPSpedia2.6_work
+- Rama protegida: GPSpedia2.2.5_work (no modificar)
+- Fecha: 2026-12-14
+- Documento rector: Proceso de desarollo.md
+- Auditoría de origen: PLAN_AUDITORIA_APORTES_IMAGENES_CATALOGO.md
+- Estado: implementación iniciada; no desplegar servicios.
+
+## Objetivo
+Reducir lecturas y trabajo repetido en el recorrido de aportes e imágenes, conservando la integridad de la información, la autoría, la idempotencia, la trazabilidad, la proyección física/proyectada y la sincronización incremental de los clientes.
+
+## Reglas de ejecución
+1. Auditar los archivos y funciones del alcance antes de modificarlos.
+2. Registrar hallazgos en Auditoría.txt.
+3. Conservar una referencia exacta del contenido original antes de editar.
+4. Implementar únicamente cambios directamente relacionados con el hallazgo.
+5. Verificar sintaxis y comportamiento mediante pruebas aisladas cuando sea posible.
+6. Comparar el resultado con el original y revisar cada cambio.
+7. Registrar objetivamente archivos y líneas en ChangesLogs.txt.
+8. Actualizar Tareas.txt sin borrar el historial.
+9. No modificar IndexedDB, zonas seguras, ramas protegidas ni servicios desplegados.
+10. Si Code Review detecta cambios necesarios, reiniciar el ciclo de auditoría para los archivos afectados.
+
+## Fases de desarrollo
+
+### Fase 1 — Reducción de lecturas redundantes de encabezados y registros
+- [x] Auditar readFeedbackLikeEventCounts_ en JS/Services/catalog.js.
+- [ ] Limitar la lectura de encabezados de FeedbackLikes a las 7 columnas máximas del contrato.
+- [ ] Probar los esquemas actuales (6 columnas) y heredado (7 columnas).
+- [ ] Revisar diff y registrar Code Review.
+- [ ] Evaluar otros encabezados/lecturas solo después de auditar sus consumidores y contratos.
+
+### Fase 2 — Snapshot canónico CATALOG
+- [ ] Auditar completa y separadamente la construcción de snapshots para Cortes, tutoriales, logos y datos auxiliares.
+- [ ] Diseñar una resolución de delta por registro que preserve la proyección de contribuciones y el snapshot físico del modal.
+- [ ] Evitar reconstrucción global por cada delta solo si puede demostrarse equivalencia de contrato.
+- [ ] Mantener reset cuando el cursor/historial/snapshot no sea recuperable.
+- [ ] Agregar pruebas aisladas de upsert, delete, reset, contribuciones y actualización de snapshot físico.
+- [ ] No introducir caché granular sin invalidación confiable en todas las rutas de escritura.
+
+### Fase 3 — Índices y referencias de imágenes
+- [ ] Auditar lecturas de Cortes, AportesVehiculo e ImageUploadEvents.
+- [ ] Identificar lecturas completas repetidas y consumidores reales.
+- [ ] Optimizar índices por ejecución o paginación real sin retirar verificaciones de integridad.
+- [ ] Mantener comprobación de referencias físicas y eventos durables.
+
+### Fase 4 — Ruta suplementaria heredada
+- [ ] Revisar telemetría/logs de uso de llamadas sin contributionOpIds.
+- [ ] Mantener compatibilidad hasta contar con evidencia de que no existen clientes antiguos.
+- [ ] Definir migración o retiro únicamente con evidencia y pruebas.
+
+### Fase 5 — Integración y concurrencia
+- [ ] Preparar pruebas aisladas para cargas interrumpidas, reintentos, reservas vencidas y dos operaciones concurrentes.
+- [ ] Probar dos sesiones con snapshots previos y sincronización por delta.
+- [ ] Probar reemplazo de imagen conservando URL/fileId.
+- [ ] Verificar recuperación online/offline.
+- [ ] La validación real con Drive/Sheets requiere entorno de pruebas autorizado; no se ejecutará contra producción desde esta tarea.
+
+### Fase 6 — Telemetría y revisión final
+- [ ] Distinguir métricas del navegador de operaciones internas backend.
+- [ ] Correlacionar solicitudes lógicas, intentos HTTP y operaciones de servicio cuando la arquitectura lo permita.
+- [ ] Code Review completo de cada conjunto de cambios.
+- [ ] Actualizar checkpoint con cambios, límites y pendientes.
+- [ ] No desplegar sin autorización expresa.
+
+## Primera implementación seleccionada
+Archivo: JS/Services/catalog.js
+Función: readFeedbackLikeEventCounts_()
+Cambio: leer exactamente 7 columnas de encabezados de FeedbackLikes. Los dos esquemas reconocidos tienen un máximo de 7 columnas; los datos continúan leyéndose en 6 o 7 columnas según el esquema detectado.
+Motivo: eliminar lectura de encabezados que no se utilizan, sin alterar validación, datos ni conteos.
+
+## Criterio de cierre
+Cada fase se cerrará solo con diff revisado, pruebas disponibles registradas y documentación actualizada. Las pruebas no ejecutadas se marcarán explícitamente como pendientes. El cierre de la implementación del repositorio no equivale a despliegue o certificación de los servicios reales.
