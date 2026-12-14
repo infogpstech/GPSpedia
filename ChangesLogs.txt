@@ -227,3 +227,15 @@ ENTRADA 026 — T-023.4: mantener URL y eventId coherentes tras reemplazar una i
 - Revisión estática PASS. Simulación aislada PASS para mantener URL/eventId emparejados en las dos colecciones y baseline, y para conservar el eventId anterior si no se proporciona uno nuevo.
 - Pruebas reales de navegador/IndexedDB y concurrencia pendientes. No desplegado.
 - Commit: `527e417c8eae0b9658fc2730910c132bfd4c650d`.
+
+
+ENTRADA 027 — T-021.2: eliminar verificaciones duplicadas de Drive en cargas WRITE y ADMIN (2026-12-14)
+- Archivos: JS/Services/write.js, uploadImageToDriveWithShortLedgerLocks_(); JS/Services/admin.js, uploadImageToDrive().
+- En ambas funciones se retiró la llamada verifyImageUploadFile_() ubicada dentro de la rama que recupera el archivo por fileId.
+- Se conserva la llamada común posterior al bloque condicional. Esta verifica el archivo recuperado por ID, el encontrado por nombre/token y el recién creado antes de construir la URL o continuar con la escritura del journal.
+- No se modificaron las verificaciones de MIME, tamaño, SHA-256, carpeta, token, metadatos, papelera, leases, ni las transiciones de ImageUploadEvents.
+- Comparación contra los respaldos inmutables: PASS. En cada archivo, el único cambio es la eliminación de la llamada interior y su rama else asociada.
+- Code Review estático: PASS. Los diffs de los commits contienen únicamente las líneas redundantes eliminadas; la verificación común permanece en ambos recorridos.
+- Simulación de flujo: PASS para archivo recuperado por fileId, archivo recuperado por búsqueda temporal y archivo recién creado; cada ruta llega una sola vez a la verificación común. No equivale a ejecución real de Drive/Apps Script.
+- No se ejecutaron pruebas reales de Drive/Sheets, concurrencia ni medición productiva. No desplegado.
+- Commits: WRITE `50259b739abde16cde530fdcea263f5ac4bbaecc`; ADMIN `4ce20823edef7f6f4b82d8c622f8eca1210e29fc`.
