@@ -871,3 +871,13 @@ CIERRE DE CODE REVIEW — A-031 (2026-12-14)
 - Se restauró literalmente el comentario sobre claves Tema/configuración que pueden repetirse y la separación entre funciones. Se reindenta el bloque de normalización dentro de updateFullState() sin cambiar su lógica.
 - Comparación contra el baseline: el contenido fuera de las funciones/rangos modificados de auth.js y ui.js permanece idéntico; state.js solo incorpora la revisión monotónica prevista.
 - Resultado: PASS; observación resuelta.
+
+
+HALLAZGO A-035 — Las pestañas receptoras todavía releen y comparan el snapshot completo después de una actualización CATALOG.
+- `broadcastCatalogSync_()` publica solo una señal y cursor. `handleCatalogSyncMessage_()` vuelve a leer IndexedDB y ejecuta `compareCatalogSnapshots()` aunque el emisor ya conoce el delta exacto.
+- Alcance T-024.2: enviar `catalogChanges` proyectados, `physicalChanges` para Cortes y la secuencia completa de revisiones del feed. La pestaña receptora solo aplicará el delta si `previousCursor` coincide con su cursor en memoria, la revisión monotónica de catalogData no cambió y la secuencia de revisiones es contigua hasta `cursor`.
+- El receptor validará que cada cambio de Cortes tenga su snapshot físico asociado por revisión; aplicará el delta a su estado y vistas sin releer IndexedDB. Si el payload falta, excede el tamaño seguro, la secuencia/cursor no coincide, hay un evento no admitido o falla la aplicación, se conserva el camino actual de snapshot completo.
+- Los eventos PyS mantienen refresh independiente. Los mensajes antiguos sin payload siguen siendo compatibles.
+- Límite inicial del payload: 750 000 caracteres; si se supera, se omite el delta y se usa fallback de snapshot. No se cambia el contrato del feed.
+- Respaldo previo: auth.js `17442f0a56d493c2d6e1ff7f3bd73fc46e493b63`.
+- Estado: registrado antes de implementar el payload cross-tab.
