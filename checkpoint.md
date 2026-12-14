@@ -506,3 +506,13 @@
 - **Pendiente:** pruebas reales ADMIN/Sheets, concurrencia entre usuarios y medición productiva. No desplegado.
 - **Commit:** `1eba4fbd39ed00ebb6d31c6738ba58b264546389`.
 - **Siguiente paso:** completar T-023 revisando los flujos de imagen/VIN y los efectos locales de eventos concurrentes; T-021 y T-022 continúan con validación externa y tareas restantes.
+
+
+## T-023.2 — Lecturas paralelas durante recuperación de reemplazos ADMIN (2026-12-14)
+- **Tarea realizada:** en `JS/Frontend/ui.js`, `resolvePendingAdminImageOperationsBeforeDiscard_()` inicia en paralelo `getAdminImageUploadStatus` y `getVehicleProjection`.
+- **Motivo:** son lecturas independientes: una consulta el journal de carga y verifica el archivo en Drive; la otra devuelve la fila física vigente de Cortes. Antes se ejecutaban secuencialmente, sumando ambas esperas.
+- **Seguridad:** las decisiones siguen esperando ambas respuestas. Se conserva la validación del ID, el estado del journal, integridad del archivo, comprobación de sesión, política de candidato/superseded, baseline local, limpieza IndexedDB y reintento con el mismo opId. No se paralelizaron escrituras ni cambios de estado.
+- **Validación:** diff revisado PASS; simulación aislada PASS para inicio concurrente, ID incorrecto y estado inválido del journal. No equivale a prueba real de servicios.
+- **Pendiente:** Apps Script/Drive/Sheets reales, carreras de sesión, latencia productiva y otros casos especiales de imagen/VIN. No desplegado.
+- **Commit:** `a1da0563cf5605b94ed2ca6fa7f3d9736719892f`.
+- **Siguiente paso exacto:** continuar T-023 auditando las rutas especiales VIN e imagen y el refresco local tras edición, sin duplicar las lecturas ya cubiertas. Luego T-024: propagación incremental del delta en sesiones.

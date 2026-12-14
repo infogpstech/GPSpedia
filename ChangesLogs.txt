@@ -195,3 +195,14 @@ ENTRADA 023 — T-023.1: reutilizar materialización confirmada en edición ADMI
 - Revisión estática del diff PASS. Simulación aislada PASS: el caso autoritativo no hace GET y ocho casos especiales/inconsistentes conservan la lectura dirigida.
 - No se probaron ADMIN/Sheets reales ni concurrencia de usuarios. No hay medición productiva. No desplegado.
 - Commit: `1eba4fbd39ed00ebb6d31c6738ba58b264546389`.
+
+
+ENTRADA 024 — T-023.2: paralelizar lecturas independientes al reconciliar imágenes ADMIN (2026-12-14)
+- Archivo: JS/Frontend/ui.js; helper mergeCatalogImageProjection_() y resolvePendingAdminImageOperationsBeforeDiscard_().
+- Antes: al preparar el descarte de cambios, el cliente esperaba primero getAdminImageUploadStatus (journal de carga e integridad Drive) y luego getVehicleProjection (fila física vigente de Cortes).
+- Cambio: ambas solicitudes se inician juntas mediante Promise.all(); sus resultados se combinan solo después de que ambas finalizan.
+- Las lecturas son independientes: ADMIN consulta el journal y valida el archivo; CATALOG consulta la fila física. No se paralelizan escrituras, reintentos ni mutaciones locales.
+- Se conservan la comprobación del ID del vehículo, estado de sesión, operationStatus, fileIntegrity, protección de candidatos/reemplazos pendientes, actualización del baseline local, limpieza IndexedDB y reintento con el mismo opId.
+- Revisión estática del diff PASS. Simulación aislada PASS: ambas solicitudes se inician antes de resolver cualquiera; un ID de vehículo incorrecto se rechaza; respuesta de journal inválida no conduce a descarte.
+- No se probaron Apps Script/Drive/Sheets reales ni concurrencia de sesiones. No hay medición productiva. No desplegado.
+- Commit: `a1da0563cf5605b94ed2ca6fa7f3d9736719892f`.

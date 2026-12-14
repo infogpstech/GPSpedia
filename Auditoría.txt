@@ -684,3 +684,14 @@ ADENDA DE IMPLEMENTACIÓN — HALLAZGO A-018.2 / T-023.1 (2026-12-14)
 - El backend y su compare-and-set `expectedCurrentValue`/`expectedSourceEventId` no se modificaron.
 - Simulación aislada PASS: camino normal sin GET y ocho condiciones especiales/inconsistentes con fallback. No equivale a pruebas reales de ADMIN/Sheets ni de concurrencia. No hay medición productiva y no se desplegó.
 - Commit: `1eba4fbd39ed00ebb6d31c6738ba58b264546389`.
+
+
+HALLAZGO A-020 — Espera secuencial de dos lecturas independientes en recuperación de reemplazo ADMIN.
+- Recorrido: JS/Frontend/ui.js, resolvePendingAdminImageOperationsBeforeDiscard_().
+- Antes: por cada operación pendiente se esperaba getAdminImageUploadStatus y, al terminar, se llamaba a getVehicleProjection. El primero consulta el journal ImageUploadEvents y verifica integridad del archivo en Drive; el segundo obtiene la fila física actual de Cortes. No hay dependencia de datos entre ambas lecturas.
+- Impacto: el tiempo de espera sumaba las latencias de dos solicitudes aunque podían ejecutarse simultáneamente.
+- Cambio T-023.2: Promise.all() para iniciar ambas solicitudes juntas; mergeCatalogImageProjection_() valida el ID del vehículo y combina la fila física con el estado del journal.
+- Seguridad: se mantienen ambas respuestas obligatorias antes de tomar decisiones. No se cambia el orden de reintentos, escrituras, actualización del baseline o limpieza de IndexedDB; tampoco se debilita la validación de fileIntegrity, operationStatus o sesión.
+- Validación: diff estático PASS; simulación aislada PASS (inicio concurrente, ID incorrecto rechazado, journal inválido no aceptado). No equivale a pruebas reales de Apps Script/Drive/Sheets.
+- No hay medición productiva. No desplegado.
+- Commit: `a1da0563cf5605b94ed2ca6fa7f3d9736719892f`.
