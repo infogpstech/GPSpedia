@@ -17,3 +17,12 @@ Líneas añadidas/modificadas: 539–632.
 Funciones: buildCatalogCortesSnapshot_() y resolveCanonicalCatalogChange_().
 Cambio: los deltas de Cortes construyen el snapshot del registro solicitado usando una lectura coherente de Cortes, el contexto ID/VIN global, el conteo de FeedbackLikes, el ledger AportesVehiculo completo y el proyector existente. El snapshot físico del modal se conserva en __physicalSnapshot. Se evita reconstruir las colecciones LogosMarca, Tutorial y Relay durante la publicación de un delta de Cortes.
 No se modificaron las lecturas completas de Cortes, FeedbackLikes ni AportesVehiculo, ni el algoritmo del feed. Commit final del código: 91cd08067e881c7b419594475cabfdf87e743229.
+
+
+ENTRADA 003
+Estado: implementado y revisado estáticamente; validación real de servicios pendiente.
+Archivo: JS/Services/catalog.js
+Líneas añadidas/modificadas: 599–649 y 651–679.
+Funciones: buildCatalogTutorialSnapshot_() y resolveCanonicalCatalogChange_().
+Cambio: los deltas de tutoriales construyen únicamente el registro solicitado mediante la fila física y los ledgers completos TutorialEditEvents y TutorialRenameEvents. Se mantienen las proyecciones de edición/renombrado, identidad/referenceId y deduplicación first-write-wins. Se evita reconstruir Cortes, FeedbackLikes, AportesVehiculo, LogosMarca y Relay al publicar el delta.
+No se modificaron las rutas de escritura de FEEDBACK ni los esquemas de las hojas. Commit: be4004e23e32a23d57a9411c83dee51579e2dbe2.
