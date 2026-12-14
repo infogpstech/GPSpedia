@@ -334,6 +334,14 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 - **Redundantes concretos:** doble `verifyImageUploadFile_()` en rutas de archivo recuperado; lectura global repetida de `ImageUploadEvents` dentro de una misma carga; recálculo de referencias mediante escaneo completo por cada imagen.
 - **No prescindir sin pruebas:** `markImageUploadLinked`, confirmaciones de append y relecturas de escritura. Reducirlas sin un mecanismo equivalente de reconciliación podría ocultar archivos incompletos o registros corruptos.
 
+### 7.9 Persistencia local y recuperación del formulario
+
+- Antes del POST del paso 2, `HTML/add_cortes.html` calcula una huella SHA-256 del payload y guarda una operación pendiente local con `opId`, propietario, tipo, etapa, datos del formulario y payload completo (incluidas las Data URL de imágenes). Solo después de confirmar ese snapshot local consulta `checkOperation` cuando el ID requiere comprobación y envía la mutación.
+- El paso 3 hace lo mismo con `addSupplementaryInfo`: guarda localmente `requestData`, `operationHash`, `vehicleId`, `opId` principal y `contributionOpIds` separados para apertura y alimentación antes de enviar. Esto permite reintentar con la misma identidad y no crear eventos distintos por un timeout.
+- La recuperación del paso 2 consulta `checkOperation`. Si el servidor confirma la operación, elimina el snapshot local y continúa al paso 3; si no existe, restaura formulario e imágenes para reintentar con el mismo `opId`. Un snapshot local `completed` que el servidor no confirma se conserva para revisión, sin reutilizar su identificador.
+- La recuperación suplementaria reenvía el mismo `requestData` y exige que WRITE devuelva los eventos esperados por `contributionOpIds`; después elimina el snapshot local e intenta verificar el catálogo. Si no hay conexión, conserva la operación y espera evento `online`/retorno a primer plano.
+- El snapshot local evita perder la única copia de una imagen cuando se pierde la respuesta HTTP, pero almacena Base64 de las imágenes en el almacenamiento de operaciones pendientes. El tamaño, duración de retención, cifrado/alcance por usuario y política de limpieza de ese almacenamiento deben auditarse junto con el módulo offline; no se infiere aquí que la copia local esté cifrada.
+- `handleStage3Submit()` y la recuperación llaman `verifySupplementaryCatalogWrite_()` después de que `routeAction` ya recibió la confirmación del WRITE y el wrapper de publicación del delta. Si la verificación falla, se registra diagnóstico pero el flujo sigue hacia el catálogo; es una verificación adicional de consistencia, no una condición que revierta el aporte.
 ### 7.8 Límites de esta etapa
 
 - Hallazgos basados en lectura estática de `JS/Services/write.js` en `GPSpedia2.2.5_work`; no se consultaron hojas, Drive ni ejecuciones desplegadas.
