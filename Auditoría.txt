@@ -124,3 +124,15 @@ Diseño seguro propuesto:
 8. No modificar TutorialTitleEvents, la escritura de FEEDBACK, el feed ni la ruta de catálogo completo solicitada por clientes.
 
 Límite de evidencia: revisión estática de código versionado. La equivalencia del constructor dirigido deberá compararse con handleGetCatalogData({forceRefresh:true}) mediante mocks que incluyan edición vigente/obsoleta, renombrado vigente/obsoleto, duplicados de ID, referencia inexistente y ledger inválido. No se ejecutará Apps Script ni se accederá a hojas reales.
+
+
+ADENDA A-003 — Resultado de implementación y pruebas aisladas
+- Se añadió buildCatalogTutorialSnapshot_() y resolveCanonicalCatalogChange_() dejó de reconstruir el catálogo completo para deltas de tutoriales.
+- La función lee únicamente Tutorial, TutorialEditEvents y TutorialRenameEvents. Los dos ledgers se cargan y validan completos, incluso cuando no se encuentra el ID solicitado; se mantiene el mismo contrato de encabezados y las mismas funciones de proyección existentes.
+- Se conserva first-write-wins: se selecciona la primera fila física con el ID solicitado. Se mantienen la identidad/referenceId, el orden de aplicación de eventos, los controles expectedHash/expectedTitleKey y el mapeo de imagen/campos.
+- Prueba aislada con mocks del código real: snapshot dirigido JSON idéntico al de handleGetCatalogData({forceRefresh:true}) para un tutorial con evento de edición vigente, evento de renombrado vigente y una fila duplicada posterior con el mismo ID: PASS.
+- Pruebas aisladas adicionales: evento de edición obsoleto no reemplaza los campos físicos; renombrado obsoleto no cambia el título; encabezados incompatibles de TutorialEditEvents se rechazan; ID inexistente conserva reset para upsert y delete para delete: PASS.
+- El constructor dirigido no consulta TutorialTitleEvents, igual que el constructor global de CATALOG; no se agregó una nueva dependencia.
+- Parser JavaScript V8 del archivo completo: PASS. Comparación con el respaldo: únicamente constructor dirigido de tutoriales y sustitución del fallback global en resolveCanonicalCatalogChange_().
+- Respaldo temporal exacto: blob 53adf72ed99b502118f2c92805ceb9129dfa8a7a; se retirará después de Code Review.
+- Límite: mocks aislados, sin Apps Script, Spreadsheet, Drive ni servicios desplegados.
