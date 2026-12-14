@@ -108,7 +108,9 @@ function verifyCatalogVehicleEditSession_(payload) {
 
 
 const CATALOG_FEED_MAX_EVENTS_ = 100;
-const CATALOG_FEED_MAX_EVENT_LENGTH_ = 7500;
+// Un delta de Cortes incluye la proyección del catálogo y la fila física del modal.
+// El límite sigue por debajo del máximo por celda de Google Sheets.
+const CATALOG_FEED_MAX_EVENT_LENGTH_ = 20000;
 const CATALOG_FEED_ALLOWED_OPERATIONS_ = Object.freeze({
     WRITE: new Set(["addOrUpdateCut", "addSupplementaryInfo", "addVinToVehicle", "freezeCortesIds"]),
     ADMIN: new Set(["addLogo", "updateVehicleField", "uploadAdminImage", "recoverReplacedImage",
