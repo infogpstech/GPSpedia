@@ -84,3 +84,5 @@ Fecha: 2026-12-14
 - T-024.1 — salvaguarda A-032: el cursor no basta si una acción local reemplaza catalogData sin avanzar el feed. Se añadirá una revisión monotónica en state.js y se exigirá que coincida antes y después de la preparación asíncrona del delta; divergencia implica snapshot completo.
 
 - T-024.1 — salvaguarda A-033: performSilentSync() verificará la generación esperada después de los awaits de actualización de tarjetas y antes de sustituir el estado. Si cambió, auth.js recuperará snapshot completo en vez de confirmar el delta parcial.
+
+- T-024.1 — salvaguarda A-034: capturar y revalidar la generación después de persistir cursor/snapshot. Si hubo mutación o avance de otra pestaña durante la escritura, invalidar la alineación en memoria y forzar snapshot completo en la siguiente sincronización.
