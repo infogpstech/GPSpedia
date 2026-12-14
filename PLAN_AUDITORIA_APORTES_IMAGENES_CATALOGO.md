@@ -409,6 +409,19 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 - La eliminación de miniaturas se hace por URL/ID en IndexedDB; no se considera prueba suficiente de purga del navegador completo. Se requiere una prueba visual con imagen sustituida, misma URL y modo offline/online para determinar qué capa entrega el recurso.
 
 
+
+### 7.12 Revisión complementaria — PyS y generación de miniaturas
+
+- PyS mantiene su propio snapshot en localStorage, no en el almacén catalog de IndexedDB. Sus claves separan datos, timestamp y cursor. El feed global transporta sus eventos, pero applyPysCatalogChanges() actualiza la colección por id_problem (formato ISUE-n) y escribe el snapshot/cursor local. Cuando no hay cambios reales, auth.js puede avanzar el cursor con setPysDataCursor() sin descargar la colección completa.
+- Si la caché PyS no existe, está invalidada o no puede aplicar un evento, loadPysData() llama getPysData por WRITE/servicio correspondiente; la promesa inFlight evita solicitudes simultáneas dentro de una pestaña y cacheGeneration evita que una respuesta anterior sobrescriba un delta más reciente. El canal entre pestañas indica si PyS debe refrescarse.
+- getCatalogChanges() realiza GET con cache no-store y encabezados no-cache/no-store. Cada intento tiene timeout de 5 segundos y se permiten dos reintentos con espera exponencial base de 200 ms (aproximadamente 200 y 400 ms). La telemetría se registra una vez al terminar la operación lógica, no como contador individual de cada intento; por eso no representa necesariamente todos los intentos HTTP.
+- cacheItemImages() invoca compressAndStoreThumbnail() para los campos de imagen de cada vehículo precargado. Cuando no existe miniatura válida, esa función puede realizar una descarga fetch adicional de la imagen para convertirla a Blob/Bitmap/Canvas y guardar PNG en IndexedDB. No reutiliza automáticamente la respuesta que el navegador ya descargó para pintar el elemento; existe otra función, compressAndStoreThumbnailFromImage(), diseñada para comprimir desde el elemento ya cargado sin nueva solicitud, pero en el repositorio consultado no se encontró una llamada a esa función fuera de su propia definición.
+- La generación está limitada a dos compresiones simultáneas por instancia/pestaña. Hay deduplicación por clave de miniatura y una segunda lectura de IndexedDB cuando el trabajo sale de la cola, para evitar duplicar compresión cuando varias vistas solicitan el mismo recurso. El proceso es opcional y no bloquea la visualización del catálogo; los fallos tienen backoff de cinco minutos por clave.
+- La precarga se limita a los últimos 15 registros de Cortes al guardar el catálogo, pero cada registro puede tener varios campos de imagen. El costo real depende de cuántas miniaturas falten en IndexedDB, no equivale a una descarga por cada campo en cada actualización. Para medirlo hay que contar caché hit/miss, bytes y solicitudes de compresión en un perfil de prueba.
+- imageObjectUrlCache.js contiene un registro de Object URLs de memoria con presupuesto predeterminado de 64 MiB; libera URL al quedar sin elementos consumidores o cuando los nodos img salen del DOM, y revoca todas al disponer el registro. Esta capa es independiente de IndexedDB y Cache Storage. La inspección de este módulo por sí sola no prueba que todos los componentes de imagen activos lo estén usando ni que una invalidación de miniatura retire inmediatamente un Blob ya asociado a un elemento visible.
+- La cola de compresión expone métricas internas de encolado, prioridad, espera, duración, éxitos y fallos, pero no se observó que se integren en serviceTelemetry.js. Esas métricas no deben confundirse con telemetría de solicitudes HTTP ni con datos persistentes de producción.
+
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
