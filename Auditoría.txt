@@ -22,7 +22,9 @@ Hallazgo A-001:
 La lectura de encabezados de FeedbackLikes puede abarcar columnas adicionales sin consumidor. Esto genera transferencia y procesamiento innecesarios, sin aportar validación adicional al contrato de la función.
 Clasificación: optimización segura y dentro del alcance.
 Riesgo: bajo. La anchura requerida por ambos esquemas es fija y conocida (máximo 7 columnas).
-Cambio autorizado: sustituir la anchura dinámica por 7 columnas exactas. No modificar los encabezados esperados, la selección de esquema, la lectura de filas ni el cálculo de conteos.
+Cambio ejecutado: la lectura de encabezados quedó limitada a 7 columnas exactas. Se mantuvieron sin cambios los encabezados esperados, la selección de esquema, la lectura de filas y el cálculo de conteos.
+
+Verificación posterior: el diff del commit 97f3255b66cc51102933b4ad643839189d1f1ab6 muestra una sustitución de una línea (1 adición y 1 eliminación). La prueba aislada con mocks confirmó esquema actual de 6 columnas y esquema heredado de 7 columnas, incluida la anchura de lectura y los conteos esperados. No se ejecutó un Apps Script desplegado ni una Spreadsheet real.
 
 Dependencias y efectos colaterales revisados:
 - La función solo utiliza los primeros 6/7 valores del encabezado.
