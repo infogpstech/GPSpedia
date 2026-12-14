@@ -40,3 +40,13 @@ Fecha: 2026-12-14
 - T-018: completada. getImageUploadReferenceMap_() limita el ancho leído de Cortes a las columnas necesarias para los ocho campos de imagen; mantiene todas las filas históricas. En aportes se reutiliza el Set fijo y los límites de hoja. Simulación aislada de equivalencia PASS en cuatro escenarios; revisión estática PASS. Pruebas reales de Sheets/Apps Script y medición productiva pendientes. Commit: f5ae3f33fe7f239418232be46d307ba2a99a6747.
 
 - T-019: completada. appendImageUploadEventForAdmin_() confirma el UUID solo en el intervalo de filas nuevas, preservando flush, coincidencia exacta, anexos concurrentes y detección de duplicados. Simulación aislada PASS en cinco escenarios; revisión estática PASS. Pruebas reales de Sheets/Apps Script y medición productiva pendientes. Commit: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
+
+
+## Nuevo alcance de optimización — T-020 a T-025 (2026-12-14)
+
+- T-020: medir y mapear solicitudes/tiempos por etapa en los cuatro recorridos autorizados: ciclo de imágenes, formularios HTML/add_cortes.html, botón «+» del modal y edición in-modal Desarrollador. Pendiente de auditoría e implementación.
+- T-021: optimizar el ciclo de carga/reemplazo de imágenes mediante reutilización de resultados y paralelismo seguro de archivos independientes, sin retirar validaciones ni controles de recuperación. Pendiente.
+- T-022: optimizar formularios add_cortes.html y aportes del botón «+»: reutilizar respuestas autoritativas, eliminar solicitudes duplicadas demostradas y actualizar tras confirmación sin bloquear la respuesta con refrescos globales. Pendiente.
+- T-023: optimizar edición in-modal para Desarrollador: reutilizar respuesta ADMIN/materialización y evitar lecturas posteriores redundantes con fallback dirigido y protección de versiones. Pendiente.
+- T-024: acelerar propagación CATALOG aplicando deltas confirmados solo a los elementos afectados; conservar snapshot completo para carga inicial/recuperación/reset. Pendiente.
+- T-025: pruebas comparativas de latencia y solicitudes, regresión, concurrencia, reintentos y sincronización entre sesiones; registrar límites y no desplegar sin autorización. Pendiente.
