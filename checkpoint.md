@@ -319,3 +319,9 @@
 - No crea hojas ni escrituras extra. No cambia respuestas ni contratos.
 - Parser V8 y harness de helper/wrapper: PASS. No se desplegó; Cloud Logs reales pendientes.
 - T-007 cerrada. T-006 sigue bloqueada por decisión sobre reemplazo con fileId constante.
+
+
+## Decisión T-006 y comienzo T-008 (2026-12-14)
+- Decisión autorizada por el usuario: conservar reemplazo de imágenes con archivo y fileId/URL nuevos. No se implementa reemplazo in-place.
+- A-009 auditó JS/Frontend/auth.js: el polling estable era 5.000 ms, backoff máximo 30.000 ms; pestañas ocultas no sondean; Web Locks evita polling duplicado entre pestañas compatibles; el feed GET lee estado y hasta 50 eventos.
+- T-008: se implementará intervalo estable de 3.000 ms y backoff máximo de 15.000 ms. Espera máxima teórica entre sondeos se reduce 40%; consultas estables aumentan aprox. 67%. No reduce la duración interna de WRITE.
