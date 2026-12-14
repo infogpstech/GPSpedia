@@ -584,6 +584,7 @@ flowchart TD
 | 2026-12-14 | B | Inventario de solicitudes HTTP y operaciones de backend | Primera matriz estática completada; conteos exactos pendientes |
 | 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Primera pasada estática completada; referencias heredadas ImageUploadLedger aclaradas; pruebas aisladas pendientes |
 | 2026-12-14 | D | Feed incremental, IndexedDB, miniaturas, Service Worker y coordinación entre pestañas | Primera pasada estática completada; pruebas de concurrencia/offline y contraste con producción pendientes |
+| 2026-12-14 | F | Diagramas de extremo a extremo, matriz de solicitudes y arquitectura objetivo | Primera versión documentada; matriz detallada de registros y validaciones aisladas pendientes |
 
 ## 10. Criterio de cierre
 
