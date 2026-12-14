@@ -39,8 +39,8 @@ Reducir lecturas y trabajo repetido en el recorrido de aportes e imágenes, cons
 - [x] Mantener reset/delete cuando el registro físico no sea recuperable.
 - [x] Probar con mocks la equivalencia de Cortes, votos, aportes, snapshot físico, conflicto VIN, reset y delete.
 - [x] Auditar los contratos de Tutorial, TutorialEditEvents y TutorialRenameEvents, incluidas las reglas de first-write-wins.
-- [ ] Implementar y probar snapshot dirigido de tutoriales sin alterar eventos de edición, renombrado, identidad legacy ni deduplicación.
-- [ ] No introducir caché granular sin invalidación confiable en todas las rutas de escritura.
+- [x] Implementar y probar snapshot dirigido de tutoriales sin alterar eventos de edición, renombrado, identidad legacy ni deduplicación.
+- [x] No introducir caché granular sin invalidación confiable en todas las rutas de escritura.
 
 ### Fase 3 — Índices y referencias de imágenes
 - [ ] Auditar lecturas de Cortes, AportesVehiculo e ImageUploadEvents.
@@ -79,3 +79,11 @@ Cada fase se cerrará solo con diff revisado, pruebas disponibles registradas y 
 
 ### Resultado parcial de Fase 2 — Cortes
 Los deltas de Cortes ya no reconstruyen las colecciones ajenas. Se mantiene la lectura física completa de Cortes para conservar una vista coherente y el contexto global de VIN; FeedbackLikes y AportesVehiculo siguen leyéndose completos por sus validaciones y efectos sobre la proyección. Tutoriales es el siguiente subalcance de esta fase.
+
+
+### Cierre de Fase 2 — Resolución de deltas
+- PyS ya utilizaba un constructor dirigido por ID.
+- Cortes utiliza buildCatalogCortesSnapshot_(); conserva lectura coherente de Cortes, contexto global ID/VIN, FeedbackLikes y AportesVehiculo, pero solo mapea el vehículo solicitado y mantiene __physicalSnapshot.
+- Tutoriales utiliza buildCatalogTutorialSnapshot_(); conserva la primera fila física, todos los eventos de edición/renombrado y sus validaciones.
+- Los deltas de estas colecciones ya no reconstruyen las colecciones ajenas. Las operaciones que publican reset global y las cargas iniciales siguen usando handleGetCatalogData() completo. LogosMarca y Relay no se transformaron en deltas; su comportamiento de reset permanece sin cambios.
+- No se introdujo caché granular. La validación con Apps Script/Sheets/Drive reales sigue pendiente de un entorno de pruebas autorizado.
