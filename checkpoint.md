@@ -334,3 +334,15 @@
 - Code Review estático aprobado. Espera máxima teórica entre sondeos 40% menor; aprox. 67% más GET del feed por sesión activa.
 - No se midió latencia real, no se ejecutó Apps Script ni se desplegó.
 - T-006 cerrada con la decisión de conservar reemplazo por archivo/fileId nuevo. T-008 cerrada a nivel de código.
+
+
+## T-009 — Eliminación de lectura redundante tras aporte suplementario (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Auditoría A-010 registrada en Auditoría.txt.
+- Archivo: HTML/add_cortes.html.
+- Commit: 1be16134c01d7d221712f645ce3c735fa8b157a2.
+- Se eliminó verifySupplementaryCatalogWrite_() y sus dos llamadas posteriores a addSupplementaryInfo (flujo normal y recuperación). La función generaba una solicitud HTTP getVehicleProjection a CATALOG; sus fallos se capturaban y no alteraban el resultado del flujo.
+- Se conservaron las confirmaciones de WRITE, vehicleId, eventId/contributionOpIds, slotIndex para alimentación, idempotencia y recuperación.
+- Diff revisado: solo HTML/add_cortes.html. Relectura posterior: no quedan referencias al helper.
+- No se ejecutaron parser V8, pruebas de navegador ni Apps Script/Sheets/Drive reales. No se midió latencia productiva. No se desplegó.
+- Revisión estática registrada en CodeReview.txt; validación dinámica pendiente.
