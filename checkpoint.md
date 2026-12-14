@@ -577,3 +577,10 @@
 - **Validación externa pendiente:** Apps Script/Sheets reales, concurrencia y medición productiva. No desplegado.
 - **Estado:** T-021.4 completada a nivel de código y revisión estática. T-021 continúa en curso.
 - **Siguiente paso exacto:** terminar el barrido de las rutas `markImageUploadLinked()` y reconciliación para distinguir lecturas realmente repetidas de lecturas de confirmación necesarias ante concurrencia; después cerrar T-021 o registrar nuevas sub-tareas con evidencia.
+
+
+## Cierre de T-021 y T-022 a nivel de código (2026-12-14)
+- **T-021 — ciclo de carga/reemplazo de imágenes:** completada a nivel de código y revisión estática. Subtareas T-021.1 a T-021.4 implementadas: reutilización de Blob; eliminación de verificaciones duplicadas en WRITE/ADMIN; agrupación de lecturas contiguas del journal en ADMIN y WRITE. El barrido final A-027 confirmó que las lecturas restantes de descripción, journal y referencias se necesitan para validar metadatos actuales, detectar conflictos concurrentes y conservar referencias históricas; no se retiraron.
+- **T-022 — formularios add_cortes.html y aportes del botón «+»:** completada a nivel de código y revisión estática. T-022.1 actualiza solo la proyección física del vehículo y evita el GET completo ordinario; T-022.2 paraleliza las imágenes suplementarias de Stage 3. A-028 confirmó que Stage 2 ya prepara en paralelo imagenVehiculo e imgCorte1 y que Stage 1 no tiene otra conversión de imagen en su envío.
+- **Validación externa pendiente para ambas:** Drive/Sheets/Apps Script reales, navegador/dispositivo, concurrencia y medición productiva. No desplegado.
+- **Siguiente tarea:** T-024 — auditar y optimizar la propagación incremental de CATALOG entre sesiones, conservando snapshot completo solo para carga inicial, recuperación o reset explícito. T-020 continúa pendiente de medición segmentada y revisión de recuperación/concurrencia; T-023 conserva pendiente el barrido final de rutas especiales y validación externa.
