@@ -1878,6 +1878,9 @@ function handleAddSupplementaryInfo(payload) {
             noteSaved:Boolean(noteResult&&noteResult.status==="success"),catalogResetRequired:true,
             catalogChange:{collection:"cortes",recordId:String(payload.vehicleId),operation:"upsert"},candidateReviewPending};
     }
+    // Compatibilidad temporal: registrar el uso de clientes que aún no envían
+    // contributionOpIds. No se retira esta ruta hasta confirmar que no quedan clientes antiguos.
+    Logger.log("[WRITE] Ruta heredada de información suplementaria utilizada sin contributionOpIds.");
     let preparedPayload=Object.assign({},payload),uploadedUrls=[];
     const hasImages=["imgApertura","imgCableAlimen","imgCableAlimen2","imgCableAlimen3"].some(field=>hasSupplementaryValue_(payload[field]));
     if(hasImages){const plan=buildSupplementaryInfoPlan_(preparedPayload,snapshot.vehicle),prepared=prepareSupplementaryImageUploads_(preparedPayload,snapshot.vehicle,plan);preparedPayload=prepared.payload;uploadedUrls=prepared.uploadedUrls;}
