@@ -2,6 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
+- [ ] T-007 — Agregar correlación y resumen estructurado de operaciones POST en servicios backend.
 - [ ] T-006 — Decisión pendiente: mantener reemplazo con fileId nuevo o implementar reemplazo in-place con versionado de contenido. El flujo actual no soporta fileId constante.
 ## Pendientes
 - [ ] T-004 — Determinar compatibilidad y uso de la ruta suplementaria heredada sin contributionOpIds antes de migrarla o retirarla.
