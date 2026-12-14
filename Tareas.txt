@@ -2,7 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- [ ] T-004 — Determinar compatibilidad y uso de la ruta suplementaria heredada sin contributionOpIds antes de migrarla o retirarla.
+- [ ] T-005 — Diseñar y ejecutar pruebas aisladas de concurrencia y recuperación de cargas de imágenes.
 ## Pendientes
 - [ ] T-004 — Determinar compatibilidad y uso de la ruta suplementaria heredada sin contributionOpIds antes de migrarla o retirarla.
 - [ ] T-005 — Diseñar y ejecutar pruebas aisladas de concurrencia y recuperación de cargas de imágenes.
@@ -10,6 +10,7 @@ Fecha: 2026-12-14
 - [ ] T-007 — Completar diagnóstico de telemetría de operaciones internas backend.
 
 ## Completadas
+- T-004 completada: auditoría de compatibilidad de addSupplementaryInfo sin contributionOpIds. Decisión: conservar temporalmente; cliente activo usa IDs, pero no hay logs productivos para demostrar uso cero y la ruta heredada no es idempotente para reintentos.
 - T-003 completada: auditoría de lecturas en Cortes/AportesVehiculo/ImageUploadEvents y agrupamiento de eventos por token en ADMIN. Commit de código: 81598cc855d6988a3d497f66e2db7b368469ed79. No se añadieron índices persistentes; se conservaron lecturas necesarias para integridad y concurrencia.
 - T-001 completada: commit 97f3255b66cc51102933b4ad643839189d1f1ab6.
 - T-002 completada parcialmente por alcance delta: PyS ya era dirigido; Cortes y tutoriales ahora resuelven por registro conservando proyecciones y snapshots físicos. Commits de código: 91cd08067e881c7b419594475cabfdf87e743229 y be4004e23e32a23d57a9411c83dee51579e2dbe2. Los resets globales y la carga inicial completa permanecen sin cambios.
