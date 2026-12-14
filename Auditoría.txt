@@ -173,3 +173,15 @@ Cambio acotado aprobado para T-003:
 - No modificar Cortes, AportesVehiculo, los esquemas de ImageUploadEvents, las rutas WRITE, los estados, el feed ni los índices persistentes.
 
 Límite: auditoría estática de código versionado. No se ejecutaron Sheets/Drive reales ni se inspeccionaron volúmenes productivos. La mejora se comprobará con mocks comparando el agrupamiento nuevo con TextFinder por cada token.
+
+
+ADENDA A-004 — Implementación y verificación del agrupamiento de ImageUploadEvents
+- Se añadió groupImageUploadEventsByTokensForAdmin_() y reconcileImageUploadEventsForAdmin_() dejó de ejecutar un TextFinder sobre toda la columna token por cada token único.
+- La nueva ruta captura el límite de filas existente al inicio, lee la columna token una sola vez, conserva coincidencia exacta y sensible a mayúsculas, agrupa todos los índices de fila de los tokens de la página en orden físico y lee cada fila completa coincidente.
+- No se filtran estados ni se elige únicamente el evento más reciente. projectImageUploadEventsForAdmin_() recibe el historial completo de cada token.
+- Prueba con mocks comparada contra findImageUploadEventsByColumnValueForAdmin_(): salida idéntica para tokens repetidos, tokens distintos, token con distinta capitalización, celdas con espacios y múltiples eventos por token: PASS.
+- En el escenario probado, la nueva ruta hizo una lectura de columna y cero búsquedas TextFinder para tres tokens únicos; la ruta anterior hizo tres búsquedas TextFinder. Las lecturas de filas completas coincidentes fueron iguales.
+- Los eventos anexados después del límite capturado quedan fuera de ese lote y se procesan en una ejecución posterior; no se mezclan anexos concurrentes parcialmente dentro del agrupamiento.
+- Parser JavaScript V8 del archivo admin.js completo: PASS. Diff contra respaldo exacto: solo JS/Services/admin.js, 34 adiciones y 6 eliminaciones.
+- No se modificaron Cortes ni AportesVehiculo: sus lecturas completas/por ID se conservan cuando se requieren para detectar duplicados, mantener el orden del ledger, validar conflictos globales o encontrar todas las referencias de imagen. No se creó índice persistente.
+- Límite: pruebas aisladas con mocks; no se ejecutó ADMIN, Spreadsheet ni Drive reales.
