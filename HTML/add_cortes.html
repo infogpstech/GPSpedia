@@ -1274,14 +1274,20 @@
             else match.cutAvailabilityUnknown = true;
             return match;
         }
-        async function refreshSelectedVehicleMatch(vehicleId, fallback) {
+        async function refreshSelectedVehicleMatch(vehicleId, fallback, publishedProjection) {
             const requestedId = String(vehicleId == null ? '' : vehicleId).trim();
             try {
                 if (!requestedId) throw new Error('VehicleIdMissing');
-                // La escritura ya confirmó el ID: refrescar solo su proyección, no repetir checkVehicle
-                // ni reconstruir el conjunto de coincidencias por marca/modelo/año/encendido.
-                const response = await routeAction('getVehicleProjection', { vehicleId: requestedId });
-                const refreshed = response && response.status === 'success' ? response.vehicle : null;
+                // Una publicación nueva de Cortes ya devuelve la proyección física canónica.
+                // Se reutiliza solo si el ID coincide; duplicados y recuperaciones conservan el GET.
+                let refreshed = publishedProjection && typeof publishedProjection === 'object' &&
+                    !Array.isArray(publishedProjection) &&
+                    String(publishedProjection.id == null ? '' : publishedProjection.id).trim() === requestedId
+                    ? publishedProjection : null;
+                if (!refreshed) {
+                    const response = await routeAction('getVehicleProjection', { vehicleId: requestedId });
+                    refreshed = response && response.status === 'success' ? response.vehicle : null;
+                }
                 if (!refreshed || String(refreshed.id == null ? '' : refreshed.id).trim() !== requestedId) {
                     throw new Error('VehicleProjectionUnavailable');
                 }
@@ -1578,7 +1584,7 @@
                 await refreshSelectedVehicleMatch(result.vehicleId, {
                     isNewVehicle: requestData.vehicleId === null, slotIndex: result.slotIndex,
                     cutType: requestData.cutData && requestData.cutData.tipoCorte1
-                });
+                }, result.catalogVehicleProjection);
                 await resolveSourceInboxReport_(pendingOp.sourceInboxItemId || sourceInboxItemId, submitSession, result.candidateReviewPending === true);
                 finishConfirmedCutTransition_(opId, result.vehicleId);
             } catch (error) {
@@ -1603,7 +1609,7 @@
                     try { await refreshSelectedVehicleMatch(confirmedResult.vehicleId, {
                         isNewVehicle: pendingOp.vehicleId === null, slotIndex: confirmedResult.slotIndex,
                         cutType: pendingOp.requestData && pendingOp.requestData.cutData && pendingOp.requestData.cutData.tipoCorte1
-                    }); } catch (refreshError) { diagnostics.warn('cut-operation.confirmed-refresh-failed', { stage: 'submit', opId: pendingOp && pendingOp.id }); }
+                    }, confirmedResult.catalogVehicleProjection); } catch (refreshError) { diagnostics.warn('cut-operation.confirmed-refresh-failed', { stage: 'submit', opId: pendingOp && pendingOp.id }); }
                     console.warn('[add-cortes] WRITE confirmó el corte; limpieza/reconciliación local pendiente.', { opId: pendingOp && pendingOp.id, errorCode: diagnosticErrorCode });
                     finishConfirmedCutTransition_(pendingOp && pendingOp.id, confirmedResult.vehicleId);
                     return;
