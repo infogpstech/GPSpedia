@@ -402,3 +402,14 @@
 - Se conserva el recorrido completo para detectar archivos renombrados mediante token; no se usa búsqueda indexada de Drive. Se mantienen deduplicación, error cerrado ante múltiples coincidencias y verifyImageUploadFile_().
 - Simulación aislada de cinco escenarios: PASS. Revisión estática PASS.
 - No se ejecutaron Drive/Sheets reales ni medición productiva. No se desplegó.
+
+
+## Cierre T-016 — Evitar doble verificación de archivos recuperados (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivos: JS/Services/write.js y JS/Services/admin.js.
+- findExistingImageUpload() ahora acepta verifyBeforeReturn opcional. La verificación interna se mantiene por defecto; los seis consumidores actuales la omiten allí porque todos ejecutan verifyImageUploadFile_() inmediatamente después.
+- Se mantiene la validación de MIME, tamaño, SHA-256, carpeta, token y metadatos en cada flujo. La reconciliación sigue clasificando archivos alterados para revisión.
+- La definición ADMIN también incorpora el Map/fileId de T-015, evitando la lectura duplicada de descripción sin omitir el recorrido completo.
+- Revisión estática PASS: seis llamadas verificadas y seis verificaciones posteriores confirmadas.
+- Commits de código: d6b1a5e956778685b1283ec52e227fae13f95974; 71690e996f87a3cdb2e38374ab43244f88cf34d4; 58af3477df17918a85e9b1a21d4001fb3549c376; 1a18478138fb0e46ad00ec4a9319e3c44dd599e6.
+- Pruebas reales Drive/Sheets y medición productiva pendientes. No se desplegó.
