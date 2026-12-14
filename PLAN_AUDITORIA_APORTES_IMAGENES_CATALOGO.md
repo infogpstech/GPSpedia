@@ -561,6 +561,28 @@ flowchart TD
 **Advertencia de conteo:** la matriz expresa solicitudes lógicas reconocidas en el código. No equivale a número exacto de intentos HTTP por reintentos, ni a operaciones SpreadsheetApp/Drive dentro de cada servicio. El número real requiere telemetría por intento y pruebas instrumentadas en entorno aislado.
 
 
+
+### 7.16 Matriz de registros y campos contractuales
+
+| Registro | Encabezados contractuales observados | Qué debe existir para operar | Papel / obligatoriedad |
+|---|---|---|---|
+| Cortes | Esquema físico de vehículo y sus campos de catálogo; el mapeo usa encabezados dinámicos para VIN y campos de testigo | Fila del vehículo con ID estable y campos de la operación que se está materializando | Registro físico vigente. Los campos concretos del aporte dependen de tipo de corte, slot, apertura o alimentación. No debe confundirse con el ledger de eventos. |
+| AportesVehiculo | eventId, opId, vehicleId, operationHash, kind, payloadJson, actorId, actorName, createdAt, status, supersedesEventId | Las 11 columnas forman el contrato validado; el evento necesita identidad, vehículo, hash, tipo, payload, fecha y estado para ser reproducible | Ledger append-only de las rutas modernas. Actor y supersedes son trazabilidad/relación, pero forman parte del esquema validado. |
+| Idempotencia | opId, vehicleId, slotIndex, timestamp, status, operationHash | Las seis columnas forman el esquema. opId, vehicleId, slotIndex, timestamp y status se validan para cada fila activa; operationHash puede estar vacío en registros heredados, pero las nuevas mutaciones lo calculan y comparan | Principalmente para alta clásica y recuperación. El código contempla Idempotencia_Cortes como hoja alternativa si la primaria no es compatible y la alternativa es segura. |
+| ImageUploadEvents | eventId, token, operationKey, folderId, mimeType, sizeBytes, contentHash, fileId, fileUrl, state, referencesJson, fileName, createdAt, lastError | Las 14 columnas se validan. Token/operationKey/carpeta/MIME/tamaño/hash identifican la carga; fileId/URL/estado siguen el archivo; referencias, nombre, fecha y error permiten reconciliar | Diario append-only de transiciones por imagen; puede crearse automáticamente al iniciar una carga. No sustituye Cortes ni AportesVehiculo. |
+| CatalogChangeState | schemaVersion, revision, minRevision, updatedAt | Una fila de estado válida; revision no negativa y minRevision entre 1 y revision+1 | Controla revisión actual y límite inferior de eventos retenidos. |
+| CatalogChangeEvents | revision, collection, recordId, operation, snapshotJson, createdAt, sourceService, sourceOperation, sourceRequestId, resetRequired | Cada evento debe tener revisión consecutiva, operación válida, colección/ID o reset global, origen y solicitud; upsert exige snapshot y delete/reset no lo llevan | Feed incremental con retención móvil de 100 eventos; no es historial permanente. |
+| Descripción Drive | Metadatos GPSpediaImageUpload v2: token, operationKey, folderId, mimeType, sizeBytes, contentHash, estado, nombre y referencias | Debe coincidir con el archivo y el evento de ImageUploadEvents; MIME, tamaño, hash, carpeta y token se vuelven a verificar | Metadatos auxiliares junto al archivo; no reemplazan el registro del aporte ni la evidencia del journal. |
+
+#### Reglas para interpretar los campos
+
+- **Columna requerida no significa que todas las filas históricas tengan valor.** En Idempotencia, el esquema exige la columna operationHash, pero el normalizador permite valor vacío en registros heredados; las nuevas operaciones deben suministrar la huella para comprobar que un opId no se reutilice con contenido diferente.
+- **AportesVehiculo e ImageUploadEvents son append-only.** Sus filas documentan eventos/transiciones; no se deben tratar como una tabla que se sobrescribe con el último estado. La proyección del estado actual se reconstruye a partir de sus eventos.
+- **Cortes es la materialización física actual.** Una fila correcta en AportesVehiculo no prueba por sí sola que Cortes ya esté materializado; ambos estados deben reconciliarse.
+- **CatalogChangeEvents es una cola de sincronización con retención limitada.** Si un dispositivo queda fuera de la ventana, el snapshot completo es el mecanismo de recuperación previsto.
+- **El archivo Drive no es el registro maestro.** Su descripción y contenido se verifican contra ImageUploadEvents y las referencias de Cortes/AportesVehiculo; no debe considerarse vinculado solo porque exista en la carpeta.
+
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
