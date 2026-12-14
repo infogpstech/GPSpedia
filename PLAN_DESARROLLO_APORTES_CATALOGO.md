@@ -91,3 +91,7 @@ Los deltas de Cortes ya no reconstruyen las colecciones ajenas. Se mantiene la l
 
 ### T-003 — Resultado de auditoría inicial
 Auditoría A-004 completada. Se prioriza eliminar las búsquedas repetidas de la columna token en reconcileImageUploadEventsForAdmin_(): una lectura de tokens por página y lectura de filas completas solo para los tokens solicitados. Las relecturas de WRITE tras anexos/Drive y las lecturas completas del ledger AportesVehiculo se conservan por validación concurrente y conflictos globales. No se añadirá un índice persistente sin invalidación verificable.
+
+
+### T-003 — Cierre de auditoría e implementación
+Se eliminó la repetición de TextFinder por token en la reconciliación ADMIN de ImageUploadEvents mediante una sola lectura de la columna token por lote y agrupación en memoria. Cortes y AportesVehiculo se mantienen sin índices persistentes: las lecturas identificadas conservan controles de duplicidad, orden global, conflictos y referencias de imagen; reutilizar snapshots entre escrituras o etapas concurrentes no sería seguro. Las relecturas de WRITE alrededor de Drive/anexos se mantienen como confirmaciones de estado.
