@@ -14580,17 +14580,48 @@ function openAddCutForModelModal(item, options = {}) {
 }
 
 
-async function refreshVehicleDetailAfterExpansion_(vehicleId, dependencies = {}) {
+async function refreshVehicleDetailAfterExpansion_(vehicleId, writeResult = null, dependencies = {}) {
  const cleanVehicleId=String(vehicleId==null?"":vehicleId).trim();
  if(!cleanVehicleId)throw new Error("No se recibió un ID de vehículo válido para sincronizar el detalle.");
- const fetchCatalog=dependencies.fetchCatalog||(()=>routeAction("getCatalogData",{forceRefresh:true}));
  const updateCatalog=dependencies.updateCatalog||(data=>setState({catalogData:data}));
+ const getCatalog=dependencies.getCatalog||(()=>getState().catalogData);
  const renderDetail=dependencies.renderDetail||(vehicle=>mostrarDetalleModal(vehicle,true));
- const response=await fetchCatalog();
- if(!response||response.status!=="success"||!response.data||!Array.isArray(response.data.cortes))throw new Error("La lectura del catálogo no devolvió una respuesta completa y válida.");
- const matches=response.data.cortes.filter(vehicle=>String(vehicle&&vehicle.id)===cleanVehicleId);
- if(matches.length!==1)throw new Error(matches.length?"El ID del vehículo aparece más de una vez en el catálogo; no se reconstruyó el detalle.":"El vehículo actualizado no aparece en la lectura vigente del catálogo.");
- const updatedItem=matches[0];updateCatalog(response.data);renderDetail(updatedItem);return updatedItem;
+ const fetchProjection=dependencies.fetchProjection||(()=>routeAction("getVehicleProjection",{...getSessionPayload_(),vehicleId:cleanVehicleId}));
+
+ // WRITE/CATALOG entrega aquí la fila física de Cortes, no la proyección general
+ // con aportes y votos. Solo se usa para alimentar cortesPhysical, fuente del modal.
+ let physicalVehicle=writeResult&&writeResult.catalogSyncPending!==true
+  ?writeResult.catalogVehicleProjection:null;
+ const isValidPhysicalVehicle=value=>Boolean(value&&typeof value==="object"&&!Array.isArray(value)&&
+  String(value.id==null?"":value.id).trim()===cleanVehicleId);
+ if(!isValidPhysicalVehicle(physicalVehicle)){
+  const response=await fetchProjection();
+  if(!response||response.status!=="success"||!isValidPhysicalVehicle(response.vehicle)){
+   throw new Error("CATALOG no devolvió una fila física válida para el vehículo solicitado.");
+  }
+  physicalVehicle=response.vehicle;
+ }
+
+ const currentCatalog=getCatalog();
+ if(!currentCatalog||typeof currentCatalog!=="object"||!Array.isArray(currentCatalog.cortesPhysical)){
+  throw new Error("No existe una colección física de Cortes válida en el estado local.");
+ }
+ const currentPhysical=currentCatalog.cortesPhysical;
+ const matches=[];
+ currentPhysical.forEach((vehicle,index)=>{
+  if(String(vehicle&&vehicle.id==null?"":vehicle&&vehicle.id).trim()===cleanVehicleId)matches.push(index);
+ });
+ if(matches.length>1)throw new Error("El ID del vehículo aparece duplicado en cortesPhysical; no se modificó el estado local.");
+ const nextPhysical=currentPhysical.slice();
+ if(matches.length===1)nextPhysical[matches[0]]=physicalVehicle;
+ else nextPhysical.push(physicalVehicle);
+
+ // Se preservan cortes (proyección complementaria), demás colecciones, contadores,
+ // ordenamientos y cualquier metadato local. El feed aplica por separado el delta general.
+ const nextCatalog=Object.assign({},currentCatalog,{cortesPhysical:nextPhysical});
+ updateCatalog(nextCatalog);
+ renderDetail(physicalVehicle);
+ return physicalVehicle;
 }
 async function completeVehicleExpansionSave_(writeResult,vehicleId,successMessage,modal,dependencies={}) {
  const cleanVehicleId=String(vehicleId==null?"":vehicleId).trim();
@@ -14600,11 +14631,11 @@ async function completeVehicleExpansionSave_(writeResult,vehicleId,successMessag
  const notifyRefreshFailure=dependencies.notifyRefreshFailure||(message=>console.error("[GPSpedia] "+message));
  modal.remove();
  notifySuccess("Aporte registrado con éxito.");
- // La escritura ya fue confirmada por WRITE. El refresco visual corre en segundo plano.
- Promise.resolve().then(()=>refreshVehicleDetailAfterExpansion_(cleanVehicleId,dependencies)).catch(refreshError=>{
-  notifyRefreshFailure("No se pudo actualizar la ficha en pantalla después del aporte confirmado: "+String(refreshError&&refreshError.message||refreshError));
+ // La respuesta de WRITE/CATALOG ya puede contener la fila física; el fallback es dirigido.
+ Promise.resolve().then(()=>refreshVehicleDetailAfterExpansion_(cleanVehicleId,writeResult,dependencies)).catch(refreshError=>{
+  notifyRefreshFailure("El aporte se confirmó, pero no se pudo actualizar la ficha en pantalla: "+String(refreshError&&refreshError.message||refreshError));
  });
- return {writeConfirmed:true,refreshed:false,vehicleId:cleanVehicleId,candidateReviewPending:false,candidate:null};
+ return {writeConfirmed:true,refreshed:false,vehicleId:cleanVehicleId,candidateReviewPending:writeResult.candidateReviewPending===true,candidate:writeResult.candidate||null};
 }
 async function syncApprovedVehicleVideoDetail_(videoMeta, dependencies = {}) {
  const approvedVideo=videoMeta&&typeof videoMeta==="object"?videoMeta:{};
