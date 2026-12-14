@@ -725,3 +725,13 @@ HALLAZGO A-023 — Verificación duplicada del mismo archivo Drive en las rutas 
 - Alcance propuesto T-021.2: retirar únicamente la llamada interior redundante en ambos archivos y conservar la verificación común posterior sin cambios. No modificar findExistingImageUpload(), el contrato del journal, la adquisición de leases ni la validación de integridad.
 - Riesgo revisado: bajo y localizado. La llamada común permanece fuera del condicional y se ejecuta antes de obtener fileId, construir URL, escribir descripción o anexar transición pendiente.
 - Estado: hallazgo registrado antes de implementación. No se ha modificado código ni se han ejecutado servicios reales.
+
+
+ADENDA DE IMPLEMENTACIÓN — HALLAZGO A-023 / T-021.2 (2026-12-14)
+- Estado: implementado en WRITE y ADMIN; comparación post-edición y Code Review estático PASS.
+- Se eliminó la verificación interna redundante que se ejecutaba cuando DriveApp.getFileById() recuperaba el archivo desde el fileId persistido.
+- La verificación común posterior permanece y se ejecuta para las tres vías: recuperación por fileId, recuperación por búsqueda temporal y creación de archivo nuevo.
+- Los diffs confirman que no se modificaron otras instrucciones, funciones ni contratos. Se mantienen controles de MIME, tamaño, SHA-256, carpeta, token, metadatos, papelera, journal, leases y confirmación.
+- Simulación aislada de rutas: PASS; una verificación por archivo en cada vía. No es una prueba real de Apps Script/Drive.
+- No se ejecutaron Drive/Sheets reales, concurrencia ni medición productiva. No desplegado.
+- Commits: WRITE `50259b739abde16cde530fdcea263f5ac4bbaecc`; ADMIN `4ce20823edef7f6f4b82d8c622f8eca1210e29fc`.
