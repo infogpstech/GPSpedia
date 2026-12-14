@@ -753,3 +753,12 @@ ADENDA DE IMPLEMENTACIÓN — HALLAZGO A-024 / T-021.3 (2026-12-14)
 - Siete escenarios válidos de coincidencias se compararon contra la lectura individual anterior y produjeron resultados equivalentes.
 - No se ejecutaron Apps Script/Sheets reales, concurrencia ni medición productiva. No desplegado.
 - Commit: `7c18518c351f20bd967e4a6d1e02eb894f28ce27`.
+
+
+HALLAZGO A-025 — WRITE realiza una lectura getValues() independiente por cada evento coincidente del journal.
+- Recorridos: JS/Services/write.js, readImageUploadEventsByToken_() y findImageUploadEventsByOperationKey_(). Ambos usan TextFinder exacto, pero luego ejecutan getRange(row,1,1,...).getValues() por cada coincidencia.
+- ADMIN ya cuenta con T-021.3, que agrupa filas coincidentes contiguas sin cargar filas intermedias al resultado. WRITE conserva el mismo patrón anterior y puede aplicar la misma estrategia.
+- Alcance propuesto T-021.4: crear un helper común por columna que mantenga TextFinder(matchCase=true, matchEntireCell=true), ordene los índices y agrupe solo filas contiguas; mantener los nombres y contratos públicos de ambos wrappers.
+- No leer el journal completo, no acotar el historial, no cambiar la proyección ni el control de conflictos/concurrencia.
+- Riesgo: bajo y localizado; la salida debe coincidir exactamente con la lista de coincidencias actual, incluidos valores, índices y orden.
+- Estado: hallazgo registrado antes de implementación. No se ha modificado código para T-021.4.
