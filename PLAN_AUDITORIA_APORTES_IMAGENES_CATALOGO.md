@@ -665,6 +665,39 @@ Fecha: 2026-12-14. Revisión estática de los archivos actuales de la rama. Este
 
 Evaluar la consolidación del polling en un único coordinador. La ruta de UI debería dejar de iniciar un sondeo paralelo y consumir las actualizaciones ya aplicadas por AUTH/BroadcastChannel. Mantener el uso de delta por ID para cambios ordinarios y reservar `getCatalogData` completo para reset real, cursor vencido, snapshot ausente/corrupto o evento no aplicable. Antes de retirar la ruta paralela, comprobar si tiene alguna responsabilidad funcional adicional no cubierta por AUTH.
 
+### 7.19 Cobertura incompleta de la telemetría de solicitudes HTTP
+
+Fecha: 2026-12-14. Hallazgo por inspección estática de `JS/Frontend/api-config.js`, `JS/Frontend/catalogRequest.js` y `JS/Frontend/serviceTelemetry.js`.
+
+#### Evidencia
+
+- `routeAction()` registra un evento en `recordBrowserServiceTraffic()` al finalizar la llamada superior, usando el servicio y la acción de esa llamada.
+- `routeActionInternal_()` puede ejecutar una segunda solicitud de servicio al publicar un delta o un reset:
+  - `publishCatalogChangeAfterMutation_()` llama a `routeActionInternal_("publishCatalogChange", ...)`.
+  - `publishCatalogResetAfterMutation_()` también utiliza la ruta interna.
+  - Estas llamadas internas no pasan por una nueva envoltura de `routeAction()`; por tanto, la telemetría exterior registra la acción original (por ejemplo WRITE) y no registra necesariamente un evento independiente para la solicitud CATALOG que se ejecutó después.
+- `getCatalogChanges()` usa `runCatalogRequestWithRetry()` con timeout de 5 segundos y dos reintentos permitidos. El helper de reintentos puede ejecutar hasta tres intentos de fetch, pero `getCatalogChanges()` llama a `recordBrowserServiceTraffic()` una sola vez en su bloque `finally`, al terminar el conjunto de intentos.
+- `serviceTelemetry.js` conserva eventos de la sesión actual en memoria, con un máximo de 200 eventos, y agrega contadores por hora durante una ventana de 24 horas. No persiste ni transmite esas métricas.
+
+#### Hallazgo
+
+**La telemetría no representa de forma completa el número de solicitudes HTTP físicas ni separa todas las llamadas entre servicios.**
+
+1. Una mutación WRITE/FEEDBACK que publique un delta/reset puede generar una solicitud HTTP adicional a CATALOG sin un evento de telemetría separado para esa solicitud interna.
+2. Los reintentos internos de `getCatalogChanges()` se agrupan en un solo evento; los intentos fallidos anteriores a la respuesta final no aparecen como eventos individuales.
+3. Por lo anterior, los conteos por servicio/acción pueden subestimar el tráfico real y atribuir una operación encadenada solo al servicio de entrada.
+
+#### Consecuencia
+
+Los indicadores del panel de tráfico del navegador no deben usarse como conteo exacto de solicitudes HTTP, ni como desglose completo del tráfico WRITE → CATALOG o FEEDBACK → CATALOG. Sí ofrecen una aproximación de llamadas superiores y resultados agregados, con cobertura distinta según la ruta utilizada.
+
+#### Clasificación y recomendación (sin implementación)
+
+- Subregistro de la publicación interna WRITE/FEEDBACK → CATALOG: **confirmado por inspección estática**.
+- Agrupación de reintentos de `getCatalogChanges()` en un único evento: **confirmada por inspección estática**.
+- Diferencia numérica real respecto al tráfico de producción: **pendiente de medición**.
+- Recomendación: instrumentar cada intento de transporte en el límite HTTP común, asignando un identificador de correlación a la solicitud lógica y un identificador por intento. Registrar también las llamadas internas a CATALOG sin duplicar el evento de la operación superior. Mantener separadas las métricas de operación lógica, solicitud HTTP e intento HTTP.
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
