@@ -273,3 +273,19 @@ Archivo revisado: HTML/add_cortes.html, preparación Base64 antes de construir r
 - No se ejecutó navegador, prueba Android ni medición temporal real. No se desplegó.
 
 Commit revisado: 52034d177a3659787fa1fde98282c8fb54292035.
+
+
+T-013 — Revisión estática de reutilización de carpeta de Drive (2026-12-14)
+
+Resultado: PASS (revisión estática del diff).
+
+Archivo revisado: JS/Services/write.js, handleAppendExistingVehicleCut_().
+
+- Ambas ramas de carga usan el mismo folderInfo.
+- getUploadFolder() resuelve findOrCreateVehicleFolder(folderInfo) una sola vez por ejecución local y devuelve el mismo objeto Folder para las cargas siguientes.
+- La caché es local a la función; no se comparte entre operaciones ni usuarios.
+- Las dos imágenes conservan sus nombres canónicos y operationKey diferentes (imgCorte e imagenVehiculo).
+- No se modifican los eventos, hashes, tokens, reservas, leases, verificaciones ni referencias.
+- No se ejecutaron pruebas con Drive/Sheets reales ni medición productiva. No se desplegó.
+
+Commit revisado: 5099254a1f929452672c385ed90e4aea4d4b4287.
