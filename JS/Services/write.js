@@ -3113,8 +3113,6 @@ function uploadImageToDriveWithShortLedgerLocks_(imageData, filename, folder, op
                     originalFilename, "El archivo registrado no está disponible en Drive.");
                 throw new Error("El archivo de esta operación no está disponible; se conservó el evento para reconciliación.");
             }
-        } else {
-            verifyImageUploadFile_(file, folder, expected);
         }
     } else {
         file = findExistingImageUpload(folder, temporaryFilename, expected, token, false);
