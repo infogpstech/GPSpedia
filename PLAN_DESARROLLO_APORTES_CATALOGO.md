@@ -119,3 +119,10 @@ A-008 detectó que el ID de transporte se pierde antes de doPostInternal_(), WRI
 
 ### T-007 — Cierre de instrumentación backend
 Se añadió un resumen Logger JSON por POST en WRITE, FEEDBACK, ADMIN y CATALOG. transportRequestId distingue intentos HTTP; logicalOperationId agrupa reintentos cuando el payload ya proporciona opId/operationId/requestId; AdminOperationAudit aporta eventId persistente. Sin PII, payload ni nuevas escrituras. Los GET de polling no se registran para evitar ruido. La verificación de Cloud Logs reales queda pendiente de despliegue autorizado.
+
+
+### T-006 — Decisión final
+Se conserva el reemplazo de imagen con archivo y fileId nuevos. No se implementa reemplazo in-place porque requiere versionado de contenido y nuevas invalidaciones sin aportar una mejora demostrada al tiempo de publicación. El camino actual ya detecta el nuevo ID y purga miniaturas.
+
+### T-008 — Optimización de propagación entre sesiones
+A-009 detectó un sondeo exitoso cada 5 s y backoff hasta 30 s para sesiones de otros usuarios/dispositivos; BroadcastChannel solo cubre el mismo origen/navegador. Se reducirá el sondeo exitoso a 3 s y el backoff máximo a 15 s, manteniendo Web Locks, pestañas ocultas fuera del sondeo, deltas y snapshots de recuperación. Se estima 40% menos de espera máxima y 67% más consultas de feed por sesión activa estable. Esta medida reduce el tiempo hasta que otros clientes reflejan el aporte, no el tiempo de ejecución de la escritura en WRITE.
