@@ -75,14 +75,16 @@ Fecha: 2026-12-14
 
 - T-021.4 — cierre de observación Code Review A-026: el comentario JSDoc de projectImageUploadEvents_() y su espaciado original fueron restaurados. La comparación final confirmó que el único cambio funcional corresponde a los dos helpers auditados.
 
-- T-024.1: EN CURSO. Auditoría A-029 detectó comparación completa redundante en performSilentSync(), normalización duplicada en updateFullState() y reescritura del snapshot del catálogo en páginas PyS-only. Implementación prevista: aplicar directamente los cambios validados del feed a las vistas afectadas, omitir compareCatalogSnapshots() en deltas, evitar normalización duplicada y persistir solo cursor cuando no cambie ninguna colección del catálogo. Mantener full snapshot para carga inicial/reset/fallback. Pendiente implementación, pruebas aisladas y Code Review. No desplegado.
+- T-024.1: COMPLETADA a nivel de código y Code Review. Los deltas validados se aplican directamente a las tarjetas y vistas afectadas; se omite compareCatalogSnapshots() en deltas, normalización/recuento redundante y reconstrucción de cortesPhysical cuando no cambia Cortes. Las páginas PyS-only persisten solo cursor. Los caminos de reset, evento desconocido, snapshot incompleto o divergencia de cursor/generación mantienen recuperación completa. Simulaciones aisladas y revisión estática PASS. No hay suite/CI en la rama; Apps Script/Sheets, navegador y concurrencia real pendientes. No desplegado.
 
-- T-024.1 — salvaguarda A-030: antes de aplicar deltas directamente, comprobar que el cursor asociado al estado en memoria coincide con el cursor del snapshot local. Si no coincide, forzar recuperación completa para no omitir cambios de otra pestaña. Pendiente implementación y validación.
+- T-024.1 — A-030 RESUELTA: se exige coincidencia del cursor en memoria y el cursor del snapshot local; divergencia fuerza snapshot completo.
 
-- T-024.1 — observación Code Review A-031: se detectó la eliminación accidental de un comentario del camino de snapshot completo y formato desplazado en updateFullState(). Se restaurarán comentario/separación y se reindentarán únicamente las líneas afectadas antes de cerrar la revisión.
+- T-024.1 — A-031 RESUELTA: comentario y separación restaurados; bloque de updateFullState() reindentado; comparación final PASS.
 
-- T-024.1 — salvaguarda A-032: el cursor no basta si una acción local reemplaza catalogData sin avanzar el feed. Se añadirá una revisión monotónica en state.js y se exigirá que coincida antes y después de la preparación asíncrona del delta; divergencia implica snapshot completo.
+- T-024.1 — A-032 RESUELTA: state.js mantiene revisión monotónica de catalogData; auth.js exige que coincida antes de aplicar deltas.
 
-- T-024.1 — salvaguarda A-033: performSilentSync() verificará la generación esperada después de los awaits de actualización de tarjetas y antes de sustituir el estado. Si cambió, auth.js recuperará snapshot completo en vez de confirmar el delta parcial.
+- T-024.1 — A-033 RESUELTA: performSilentSync() rechaza el delta si cambia la generación durante los awaits; auth.js recupera snapshot completo.
 
-- T-024.1 — salvaguarda A-034: capturar y revalidar la generación después de persistir cursor/snapshot. Si hubo mutación o avance de otra pestaña durante la escritura, invalidar la alineación en memoria y forzar snapshot completo en la siguiente sincronización.
+- T-024.1 — A-034 RESUELTA: la generación y el cursor se revalidan tras persistencia; cualquier divergencia invalida la alineación en memoria.
+
+- T-024.2: PENDIENTE. Propagar el delta validado a otras pestañas mediante BroadcastChannel con cursor anterior/nuevo y secuencia de revisiones. Aplicar directamente solo si la pestaña receptora demuestra que su estado/cursor coincide; de lo contrario conservar recuperación por snapshot completo. Evitar la lectura y comparación completa de IndexedDB en el caso incremental sin debilitar compatibilidad con pestañas antiguas.
