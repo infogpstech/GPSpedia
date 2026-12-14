@@ -366,3 +366,12 @@
 - verifyImageUploadFile_() ahora obtiene file.getBlob() una sola vez y reutiliza el mismo Blob para validar bytes/hash y calcular el token.
 - Se conservan todas las comprobaciones de integridad; no se modifica el journal ni la recuperación.
 - Revisión estática PASS. Pruebas dinámicas, validación real con Drive/Sheets y medición productiva pendientes. No se desplegó.
+
+
+## Cierre T-012 — Lectura paralela de imágenes en el formulario (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivo: HTML/add_cortes.html.
+- Commit: 52034d177a3659787fa1fde98282c8fb54292035.
+- La lectura Base64 de imagenVehiculo e imgCorte1 ahora se inicia en paralelo y se espera con Promise.all().
+- Se conserva la lógica de tipo «No recomendado», state.savedFiles, state.restoredFiles, caché por File y validaciones existentes.
+- Revisión estática PASS. Prueba en navegador/dispositivo y medición real pendientes. No se desplegó.
