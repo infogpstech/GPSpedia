@@ -770,3 +770,17 @@ HALLAZGO A-026 — Observación de Code Review en T-021.4: se eliminó accidenta
 - Corrección requerida: restaurar literalmente el bloque JSDoc desde el respaldo previo a la implementación, sin cambiar la lógica ni ampliar el alcance.
 - Se reinicia la revisión del archivo antes de corregir. Respaldo del estado previo a la corrección: blob inmutable `56a39ea9622e178ea6d471ccedcb90f6b59a511a`.
 - Estado: observación registrada; no se ha aplicado la corrección.
+
+
+ADENDA DE IMPLEMENTACIÓN — HALLAZGO A-025 / T-021.4 (2026-12-14)
+- Estado: implementado en WRITE; comparación post-edición, Code Review estático y simulación aislada PASS.
+- Se creó un helper común por columna para las búsquedas por token y operationKey. Conserva TextFinder exacto y sensible a mayúsculas, ordena índices y agrupa solo filas coincidentes contiguas. Las filas intermedias se leen únicamente cuando forman parte del bloque físico, pero nunca se agregan al resultado si no coinciden.
+- Los wrappers existentes mantienen su contrato y las proyecciones de eventos no se modificaron. Se conserva todo el historial.
+- Simulación aislada de seis escenarios PASS. No se ejecutaron Apps Script/Sheets reales, concurrencia ni medición productiva. No desplegado.
+- Commit de implementación: `feb607c2d197c534000bfc9fe672b3bf09dbf32d`.
+
+ADENDA DE CIERRE — HALLAZGO A-026 / Code Review T-021.4 (2026-12-14)
+- Observación: el primer reemplazo retiró accidentalmente el JSDoc de `projectImageUploadEvents_()`.
+- Acción: se restauró el comentario y su espaciado original. Se repitió la comparación contra la versión anterior a T-021.4.
+- Resultado: PASS; fuera de los helpers de búsqueda sustituidos, el archivo coincide exactamente con su versión previa. La observación queda resuelta.
+- Commits de corrección: `7b67ab53dc36187c49a7bb47ac3c7a72e1e691ae` y `c642086f45d432b376ba4cd76216c759487b48f9`.
