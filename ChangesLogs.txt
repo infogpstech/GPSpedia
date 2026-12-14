@@ -71,3 +71,10 @@ ENTRADA 009 — T-011 (2026-12-14)
 - Cambio: el Blob recuperado de Drive se obtiene una sola vez y se reutiliza tanto para extraer los bytes usados en la validación de tamaño/SHA-256 como para calcular el token de operación.
 - Se conserva la totalidad de las comprobaciones de MIME, tamaño, hash, carpeta, token y metadatos.
 - Commit: 6c4877543734af2ae3163ecc261a0a30f70aad76.
+
+
+ENTRADA 010 — T-012 (2026-12-14)
+- Archivo: HTML/add_cortes.html.
+- Cambio: las conversiones fileToBase64() de imagenVehiculo e imgCorte1 se inician de forma concurrente y se esperan mediante Promise.all().
+- Se conservan la exclusión de imgCorte1 para «No recomendado», los valores guardados/restaurados, la caché por File y el payload final.
+- Commit: 52034d177a3659787fa1fde98282c8fb54292035.
