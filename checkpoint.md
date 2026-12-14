@@ -565,3 +565,15 @@
 - **Validación externa pendiente:** Apps Script/Sheets reales, concurrencia y medición productiva. No desplegado.
 - **Estado:** T-021.3 completada a nivel de código y revisión estática. T-021 permanece en curso.
 - **Siguiente paso exacto:** continuar T-021 auditando la lectura y confirmación del journal en las rutas de vinculación/reconciliación, sin reutilizar snapshots que puedan ocultar transiciones concurrentes.
+
+
+## Cierre T-021.4 — agrupar lecturas contiguas del journal WRITE (2026-12-14)
+- **Tarea realizada:** se añadió `findImageUploadEventsByColumnValue_()` en `JS/Services/write.js` y se conservaron los contratos de `readImageUploadEventsByToken_()` y `findImageUploadEventsByOperationKey_()` como wrappers.
+- **Optimización:** TextFinder sigue realizando la búsqueda exacta en la columna correspondiente. Los índices encontrados se ordenan y se agrupan solo si son contiguos; cada bloque se lee una vez y solo se devuelven filas coincidentes.
+- **Integridad:** se conservan coincidencia exacta/sensible a mayúsculas, orden, índices reales, ancho del journal y exclusión de filas intermedias. No se carga el journal completo ni se acota el historial.
+- **Code Review:** se detectó y corrigió la eliminación accidental del comentario JSDoc de `projectImageUploadEvents_()`. A-026 registra la observación; el comentario y su espaciado original fueron restaurados. La comparación final confirma que fuera de los dos helpers reemplazados no hay diferencias.
+- **Simulación aislada:** equivalencia PASS en seis escenarios: vacío, una fila, bloque contiguo, filas intercaladas, varios bloques y última fila.
+- **Commits:** implementación `feb607c2d197c534000bfc9fe672b3bf09dbf32d`; restauración documental `7b67ab53dc36187c49a7bb47ac3c7a72e1e691ae`; ajuste de espaciado `c642086f45d432b376ba4cd76216c759487b48f9`.
+- **Validación externa pendiente:** Apps Script/Sheets reales, concurrencia y medición productiva. No desplegado.
+- **Estado:** T-021.4 completada a nivel de código y revisión estática. T-021 continúa en curso.
+- **Siguiente paso exacto:** terminar el barrido de las rutas `markImageUploadLinked()` y reconciliación para distinguir lecturas realmente repetidas de lecturas de confirmación necesarias ante concurrencia; después cerrar T-021 o registrar nuevas sub-tareas con evidencia.
