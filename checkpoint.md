@@ -413,3 +413,12 @@
 - Revisión estática PASS: seis llamadas verificadas y seis verificaciones posteriores confirmadas.
 - Commits de código: d6b1a5e956778685b1283ec52e227fae13f95974; 71690e996f87a3cdb2e38374ab43244f88cf34d4; 58af3477df17918a85e9b1a21d4001fb3549c376; 1a18478138fb0e46ad00ec4a9319e3c44dd599e6.
 - Pruebas reales Drive/Sheets y medición productiva pendientes. No se desplegó.
+
+
+## Cierre T-017 — Lectura agrupada de eventos contiguos en ADMIN (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivo: JS/Services/admin.js, groupImageUploadEventsByTokensForAdmin_().
+- Commit de código: 140a351a9560bad0a42875585dbc388103d69d70.
+- Se sustituyeron lecturas individuales por fila por lecturas agrupadas de bloques contiguos de filas coincidentes. Se conserva la lectura inicial de tokens, la coincidencia exacta, el orden, los índices reales y el ancho de columnas del journal.
+- Simulación aislada PASS en cuatro escenarios: contiguos, intercalados, varios bloques y sin coincidencias. Revisión estática PASS.
+- No hay pruebas reales de Apps Script/Sheets ni medición productiva. No desplegado.
