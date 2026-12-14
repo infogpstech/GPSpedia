@@ -230,3 +230,38 @@ getImageUploadReferenceMap_() recorría correctamente todo el historial de Corte
 
 ### T-019 — Acotar confirmación del append de ImageUploadEvents en ADMIN
 El helper ADMIN verificaba cada nuevo UUID buscando en todo el historial. Se alineó con WRITE y T-014: captura la última fila antes del append, ejecuta flush y busca el UUID solo en las filas nuevas hasta la última fila observada. Se conserva la coincidencia exacta y el requisito de una única coincidencia, incluyendo filas anexadas concurrentemente en la ventana. Simulación aislada de cinco escenarios y revisión estática PASS; pruebas reales y medición productiva pendientes. Commit: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
+
+
+### Plan de implementación inmediata — T-022.1: refresco incremental del botón «+» (2026-12-14)
+
+**Objetivo:** eliminar la descarga y reconstrucción completa de CATALOG que actualmente se dispara después de guardar un aporte desde el botón «+» del modal, cuando la respuesta de WRITE/CATALOG ya contiene `catalogVehicleProjection` válida para el mismo vehículo.
+
+**Archivos principales previstos:**
+- `JS/Frontend/ui.js`: `completeVehicleExpansionSave_()`, `refreshVehicleDetailAfterExpansion_()` y helpers de estado/renderizado del detalle.
+- `JS/Frontend/api-config.js`: contrato y propagación de `catalogVehicleProjection` desde la respuesta de WRITE/CATALOG.
+- Pruebas/harness existentes que cubran el estado local del catálogo y la actualización del detalle.
+
+**Secuencia de implementación:**
+1. Volver a leer las funciones y consumidores exactos en la versión actual de la rama; identificar la forma completa de `catalogData`, las claves de identidad, los campos derivados y los efectos de renderizado.
+2. Definir una validación estricta de la proyección recibida: respuesta confirmada, objeto utilizable, colección Cortes, ID canónico no vacío y coincidencia exacta con el vehículo del modal. Rechazar proyecciones ausentes, parciales o de otro registro.
+3. Incorporar la proyección sobre el registro correspondiente del estado local, sin reemplazar el catálogo completo. Preservar las demás colecciones, vehículos, metadatos de sincronización y propiedades locales que no estén representadas por la proyección física.
+4. Recalcular únicamente los derivados que dependan de los campos actualizados y actualizar/renderizar el detalle abierto sin cerrar ni reabrir el modal. Evitar insertar un duplicado si el ID ya existe y no modificar el orden salvo que los criterios de ordenamiento hayan cambiado.
+5. Si la proyección no existe, no coincide, falla la validación o la publicación CATALOG queda pendiente, ejecutar el fallback dirigido `getVehicleProjection` para el mismo ID. No usar `getCatalogData(forceRefresh:true)` como fallback ordinario.
+6. Reservar la descarga completa de `getCatalogData` exclusivamente para una señal verificable de recuperación global: secuencia perdida, reset explícito, identidad irresoluble o estado local que no pueda reconciliarse con seguridad.
+7. Revisar carreras con el feed/polling: una proyección o evento más antiguo no debe sobrescribir una versión posterior. Respetar eventId/versión/secuencia cuando estén disponibles; si no se puede demostrar el orden, conservar el mecanismo de reconciliación existente.
+8. Ejecutar pruebas aisladas y revisión del diff antes de cerrar la tarea; registrar de forma explícita los escenarios que no puedan reproducirse fuera de Apps Script.
+
+**Matriz mínima de pruebas/aceptación:**
+- Proyección válida del mismo ID: se actualiza el vehículo y no se llama a `getCatalogData`.
+- Proyección ausente, inválida o de ID distinto: se realiza únicamente `getVehicleProjection` dirigido.
+- Publicación pendiente/error: se conserva el estado de sincronización y se ejecuta la recuperación dirigida sin declarar una confirmación no recibida.
+- Otros vehículos y colecciones permanecen intactos; no aparecen IDs duplicados.
+- El modal permanece abierto y muestra los campos/imágenes confirmados; se conservan campos locales y derivados no incluidos en la proyección.
+- Evento antiguo que llega después de uno nuevo: no revierte el dato más reciente.
+- Reset/secuencia perdida real: se conserva la ruta de recuperación completa existente.
+
+**Fuera de alcance:** modificar el backend de carga Drive, cambiar el esquema del feed, introducir caché persistente, acelerar polling, alterar otras pantallas o desplegar servicios.
+
+**Criterio de cierre:** diff limitado y revisado; pruebas de cada rama disponibles; conteo de solicitudes antes/después documentado (objetivo: eliminar un GET completo en el camino normal y no sustituirlo por otro GET cuando la proyección sea válida); fallback dirigido probado; checkpoint actualizado. La medición productiva y la validación con servicios reales se declararán pendientes si no se ejecutan.
+
+**Estado:** plan de implementación diseñado y registrado. La implementación de T-022.1 es la siguiente tarea; todavía no se ha modificado código.

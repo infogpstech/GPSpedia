@@ -453,3 +453,12 @@
 - Los helpers de imagen leen archivo original Data URL/Base64; no se observó compresión/redimensionamiento previo. Medir peso/dimensiones antes de evaluar compresión para no degradar imágenes técnicas.
 - Instrumentación disponible: recordBrowserServiceTraffic() mide duración/bytes por acción; T-007 mide POST backend. No hay desglose completo de etapas ni latencia productiva registrada.
 - Estado: hallazgos A-018 registrados en Auditoría.txt. T-020 sigue en curso; falta medición segmentada y revisión completa de recuperación/concurrencia. No se modificó código ni se desplegó.
+
+
+## Cierre de tarea de planificación y siguiente implementación — T-022.1 (2026-12-14)
+- **Tarea realizada y completada:** diseño del plan específico para corregir el refresco del botón «+» del modal. El plan quedó registrado dentro de `PLAN_DESARROLLO_APORTES_CATALOGO.md`; no se creó otro archivo de plan.
+- **Decisión técnica:** reutilizar `catalogVehicleProjection` cuando la respuesta confirmada corresponda al mismo ID; aplicar el cambio únicamente al registro afectado y refrescar el detalle abierto. Si la proyección falta o no supera validaciones, consultar `getVehicleProjection` para ese ID. Mantener `getCatalogData` completo solo para recuperación global verificable.
+- **Archivos de implementación previstos:** `JS/Frontend/ui.js` y revisión del contrato en `JS/Frontend/api-config.js`, más el harness/pruebas existentes.
+- **Siguiente tarea exacta:** T-022.1 — implementar el refresco incremental del botón «+», cubrir proyección válida, fallback dirigido, publicación pendiente, preservación de otros registros/colecciones y protección frente a eventos antiguos.
+- **Estado del código:** todavía sin cambios para T-022.1. Esta actualización registra el plan; no representa implementación ni pruebas de código.
+- **Estado de T-020:** continúa en curso hasta completar medición segmentada y análisis de recuperación/concurrencia. No se desplegó ningún servicio.

@@ -50,3 +50,5 @@ Fecha: 2026-12-14
 - T-023: optimizar edición in-modal para Desarrollador: reutilizar respuesta ADMIN/materialización y evitar lecturas posteriores redundantes con fallback dirigido y protección de versiones. Pendiente.
 - T-024: acelerar propagación CATALOG aplicando deltas confirmados solo a los elementos afectados; conservar snapshot completo para carga inicial/recuperación/reset. Pendiente.
 - T-025: pruebas comparativas de latencia y solicitudes, regresión, concurrencia, reintentos y sincronización entre sesiones; registrar límites y no desplegar sin autorización. Pendiente.
+
+- T-022.1: SIGUIENTE / pendiente de implementación. Aplicar `catalogVehicleProjection` al vehículo afectado tras guardar desde el botón «+», eliminar `getCatalogData(forceRefresh:true)` del camino normal, mantener fallback dirigido `getVehicleProjection` y reservar el snapshot completo para recuperación verificable. Plan detallado y matriz de aceptación registrados en `PLAN_DESARROLLO_APORTES_CATALOGO.md`. No se ha modificado código todavía.
