@@ -161,3 +161,7 @@ A-014 detectó dos llamadas consecutivas a findOrCreateVehicleFolder() con el mi
 
 ### T-014 — Acotar la confirmación del append en ImageUploadEvents
 A-015 encontró que appendImageUploadEvent_() buscaba el UUID del evento nuevo en toda la columna histórica. La búsqueda ahora cubre solo las filas agregadas entre la captura previa y la lectura posterior al flush, conservando la comprobación de exactamente una coincidencia y el fallo cerrado. Revisión estática PASS; prueba concurrente en Sheets y medición productiva pendientes. Commit: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
+
+
+### T-015 — Evitar lectura repetida de descripción en la búsqueda de archivos Drive
+A-016 detectó que findExistingImageUpload() consultaba getDescription() para archivos ya localizados por nombre temporal y encontrados nuevamente en folder.getFiles(). Se implementó un Map por fileId para omitir esa segunda lectura. El recorrido completo se conserva para recuperar archivos renombrados por token; no se reemplaza por búsquedas indexadas. La deduplicación, el fallo cerrado ante múltiples coincidencias y la verificación final de integridad permanecen. Simulación aislada de cinco escenarios y revisión estática PASS. Drive/Sheets reales y medición productiva pendientes. Commit: b29f2160afec23af63584566774c265ed1cecf90.
