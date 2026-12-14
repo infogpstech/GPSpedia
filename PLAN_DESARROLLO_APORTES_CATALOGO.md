@@ -107,3 +107,7 @@ Auditoría A-006 completada. Se probarán idempotencia por operationKey/token, l
 
 ### T-005 — Resultado de pruebas aisladas
 La matriz de A-006 se ejecutó contra las funciones reales de JS/Services/write.js con servicios en memoria. Pasaron repetición idempotente, contenido distinto bajo la misma operationKey, lease activa, recuperación tras creación de archivo, conflicto de fileId, file_missing y repetición de linked sin duplicar evento. No hubo cambios de código. La concurrencia entre ejecuciones Apps Script reales y el entorno Drive/Sheets siguen pendientes de un entorno de pruebas autorizado; T-006 aborda sincronización y reemplazo de imagen.
+
+
+### T-006 — Resultado de auditoría y bloqueo de decisión
+Se confirmó que el flujo actual de ADMIN reemplaza una imagen creando un archivo nuevo y cambiando fileId/URL; ese camino activa comparación e invalidación y se sincroniza por BroadcastChannel/polling. El escenario de contenido cambiado con fileId constante no está soportado: el comparador no detecta cambios, no purga miniaturas y las claves IndexedDB/ObjectURL dependen solo de fileId/ancho. No existe API Drive in-place en el repositorio. La implementación queda detenida hasta decidir si se mantiene el reemplazo con ID nuevo o se desarrolla soporte in-place con versionado/hash de contenido y una API Drive autorizada. No se desplegó ni modificó código.
