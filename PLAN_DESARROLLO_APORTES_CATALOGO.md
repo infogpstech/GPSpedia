@@ -153,3 +153,7 @@ Auditoría A-012 detectó que verifyImageUploadFile_() obtenía dos veces el Blo
 
 ### T-012 — Preparación paralela de imágenes en el formulario
 La auditoría A-013 detectó que el formulario esperaba secuencialmente las conversiones Base64 de imagenVehiculo e imgCorte1 aunque son independientes. Se implementó Promise.all() para iniciar ambas lecturas antes de esperar. Se conservaron las reglas de «No recomendado», la caché WeakMap, las imágenes guardadas/restauradas, validaciones y payload. Revisión estática PASS; prueba en navegador y medición real pendientes. Commit: 52034d177a3659787fa1fde98282c8fb54292035.
+
+
+### T-013 — Reutilización de carpeta para dos imágenes de una misma operación
+A-014 detectó dos llamadas consecutivas a findOrCreateVehicleFolder() con el mismo folderInfo cuando una operación adjunta imagen del corte e imagen del vehículo. Se añadió una caché local de la carpeta dentro de handleAppendExistingVehicleCut_(). Las imágenes conservan operationKey, token, nombres y validaciones independientes. Revisión estática PASS; medición con Drive real pendiente. Commit: 5099254a1f929452672c385ed90e4aea4d4b4287.
