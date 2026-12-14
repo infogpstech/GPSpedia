@@ -275,6 +275,18 @@ async function handleCatalogSyncMessage_(message) {
             }
             return;
         }
+        if (message.catalogChanged !== false && Array.isArray(message.catalogChanges)) {
+            const appliedDelta = await applyCatalogBroadcastDelta_(message, user);
+            if (appliedDelta) {
+                if (message.refreshPys === true) {
+                    const cursor = Number.isSafeInteger(message.cursor) ? message.cursor : null;
+                    loadPysData({ refresh: true })
+                        .then(() => { if (Number.isSafeInteger(cursor)) setPysDataCursor(cursor); })
+                        .catch(error => console.warn("No se pudo refrescar PyS desde otra pestaña:", error));
+                }
+                return;
+            }
+        }
         const localState = await offline.getCatalogSyncState();
         if (message.refreshPys === true) {
             const cursor = localState && Number.isSafeInteger(localState.cursor) ? localState.cursor : null;
