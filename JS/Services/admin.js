@@ -9373,6 +9373,36 @@ function appendImageUploadEventForAdmin_(sheet, event) {
     return row[0];
 }
 
+function groupImageUploadEventsByTokensForAdmin_(sheet, tokens, lastRow) {
+    const requested = Array.from(new Set((Array.isArray(tokens) ? tokens : [])
+        .map(value => String(value || "").trim())
+        .filter(Boolean)));
+    const grouped = new Map();
+    requested.forEach(token => grouped.set(token, []));
+    const rowLimit = Number(lastRow) || 0;
+    if (!sheet || !requested.length || rowLimit < 2) return grouped;
+
+    const requestedSet = new Set(requested);
+    const tokenValues = sheet.getRange(2, 2, rowLimit - 1, 1).getDisplayValues();
+    const rowIndexesByToken = new Map();
+    tokenValues.forEach((row, index) => {
+        // Equivale a TextFinder(matchCase=true, matchEntireCell=true):
+        // no normalizar ni recortar el valor almacenado.
+        const token = String(row && row[0] != null ? row[0] : "");
+        if (!requestedSet.has(token)) return;
+        if (!rowIndexesByToken.has(token)) rowIndexesByToken.set(token, []);
+        rowIndexesByToken.get(token).push(index + 2);
+    });
+
+    rowIndexesByToken.forEach((rowIndexes, token) => {
+        grouped.set(token, rowIndexes.map(rowIndex => ({
+            rowIndex,
+            values: sheet.getRange(rowIndex, 1, 1, IMAGE_UPLOAD_EVENTS_HEADERS_.length).getValues()[0]
+        })));
+    });
+    return grouped;
+}
+
 function reconcileImageUploadEventsForAdmin_(referenceMap, legacyTokens, legacyFileIds, confirm, startRow, limit) {
     const sheet = getImageUploadEventsSheetForAdmin_();
     if (!sheet) return { items: [], counts: {}, fileIds: [], processed: 0, nextStartRow: null };
@@ -9381,12 +9411,11 @@ function reconcileImageUploadEventsForAdmin_(referenceMap, legacyTokens, legacyF
     const pageLimit = Number.isInteger(Number(limit)) ? Math.max(1, Math.min(100, Number(limit))) : 50;
     const count = lastRow < 2 || firstRow > lastRow ? 0 : Math.min(pageLimit, lastRow - firstRow + 1);
     const pageTokens = count ? sheet.getRange(firstRow, 2, count, 1).getDisplayValues().flat() : [];
-    const grouped = new Map();
-    pageTokens.forEach(value => {
-        const token = String(value || "").trim();
-        if (!token || grouped.has(token)) return;
-        grouped.set(token, findImageUploadEventsByColumnValueForAdmin_(sheet, 2, token));
-    });
+    const requestedTokens = Array.from(new Set(pageTokens
+        .map(value => String(value || "").trim())
+        .filter(Boolean)));
+    const scanLastRow = Number(sheet.getLastRow() || 0);
+    const grouped = groupImageUploadEventsByTokensForAdmin_(sheet, requestedTokens, scanLastRow);
     const items = [], fileIds = [];
     const counts = { linked: 0, pending_unreferenced: 0, orphan_candidate: 0, file_missing: 0, requires_review: 0, errors: 0 };
     grouped.forEach((entries, token) => {
