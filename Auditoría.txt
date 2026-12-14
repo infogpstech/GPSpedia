@@ -260,3 +260,39 @@ Resultado: todas las pruebas de la matriz aislada pasaron.
 - Los mocks cubrieron SpreadsheetApp, DriveApp, PropertiesService, LockService y Utilities. Se ejecutaron las funciones reales del repositorio, no una reimplementación del algoritmo.
 - Límite: no se ejecutaron dos instancias reales de Apps Script en paralelo ni se probaron cuotas, latencias, permisos o condiciones de red reales. La lease activa se simuló mediante PropertiesService/LockService; no equivale a una prueba de concurrencia productiva.
 - No se modificó código en T-005; solo se registraron diseño y resultados.
+
+
+ENTRADA 007 — Sincronización entre sesiones y reemplazo de imagen con fileId constante
+Estado: auditoría y pruebas aisladas completadas; soporte de reemplazo in-place bloqueado por decisión funcional y ausencia de entorno real.
+Archivos: JS/Frontend/auth.js, JS/Frontend/ui.js, JS/Frontend/offline.js, JS/Frontend/imageObjectUrlCache.js, service-worker.js y JS/Services/admin.js.
+
+Sincronización actual:
+- Las pestañas del mismo origen se notifican mediante BroadcastChannel (gpsepedia-catalog-sync). Las demás sesiones consultan el feed mediante el sondeo periódico de loadInitialData().
+- La ruta ADMIN de reemplazo publica reset global; los clientes recuperan el snapshot completo, comparan y actualizan DOM/IndexedDB. Los deltas WRITE/FEEDBACK usan el feed y conservan cursor.
+- performSilentSync() llama compareCatalogSnapshots(); si hasChanges=false retorna sin actualizar tarjetas, modal ni estado global en memoria.
+- compareCatalogSnapshots() compara Cortes por contenido de registro, pero no compara cortesPhysical.
+
+Reemplazo actual:
+- handleUploadAdminImageLegacy_() crea un archivo nuevo con folder.createFile(blob), obtiene un fileId nuevo y escribe una URL nueva en el registro. No actualiza el contenido del Drive file existente.
+- No se encontró Drive.Files.update, setContent ni otra ruta de reemplazo in-place por fileId.
+- Cuando cambia el fileId/URL, compareCatalogSnapshots() detecta el registro modificado y invalidateChangedCatalogImageThumbnails_() elimina las miniaturas del ID anterior y nuevo. Este es el camino soportado actualmente.
+
+Resultado para fileId/URL constante:
+- Si el contenido de Drive cambia pero el fileId/URL y los campos del snapshot permanecen iguales, compareCatalogSnapshots() devuelve hasChanges=false. performSilentSync() no actualiza DOM/estado.
+- invalidateChangedCatalogImageThumbnails_() compara los valores de URL/fileId y no invalida nada si permanecen iguales.
+- getThumbnailCacheKey() usa fileId + ancho, sin contentHash/version. IndexedDB puede devolver la miniatura anterior.
+- setOptimizedImage() prioriza getThumbnail(); si existe miniatura, puede adjuntarla antes de que cargue la imagen remota. El contenido nuevo no se persiste de forma garantizada.
+- thumbnailObjectUrls conserva ObjectURL por la misma clave y attach() reutiliza la entrada existente mientras tenga consumidores; no existe invalidación por contenido.
+- service-worker.js usa red primero/cache reload para imágenes cuando se realiza una solicitud, pero no fuerza una solicitud nueva si compareCatalogSnapshots() no provoca actualización del DOM.
+
+Pruebas aisladas con funciones reales extraídas:
+- Snapshot con mismo fileId: compareCatalogSnapshots().hasChanges=false; performSilentSync() no llamó updateCardInPlace, updateOpenModalIfActive ni updateFullState.
+- Snapshot con fileId nuevo: hasChanges=true; performSilentSync() llamó actualización de tarjeta, modal y estado.
+- invalidateChangedCatalogImageThumbnails_() con mismo fileId: cero purgas; con fileId nuevo: purgó ID anterior y nuevo.
+- getThumbnailCacheKey() para el mismo fileId/ancho devolvió la misma clave FILE-CONSTANT::w400; no incluye contenido.
+- Resultado de las pruebas: el reemplazo con ID nuevo se sincroniza por el camino previsto; el reemplazo con ID constante no está soportado de extremo a extremo y puede mostrar miniaturas obsoletas.
+
+Decisión requerida antes de implementar:
+- Mantener el diseño actual de reemplazo con archivo/fileId nuevo (ya sincronizable), o implementar reemplazo in-place con fileId constante.
+- La segunda opción requiere un mecanismo de versión/hash de contenido en snapshot/feed, invalidación de IndexedDB y ObjectURL, actualización/re-render de todos los consumidores y una API autorizada de Drive para actualizar contenido sin cambiar fileId. No existe esa ruta actualmente.
+- No se modificó código ni se intentó cambiar archivos de Drive. No hay entorno de pruebas real conectado; las pruebas fueron mocks.
