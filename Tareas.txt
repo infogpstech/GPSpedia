@@ -2,7 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- [ ] T-001 — Optimizar lectura de encabezados FeedbackLikes en JS/Services/catalog.js.
+- [x] T-001 — Optimizar lectura de encabezados FeedbackLikes en JS/Services/catalog.js.
   - Alcance: limitar a siete columnas la lectura de encabezados en readFeedbackLikeEventCounts_().
   - Auditoría: Auditoría.txt, entrada A-001.
   - Plan: PLAN_DESARROLLO_APORTES_CATALOGO.md, Fase 1.
