@@ -443,7 +443,7 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 | 2026-12-14 | A | Formulario, idempotencia, imágenes y solicitudes principales | Primera pasada estática completada; matriz detallada pendiente |
 | 2026-12-14 | B–E | WRITE, CATALOG, feed incremental, polling y cachés | Primera pasada estática completada; profundización y matrices pendientes |
 | 2026-12-14 | B | Inventario de solicitudes HTTP y operaciones de backend | Primera matriz estática completada; conteos exactos pendientes |
-| 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Primera pasada estática completada; consumidores ADMIN y pruebas aisladas pendientes |
+| 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Primera pasada estática completada; referencias heredadas ImageUploadLedger aclaradas; pruebas aisladas pendientes |
 | 2026-12-14 | D | Feed incremental, IndexedDB, miniaturas, Service Worker y coordinación entre pestañas | Primera pasada estática completada; pruebas de concurrencia/offline y contraste con producción pendientes |
 
 ## 10. Criterio de cierre
