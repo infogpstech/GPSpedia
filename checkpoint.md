@@ -357,3 +357,12 @@
 - No cambia el esquema del feed ni sus eventos persistidos.
 - Respaldos pre-T010 verificados por SHA y eliminados después de Code Review.
 - Revisión estática PASS. No se ejecutó parser V8, harness, navegador ni Apps Script/Sheets/Drive reales. No se midió latencia productiva. No se desplegó.
+
+
+## Cierre T-011 — Reutilización del Blob en la verificación de imágenes (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivo: JS/Services/write.js.
+- Commit: 6c4877543734af2ae3163ecc261a0a30f70aad76.
+- verifyImageUploadFile_() ahora obtiene file.getBlob() una sola vez y reutiliza el mismo Blob para validar bytes/hash y calcular el token.
+- Se conservan todas las comprobaciones de integridad; no se modifica el journal ni la recuperación.
+- Revisión estática PASS. Pruebas dinámicas, validación real con Drive/Sheets y medición productiva pendientes. No se desplegó.
