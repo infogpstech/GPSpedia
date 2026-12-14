@@ -580,3 +580,65 @@ Oportunidades a verificar, no conclusiones de implementación:
 Restricciones de integridad: no retirar MIME, tamaño, hash, token, carpeta, autoría, sesión, capacidad, unicidad, lease, idempotencia, verificación física, recuperación, orden de eventos ni protección contra escrituras obsoletas. No introducir cachés persistentes o snapshots entre operaciones sin invalidación completa demostrable. El reemplazo de imagen continuará usando fileId/URL nuevos; no se habilita reemplazo in-place.
 
 Límite de evidencia: esta entrada consolida resultados y commits previamente registrados en A-001 a A-016 y T-001 a T-019. No afirma que se haya ejecutado una nueva auditoría línea por línea de los cuatro recorridos ni que se hayan medido latencias productivas. Cada fase T-020 a T-025 exige auditoría específica de sus archivos antes de implementar. No se desplegaron servicios.
+
+
+ENTRADA 022 — A-018: T-020, auditoría inicial de latencia y solicitudes en los cuatro recorridos (2026-12-14)
+
+Alcance revisado en la rama GPSpedia2.6_work: HTML/add_cortes.html; JS/Frontend/api-config.js; JS/Frontend/ui.js; JS/Frontend/auth.js; JS/Services/write.js; JS/Services/admin.js; JS/Services/catalog.js. Se revisaron las funciones de envío suplementario, aporte del botón «+» del modal, edición de campos e imágenes del modal Desarrollador y publicación/aplicación del feed CATALOG. Esta es una auditoría estática de código; no se ejecutaron servicios reales ni se midieron latencias productivas.
+
+HALLAZGO A-018.1 — El botón «+» del modal vuelve a descargar el catálogo completo después de haber publicado un delta.
+- Recorrido: JS/Frontend/ui.js, completeVehicleExpansionSave_() → refreshVehicleDetailAfterExpansion_().
+- La escritura WRITE se ejecuta mediante routeAction("addOrUpdateCut"). Cuando el backend devuelve catalogChange, api-config.js espera la publicación incremental publishCatalogChange y añade catalogVehicleProjection a la respuesta si CATALOG devuelve la proyección física correspondiente al mismo ID.
+- Después de confirmar la escritura, completeVehicleExpansionSave_() cierra el formulario y dispara en segundo plano refreshVehicleDetailAfterExpansion_(), cuya ruta predeterminada ejecuta routeAction("getCatalogData", {forceRefresh:true}), valida la colección completa cortes, sustituye catalogData y vuelve a renderizar el detalle.
+- Resultado: se realiza una lectura HTTP adicional del catálogo completo aun cuando el resultado de la operación puede contener la proyección del vehículo que acaba de cambiar. Aunque el refresco no bloquea la confirmación visual inicial, sí consume recursos, demora la actualización definitiva del detalle y vuelve a procesar datos no afectados.
+- Oportunidad: aplicar catalogVehicleProjection directamente al vehículo identificado en el estado local y renderizar ese detalle. Mantener fallback dirigido getVehicleProjection cuando no exista proyección válida, el ID no coincida o la publicación esté pendiente; reservar getCatalogData completo para recuperación real de secuencia/caché.
+- Seguridad: no asumir que toda respuesta contiene proyección. No reemplazar el catálogo completo por un objeto parcial ni perder campos locales/derivados. Conservar validación de ID único y estado de sincronización pendiente.
+
+HALLAZGO A-018.2 — La edición normal de campos del modal Desarrollador hace una lectura física posterior redundante.
+- Recorrido: JS/Frontend/ui.js, saveFieldSilently() → verifyAdminVehicleFieldUpdateProjectionFrontend_() → getVehicleProjection.
+- ADMIN devuelve en la operación de edición currentValue, currentSourceEventId, eventId, materializedInCortes y projectionVerification:"verified_backend". En el backend, appendAdminVehicleFieldUpdateLocked_() registra el evento y confirma la materialización física en Cortes; la respuesta indica que la escritura se verificó.
+- Pese a esa confirmación, el frontend realiza un segundo POST a CATALOG getVehicleProjection y vuelve a leer la fila física completa para comparar el campo editado.
+- Oportunidad: para los campos ordinarios cuya respuesta ADMIN confirme materializedInCortes y la misma versión/eventId, reutilizar la confirmación autoritativa y evitar el GET. Preservar fallback/consulta dirigida para respuestas incompletas, campos con ruta especial (por ejemplo VIN), conflictos, estados superseded/candidateReviewPending o cualquier resultado sin confirmación física verificable.
+- Seguridad: conservar compare-and-set mediante expectedCurrentValue/expectedSourceEventId, la comprobación de versión del evento y el tratamiento de una edición posterior concurrente. La optimización no puede convertir un evento antiguo en valor vigente.
+
+HALLAZGO A-018.3 — La edición de campos e imágenes ADMIN publica un reset global del feed.
+- Recorrido: JS/Services/admin.js, wrapper doPostInternal_(); JS/Frontend/api-config.js, ADMIN_CATALOG_RESET_ACTIONS_ y publishCatalogResetAfterMutation_(); JS/Services/catalog.js, publishCatalogResetForActor_()/publishReset().
+- updateVehicleField y uploadAdminImage se encuentran en ADMIN_CATALOG_RESET_ACTIONS_. El backend marca catalogResetRequired para esas acciones y el cliente publica un evento wildcard collection="*", recordId="*", operation="reset". El feed CATALOG ya reconoce esas acciones en su lista ADMIN, pero publishCatalogChangeForActor_() actualmente solo acepta FEEDBACK y WRITE y no hay mapa ADMIN de colección para esos dos cambios.
+- Resultado: una edición puntual o sustitución de una imagen puede solicitar una recuperación global del catálogo en los clientes suscritos, en lugar de comunicar únicamente el vehículo afectado.
+- Oportunidad: habilitar publicación incremental ADMIN solo para updateVehicleField y uploadAdminImage, con colección cortes y recordId validado en servidor. Reutilizar resolveCanonicalCatalogChange_()/buildCatalogCortesSnapshot_() para construir la proyección canónica; el navegador nunca debe enviar el snapshot.
+- Seguridad: no habilitar deltas genéricos para todas las acciones ADMIN. Mantener reset para operaciones masivas, cambios sin ID, migraciones, reorganizaciones y acciones que afecten a muchos registros. Si no puede resolverse el registro único o se detectan filas sin ID/ambigüedad, fallback a reset.
+
+HALLAZGO A-018.4 — El formulario suplementario convierte dos imágenes secuencialmente aunque sus lecturas son independientes.
+- Recorrido: HTML/add_cortes.html, handleStage3Submit().
+- imgCable y imgApertura se preparan con dos await consecutivos a fileToBase64(). En la fase anterior del formulario, imagenVehiculo e imgCorte1 ya se leen mediante Promise.all() y fileToBase64() conserva una promesa por objeto File en WeakMap.
+- Oportunidad: iniciar las dos lecturas de Stage 3 juntas mediante Promise.all(), manteniendo la misma validación de tamaño/MIME, caché WeakMap, payload, IDs idempotentes, snapshot offline y recuperación.
+- No cambia la cantidad de archivos ni las solicitudes HTTP; reduce únicamente el tiempo de preparación del navegador cuando ambas imágenes están presentes.
+
+HALLAZGO A-018.5 — El backend realiza secuencialmente las cargas Drive de imágenes independientes en dos recorridos.
+- WRITE.handleAppendExistingVehicleCut_() carga primero imgCorte1 y después imagenVehiculo, reutilizando correctamente la misma carpeta de Drive.
+- WRITE.prepareSupplementaryImageUploads_() carga imgApertura y después imgCableAlimen, también reutilizando una carpeta.
+- Las llamadas actuales son síncronas dentro de una única ejecución Apps Script; Promise.all no produciría paralelismo real para estas APIs. Separarlas en solicitudes concurrentes requiere un diseño explícito de preparación/confirmación con operationKey por archivo, reservas y journal idempotentes, recuperación de cargas parciales y una transacción final que solo publique el aporte cuando todos los recursos estén confirmados.
+- Decisión: no paralelizar ni dividir estas escrituras en esta etapa. Mantenerlas seriales hasta diseñar y probar el flujo staged; optimizar primero el paralelismo seguro del navegador y la eliminación de lecturas posteriores.
+
+HALLAZGO A-018.6 — El snapshot incremental de un vehículo todavía consulta contexto global de Cortes y ledger.
+- CATALOG.buildCatalogCortesSnapshot_() lee sheet.getDataRange().getValues() de Cortes, construye el contexto ID/VIN de todos los vehículos, lee conteos de FeedbackLikes y lee todos los eventos de AportesVehiculo antes de proyectar el vehículo objetivo. Solo mapea el registro solicitado, pero el volumen de lectura de las fuentes sigue creciendo con el historial global.
+- La auditoría T-002 dejó esas lecturas completas para conservar contexto global ID/VIN, conflictos y deduplicación de eventos. No se consideran lecturas prescindibles sin volver a demostrar cada invariancia.
+- Oportunidad para T-024: medir cada lectura y estudiar un resolvedor dirigido por ID con lectura de la fila física objetivo, lectura mínima de VIN cuando sea necesaria y filtrado/índice por vehicleId de eventos/conteos, manteniendo detección de duplicados, conflictos globales y consistencia ante concurrencia. No introducir caché persistente ni snapshots compartidos entre operaciones.
+
+HALLAZGO A-018.7 — La ruta de lectura de imágenes transporta el archivo original como Data URL/Base64.
+- HTML/add_cortes.html fileToBase64() y JS/Frontend/ui.js readSupplementaryImageDataUrl_() validan MIME/tamaño y leen el archivo completo con FileReader; no se observa redimensionamiento/compresión previa en estos helpers.
+- Oportunidad: medir peso, dimensiones y bytes reales de las imágenes seleccionadas y evaluar optimización de raster grandes antes del transporte, con formatos admitidos y fallback al original. No recomprimir automáticamente imágenes técnicas/diagramas sin prueba de legibilidad, ni alterar SVG/formatos no compatibles.
+
+INSTRUMENTACIÓN YA EXISTENTE Y BRECHA DE T-020
+- JS/Frontend/api-config.js routeAction() registra duración total por acción y bytes de solicitud/respuesta mediante recordBrowserServiceTraffic().
+- La telemetría backend T-007 registra duración del POST por servicio/acción, tamaño de solicitud/respuesta y resultado.
+- Estas métricas permiten correlación de solicitudes y coste total aproximado, pero no desglosan en forma completa la lectura de archivos, preparación offline, cada etapa Drive/Sheets, publicación CATALOG y aplicación/renderizado del delta. Tampoco hay mediciones productivas disponibles en el repositorio consultado.
+
+PRIORIDAD PROPUESTA A PARTIR DE A-018
+1. Corregir el refresco completo posterior al botón «+» para reutilizar catalogVehicleProjection, con fallback dirigido y pruebas de catálogo local.
+2. Eliminar el GET getVehicleProjection posterior a updateVehicleField solo para respuestas ADMIN con materialización física/evento confirmado, conservando fallback en rutas especiales y conflicto.
+3. Habilitar delta CATALOG ADMIN para updateVehicleField/uploadAdminImage, con autorización y fallback reset seguro; verificar el efecto en sesiones secundarias.
+4. Paralelizar las lecturas FileReader de Stage 3.
+5. Medir y después optimizar el costo de buildCatalogCortesSnapshot_ y los bytes de imagen. Mantener secuenciales las cargas Drive en backend hasta diseñar un protocolo staged seguro.
+
+Estado: hallazgos registrados para T-020; no se modificó código, no se ejecutaron servicios reales, no se midió latencia productiva y no se desplegó.
