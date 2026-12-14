@@ -1,0 +1,34 @@
+CODE REVIEW — GPSpedia 2.6_work
+Fecha: 2026-12-14
+Commit revisado: 97f3255b66cc51102933b4ad643839189d1f1ab6
+Archivo: JS/Services/catalog.js
+Función: readFeedbackLikeEventCounts_()
+
+## Alcance revisado
+Se revisó el diff completo del commit. Contiene una sola sustitución:
+- Antes: lectura de encabezados con ancho Math.max(7, sheet.getLastColumn()).
+- Después: lectura de encabezados con ancho fijo 7.
+No hay otros archivos funcionales incluidos en el commit.
+
+## Safety & Side Effects
+- Los dos esquemas aceptados requieren como máximo siete encabezados: el esquema actual compara seis y el heredado compara siete.
+- La lectura de filas continúa usando seis columnas para el esquema actual y siete para el heredado.
+- No se cambian encabezados, validaciones, normalizadores, estados, conteos ni manejo de filas incompatibles.
+- No se escriben datos en Sheets ni Drive.
+- No se modifica el feed, los snapshots, la caché, IndexedDB, Service Worker ni la sincronización.
+- El ancho fijo evita leer columnas adicionales sin consumidor. No reduce la lectura de los datos de las filas.
+- No se detectaron efectos colaterales derivados del cambio revisado.
+
+## Pruebas
+- Mocks del esquema actual de 6 columnas: PASS; encabezado leído con ancho 7, filas con ancho 6 y conteo activo esperado igual a 1.
+- Mocks del esquema heredado de 7 columnas: PASS; encabezado y filas leídos con ancho 7 y conteo esperado igual a 1.
+- Diff de GitHub: PASS; una adición y una eliminación en una sola línea.
+- Número de líneas: conservado (2.359 antes y después).
+- No existe suite de pruebas automatizadas ni workflow de CI en el árbol de esta rama para ejecutar.
+- No se ejecutó un parser de sintaxis sobre el archivo completo ni un Apps Script desplegado. El cambio es una sustitución de expresión dentro de una llamada existente; la equivalencia sintáctica se evaluó estáticamente, no se declara una prueba de compilación.
+- No se probaron Spreadsheet/Drive reales ni entorno productivo.
+
+## Resultado
+Code Review estático: APROBADO para el alcance limitado de este cambio.
+No se solicitan reversiones ni correcciones. No hay observaciones que reinicien el ciclo de auditoría.
+La aprobación no equivale a validación de servicios desplegados ni autoriza despliegue.
