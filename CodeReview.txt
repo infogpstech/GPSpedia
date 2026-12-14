@@ -398,3 +398,36 @@ Archivo: JS/Services/admin.js, appendImageUploadEventForAdmin_().
 - No se ejecutaron Sheets/Apps Script reales ni mediciones productivas. No desplegado.
 
 Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
+
+
+## Code Review — T-021.2 / T-021.3 / T-021.4 y T-024.1 (2026-12-14)
+
+### T-021.2 — verificaciones Drive duplicadas
+- Archivos revisados: `JS/Services/write.js` y `JS/Services/admin.js`.
+- Se comparó cada archivo contra el commit anterior a la modificación. Los únicos cambios funcionales fueron retirar la llamada interior redundante a `verifyImageUploadFile_()` y su rama `else`; la verificación común posterior permanece.
+- Se confirmó que la verificación común cubre recuperación por fileId, búsqueda temporal y creación nueva. No cambiaron contratos del journal, leases, MIME, tamaño, hash, carpeta ni confirmaciones.
+- Resultado: **PASS**.
+
+### T-021.3 / T-021.4 — lecturas agrupadas del journal
+- Archivos revisados: `JS/Services/admin.js` y `JS/Services/write.js`.
+- TextFinder conserva `matchCase(true)` y `matchEntireCell(true)`. Los índices reales se deduplican/ordenan; solo filas contiguas se agrupan; el resultado incluye exclusivamente coincidencias y mantiene orden e índices.
+- La comparación confirmó que los cambios quedan limitados a los helpers de lectura y wrappers existentes. La observación A-026 sobre el JSDoc de `projectImageUploadEvents_()` fue corregida y revalidada.
+- Simulación de equivalencia: ADMIN siete escenarios; WRITE seis escenarios. Todos PASS.
+- Resultado: **PASS**.
+
+### T-024.1 — procesamiento incremental del feed CATALOG
+- Archivos revisados: `JS/Frontend/auth.js`, `JS/Frontend/ui.js` y `JS/Frontend/state.js`.
+- Se compararon los archivos contra el baseline previo a T-024.1. Fuera de las funciones/rangos modificados de auth/ui y los cambios previstos de state, el contenido permanece idéntico.
+- El camino delta se ejecuta antes de `compareCatalogSnapshots()`. Coalesce la última revisión por recordId; distingue altas/modificaciones con el estado previo; elimina tarjetas solo para deletes existentes; refresca Tutoriales/Relay/Logos únicamente cuando su colección cambió.
+- La normalización repetida y el recálculo de categorías se omiten en deltas que no cambian Cortes; los deltas de Cortes conservan normalización y recuento. La invalidación de miniaturas usa únicamente upserts físicos afectados; snapshot completo conserva la ruta anterior.
+- Páginas PyS-only no reconstruyen ni reescriben el snapshot CATALOG: avanzan solo el cursor. Eventos de colección desconocida, reset, snapshot físico incompleto o divergencia de cursor/generación fuerzan recuperación completa.
+- La revisión monotónica de `catalogData` en `state.js`, junto con cursor previo, generación esperada, revalidación tras invalidación/DOM y revalidación después de persistencia, evita confirmar deltas sobre un estado en memoria divergente. Si el estado cambia durante los awaits del DOM, el camino delta devuelve false y auth recupera snapshot completo.
+- Se restauró el comentario de compatibilidad eliminado accidentalmente (A-031); la comparación final confirmó que no quedan cambios ajenos al alcance.
+- Simulaciones aisladas: coalescencia de revisiones, altas/modificaciones/bajas, evento desconocido, cursor/generación, avance PyS-only y carrera de persistencia. Todos PASS.
+- Balance estático de delimitadores/cadenas: PASS para `auth.js`, `state.js` y el rango modificado de `ui.js`. No equivale a `node --check` completo.
+- No se encontró carpeta de pruebas, script de test ni workflow de GitHub Actions en la rama. No se ejecutaron Apps Script/Sheets reales ni pruebas de navegador/dispositivo. No desplegado.
+- Resultado de Code Review: **PASS con validaciones externas pendientes**.
+
+### Trabajo restante
+- T-024.2: el mensaje cross-tab de cambios CATALOG todavía hace que las otras pestañas lean el snapshot completo de IndexedDB y ejecuten comparación completa. Evaluar envío de deltas con `previousCursor` y fallback completo si la secuencia no coincide.
+- T-024.3: `saveCatalogWithCursor()` sigue persistiendo el snapshot completo cuando cambia una colección; estudiar persistencia incremental sin romper recuperación/fallback.
