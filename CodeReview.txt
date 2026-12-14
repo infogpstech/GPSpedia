@@ -362,3 +362,21 @@ Archivo: JS/Services/admin.js, groupImageUploadEventsByTokensForAdmin_().
 - No se ejecutaron Apps Script/Sheets reales ni mediciones productivas. No se desplegó.
 
 Commit revisado: 140a351a9560bad0a42875585dbc388103d69d70.
+
+
+T-018 — Revisión estática del mapa de referencias de imágenes ADMIN (2026-12-14)
+
+Resultado: PASS (diff estático y simulación aislada de equivalencia).
+
+Archivo: JS/Services/admin.js, getImageUploadReferenceMap_().
+
+- Los campos consultados en Cortes siguen siendo exactamente los ocho nombres/índices definidos por COLS_CORTES.
+- El ancho leído se calcula como min(getLastColumn(), máximo índice de columna de los campos configurados); se mantiene el origen en columna 1 para conservar los índices de acceso.
+- Si no existe ancho de lectura válido, no se solicita un rango de cero columnas.
+- Se conserva el número de filas, las posiciones originales, la extracción de IDs y los objetos de referencia.
+- Aportes conserva la misma condición de esquema, columnas leídas, análisis JSON, reglas vehicle_update y fallback image/imagenVehiculo. El Set fijo se mueve fuera del bucle sin alterar sus miembros.
+- No se incorporó caché ni recorte temporal del historial.
+- Simulación aislada PASS en cuatro escenarios de anchura; comparación de resultados anterior/nuevo idéntica.
+- No se ejecutaron Sheets/Apps Script reales ni mediciones productivas. No desplegado.
+
+Commit revisado: f5ae3f33fe7f239418232be46d307ba2a99a6747.
