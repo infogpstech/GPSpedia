@@ -2,7 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- (Sin tareas en curso.)
+- [ ] T-002 — Reducir reconstrucción global del snapshot canónico CATALOG preservando proyección y snapshot físico de Cortes.
 
 ## Pendientes
 - [ ] T-002 — Reducir reconstrucción global del snapshot canónico CATALOG preservando proyección y snapshot físico de Cortes.
