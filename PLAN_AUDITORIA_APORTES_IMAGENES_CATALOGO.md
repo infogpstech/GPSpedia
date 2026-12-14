@@ -805,6 +805,68 @@ Esto puede crear diferencias de trazabilidad entre aportes suplementarios, aunqu
 - Uso por clientes en producción: **no verificado**.
 - Recomendación: medir/registrar la versión de cliente que llama la acción y definir una política explícita de compatibilidad. Si se conserva la ruta heredada, documentar su menor trazabilidad y asegurar idempotencia equivalente; no retirarla sin verificar que no existan clientes antiguos.
 
+### 7.24 Relectura completa de referencias por cada imagen que se vincula
+
+Fecha: 2026-12-14. Revisión de `markImageUploadLinkedWithShortLedgerLock_()` y `getImageUploadReferences_()` en `JS/Services/write.js`.
+
+#### Evidencia
+
+- Cada llamada a `markImageUploadLinked()` ejecuta `getImageUploadReferences_(fileId)` para confirmar dónde aparece la imagen.
+- Para cada imagen, la función lee el rango completo de filas de `Cortes` y todas las columnas utilizadas de la hoja.
+- También lee todas las filas de `AportesVehiculo`, incluyendo `payloadJson`, y analiza los payloads para localizar la referencia al archivo.
+- Los flujos de alta de vehículo/corte y de información suplementaria llaman a `markImageUploadLinked()` una vez por cada URL cargada, después de terminar la escritura principal.
+- Por tanto, si una misma operación carga dos imágenes, el escaneo de Cortes y AportesVehiculo puede repetirse dos veces dentro de esa operación. El mismo patrón se repite en operaciones posteriores, aunque la estructura de las hojas no haya cambiado.
+
+#### Hallazgo
+
+**La confirmación de referencias tiene un costo proporcional al histórico completo y se repite por archivo.** Es una comprobación de integridad válida, pero el mismo conjunto de datos se vuelve a leer para cada imagen. A diferencia de una búsqueda por ID, no se limita a la fila/vehículo relacionado.
+
+#### Clasificación y recomendación (sin implementación)
+
+- Lectura completa de ambas hojas por cada imagen vinculada: **confirmada por inspección estática**.
+- Impacto cuantitativo en cuotas/tiempo: **pendiente de medición**.
+- Recomendación: construir un mapa de referencias una sola vez por operación de WRITE y reutilizarlo para todas las imágenes de esa operación, o mantener un índice reconciliable. La verificación debe seguir considerando tanto las referencias materializadas en Cortes como los eventos durables de AportesVehiculo.
+
+### 7.25 Cierre de la auditoría estática de código fuente
+
+La auditoría de la rama `GPSpedia2.2.5_work` queda completada en el alcance que permite inspeccionar y ejecutar código fuente aislado, sin modificar el sistema. Se revisaron el formulario de aportes, transporte de acciones, WRITE, ADMIN, CATALOG, feed incremental, registros de idempotencia, ledger de contribuciones, cargas Drive, journal de imágenes, reconciliación administrativa, persistencia offline, Service Worker, miniaturas, sondeo y telemetría.
+
+#### Conclusiones principales
+
+1. **El patrón correcto de actualización selectiva existe:** el feed CATALOG transporta cambios por colección/ID y el cliente aplica upsert/delete sobre el registro afectado. Los otros vehículos se conservan. El reset debe reservarse para cursor vencido, snapshot ausente/inválido o evento no aplicable.
+2. **La publicación del delta sigue siendo costosa:** para cortes/tutoriales, CATALOG reconstruye una instantánea amplia desde Sheets para resolver el snapshot canónico. El transporte puede ser selectivo aunque la preparación del evento no lo sea.
+3. **El cliente tiene un polling paralelo innecesario:** AUTH y UI consultan el mismo feed con cursores/coordinación diferentes; UI puede forzar una descarga completa.
+4. **La telemetría no es un contador HTTP físico:** agrupa reintentos y no separa todas las llamadas internas entre servicios.
+5. **La persistencia está dividida por responsabilidad:** Cortes materializa el estado físico; AportesVehiculo conserva eventos de contribución; Idempotencia cubre principalmente altas/recuperación clásica; ImageUploadEvents registra transiciones de archivos; CatalogChangeEvents conserva una ventana móvil para sincronización.
+6. **El ciclo de imágenes verifica contenido e identidad:** MIME, tamaño, SHA-256, token, carpeta, archivo y referencias se contrastan. Estas garantías son importantes y no deben eliminarse para reducir llamadas.
+7. **Hay costos repetidos y riesgos de concurrencia:** lecturas completas del journal y referencias, escaneo por cada imagen, y ausencia de exclusión por operationKey durante la reserva/creación Drive.
+8. **Hay rutas de compatibilidad:** el payload suplementario sin contributionOpIds conserva una ruta que escribe directamente en Cortes sin el ledger moderno.
+9. **Se detectó un error reproducible en la consulta de estado administrativo:** la rama sin eventos hace referencia a una variable no definida.
+10. **Los dos hallazgos de pruebas previas siguen pendientes:** feed vacío con cursor cero y lease localStorage entre pestañas. No se corrigieron.
+
+#### Prioridades recomendadas, sin implementar
+
+| Prioridad | Hallazgo | Acción a considerar |
+|---|---|---|
+| Crítica | Feed vacío cursor 0 devuelve reset | Corregir contrato de cursor/feed y agregar regresión |
+| Alta | Lease localStorage permite dos propietarios | Sustituir por coordinación realmente exclusiva |
+| Alta | Doble polling AUTH/UI y snapshot completo paralelo | Consolidar en un coordinador y delta por ID |
+| Alta | Carga de imagen concurrente sin lock por operationKey | Reservar atómicamente y usar fencing antes de confirmar |
+| Alta | Estado ADMIN falla cuando no hay evento | Corregir rama not_found y prueba aislada |
+| Media | Reconciliación recorre todo el journal pese a limit | Cursor/paginación real de ImageUploadEvents |
+| Media | Referencias completas se vuelven a leer por cada imagen | Reutilizar mapa por operación o índice reconciliable |
+| Media | Telemetría agrupa reintentos y omite transportes internos | Instrumentar por intento HTTP y correlación |
+| Media | Ruta suplementaria heredada omite ledger moderno | Medir clientes antiguos y definir compatibilidad |
+
+#### Límites explícitos del cierre
+
+- El cierre corresponde a auditoría estática y pruebas aisladas sobre funciones reales descargadas de la rama; no equivale a una certificación E2E del despliegue.
+- No se ejecutaron solicitudes contra Apps Script desplegados, hojas reales, Drive productivo ni sesiones de usuarios.
+- No se verificó directamente que los servicios desplegados correspondan byte por byte con esta rama. La equivalencia se trató como premisa aportada para el análisis, no como hecho medido.
+- No se ejecutó navegador Android físico, prueba de dos dispositivos reales ni carrera simultánea contra Drive/Sheets reales.
+- Los documentos de gobierno `NORMAS_DESAROLLO.md`, `contexto_personal.md`, `README.md` y `Tareas_Activas.md` no se localizaron en las rutas/rama consultadas; `checkpoint.md` sí fue recuperado. El contenido normativo ausente no se ha supuesto.
+- No se modificó código funcional, configuración, hojas ni archivos Drive. Solo se actualizó este documento de auditoría en la rama de trabajo.
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
@@ -826,9 +888,9 @@ Esto puede crear diferencias de trazabilidad entre aportes suplementarios, aunqu
 | 2026-12-14 | A | Formulario, idempotencia, imágenes y solicitudes principales | Primera pasada estática completada; matriz detallada pendiente |
 | 2026-12-14 | B–E | WRITE, CATALOG, feed incremental, polling y cachés | Primera pasada estática completada; profundización y matrices pendientes |
 | 2026-12-14 | B | Inventario de solicitudes HTTP y operaciones de backend | Primera matriz estática completada; conteos exactos pendientes |
-| 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Profundización completada: error de estado reproducido; riesgo de concurrencia y lecturas completas del journal registrados; E2E pendiente |
+| 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Auditoría estática completada: error de estado reproducido; riesgo de concurrencia, paginación incompleta y lecturas repetidas registrados |
 | 2026-12-14 | D | Feed incremental, IndexedDB, miniaturas, Service Worker y coordinación entre pestañas | Primera pasada estática y pruebas aisladas completadas; doble polling CATALOG registrado; navegador/servicios reales pendientes |
-| 2026-12-14 | F | Diagramas de extremo a extremo, matrices de solicitudes/registros y arquitectura objetivo | Versión documentada; hallazgos 7.20–7.23 incorporados; contraste con producción y pruebas de concurrencia pendientes |
+| 2026-12-14 | F | Diagramas de extremo a extremo, matrices de solicitudes/registros y arquitectura objetivo | Auditoría estática cerrada; síntesis, prioridades y límites de verificación registrados en 7.25 |
 
 ## 10. Criterio de cierre
 
