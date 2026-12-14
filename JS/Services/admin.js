@@ -9420,10 +9420,17 @@ function appendImageUploadEventForAdmin_(sheet, event) {
         String(event.referencesJson || "[]"), String(event.fileName || ""),
         String(event.createdAt || new Date().toISOString()), String(event.lastError || "").slice(0, 500)
     ];
+    // Confirmar el UUID solo en las filas añadidas desde el último registro.
+    // Se incluyen también filas concurrentes que hayan entrado en ese intervalo.
+    const previousLastRow = sheet.getLastRow();
     sheet.appendRow(row);
     SpreadsheetApp.flush();
-    const found = sheet.getRange(2, 1, Math.max(1, sheet.getLastRow() - 1), 1)
-        .createTextFinder(row[0]).matchCase(true).matchEntireCell(true).findAll();
+    const currentLastRow = sheet.getLastRow();
+    const firstNewRow = Math.max(2, previousLastRow + 1);
+    const found = currentLastRow >= firstNewRow
+        ? sheet.getRange(firstNewRow, 1, currentLastRow - firstNewRow + 1, 1)
+            .createTextFinder(row[0]).matchCase(true).matchEntireCell(true).findAll()
+        : [];
     if (found.length !== 1) throw new Error("No se confirmó la transición de ImageUploadEvents.");
     return row[0];
 }
