@@ -416,3 +416,18 @@ ADENDA A-011 — Implementación T-010
 - HTML/add_cortes.html: refreshSelectedVehicleMatch() reutiliza la proyección recibida; si falta o no coincide, ejecuta el GET anterior. Los dos caminos tras confirmación WRITE pasan la proyección. Los caminos de recuperación que no proceden de una publicación nueva mantienen el GET.
 - Duplicados: no se devuelve proyección en respuestas duplicate, evitando reutilizar un snapshot de una publicación anterior que podría haber quedado obsoleto.
 - Los respaldos exactos pre-T010 se verificaron por blob SHA: catalog.js c525750b05869756fbee0399159784798bbd124d; api-config.js 5b2b4685350508436e0c6c23f5b7ed336c03af35; add_cortes.html 4c9874b261fcad939970d4d93c75bc1a467a8bec.
+
+
+ENTRADA 012 — T-011: lectura repetida del Blob durante la verificación de imagen (2026-12-14)
+
+Alcance: JS/Services/write.js, función verifyImageUploadFile_().
+
+Hallazgo: la función obtenía file.getBlob().getBytes() para comprobar tamaño y SHA-256, y más adelante volvía a ejecutar file.getBlob() para reconstruir el token de la misma operación. Ambas operaciones descargaban/obtenían el mismo contenido del mismo archivo Drive dentro de una única verificación.
+
+Cambio aplicado: obtener el Blob una sola vez, extraer bytes de ese objeto para comprobar tamaño/hash y reutilizar el mismo Blob al calcular el token.
+
+Seguridad: se mantienen la validación de MIME, tamaño, hash SHA-256, carpeta padre, token, metadatos y estado del archivo. No se omite ninguna comprobación ni se reutilizan datos entre operaciones distintas.
+
+Efecto esperado: una llamada getBlob() en lugar de dos por ejecución de verifyImageUploadFile_(). La función puede ejecutarse varias veces durante carga, recuperación y vinculación; por tanto, se evita una obtención redundante por cada verificación.
+
+Límites: no se midió latencia real de Drive ni se ejecutó Apps Script/Drive/Sheets. La reducción de llamadas es estática y no equivale a una medición de tiempo productivo.
