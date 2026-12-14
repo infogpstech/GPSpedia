@@ -9006,7 +9006,8 @@ function handleAddSupplementaryInfo(payload, logMessage){
   persistSupplementaryInfoValues_(prepared.sheet,row,current,updated);
   prepared={...prepared,row,updated};
 
-  prepared.images.forEach(field=>{try{markImageUploadLinked(prepared.updated[prepared.index(field)]);}catch(e){logMessage("Advertencia","La imagen se guardó, pero no se confirmó su vínculo en el ledger: "+String(e&&e.message||e),0,0,true,false);}});
+  const imageReferenceCache={};
+  prepared.images.forEach(field=>{try{markImageUploadLinked(prepared.updated[prepared.index(field)],imageReferenceCache);}catch(e){logMessage("Advertencia","La imagen se guardó, pero no se confirmó su vínculo en el ledger: "+String(e&&e.message||e),0,0,true,false);}});
   logMessage("Registro Administrativo","Información suplementaria administrativa agregada con éxito.");
   return {status:"success",message:"Información suplementaria administrativa agregada de forma silenciosa.",vehicleId:String(payload.vehicleId),slotIndex:prepared.plan.slotIndex,apertureSaved:prepared.plan.apertureRequested};
  } catch(e) {
@@ -9743,7 +9744,8 @@ function markAdminCutImagesLinkedOutsideLock_(lock, opId, vehicleId, slotIndex, 
     const isolationKey = cleanOpId || ("ADMIN_IMAGE_LINK_" + String(vehicleId || "") + "_" +
         urls.map(getImageUploadFileId_).join("_"));
     return runAdminDriveWorkOutsideScriptLock_(lock, isolationKey, function() {
-        return urls.map(url => markImageUploadLinked(url));
+        const referenceCache = {};
+        return urls.map(url => markImageUploadLinked(url, referenceCache));
     }, function(results) {
         if (cleanOpId) {
             const sheet = getSpreadsheet().getSheetByName(SHEET_NAMES.CORTES);
@@ -9911,7 +9913,7 @@ function uploadImageToDrive(imageData,filename,folder,operationKey) {
     return url;
     }finally{releaseAdminImageUploadOperationLease_(operationLease);}
 }
-function markImageUploadLinked(imageUrl) {
+function markImageUploadLinked(imageUrl, referenceCache) {
     const fileId=getImageUploadFileId_(imageUrl);if(!fileId)return false;
     try{
         const file=DriveApp.getFileById(fileId),metadata=parseImageUploadDescription_(file.getDescription());
@@ -9920,7 +9922,8 @@ function markImageUploadLinked(imageUrl) {
         const expected={token:String(metadata.token),operationKey:String(metadata.operationKey),folderId:String(metadata.folderId),
             mimeType:String(metadata.mimeType),sizeBytes:Number(metadata.sizeBytes),contentHash:String(metadata.contentHash)};
         const folder=DriveApp.getFolderById(expected.folderId);verifyImageUploadFile_(file,folder,expected);
-        const references=getImageUploadReferenceMap_().get(fileId)||[];
+        if(referenceCache&&typeof referenceCache==="object"&&!(referenceCache.map instanceof Map))referenceCache.map=getImageUploadReferenceMap_();
+        const references=(referenceCache&&referenceCache.map instanceof Map?referenceCache.map:getImageUploadReferenceMap_()).get(fileId)||[];
         if(!references.length)return false;
         const sheet=getOrCreateImageUploadEventsSheetForAdmin_();
         let events=readImageUploadEventsByTokenForAdmin_(sheet,expected.token),projection=projectImageUploadEventsForAdmin_(events);
