@@ -532,7 +532,7 @@ function handleLoginSuccess(user, persist = true) {
     return appReady;
 }
 
-async function invalidateChangedCatalogImageThumbnails_(previousSnapshot, nextSnapshot) {
+async function invalidateChangedCatalogImageThumbnails_(previousSnapshot, nextSnapshot, physicalChanges = null) {
     if (!previousSnapshot || !nextSnapshot ||
         !Array.isArray(previousSnapshot.cortesPhysical) ||
         !Array.isArray(nextSnapshot.cortesPhysical) ||
@@ -544,8 +544,15 @@ async function invalidateChangedCatalogImageThumbnails_(previousSnapshot, nextSn
     const previousById = new Map(previousSnapshot.cortesPhysical.map(record =>
         [String(record && record.id || "").trim(), record]));
     const invalidations = new Set();
-    nextSnapshot.cortesPhysical.forEach(record => {
-        const id = String(record && record.id || "").trim();
+    const recordsToCompare = Array.isArray(physicalChanges)
+        ? physicalChanges.filter(change => change && change.operation === "upsert" && change.snapshot)
+            .map(change => ({ id: String(change.recordId || "").trim(), record: change.snapshot }))
+        : nextSnapshot.cortesPhysical.map(record => ({
+            id: String(record && record.id || "").trim(), record
+        }));
+    recordsToCompare.forEach(entry => {
+        const id = String(entry.id || "").trim();
+        const record = entry.record;
         const previous = previousById.get(id);
         if (!id || !previous) return;
         imageFields.forEach(field => {
@@ -590,6 +597,8 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
     let cachedCursor = null;
     let pysDeltaChanges = [];
     let catalogDeltaChanges = null;
+                            catalogPhysicalChanges = null;
+    let catalogPhysicalChanges = null;
 
     // 1. Renderizar primero la instantánea local junto con su cursor persistido.
     try {
@@ -722,6 +731,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                         // Un evento nuevo/desconocido nunca se ignora: se recupera el snapshot canónico.
                         requiresFullSnapshot = true;
                         catalogDeltaChanges = null;
+                            catalogPhysicalChanges = null;
                         cursorToPersist = delta.currentRevision;
                     } else if (!catalogDeltaChanges.length) {
                         // PyS conserva su caché separada. No reconstruir ni reescribir
@@ -730,6 +740,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                     } else {
                         // Los cambios de Cortes actualizan cortes y cortesPhysical.
                         const physicalChanges = [];
+                        catalogPhysicalChanges = physicalChanges;
                         let deltaSnapshotsComplete = true;
                         catalogDeltaChanges = catalogDeltaChanges.map(change => {
                             if (change.collection !== "cortes") return change;
@@ -756,6 +767,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                         if (applied.resetRequired) {
                             requiresFullSnapshot = true;
                             catalogDeltaChanges = null;
+                            catalogPhysicalChanges = null;
                             cursorToPersist = delta.currentRevision;
                         } else {
                             const physicalById = new Map((Array.isArray(applied.snapshot.cortesPhysical)
@@ -813,6 +825,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             }
             snapshotToApply = normalizeCatalogData(rawCatalogData);
             catalogDeltaChanges = null;
+                            catalogPhysicalChanges = null;
         }
 
         if (!isCurrentLoad()) return;
@@ -821,7 +834,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             // se recibió un snapshot completo (inicio/reset/recuperación).
             const cortesChanged = !Array.isArray(catalogDeltaChanges) ||
                 catalogDeltaChanges.some(change => change.collection === "cortes");
-            if (cortesChanged) await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply);
+            if (cortesChanged) await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply, Array.isArray(catalogDeltaChanges) ? catalogPhysicalChanges : null);
             if (!isCurrentLoad()) return;
             if (catalogLoaded) {
                 if (!isCurrentLoad()) return;
