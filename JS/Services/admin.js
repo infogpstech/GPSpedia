@@ -10023,7 +10023,7 @@ function uploadImageToDrive(imageData,filename,folder,operationKey) {
                 appendImageUploadEventForAdmin_(eventsSheet,{...expected,state:"file_missing",fileId:projection.fileId,fileName:originalFilename,lastError:"El archivo registrado no está disponible en Drive."});
                 throw new Error("El archivo de esta operación no está disponible; se conservó el evento para reconciliación.");
             }
-        }else verifyImageUploadFile_(file,folder,expected);
+        }
     }else{
         file=findExistingImageUpload(folder,temporaryFilename,expected,token,false);
         if(!file){blob.setName(temporaryFilename);file=folder.createFile(blob);}
