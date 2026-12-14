@@ -251,7 +251,96 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 - `serviceTelemetry.js` mide tráfico lógico del navegador y bytes/duración, pero no entrega contadores completos de intentos HTTP, llamadas internas Apps Script, operaciones SpreadsheetApp ni operaciones Drive. Los reintentos de transporte pueden quedar agregados en una métrica lógica.
 - Los conteos exactos requieren instrumentación pasiva en una versión controlada o pruebas aisladas con mocks/fixtures. No se ejecutarán en producción durante esta auditoría.
 
-## 7. Entregables
+## 7. Tercera etapa — Persistencia, idempotencia y ciclo de vida de imágenes
+
+### 7.1 Fuentes de registro y función de cada una
+
+| Registro | Función observada | Papel en la consistencia |
+|---|---|---|
+| `Cortes` | Estado físico vigente del vehículo, cortes, datos suplementarios y URL de imágenes | Fuente física que consume la proyección del catálogo y la ficha |
+| `AportesVehiculo` | Ledger append-only de eventos `cut`, `opening`, `feed`, `vehicle` y `vehicle_update`; conserva payload JSON, actor, hash, estado y relación de reemplazo | Permite reconstruir/materializar aportes aceptados y recuperar una escritura física incompleta |
+| `Idempotencia` | Asociación `opId` → vehículo/slot/fecha/estado/hash para el flujo clásico de alta y recuperación | Impide duplicar una mutación y permite reanudar operaciones `pending` |
+| `ImageUploadEvents` | Diario append-only por token: reserva, archivo, estado, referencias y errores | Permite reutilizar el mismo archivo en reintentos y detectar asociaciones conflictivas |
+| Descripción del archivo Drive | Metadatos `GPSpediaImageUpload|v=2` con token, operación, carpeta, MIME, tamaño, hash, estado y referencias | Copia de metadatos junto al archivo; se valida contra el contenido real |
+
+`Cortes` es el estado visible actual; `AportesVehiculo` es la evidencia durable del evento para las rutas modernas de aportación a vehículos existentes y datos suplementarios. `Idempotencia` cubre especialmente la ruta clásica de alta de vehículo y recuperación. `ImageUploadEvents` no reemplaza a los registros del vehículo: acompaña el archivo y documenta su ciclo de vida.
+
+### 7.2 Ciclo de vida de una imagen
+
+1. El frontend entrega una Data URL/Base64 (o, en rutas compatibles, una URL HTTP). WRITE decodifica el contenido, valida MIME y tamaño máximo de 10 MiB, y calcula SHA-256.
+2. Se forma `operationKey` con `opId|vehicleId|fieldName`; el `token` deriva de esa clave, carpeta, MIME y bytes. El token cambia si cambia el contenido, mientras la clave de operación impide reutilizar el mismo campo/opId con contenido distinto.
+3. WRITE abre/valida `ImageUploadEvents`. Si no hay eventos para el token, anexa `reserved`. Luego busca un archivo previamente asociado o uno que tenga el nombre temporal/token; si no existe, crea el archivo en Drive.
+4. Se verifica MIME, tamaño, hash, carpeta, token y metadatos del archivo. WRITE escribe la descripción Drive y la vuelve a leer.
+5. Se registra/recupera el evento `pending` y se relee el journal para confirmar un único `fileId`. La URL de Drive vuelve a la operación principal.
+6. WRITE persiste el aporte en `Cortes` o primero en `AportesVehiculo` y luego lo materializa en `Cortes`, según la ruta.
+7. `markImageUploadLinked()` vuelve a verificar el archivo, busca referencias en `Cortes` y `AportesVehiculo`, anexa la transición `linked`, relee el journal y actualiza la descripción de Drive.
+
+### 7.3 Idempotencia y recuperación por tipo de aporte
+
+#### Alta de vehículo nuevo (ruta clásica)
+- Reserva el ID del vehículo antes de la transacción física y registra `Idempotencia` como `pending` antes de subir imágenes.
+- La carga de Drive se realiza fuera del ScriptLock; después se readquiere el lock y se comprueba que la reserva `opId`, vehículo, slot y hash sigan coincidiendo.
+- Los datos del vehículo y primer corte se escriben en un lote; luego se confirma la fila y se marca la operación como `completed`.
+- Si falla la operación después de liberar el lock para Drive, el código evita rollback destructivo y conserva el `opId` pendiente para reanudar. El reintento busca la fila por `opId`, comprueba hash y repara imágenes faltantes.
+- Si falla antes de liberar el lock, existe rollback de la fila y del registro de idempotencia, con verificación de errores de reversión.
+
+#### Corte en vehículo existente (ruta moderna)
+- Las imágenes se suben antes de anexar el evento a `AportesVehiculo`.
+- El evento `cut` conserva URL de imagen, datos del corte, metadatos nuevos y VIN candidato. Se verifica el append, se vuelve a leer el ledger y se materializan eventos aceptados en `Cortes`.
+- El `opId` repetido con mismo vehículo, hash, tipo y payload devuelve el evento existente; el mismo `opId` con contenido distinto genera conflicto.
+- Si el evento se anexó pero la materialización física falla, el evento permanece durable y el handler puede devolver error. Un reintento con el mismo `opId` puede reutilizar el evento y volver a intentar materializarlo. La imagen queda sin transición `linked` hasta que la ruta termine correctamente.
+
+#### Información suplementaria
+- Las imágenes se preparan antes de anexar los eventos `opening`/`feed` al ledger. Después, bajo ScriptLock, se vuelve a leer el vehículo, se recalcula el plan y se anexan los eventos idempotentes.
+- El sistema lee el ledger completo, reconstruye los eventos aceptados y materializa apertura/alimentación en `Cortes`. Solo después del lock intenta marcar las imágenes como `linked`.
+- Si la imagen sube correctamente pero falla el append del evento o la materialización, el archivo permanece en Drive con estado `reserved`/`pending` y puede ser reutilizado por el mismo `opId`/campo/contenido. No se encontró una eliminación automática del archivo en el camino auditado.
+- En la ruta legacy sin `contributionOpIds`, se persisten directamente los campos suplementarios en `Cortes`; la garantía de recuperación y el contrato append-only no son equivalentes al camino moderno.
+
+### 7.4 Campos obligatorios y auxiliares
+
+- `AportesVehiculo`: los 11 campos forman el contrato versionado validado por `getVehicleContributionLedgerSheet_()`. `eventId`, `opId`, `vehicleId`, `operationHash`, `kind`, `payloadJson`, `createdAt` y `status` son esenciales para identificar, validar y reproducir el evento. `actorId`, `actorName` y `supersedesEventId` son datos de auditoría/atribución y relación, aunque siguen formando parte del esquema requerido.
+- `Idempotencia`: las seis columnas `opId`, `vehicleId`, `slotIndex`, `timestamp`, `status` y `operationHash` se validan como contrato. La lectura dirigida por `opId` usa TextFinder y luego lee una fila; el lector general de ledger sí recorre todas las filas, pero la ruta de alta intenta mantener un snapshot dirigido.
+- `ImageUploadEvents`: las 14 columnas son exigidas por la validación del encabezado. La identidad técnica de la carga requiere token, operationKey, folderId, MIME, tamaño y SHA-256; `fileId`/`fileUrl` y `state` permiten seguir el archivo; `referencesJson`, nombre, fecha y error aportan trazabilidad y soporte operativo.
+- `ImageUploadEvents` se crea automáticamente si no existe al iniciar una carga. Esto evita depender de una migración manual para crear la hoja, pero significa que el primer aporte con imagen puede crear estructura persistente como efecto secundario de la solicitud.
+- El código contiene comentarios heredados que llaman `ImageUploadEvents` diario secundario y mencionan `ImageUploadLedger` como compatibilidad de ADMIN; en el archivo WRITE inspeccionado, las rutas activas de carga y vinculación usan `ImageUploadEvents`. No se encontró en ese archivo una implementación activa de una hoja `ImageUploadLedger`; falta rastrear el consumidor ADMIN antes de concluir que el nombre heredado carece de efecto externo.
+
+### 7.5 Operaciones repetidas y costo por imagen
+
+| Operación | Repetición/costo observado | Diagnóstico |
+|---|---|---|
+| `readImageUploadEventsByToken_` | Lee todas las filas y filtra token en memoria; se invoca varias veces por carga y vinculación | Alto costo creciente con el historial; candidato a índice por token |
+| `appendImageUploadEvent_` | `appendRow` + `flush` + TextFinder sobre toda la columna eventId para confirmar | Confirmación robusta, pero cada transición añade una búsqueda global |
+| `findImageUploadEventsByOperationKey_` | TextFinder sobre toda la columna operationKey y lectura de cada fila coincidente | Necesaria para detectar reutilización incompatible; coste aumenta con el journal |
+| `findExistingImageUpload` | Busca por nombre y además recorre todos los archivos de la carpeta para inspeccionar descripciones/token | Costo proporcional a archivos en la carpeta; puede ser caro en carpetas grandes |
+| `verifyImageUploadFile_` | Lee blob/contenido, recalcula SHA-256, MIME, tamaño, padres y token | Validación fuerte; lectura del contenido completo es costosa |
+| Verificación de archivo recuperado | Si `fileId` ya está en el journal, se verifica dentro de la rama y otra vez al salir; si se recupera con `findExistingImageUpload`, esa función verifica y el caller vuelve a verificar | Doble lectura/hash confirmada en las rutas de recuperación |
+| `getImageUploadReferences_` | Por cada imagen lee todas las filas de `Cortes` y de `AportesVehiculo`, parseando payload JSON | Escaneo completo repetido por cada archivo vinculado; alto costo cuando el aporte contiene varias imágenes |
+| `markImageUploadLinked` | Revalida Drive, busca referencias, lee journal, anexa `linked`, relee journal y escribe/lee descripción Drive | Necesario para trazabilidad; costoso y ejecutado una vez por imagen |
+| `readVehicleContributionLedgerRows_` | Lee todas las filas de `AportesVehiculo` para materializar y resolver slots | Garantiza orden y conflictos, pero el costo crece con todo el historial y se repite en cada aporte moderno |
+
+### 7.6 Riesgos de consistencia y archivos huérfanos
+
+1. **Archivo sin referencia física:** la carga de Drive ocurre antes de anexar/materializar el aporte. Si el paso posterior falla, puede quedar un archivo `reserved`/`pending` sin referencia en `Cortes`. El journal permite reintentar/reconciliar, pero no se encontró una rutina automática de limpieza o expiración en el flujo auditado.
+2. **Aporte durable sin materialización física:** `AportesVehiculo` se escribe antes de aplicar campos a `Cortes`. Si falla la escritura física, el evento aceptado permanece y puede ser reproducido en el siguiente intento. Es una estrategia de recuperación válida, pero el estado `accepted` no distingue por sí solo entre materializado y pendiente; se necesita comprobar si otro proceso administrativo expone/reconcilia esa diferencia.
+3. **Vinculación no confirmada:** después de persistir `Cortes`, los fallos de `markImageUploadLinked()` se capturan y solo se registran en Logger. La operación principal puede responder éxito aunque `ImageUploadEvents` siga `pending` o la descripción Drive no se haya actualizado. Es un estado parcial deliberado, pero no hay confirmación al usuario ni cola visible en esta función.
+4. **Referencias recalculadas desde hojas completas:** `referencesJson` se construye escaneando las hojas al momento de vincular. Es útil para auditoría, pero no es un índice mantenido en tiempo real y puede omitir referencias que todavía no se materializaron.
+5. **No se elimina automáticamente un archivo al revertir una fila:** el rollback clásico revierte `Cortes`/`Idempotencia`, pero el archivo creado en Drive no se borra. Esto evita borrar archivos potencialmente reutilizables, aunque deja residuos `pending` que requieren reconciliación.
+6. **Conflictos de token:** si un token termina asociado a más de un `fileId`, o hay metadatos incompatibles, la proyección pasa a `requires_review` y el sistema evita escoger arbitrariamente un archivo. Esta protección prioriza integridad sobre disponibilidad automática.
+
+### 7.7 Clasificación preliminar
+
+- **Necesarios:** hash SHA-256; token estable; reserva y estado pending; verificación de MIME/tamaño/carpeta/contenido; asociación de `opId`; evento append-only; materialización protegida por lock; confirmación posterior de escritura.
+- **Condicionales:** `Idempotencia` para la ruta clásica y recuperaciones; `AportesVehiculo` para rutas modernas de aportes; VIN y verificación de vehículo; imagen de vehículo/corte/apertura/alimentación según payload.
+- **Redundantes concretos:** doble `verifyImageUploadFile_()` en rutas de archivo recuperado; lectura global repetida de `ImageUploadEvents` dentro de una misma carga; recálculo de referencias mediante escaneo completo por cada imagen.
+- **No prescindir sin pruebas:** `markImageUploadLinked`, confirmaciones de append y relecturas de escritura. Reducirlas sin un mecanismo equivalente de reconciliación podría ocultar archivos incompletos o registros corruptos.
+
+### 7.8 Límites de esta etapa
+
+- Hallazgos basados en lectura estática de `JS/Services/write.js` en `GPSpedia2.2.5_work`; no se consultaron hojas, Drive ni ejecuciones desplegadas.
+- No se puede afirmar cuántos archivos huérfanos existen, cuántos eventos están pendientes, si hay duplicados reales ni cuánto tarda cada operación sin datos/telemetría de producción.
+- No se ejecutaron cargas, reintentos, rollbacks ni pruebas de concurrencia; los escenarios de fallo descritos son inferencias de rutas de control del código.
+
+## 8. Entregables
 
 1. Diagrama del flujo completo.
 2. Inventario de llamadas frontend/backend/Drive/Sheets.
@@ -263,7 +352,7 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 8. Arquitectura optimizada propuesta.
 9. Plan de corrección con dependencias y validaciones, sin implementar cambios.
 
-## 8. Registro de avance
+## 9. Registro de avance
 
 | Fecha | Etapa | Actividad | Estado |
 |---|---|---|---|
@@ -272,7 +361,8 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 | 2026-12-14 | A | Formulario, idempotencia, imágenes y solicitudes principales | Primera pasada estática completada; matriz detallada pendiente |
 | 2026-12-14 | B–E | WRITE, CATALOG, feed incremental, polling y cachés | Primera pasada estática completada; profundización y matrices pendientes |
 | 2026-12-14 | B | Inventario de solicitudes HTTP y operaciones de backend | Primera matriz estática completada; conteos exactos pendientes |
+| 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Primera pasada estática completada; consumidores ADMIN y pruebas aisladas pendientes |
 
-## 9. Criterio de cierre
+## 10. Criterio de cierre
 
 La auditoría solo se considerará terminada cuando cada conclusión importante tenga referencia al archivo/función y evidencia suficiente; se identifiquen explícitamente las partes no verificables sin acceso a producción; y el informe distinga claramente hechos, inferencias, riesgos y pruebas pendientes.
