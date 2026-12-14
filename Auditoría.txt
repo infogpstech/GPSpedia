@@ -81,3 +81,15 @@ Fuera del alcance de esta entrada:
 - Optimizar tutoriales, logos, Relay o PyS.
 
 Límite de evidencia: auditoría estática de los archivos versionados en GPSpedia2.6_work. No se ejecutó Apps Script, Spreadsheet, Drive ni servicios desplegados. La equivalencia funcional del constructor dirigido deberá comprobarse con pruebas aisladas/mocks y revisión del diff antes de aprobar el cambio.
+
+
+ADENDA A-002 — Ajuste de diseño por consistencia de lectura y resultado de pruebas
+- Para evitar que una inserción o modificación concurrente desalineara las lecturas separadas de ID/VIN y la fila completa, el constructor final conserva una sola lectura de getDataRange() de Cortes. No se implementaron lecturas separadas de columnas.
+- A partir de esa lectura se construye el contexto mínimo global ID/VIN, pero solo se mapean por completo el registro solicitado y su snapshot físico.
+- El constructor deja de invocar handleGetCatalogData({forceRefresh:true}) para deltas de Cortes. Por ello no reconstruye LogosMarca, Tutorial, TutorialEditEvents, TutorialRenameEvents ni Relay. Mantiene las lecturas completas de FeedbackLikes y AportesVehiculo y conserva el proyector completo.
+- La comparación aislada con mocks del código real mostró igualdad JSON entre el snapshot dirigido y el resultado del constructor global anterior en: registro sin eventos; registro con voto activo y aporte de corte aceptado; y evento candidato por colisión VIN con otro vehículo físico.
+- Se verificó además que un upsert sin registro físico conserva el reset global y que un delete sin registro conserva la operación delete.
+- El snapshot físico del modal permanece separado: en la prueba de aporte aceptado, el snapshot proyectado incluyó el nuevo corte mientras el físico conservó únicamente el corte materializado.
+- Se ejecutó compilación sintáctica del archivo completo mediante el parser JavaScript de V8: PASS.
+- El respaldo temporal coincide byte por byte con el blob original 70cb5afd0a77f4b228237b33320354ea6afda1f2 y se retirará después de esta revisión.
+- Límite: las pruebas son aisladas con mocks; no se ejecutó Apps Script, Spreadsheet ni CATALOG desplegado. La lectura de Cortes continúa siendo completa para conservar el contexto global de VIN y una vista coherente; la reducción está en el mapeo/proyección de vehículos no solicitados y en evitar reconstruir las demás colecciones.
