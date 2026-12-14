@@ -702,12 +702,21 @@ async function invalidateChangedCatalogImageThumbnails_(previousSnapshot, nextSn
     const previousById = new Map(previousSnapshot.cortesPhysical.map(record =>
         [String(record && record.id || "").trim(), record]));
     const invalidations = new Set();
-    const recordsToCompare = Array.isArray(physicalChanges)
-        ? physicalChanges.filter(change => change && change.operation === "upsert" && change.snapshot)
-            .map(change => ({ id: String(change.recordId || "").trim(), record: change.snapshot }))
-        : nextSnapshot.cortesPhysical.map(record => ({
+    let recordsToCompare;
+    if (Array.isArray(physicalChanges)) {
+        const latestPhysicalChanges = new Map();
+        physicalChanges.forEach(change => {
+            const id = String(change && change.recordId || "").trim();
+            if (id) latestPhysicalChanges.set(id, change);
+        });
+        recordsToCompare = Array.from(latestPhysicalChanges.values())
+            .filter(change => change && change.operation === "upsert" && change.snapshot)
+            .map(change => ({ id: String(change.recordId || "").trim(), record: change.snapshot }));
+    } else {
+        recordsToCompare = nextSnapshot.cortesPhysical.map(record => ({
             id: String(record && record.id || "").trim(), record
         }));
+    }
     recordsToCompare.forEach(entry => {
         const id = String(entry.id || "").trim();
         const record = entry.record;
