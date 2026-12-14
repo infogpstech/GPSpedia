@@ -3521,7 +3521,7 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
  * comparando los datos nuevos con los existentes y actualizando únicamente
  * los elementos modificados en el DOM sin recargar la interfaz ni perder el estado.
  */
-export async function performSilentSync(newCatalogData) {
+export async function performSilentSync(newCatalogData, deltaChanges = null) {
     try {
         if (!offline.isCompleteCatalogSnapshot(newCatalogData)) {
             throw new Error('La sincronización recibió una instantánea incompleta o con IDs de Corte inválidos.');
@@ -3529,11 +3529,69 @@ export async function performSilentSync(newCatalogData) {
         const { catalogData: oldCatalogData } = getState();
         if (!offline.isCompleteCatalogSnapshot(oldCatalogData)) {
             // Si el estado previo no cumple el contrato, sustituirlo por la instantánea completa.
-            return updateFullState(newCatalogData);
+            return updateFullState(newCatalogData, { skipNormalization: Array.isArray(deltaChanges) });
         }
 
+        if (Array.isArray(deltaChanges)) {
+            // El feed ya identificó los registros afectados; no comparar de nuevo
+            // cada colección ni serializar todo el snapshot para descubrir el delta.
+            const previousCuts = new Map(oldCatalogData.cortes.map(item =>
+                [String(item && item.id || "").trim(), item]));
+            const latestCortesChanges = new Map();
+            let tutorialsChanged = false, relayChanged = false, logosChanged = false;
+
+            deltaChanges.forEach(change => {
+                if (!change || !["cortes", "tutoriales", "relay", "logos"].includes(String(change.collection || ""))) {
+                    throw new Error("El delta de catálogo contiene una colección no admitida.");
+                }
+                if (change.collection === "cortes") {
+                    const recordId = String(change.recordId || "").trim();
+                    if (!recordId || !["upsert", "delete"].includes(change.operation)) {
+                        throw new Error("El delta de Cortes contiene una referencia inválida.");
+                    }
+                    if (change.operation === "upsert" &&
+                        (!change.snapshot || typeof change.snapshot !== "object" ||
+                            Array.isArray(change.snapshot) ||
+                            String(change.snapshot.id || "").trim() !== recordId)) {
+                        throw new Error("El delta de Cortes contiene una proyección inválida.");
+                    }
+                    // Si una página incluye varias revisiones del mismo registro,
+                    // solo se aplica la última para evitar estados intermedios en DOM.
+                    latestCortesChanges.set(recordId, change);
+                } else if (change.collection === "tutoriales") {
+                    tutorialsChanged = true;
+                } else if (change.collection === "relay") {
+                    relayChanged = true;
+                } else if (change.collection === "logos") {
+                    logosChanged = true;
+                }
+            });
+
+            for (const [recordId, change] of latestCortesChanges) {
+                if (change.operation === "delete") {
+                    if (previousCuts.has(recordId)) removeVehicleSilently(recordId);
+                    continue;
+                }
+                if (previousCuts.has(recordId)) {
+                    await updateCardInPlace(change.snapshot);
+                    updateOpenModalIfActive(change.snapshot);
+                } else {
+                    await insertNewVehicleFluently(change.snapshot);
+                }
+            }
+
+            // updateFullState conserva los conteos derivados y refresca solo las
+            // vistas de Tutoriales/Relay/Logos que hayan recibido cambios.
+            return updateFullState(newCatalogData, {
+                logosChanged,
+                skipNormalization: true,
+                tutorialsChanged,
+                relayChanged
+            });
+        }
+
+        // Ruta de compatibilidad para snapshots completos, resets y recuperaciones.
         // Comparación completa: Cortes por ID persistente y las demás colecciones por contenido.
-        // No se sintetizan claves por Tema/configuración: esas propiedades pueden repetirse.
         const snapshotDiff = offline.compareCatalogSnapshots(oldCatalogData, newCatalogData);
         const updatedCortesList = [
             ...snapshotDiff.cortes.added.map(change => ({ type: 'added', item: change.item })),
@@ -3569,11 +3627,12 @@ export async function performSilentSync(newCatalogData) {
         throw e;
     }
 }
-
 function updateFullState(catalogData, options = {}) {
     try {
-        // Normalizar los datos del catálogo antes de actualizar el estado global
-        if (catalogData && Array.isArray(catalogData.cortes)) {
+        // El camino delta recibe un snapshot ya normalizado; evita repetir tres recorridos.
+        if (options.skipNormalization !== true) {
+            // Normalizar los datos del catálogo antes de actualizar el estado global
+            if (catalogData && Array.isArray(catalogData.cortes)) {
             const brandCasingMap = new Map();
             const modelCasingMap = new Map();
             const categoryCasingMap = new Map();
@@ -3625,6 +3684,8 @@ function updateFullState(catalogData, options = {}) {
                     item.modelo = modelCasingMap.get(key) || trimmed;
                 }
             });
+        }
+
         }
 
         const categoryCounts = catalogData.cortes.reduce((acc, item) => {
