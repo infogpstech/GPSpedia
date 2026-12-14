@@ -260,3 +260,16 @@ ENTRADA 029 — T-021.4: agrupar lecturas contiguas del journal WRITE (2026-12-1
 - Comparación post-edición: PASS. Code Review estático: PASS. Simulación aislada de equivalencia PASS en seis escenarios: vacío, una fila, bloque contiguo, filas intercaladas, varios bloques y última fila.
 - No se ejecutaron Apps Script/Sheets reales, concurrencia ni medición productiva. No desplegado.
 - Commit de implementación: `feb607c2d197c534000bfc9fe672b3bf09dbf32d`; commit de restauración documental: `7b67ab53dc36187c49a7bb47ac3c7a72e1e691ae`; ajuste de espaciado original: `c642086f45d432b376ba4cd76216c759487b48f9`.
+
+
+ENTRADA 030 — T-024.1: aplicar deltas CATALOG directamente y omitir trabajo de snapshot en páginas PyS-only (2026-12-14)
+- Archivos: JS/Frontend/auth.js, JS/Frontend/ui.js y JS/Frontend/state.js.
+- El consumidor usa los cambios validados del feed para coalescer la última revisión por recordId y actualizar solo tarjetas afectadas. Tutoriales, Relay y Logos solo refrescan su vista cuando su colección cambió. El camino de snapshot completo conserva compareCatalogSnapshots() para inicio/reset/recuperación/fallback.
+- En deltas que no modifican Cortes se omiten normalización de Cortes, indexado de cortesPhysical, invalidación de miniaturas y recálculo de categorías. En deltas de Cortes se conserva normalización y recálculo, pero se elimina la comparación profunda completa y la segunda normalización.
+- En páginas PyS-only no se reconstruye ni reescribe el snapshot CATALOG; se persiste únicamente el cursor. Los mensajes cross-tab PyS-only incluyen cursor previo y solo avanzan el cursor de memoria si coincide.
+- Se añadió revisión monotónica de catalogData en state.js y guard de cursor/generación en auth.js. La ruta delta valida alineación al iniciar, después de invalidación, al cerrar los awaits de DOM y después de persistencia. Cualquier divergencia fuerza snapshot completo o invalida la alineación para la siguiente carga.
+- A-031 corrigió comentario y formato fuera de alcance; comparación final confirmó que los archivos permanecen idénticos fuera de las funciones/rangos modificados.
+- Code Review: PASS. Simulaciones aisladas de coalescencia, altas/modificaciones/bajas, colecciones desconocidas, PyS-only, cursor/generación y carreras de persistencia: PASS. Balance estático de delimitadores/cadenas: PASS.
+- No hay carpeta de pruebas, scripts de test ni GitHub Actions en la rama. No se ejecutaron Apps Script/Sheets reales ni navegador/dispositivo. No desplegado.
+- Commits de código principales: `da01c146e61986ee97a0de0a26431dff8c57a060`, `e416ed9cdb2fde58ce497edc674e51d25f89d81a`, `3b51573b905bf31c7aecd015cd5582abc2c7e4ce`, `00611af797a0a42928f149b5be0a74ed84e70526`, `0bb6d0196be8c20b944ba5e72626873750c11632`, `b3eab43c62eb3544f545ebeb428e807b13d3feac`, `5db74defc8c1df8cda00b7a103ac5db746127c4e`, `aad9d0780e717aadf89065b71cc55050d65a2fb7`, `436d150171e2600fad3fe6f2e94fe1ecfd8d53cf`, `2f9ff7355909b4331849679beeabf3140816f846`, `a4094aeeda3fc9a1ca4a2c00ea97d4b0cf19359b`.
+- Siguiente: T-024.2, deltas cross-tab con validación de cursor previo y fallback de snapshot completo.
