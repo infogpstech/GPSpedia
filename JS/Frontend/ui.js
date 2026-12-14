@@ -3585,6 +3585,8 @@ export async function performSilentSync(newCatalogData, deltaChanges = null) {
             return updateFullState(newCatalogData, {
                 logosChanged,
                 skipNormalization: true,
+                skipCategoryCounts: latestCortesChanges.size === 0,
+                sortedCategories: oldCatalogData.sortedCategories,
                 incremental: true,
                 tutorialsChanged,
                 relayChanged
@@ -3689,14 +3691,18 @@ function updateFullState(catalogData, options = {}) {
 
         }
 
-        const categoryCounts = catalogData.cortes.reduce((acc, item) => {
-            if (item.categoria) {
-                acc[item.categoria] = (acc[item.categoria] || 0) + 1;
-            }
-            return acc;
-        }, {});
-
-        const sortedCategories = Object.keys(categoryCounts).sort((a, b) => categoryCounts[b] - categoryCounts[a]);
+        let sortedCategories;
+        if (options.skipCategoryCounts === true && Array.isArray(options.sortedCategories)) {
+            sortedCategories = options.sortedCategories;
+        } else {
+            const categoryCounts = catalogData.cortes.reduce((acc, item) => {
+                if (item.categoria) {
+                    acc[item.categoria] = (acc[item.categoria] || 0) + 1;
+                }
+                return acc;
+            }, {});
+            sortedCategories = Object.keys(categoryCounts).sort((a, b) => categoryCounts[b] - categoryCounts[a]);
+        }
 
         setState({
             catalogData: {
