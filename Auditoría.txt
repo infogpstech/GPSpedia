@@ -850,3 +850,24 @@ HALLAZGO A-034 — Una mutación puede ocurrir durante la persistencia del curso
 - Esto no cambia el snapshot ni el cursor persistidos por la operación actual; evita que el guard en memoria afirme una alineación que ya no puede demostrarse.
 - Respaldo previo: auth.js `acc1344b246db3c2ce72dbdbe6951b7c623f4ce1`.
 - Estado: registrado antes de la corrección.
+
+
+ADENDA DE IMPLEMENTACIÓN — A-029 / T-024.1 (2026-12-14)
+- Se implementó el camino incremental en `performSilentSync(newCatalogData, deltaChanges, expectedGeneration)`. El feed ya validado evita `compareCatalogSnapshots()` en deltas; se coalescen varias revisiones del mismo recordId y solo se actualizan las tarjetas afectadas. Los snapshots completos siguen usando la comparación anterior.
+- `updateFullState()` puede omitir normalización duplicada y recálculo de categorías cuando la colección Cortes no cambió; Tutoriales/Relay solo se refrescan si recibieron cambios. En deltas de Cortes se mantiene normalización y recuento.
+- `auth.js` omite procesamiento y escritura del snapshot CATALOG en páginas PyS-only; solo avanza cursor. Para colecciones no reconocidas, resets o datos físicos incompletos se solicita snapshot completo.
+- La invalidación de miniaturas usa solo upserts físicos afectados en deltas de Cortes. No se ejecuta en deltas de otras colecciones.
+- Estado A-029: IMPLEMENTADO. Validación estática y simulaciones PASS; sin pruebas externas ni despliegue.
+
+ADENDA DE IMPLEMENTACIÓN — A-030 / A-032 / A-033 / A-034 (2026-12-14)
+- Se añadió `getCatalogDataRevision()` al almacén central `state.js`. La revisión aumenta cuando `setState()` recibe una referencia `catalogData` distinta.
+- `auth.js` asocia la revisión y cursor del estado en memoria al snapshot de IndexedDB. La ruta delta exige igualdad de cursor y revisión; divergencia fuerza snapshot completo.
+- El guard se repite después de la invalidación asíncrona de miniaturas. `performSilentSync()` recibe la generación esperada y, después de sus awaits de DOM, devuelve false si el estado cambió; auth recupera snapshot completo.
+- Después de persistir snapshot/cursor se vuelve a comparar la generación. Si hubo una mutación o se observó un cursor más avanzado durante la escritura, la alineación en memoria queda invalidada para que la siguiente sincronización recupere snapshot completo.
+- Los mensajes cross-tab PyS-only transportan cursor y cursor previo. Solo se avanza el cursor en memoria cuando el anterior coincide; no se lee ni compara el snapshot compartido en ese caso.
+- Estado A-030/A-032/A-033/A-034: IMPLEMENTADOS. Simulaciones aisladas PASS; no se ejecutaron pruebas reales de concurrencia entre pestañas.
+
+CIERRE DE CODE REVIEW — A-031 (2026-12-14)
+- Se restauró literalmente el comentario sobre claves Tema/configuración que pueden repetirse y la separación entre funciones. Se reindenta el bloque de normalización dentro de updateFullState() sin cambiar su lógica.
+- Comparación contra el baseline: el contenido fuera de las funciones/rangos modificados de auth.js y ui.js permanece idéntico; state.js solo incorpora la revisión monotónica prevista.
+- Resultado: PASS; observación resuelta.
