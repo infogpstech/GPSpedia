@@ -42,3 +42,42 @@ Estos puntos permanecen en Tareas.txt y en PLAN_DESARROLLO_APORTES_CATALOGO.md.
 
 Límite de evidencia:
 Esta auditoría es estática sobre el código de la rama. No se ejecutaron Apps Script desplegados, Spreadsheet real, Drive real ni datos productivos.
+
+
+ENTRADA 002 — Resolución dirigida del snapshot canónico de Cortes
+Estado: auditoría estática del alcance completada; implementación pendiente de respaldo y verificación.
+Archivo principal auditado: JS/Services/catalog.js (blob original 70cb5afd0a77f4b228237b33320354ea6afda1f2).
+Funciones y contratos revisados:
+- resolveCanonicalCatalogChange_(): para cortes y tutoriales ejecuta handleGetCatalogData({forceRefresh:true}), reconstruye todas las colecciones y luego busca un único registro.
+- handleGetCatalogData(): lee Cortes, FeedbackLikes, AportesVehiculo, LogosMarca, Tutorial, TutorialEditEvents, TutorialRenameEvents y Relay; la escritura del snapshot completo en CacheService está deshabilitada por tamaño.
+- mapCatalogVehicleRowForProjection_() y mapCatalogVehicleRowForPhysicalModal_(): separan la proyección del catálogo de la fila física del modal; deben conservarse ambas.
+- readFeedbackLikeEventCounts_(): calcula votos por vehículo/corte y valida los dos esquemas compatibles.
+- readVehicleContributionEvents_() y projectVehicleContributionEvents_(): validan/proyectan el ledger completo. El proyector necesita el contexto global de VIN físicos y eventos para detectar colisiones, opId contradictorios, resoluciones y candidatos; no es seguro filtrarlo únicamente al vehículo solicitado.
+- getCortesColumnMap(): resuelve encabezados dinámicos VIN y activaTestigo.
+- createCatalogChangeFeed_().publishChange(): invoca el resolvedor dentro del bloqueo del feed después de comprobar idempotencia; el trabajo de reconstrucción prolonga la ocupación del lock.
+
+Hallazgo A-002:
+La publicación de un delta de Cortes reconstruye también logos, tutoriales y Relay, aunque el evento solo necesita el snapshot del vehículo afectado. El coste incluye además mapear todas las filas de Cortes. La reconstrucción se ejecuta dentro del lock de CatalogChangeEvents. La caché completa no ofrece una alternativa porque su escritura está deshabilitada por el límite de tamaño.
+
+Diseño seguro propuesto para Cortes:
+1. Leer el encabezado y resolver el mapa de columnas dinámicas.
+2. Leer únicamente las columnas ID y VIN de todas las filas para mantener el contexto global necesario para detección de VIN duplicados.
+3. Localizar la primera fila cuyo ID, una vez normalizado con la misma regla del mapper actual, coincide con recordId; leer esa fila completa una sola vez para construir los snapshots proyectado y físico.
+4. Mantener lecturas y validaciones completas de FeedbackLikes y AportesVehiculo: sus contratos, estados, conflictos y resoluciones influyen en el resultado canónico.
+5. Ejecutar el proyector existente con la fila objetivo completa y el contexto mínimo global ID/VIN, sin alterar el algoritmo de proyección ni filtrar eventos.
+6. Si no se encuentra un registro único utilizable o falta la contraparte física, conservar el reset/delete actual; no fabricar un upsert parcial.
+7. Tutoriales, PyS y las rutas reset permanecen sin cambios en este primer incremento.
+
+Efectos que deben preservarse:
+- Ordenamiento de cortes por votos y desempate por slot físico.
+- Conteos de FeedbackLikes en sus dos esquemas.
+- Proyección íntegra de AportesVehiculo, incluyendo validación global de VIN/opId y eventos superseded/retracted.
+- Snapshot físico independiente del modal, sin mezclar ledger ni votos.
+- Idempotencia del feed, revisión, retención, reset y estructura de CatalogChangeEvents.
+
+Fuera del alcance de esta entrada:
+- Optimizar o filtrar AportesVehiculo/FeedbackLikes.
+- Cambiar el algoritmo de proyección, el lock del feed, las rutas de escritura, el cliente, IndexedDB o Service Worker.
+- Optimizar tutoriales, logos, Relay o PyS.
+
+Límite de evidencia: auditoría estática de los archivos versionados en GPSpedia2.6_work. No se ejecutó Apps Script, Spreadsheet, Drive ni servicios desplegados. La equivalencia funcional del constructor dirigido deberá comprobarse con pruebas aisladas/mocks y revisión del diff antes de aprobar el cambio.
