@@ -2346,6 +2346,10 @@ function findImageUploadEventsByColumnValue_(sheet, column, value) {
 function readImageUploadEventsByToken_(sheet, token) {
     return findImageUploadEventsByColumnValue_(sheet, 2, token);
 }
+/**
+ * Proyección determinista: los eventos no se sobrescriben. Si el mismo token
+ * termina asociado a varios fileId o metadatos incompatibles, no elige ganador.
+ */
 function projectImageUploadEvents_(events) {
     const entries = Array.isArray(events) ? events : [];
     if (!entries.length) return null;
