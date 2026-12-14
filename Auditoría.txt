@@ -834,3 +834,11 @@ HALLAZGO A-032 — Cambios de catalogData fuera del sincronizador invalidan la b
 - No alterar el contrato del estado ni el cursor del feed; la revisión es local a la pestaña y solo actúa como guard de concurrencia.
 - Respaldos previos: state.js `3e9f016cc4a51c88b0a1c1cf370497f6ad4076d5`; auth.js `41289a267b26c382e79b38fea7862e8ca0531e12`.
 - Estado: registrado antes de implementar la revisión monotónica.
+
+
+HALLAZGO A-033 — El estado puede cambiar después del guard previo mientras se actualizan las tarjetas del delta.
+- `performSilentSync()` contiene awaits al actualizar/incrustar tarjetas. Una mutación local puede cambiar la referencia `catalogData` durante ese intervalo aunque el cursor y la generación coincidieran al comenzar la preparación.
+- Alcance: pasar la generación esperada al camino delta y comprobarla justo antes de sustituir el estado global. Si cambió, no confirmar el delta parcial; `auth.js` debe recuperar y sincronizar un snapshot completo.
+- La comprobación no se aplica a snapshots completos ni altera el comportamiento de sus consumidores.
+- Respaldos previos: ui.js `49422d6232514ca899b28a05f5a5fa0d468d0267`; auth.js `da83346dcf21bb356fb123630d9acf36fecb428a`.
+- Estado: registrado antes de implementar la revalidación al cierre del delta.
