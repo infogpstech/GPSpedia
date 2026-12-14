@@ -513,6 +513,12 @@ async function publishCatalogChangeAfterMutation_(service, action, payload, resu
             }
         });
         if (!publication || publication.status !== "success") throw new Error("CATALOG no confirmó el delta canónico.");
+        const projection = publication.vehicleProjection;
+        if (String(change.collection || "").trim().toLowerCase() === "cortes" &&
+            projection && typeof projection === "object" && !Array.isArray(projection) &&
+            String(projection.id == null ? "" : projection.id).trim() === String(change.recordId).trim()) {
+            return Object.assign({}, result, { catalogVehicleProjection: projection });
+        }
         return result;
     } catch (error) {
         const pending = Object.assign({}, result, { catalogSyncPending: true });
