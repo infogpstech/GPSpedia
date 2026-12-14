@@ -49,6 +49,8 @@ export function recordBrowserServiceTraffic(input = {}) {
     const timestamp = Number.isFinite(source.timestamp) ? Math.max(0, source.timestamp) : Date.now();
     const durationMs = Number.isFinite(source.durationMs) ? Math.max(0, source.durationMs) : 0;
     const outcome = source.outcome === "success" ? "success" : "error";
+    const requestType = source.requestType === "http_attempt" ? "http_attempt" : "logical";
+    const attempt = Number.isInteger(source.attempt) && source.attempt > 0 ? source.attempt : null;
     const action = String(source.action || "unknown").slice(0, 80);
     const deviceType = ["mobile", "tablet", "desktop"].includes(source.deviceType)
         ? source.deviceType : getBrowserDeviceType();
@@ -56,7 +58,7 @@ export function recordBrowserServiceTraffic(input = {}) {
         ? source.httpStatus : null;
     const requestBytes = Number.isFinite(source.requestBytes) ? Math.max(0, source.requestBytes) : null;
     const responseBytes = Number.isFinite(source.responseBytes) ? Math.max(0, source.responseBytes) : null;
-    const event = { service, action, timestamp, durationMs, outcome, httpStatus, deviceType, requestBytes, responseBytes };
+    const event = { service, action, requestType, attempt, timestamp, durationMs, outcome, httpStatus, deviceType, requestBytes, responseBytes };
     eventHistory.push(event);
     if (eventHistory.length > MAX_EVENTS) eventHistory.splice(0, eventHistory.length - MAX_EVENTS);
 
@@ -64,12 +66,20 @@ export function recordBrowserServiceTraffic(input = {}) {
     const key = service + ":" + startAt;
     const bucket = hourlyBuckets.get(key) || {
         service, startAt, count: 0, successes: 0, errors: 0, durationTotalMs: 0,
+        httpAttempts: 0, httpAttemptSuccesses: 0, httpAttemptErrors: 0, httpAttemptDurationTotalMs: 0,
         requestBytesTotal: 0, responseBytesTotal: 0, requestBytesSamples: 0, responseBytesSamples: 0
     };
-    bucket.count += 1;
-    if (outcome === "success") bucket.successes += 1;
-    else bucket.errors += 1;
-    bucket.durationTotalMs += durationMs;
+    if (requestType === "http_attempt") {
+        bucket.httpAttempts += 1;
+        if (outcome === "success") bucket.httpAttemptSuccesses += 1;
+        else bucket.httpAttemptErrors += 1;
+        bucket.httpAttemptDurationTotalMs += durationMs;
+    } else {
+        bucket.count += 1;
+        if (outcome === "success") bucket.successes += 1;
+        else bucket.errors += 1;
+        bucket.durationTotalMs += durationMs;
+    }
     if (requestBytes !== null) { bucket.requestBytesTotal += requestBytes; bucket.requestBytesSamples += 1; }
     if (responseBytes !== null) { bucket.responseBytesTotal += responseBytes; bucket.responseBytesSamples += 1; }
     hourlyBuckets.set(key, bucket);
@@ -95,7 +105,10 @@ export function getBrowserServiceTrafficSnapshot(serviceValue, options = {}) {
             startAt,
             count,
             successes: bucket ? bucket.successes : 0,
-            errors: bucket ? bucket.errors : 0
+            errors: bucket ? bucket.errors : 0,
+            httpAttempts: bucket ? bucket.httpAttempts : 0,
+            httpAttemptSuccesses: bucket ? bucket.httpAttemptSuccesses : 0,
+            httpAttemptErrors: bucket ? bucket.httpAttemptErrors : 0
         };
         buckets.push(row);
         if (startAt + BUCKET_MS > capturedAt - 60 * 60 * 1000) totals.lastHour += count;
@@ -108,12 +121,19 @@ export function getBrowserServiceTrafficSnapshot(serviceValue, options = {}) {
     const events = eventHistory.filter(event =>
         event.service === service && event.timestamp >= firstBucket && event.timestamp <= capturedAt
     );
-    const durations = events.map(event => event.durationMs);
-    const requestSizes = events.map(event => event.requestBytes).filter(Number.isFinite);
-    const responseSizes = events.map(event => event.responseBytes).filter(Number.isFinite);
+    const logicalEvents = events.filter(event => event.requestType !== "http_attempt");
+    const attemptEvents = events.filter(event => event.requestType === "http_attempt");
+    const durations = logicalEvents.map(event => event.durationMs);
+    const attemptDurations = attemptEvents.map(event => event.durationMs);
+    const requestSizes = logicalEvents.map(event => event.requestBytes).filter(Number.isFinite);
+    const responseSizes = logicalEvents.map(event => event.responseBytes).filter(Number.isFinite);
     const requestCount = matchingBuckets.reduce((sum, bucket) => sum + bucket.count, 0);
     const successCount = matchingBuckets.reduce((sum, bucket) => sum + bucket.successes, 0);
     const errorCount = matchingBuckets.reduce((sum, bucket) => sum + bucket.errors, 0);
+    const httpAttemptCount = matchingBuckets.reduce((sum, bucket) => sum + bucket.httpAttempts, 0);
+    const httpAttemptSuccessCount = matchingBuckets.reduce((sum, bucket) => sum + bucket.httpAttemptSuccesses, 0);
+    const httpAttemptErrorCount = matchingBuckets.reduce((sum, bucket) => sum + bucket.httpAttemptErrors, 0);
+    const httpAttemptDurationTotalMs = matchingBuckets.reduce((sum, bucket) => sum + bucket.httpAttemptDurationTotalMs, 0);
     const durationTotalMs = matchingBuckets.reduce((sum, bucket) => sum + bucket.durationTotalMs, 0);
     const requestBytesTotal = matchingBuckets.reduce((sum, bucket) => sum + bucket.requestBytesTotal, 0);
     const responseBytesTotal = matchingBuckets.reduce((sum, bucket) => sum + bucket.responseBytesTotal, 0);
@@ -136,6 +156,13 @@ export function getBrowserServiceTrafficSnapshot(serviceValue, options = {}) {
             successes: successCount,
             errors: errorCount,
             averageDurationMs: requestCount ? durationTotalMs / requestCount : null,
+            httpAttempts: httpAttemptCount,
+            httpAttemptSuccesses: httpAttemptSuccessCount,
+            httpAttemptErrors: httpAttemptErrorCount,
+            averageHttpAttemptDurationMs: httpAttemptCount ? httpAttemptDurationTotalMs / httpAttemptCount : null,
+            httpAttemptPercentileSampleCount: attemptDurations.length,
+            httpAttemptDurationP50Ms: percentile_(attemptDurations, 0.50),
+            httpAttemptDurationP95Ms: percentile_(attemptDurations, 0.95),
             percentileSampleCount: durations.length,
             durationP50Ms: percentile_(durations, 0.50),
             durationP95Ms: percentile_(durations, 0.95),

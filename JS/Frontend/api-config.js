@@ -1193,7 +1193,14 @@ export async function getCatalogChanges(cursor = 0, limit = 50, sessionPayload =
                 signal: options && options.signal ? options.signal : undefined,
                 timeoutMs: 5000,
                 retries: 2,
-                baseDelayMs: 200
+                baseDelayMs: 200,
+                onAttempt: attempt => recordBrowserServiceTraffic({
+                    service: "CATALOG", action: "getCatalogChanges",
+                    requestType: "http_attempt", attempt: attempt.attempt,
+                    timestamp: attempt.timestamp, durationMs: attempt.durationMs,
+                    outcome: attempt.outcome === "success" ? "success" : "error",
+                    httpStatus: attempt.httpStatus
+                })
             });
         } catch (error) {
             const aborted = Boolean(options && options.signal && options.signal.aborted) ||
