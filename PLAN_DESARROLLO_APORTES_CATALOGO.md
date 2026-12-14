@@ -137,3 +137,7 @@ Se mantiene la sustitución mediante archivo y fileId nuevos. El cambio de ID ac
 
 ### T-009 — Reducción de solicitud posterior a aporte suplementario
 A-010 identificó que el cliente realizaba una consulta getVehicleProjection a CATALOG después de addSupplementaryInfo en WRITE, tanto en el envío normal como en recuperación. La consulta era diagnóstica y sus errores no condicionaban el resultado. Se eliminó el helper y ambas llamadas, conservando validaciones de respuesta WRITE, vehicleId, eventId/contributionOpIds, slotIndex, idempotencia y recuperación. Cambio en HTML/add_cortes.html; commit 1be16134c01d7d221712f645ce3c735fa8b157a2. Se reduce una solicitud HTTP a CATALOG por cada ejecución de esos flujos. Pruebas dinámicas y medición productiva pendientes; no se desplegó.
+
+
+### T-010 — Reutilizar proyección física en la respuesta de publicación
+A-011 identificó que CATALOG ya construye y persiste __physicalSnapshot durante la publicación de un delta nuevo de Cortes, pero el cliente descarta esa proyección y después solicita getVehicleProjection. Se propone devolver vehicleProjection solo en publicaciones nuevas de Cortes, propagarla por publishCatalogChangeAfterMutation_() y reutilizarla en refreshSelectedVehicleMatch() cuando el ID coincide. Las publicaciones duplicadas, recuperaciones y respuestas sin proyección conservarán el fallback HTTP para evitar usar snapshots potencialmente obsoletos. No se cambia el esquema del feed. Objetivo: eliminar una solicitud HTTP CATALOG por alta/actualización de corte en el flujo normal.
