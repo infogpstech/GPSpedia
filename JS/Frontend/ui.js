@@ -3535,8 +3535,10 @@ export async function performSilentSync(newCatalogData, deltaChanges = null) {
         if (Array.isArray(deltaChanges)) {
             // El feed ya identificó los registros afectados; no comparar de nuevo
             // cada colección ni serializar todo el snapshot para descubrir el delta.
-            const previousCuts = new Map(oldCatalogData.cortes.map(item =>
-                [String(item && item.id || "").trim(), item]));
+            const hasCortesDelta = deltaChanges.some(change => change && change.collection === "cortes");
+            const previousCuts = hasCortesDelta
+                ? new Map(oldCatalogData.cortes.map(item => [String(item && item.id || "").trim(), item]))
+                : new Map();
             const latestCortesChanges = new Map();
             let tutorialsChanged = false, relayChanged = false, logosChanged = false;
 
