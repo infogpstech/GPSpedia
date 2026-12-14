@@ -117,7 +117,7 @@ self.addEventListener('fetch', event => {
     request.destination === 'font'));
  if (networkFirst) {
   event.respondWith(updatePromise.then(result => result.response).then(response => {
-   if (response && response.status === 200) return response;
+   if (response && (response.status === 200 || response.type === 'opaque')) return response;
    return cachedResponse.then(cached => cached || response);
   }).catch(() => cachedResponse.then(cached => {
    if (cached) return cached;
