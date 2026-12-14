@@ -87,3 +87,7 @@ Los deltas de Cortes ya no reconstruyen las colecciones ajenas. Se mantiene la l
 - Tutoriales utiliza buildCatalogTutorialSnapshot_(); conserva la primera fila física, todos los eventos de edición/renombrado y sus validaciones.
 - Los deltas de estas colecciones ya no reconstruyen las colecciones ajenas. Las operaciones que publican reset global y las cargas iniciales siguen usando handleGetCatalogData() completo. LogosMarca y Relay no se transformaron en deltas; su comportamiento de reset permanece sin cambios.
 - No se introdujo caché granular. La validación con Apps Script/Sheets/Drive reales sigue pendiente de un entorno de pruebas autorizado.
+
+
+### T-003 — Resultado de auditoría inicial
+Auditoría A-004 completada. Se prioriza eliminar las búsquedas repetidas de la columna token en reconcileImageUploadEventsForAdmin_(): una lectura de tokens por página y lectura de filas completas solo para los tokens solicitados. Las relecturas de WRITE tras anexos/Drive y las lecturas completas del ledger AportesVehiculo se conservan por validación concurrente y conflictos globales. No se añadirá un índice persistente sin invalidación verificable.
