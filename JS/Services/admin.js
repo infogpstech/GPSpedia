@@ -9975,14 +9975,14 @@ function uploadImageToDrive(imageData,filename,folder,operationKey) {
     if(projection&&projection.fileId){
         try{file=DriveApp.getFileById(projection.fileId);}catch(error){file=null;}
         if(!file){
-            file=findExistingImageUpload(folder,temporaryFilename,expected,token);
+            file=findExistingImageUpload(folder,temporaryFilename,expected,token,false);
             if(!file){
                 appendImageUploadEventForAdmin_(eventsSheet,{...expected,state:"file_missing",fileId:projection.fileId,fileName:originalFilename,lastError:"El archivo registrado no está disponible en Drive."});
                 throw new Error("El archivo de esta operación no está disponible; se conservó el evento para reconciliación.");
             }
         }else verifyImageUploadFile_(file,folder,expected);
     }else{
-        file=findExistingImageUpload(folder,temporaryFilename,expected,token);
+        file=findExistingImageUpload(folder,temporaryFilename,expected,token,false);
         if(!file){blob.setName(temporaryFilename);file=folder.createFile(blob);}
     }
     verifyImageUploadFile_(file,folder,expected);
