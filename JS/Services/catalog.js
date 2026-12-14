@@ -865,17 +865,72 @@ function gpsepediaTransportCreatePostResponse_(requestId, output) {
 }
 
 function doGet(e) { return gpsepediaTransportJsonpGet_(e, doGetRequest_(e)); }
+function gpsepediaLogBackendRequestTelemetry_(service, event, transportRequestId, startedAt, output, thrownError) {
+    try {
+        const requestText = String(event && event.postData && event.postData.contents || "");
+        let request = {};
+        try { request = JSON.parse(requestText) || {}; } catch (parseError) {}
+        const action = String(request && request.action || "unknown");
+        if (action === "ping" || action === "__invalidateSessionActorCache") return;
+
+        const payload = request && request.payload && typeof request.payload === "object" ? request.payload : {};
+        const rawOperationId = payload.opId || payload.operationId || payload.requestId ||
+            payload.eventId || payload.backupId || payload.migrationId ||
+            payload.reconciliationId || payload.planId || "";
+        const safeId = value => String(value || "").trim()
+            .replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 128);
+
+        let responseText = "";
+        try { responseText = output && typeof output.getContent === "function" ? String(output.getContent()) : ""; }
+        catch (readError) {}
+        let responseObject = {};
+        try { responseObject = JSON.parse(responseText) || {}; } catch (parseError) {}
+        const result = responseObject && responseObject.payload && typeof responseObject.payload === "object"
+            ? responseObject.payload : responseObject;
+        const outcome = thrownError || String(result && result.status || "").toLowerCase() === "error"
+            ? "error" : String(result && result.status || "unknown").toLowerCase();
+        const code = safeId(thrownError && thrownError.code || result && result.code || "");
+        const record = {
+            event: "GPSpediaBackendRequest",
+            service: safeId(service),
+            action: safeId(action),
+            transportRequestId: safeId(transportRequestId),
+            logicalOperationId: safeId(rawOperationId),
+            adminAuditEventId: safeId(result && result.auditEventId || ""),
+            durationMs: Math.max(0, Date.now() - Number(startedAt || Date.now())),
+            outcome,
+            code,
+            requestChars: requestText.length,
+            responseChars: responseText.length
+        };
+        Logger.log("GPSpediaBackendTelemetry " + JSON.stringify(record));
+    } catch (telemetryError) {
+        try { Logger.log("GPSpediaBackendTelemetryError: " + String(telemetryError && telemetryError.message || telemetryError).slice(0, 160)); } catch (ignore) {}
+    }
+}
+
 function doPost(e) {
     const transport = gpsepediaTransportReadPostEvent_(e);
-    if (!transport.requestId) return doPostRequest_(e);
+    const requestEvent = transport.event;
+    const startedAt = Date.now();
     let response;
-    try { response = doPostRequest_(transport.event); }
-    catch (error) {
+    let thrownError = null;
+    try {
+        response = doPostRequest_(requestEvent);
+    } catch (error) {
+        thrownError = error;
+        if (!transport.requestId) {
+            gpsepediaLogBackendRequestTelemetry_("CATALOG", requestEvent, "", startedAt, null, error);
+            throw error;
+        }
         response = ContentService.createTextOutput(JSON.stringify({
             status: "error", code: "SERVICE_ERROR", message: "No se pudo ejecutar la solicitud."
         })).setMimeType(ContentService.MimeType.TEXT);
     }
-    return gpsepediaTransportCreatePostResponse_(transport.requestId, response);
+    gpsepediaLogBackendRequestTelemetry_("CATALOG", requestEvent, transport.requestId, startedAt, response, thrownError);
+    return transport.requestId
+        ? gpsepediaTransportCreatePostResponse_(transport.requestId, response)
+        : response;
 }
 
 function doGetRequest_(e) {
