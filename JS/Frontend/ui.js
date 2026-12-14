@@ -668,16 +668,25 @@ function applyAdminFieldToLocalCatalog_(vehicleId, fieldName, value, eventId) {
     return true;
 }
 
-function applyAdminImageToLocalCatalog_(vehicleId, fieldName, imageUrl) {
+function applyAdminImageToLocalCatalog_(vehicleId, fieldName, imageUrl, sourceEventId = "") {
     const catalog = getState().catalogData;
     if (!catalog || !Array.isArray(catalog.cortes)) return false;
     const cleanVehicleId = String(vehicleId);
     const cleanImageUrl = String(imageUrl || "");
+    const cleanSourceEventId = String(sourceEventId || "").trim();
     const updateCollection = records => {
         if (!Array.isArray(records)) return records;
-        return records.map(record => String(record && record.id) === cleanVehicleId
-            ? { ...record, [fieldName]: cleanImageUrl }
-            : record);
+        return records.map(record => {
+            if (String(record && record.id) !== cleanVehicleId) return record;
+            const updated = { ...record, [fieldName]: cleanImageUrl };
+            if (cleanSourceEventId) {
+                updated.contributionSources = {
+                    ...(record.contributionSources || {}),
+                    [fieldName]: { eventId: cleanSourceEventId }
+                };
+            }
+            return updated;
+        });
     };
     const updatedCatalog = {
         ...catalog,
@@ -693,8 +702,9 @@ function applyAdminImageToLocalCatalog_(vehicleId, fieldName, imageUrl) {
     return true;
 }
 
-function commitAdminImageReplacementBaseline_(vehicleId, fieldName, imageUrl, expectedSession = null) {
+function commitAdminImageReplacementBaseline_(vehicleId, fieldName, imageUrl, expectedSession = null, sourceEventId = "") {
     const cleanVehicleId = String(vehicleId);
+    const cleanSourceEventId = String(sourceEventId || "").trim();
     const session = getCurrentEditOwnerContext_();
     if (expectedSession && !isCurrentUiSessionContext_(expectedSession)) return false;
     if (!inEditMode && !originalItemBackup && !editedItemBuffer) return true;
@@ -704,6 +714,12 @@ function commitAdminImageReplacementBaseline_(vehicleId, fieldName, imageUrl, ex
         String(originalItemBackup.id) !== cleanVehicleId) return false;
 
     originalItemBackup[fieldName] = String(imageUrl || "");
+    if (cleanSourceEventId) {
+        originalItemBackup.contributionSources = {
+            ...(originalItemBackup.contributionSources || {}),
+            [fieldName]: { eventId: cleanSourceEventId }
+        };
+    }
     try {
         const saved = getEditBackupStore_(session.userId).write(cleanVehicleId, originalItemBackup);
         if (!saved.saved) return false;
@@ -714,6 +730,12 @@ function commitAdminImageReplacementBaseline_(vehicleId, fieldName, imageUrl, ex
 
     if (editedItemBuffer && String(editedItemBuffer.id) === cleanVehicleId) {
         editedItemBuffer[fieldName] = String(imageUrl || "");
+        if (cleanSourceEventId) {
+            editedItemBuffer.contributionSources = {
+                ...(editedItemBuffer.contributionSources || {}),
+                [fieldName]: { eventId: cleanSourceEventId }
+            };
+        }
     }
     return true;
 }
@@ -1076,16 +1098,17 @@ async function submitAdminImageUploadOperation(operation, imgElement, expectedSe
         : String(response.imageUrl);
     if (currentImageUrl) imgElement.src = currentImageUrl;
     else imgElement.removeAttribute("src");
+    const currentSourceEventId = String(response.currentSourceEventId || response.eventId || operation.expectedSourceEventId || "");
     adminModalFieldVersions.set(
         String(operation.vehicleId) + "::" + operation.fieldName,
-        { value: currentImageUrl, eventId: String(response.currentSourceEventId || response.eventId || operation.expectedSourceEventId || "") }
+        { value: currentImageUrl, eventId: currentSourceEventId }
     );
-    // Reflejar la URL ya confirmada en ambas copias locales que consume el modal.
-    // Así no reaparece la imagen anterior al reconstruir la ficha o cambiar de sección.
-    applyAdminImageToLocalCatalog_(operation.vehicleId, operation.fieldName, currentImageUrl);
+    // Mantener URL y eventId de la misma versión en el catálogo y en el baseline local.
+    // La siguiente edición puede así enviar el compare-and-set correcto incluso si se reabre el modal.
+    applyAdminImageToLocalCatalog_(operation.vehicleId, operation.fieldName, currentImageUrl, currentSourceEventId);
 
     const baselinePersisted = commitAdminImageReplacementBaseline_(
-        operation.vehicleId, operation.fieldName, currentImageUrl, editSession
+        operation.vehicleId, operation.fieldName, currentImageUrl, editSession, currentSourceEventId
     );
     if (!baselinePersisted) {
         pendingAdminImageUploads.set(key, operation);
