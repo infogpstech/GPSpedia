@@ -86,3 +86,10 @@ ENTRADA 011 — T-013 (2026-12-14)
 - Cambio: se reutiliza la misma carpeta de Drive para la imagen del corte y la imagen del vehículo cuando ambas se cargan en una misma operación.
 - Los nombres, operationKey, token, journal y verificaciones de cada imagen permanecen independientes.
 - Commit: 5099254a1f929452672c385ed90e4aea4d4b4287.
+
+
+ENTRADA 012 — T-014 (2026-12-14)
+- Archivo: JS/Services/write.js, appendImageUploadEvent_().
+- Cambio: la búsqueda de confirmación del UUID del evento se limita al rango de filas agregadas entre el getLastRow() previo a appendRow() y el getLastRow() posterior a flush().
+- Se mantiene flush(), la exigencia de exactamente una coincidencia y el error IMAGE_UPLOAD_EVENT_UNCONFIRMED.
+- Commit: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
