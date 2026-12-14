@@ -186,3 +186,30 @@ Commit: 48fb07076003221cafcf6c8ba7d46ae7fbb86b02.
 
 ## Resultado
 Code Review estático: APROBADO. No requiere reversión. No autoriza despliegue.
+
+
+CODE REVIEW — T-009 / Eliminación de lectura redundante tras aporte suplementario
+Fecha: 2026-12-14
+Archivo: HTML/add_cortes.html.
+Commit: 1be16134c01d7d221712f645ce3c735fa8b157a2.
+
+## Alcance revisado
+- Se eliminó verifySupplementaryCatalogWrite_(), que realizaba routeAction('getVehicleProjection') después de addSupplementaryInfo.
+- Se retiró la llamada posterior al WRITE tanto en handleStage3Submit() como en la recuperación de operaciones suplementarias.
+
+## Safety & Side Effects
+- La consulta eliminada era de solo lectura y su resultado no controlaba el éxito del flujo: ambos callers capturaban el error y continuaban a la navegación.
+- WRITE ya responde success únicamente después de la ruta de materialización; para aportes feed valida slotIndex y devuelve contributionEvents con eventId/opId/kind.
+- El flujo normal conserva status, vehicleId y verificación de eventId contra contributionOpIds. La recuperación conserva status, vehicleId y verificación obligatoria de eventId antes de limpiar la operación pendiente.
+- Se conservan la escritura física, ScriptLock, ledger idempotente, reconciliación, limpieza condicionada de la operación local, subida y marcado de referencias de imágenes.
+- No se modifican rutas CATALOG, publicación de deltas/resets, polling, caché, contratos, roles ni despliegues.
+- En el caso de apertura con candidateReviewPending, WRITE puede informar el estado pendiente; la consulta eliminada tampoco bloqueaba la navegación cuando no encontraba los campos, pues el error se capturaba. No se presenta la eliminación como una mejora de garantías de publicación.
+
+## Verificaciones
+- Diff del commit: únicamente HTML/add_cortes.html; helper retirado y dos llamadas eliminadas, con comentarios que documentan la confirmación autoritativa de WRITE.
+- Relectura del archivo tras commit: cero referencias restantes a verifySupplementaryCatalogWrite_ y a sus diagnósticos asociados.
+- No se ejecutó parser V8, pruebas de navegador, Apps Script, Sheets/Drive ni servicios desplegados en esta sesión.
+- No se midió latencia productiva; la reducción cuantificable en código es una solicitud HTTP CATALOG por cada ejecución de los dos flujos.
+
+## Resultado
+Revisión estática del diff: sin observaciones adicionales identificadas dentro del alcance revisado. Validación dinámica pendiente. No autoriza despliegue.
