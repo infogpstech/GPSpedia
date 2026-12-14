@@ -99,3 +99,7 @@ Se eliminó la repetición de TextFinder por token en la reconciliación ADMIN d
 
 ### T-004 — Decisión sobre la ruta heredada
 Auditoría A-005 completada. El cliente activo siempre envía contributionOpIds y la cola offline los exige. El backend conserva una ruta sin esos IDs que escribe directamente en Cortes, no registra eventos en AportesVehiculo y no ofrece la misma idempotencia; el código emite un Logger específico para detectar su uso. Se decide conservarla temporalmente: no hay acceso a logs productivos ni inventario de clientes para demostrar uso cero. No se habilita recuperación offline de snapshots antiguos sin IDs porque la repetición podría duplicar contenido. La retirada queda condicionada a evidencia de telemetría y política de versión mínima.
+
+
+### T-005 — Diseño de pruebas de concurrencia y recuperación
+Auditoría A-006 completada. Se probarán idempotencia por operationKey/token, lease activa, contenido distinto bajo la misma operationKey, recuperación después de crear archivo y antes de pending, conflicto de fileId y file_missing. Las pruebas se ejecutarán contra las funciones reales de WRITE cargadas en un harness con mocks; no equivalen a concurrencia real de Apps Script ni a pruebas con Drive/Sheets productivos.
