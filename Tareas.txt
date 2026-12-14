@@ -80,3 +80,5 @@ Fecha: 2026-12-14
 - T-024.1 — salvaguarda A-030: antes de aplicar deltas directamente, comprobar que el cursor asociado al estado en memoria coincide con el cursor del snapshot local. Si no coincide, forzar recuperación completa para no omitir cambios de otra pestaña. Pendiente implementación y validación.
 
 - T-024.1 — observación Code Review A-031: se detectó la eliminación accidental de un comentario del camino de snapshot completo y formato desplazado en updateFullState(). Se restaurarán comentario/separación y se reindentarán únicamente las líneas afectadas antes de cerrar la revisión.
+
+- T-024.1 — salvaguarda A-032: el cursor no basta si una acción local reemplaza catalogData sin avanzar el feed. Se añadirá una revisión monotónica en state.js y se exigirá que coincida antes y después de la preparación asíncrona del delta; divergencia implica snapshot completo.
