@@ -173,3 +173,7 @@ La revisión de WRITE y ADMIN encontró que findExistingImageUpload() verificaba
 
 ### T-017 — Agrupar lecturas de filas coincidentes en ImageUploadEvents
 En la reconciliación ADMIN, groupImageUploadEventsByTokensForAdmin_() leía la columna de tokens en bloque y después recuperaba cada fila coincidente con una llamada individual. Se cambió para ordenar las filas coincidentes y leerlas en bloques contiguos, reconstruyendo el agrupamiento por token sin cambiar la coincidencia exacta ni los datos utilizados. Esto reduce llamadas cuando hay eventos consecutivos del mismo lote; si las filas están muy dispersas, el ahorro puede ser pequeño. Simulación aislada de cuatro escenarios y revisión estática PASS. Sheets/Apps Script reales y medición productiva pendientes. Commit: 140a351a9560bad0a42875585dbc388103d69d70.
+
+
+### T-018 — Acotar el ancho del mapa de referencias de imágenes ADMIN
+getImageUploadReferenceMap_() recorría correctamente todo el historial de Cortes, pero leía hasta getLastColumn() aunque solo usa ocho columnas de imágenes. Se limitó el ancho de lectura a la última columna realmente necesaria, sin reducir filas ni campos. También se trasladó fuera del bucle el Set fijo de campos de imagen de aportes y se capturaron una sola vez sus límites de hoja. Se conserva el historial completo y no se añade caché para evitar referencias desactualizadas. Simulación de equivalencia PASS en cuatro escenarios y revisión estática PASS; pruebas reales y medición productiva pendientes. Commit: f5ae3f33fe7f239418232be46d307ba2a99a6747.
