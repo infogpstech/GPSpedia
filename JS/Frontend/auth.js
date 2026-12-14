@@ -736,9 +736,9 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                         setPysDataCursor(delta.cursor);
                     }
                     if (delta.cursor > cachedCursor) await offline.saveCatalogCursor(delta.cursor);
+                    if (!isCurrentLoad()) return;
                     catalogMemoryCursor_ = delta.cursor;
                     catalogMemoryGeneration_ = getCatalogDataRevision();
-                    if (!isCurrentLoad()) return;
                     markCatalogSync_();
                     if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
                     return true;
