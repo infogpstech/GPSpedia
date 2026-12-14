@@ -3585,6 +3585,7 @@ export async function performSilentSync(newCatalogData, deltaChanges = null) {
             return updateFullState(newCatalogData, {
                 logosChanged,
                 skipNormalization: true,
+                incremental: true,
                 tutorialsChanged,
                 relayChanged
             });
@@ -3706,11 +3707,13 @@ function updateFullState(catalogData, options = {}) {
 
         // Refrescar vistas de tutoriales o relay si están activas
         const tutContainer = document.getElementById("contenido-tutoriales");
-        if (tutContainer && tutContainer.style.display !== "none") {
+        if ((options.incremental !== true || options.tutorialsChanged === true) &&
+            tutContainer && tutContainer.style.display !== "none") {
             mostrarTutorialesGrid();
         }
         const relayContainer = document.getElementById("contenido-relay");
-        if (relayContainer && relayContainer.style.display !== "none") {
+        if ((options.incremental !== true || options.relayChanged === true) &&
+            relayContainer && relayContainer.style.display !== "none") {
             mostrarRelayGrid();
         }
         if (options.logosChanged === true) {
