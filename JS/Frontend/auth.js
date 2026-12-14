@@ -164,6 +164,99 @@ function stopCatalogPolling_() {
     catalogPollInterval_ = CATALOG_POLL_INTERVAL_MS;
 }
 
+async function applyCatalogBroadcastDelta_(message, user) {
+    try {
+        const previousCursor = Number.isSafeInteger(message && message.previousCursor) ? message.previousCursor : null;
+        const cursor = Number.isSafeInteger(message && message.cursor) ? message.cursor : null;
+        const changes = Array.isArray(message && message.catalogChanges) ? message.catalogChanges : null;
+        const physicalChanges = Array.isArray(message && message.physicalChanges) ? message.physicalChanges : null;
+        const revisions = Array.isArray(message && message.revisions) ? message.revisions : null;
+        if (!Number.isSafeInteger(previousCursor) || !Number.isSafeInteger(cursor) ||
+            cursor <= previousCursor || !changes || !changes.length || !physicalChanges || !revisions || !revisions.length) {
+            return false;
+        }
+        if (catalogMemoryCursor_ === cursor && catalogMemoryGeneration_ === getCatalogDataRevision()) return true;
+        if (catalogMemoryCursor_ !== previousCursor || catalogMemoryGeneration_ !== getCatalogDataRevision()) return false;
+
+        let expectedRevision = previousCursor + 1;
+        const revisionSet = new Set();
+        for (const revision of revisions) {
+            if (!Number.isSafeInteger(revision) || revision !== expectedRevision) return false;
+            revisionSet.add(revision);
+            expectedRevision++;
+        }
+        if (expectedRevision - 1 !== cursor) return false;
+
+        const supported = new Set(["cortes", "tutoriales", "relay", "logos"]);
+        const cortesByRevision = new Map();
+        const seenChangeRevisions = new Set();
+        for (const change of changes) {
+            if (!change || !Number.isSafeInteger(change.revision) || !revisionSet.has(change.revision) ||
+                !supported.has(String(change.collection || "")) ||
+                !["upsert", "delete"].includes(change.operation) ||
+                !String(change.recordId || "").trim() || seenChangeRevisions.has(change.revision)) {
+                return false;
+            }
+            seenChangeRevisions.add(change.revision);
+            if (change.collection === "cortes") cortesByRevision.set(change.revision, change);
+        }
+        if (!changes.length || !isCurrentSession(user)) return false;
+
+        const physicalByRevision = new Map();
+        for (const physical of physicalChanges) {
+            if (!physical || !Number.isSafeInteger(physical.revision) ||
+                !revisionSet.has(physical.revision) || physicalByRevision.has(physical.revision)) return false;
+            physicalByRevision.set(physical.revision, physical);
+        }
+        if (physicalByRevision.size !== cortesByRevision.size) return false;
+        for (const [revision, change] of cortesByRevision) {
+            const physical = physicalByRevision.get(revision);
+            const recordId = String(change.recordId || "").trim();
+            if (!physical || physical.operation !== change.operation ||
+                String(physical.recordId || "").trim() !== recordId) return false;
+            if (change.operation === "upsert" &&
+                (!physical.snapshot || typeof physical.snapshot !== "object" || Array.isArray(physical.snapshot) ||
+                    String(physical.snapshot.id || "").trim() !== recordId)) return false;
+            if (change.operation === "delete" && physical.snapshot) return false;
+        }
+
+        const current = getState().catalogData;
+        if (!offline.isCompleteCatalogSnapshot(current)) return false;
+        const applied = offline.applyCatalogChangesToSnapshot(current, changes);
+        if (!applied || applied.resetRequired || !offline.isCompleteCatalogSnapshot(applied.snapshot)) return false;
+
+        const cortesChanged = cortesByRevision.size > 0;
+        if (physicalChanges.length) {
+            const physicalById = new Map((Array.isArray(applied.snapshot.cortesPhysical)
+                ? applied.snapshot.cortesPhysical : []).map(record => [String(record && record.id || "").trim(), record]));
+            physicalChanges.forEach(change => {
+                const recordId = String(change.recordId || "").trim();
+                if (!recordId) return;
+                if (change.operation === "delete") physicalById.delete(recordId);
+                else physicalById.set(recordId, change.snapshot);
+            });
+            applied.snapshot.cortesPhysical = Array.from(physicalById.values());
+        }
+
+        const snapshotToApply = cortesChanged ? normalizeCatalogData(applied.snapshot) : applied.snapshot;
+        if (cortesChanged) {
+            await invalidateChangedCatalogImageThumbnails_(current, snapshotToApply, physicalChanges);
+        }
+        if (!isCurrentSession(user) || catalogMemoryCursor_ !== previousCursor ||
+            catalogMemoryGeneration_ !== getCatalogDataRevision()) return false;
+
+        const confirmed = await performSilentSync(snapshotToApply, changes, catalogMemoryGeneration_);
+        if (confirmed !== true || !isCurrentSession(user)) return false;
+        catalogMemoryCursor_ = cursor;
+        catalogMemoryGeneration_ = getCatalogDataRevision();
+        markCatalogSync_();
+        return true;
+    } catch (error) {
+        console.warn("No se pudo aplicar el delta CATALOG recibido por otra pestaña:", error && error.message ? error.message : error);
+        return false;
+    }
+}
+
 async function handleCatalogSyncMessage_(message) {
     if (!message || message.type !== "catalog-updated" || message.source === catalogTabId_) return;
     const user = getState().currentUser;
