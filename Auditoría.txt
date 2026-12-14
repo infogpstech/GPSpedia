@@ -808,3 +808,12 @@ HALLAZGO A-029 — El consumidor vuelve a comparar snapshots completos después 
 - No cambiar el contrato del feed, el orden de revisiones, la caché independiente PyS, la invalidación de imágenes en cambios de Cortes ni la persistencia del snapshot cuando sí cambia una colección del catálogo.
 - Riesgo: medio. Requiere coalescer múltiples eventos del mismo recordId por página, distinguir altas/modificaciones usando el estado anterior y conservar refresco de tutoriales, relay y logos.
 - Estado: hallazgo registrado antes de implementación. No se ha modificado código para T-024.1.
+
+
+HALLAZGO A-030 — El camino delta requiere demostrar que el estado en memoria corresponde al cursor del snapshot local.
+- La aplicación directa de los cambios del feed usa el estado en memoria para distinguir altas de modificaciones y actualizar el DOM. Sin una marca del cursor aplicado, otra pestaña podría haber avanzado IndexedDB mientras esta pestaña conserva una vista anterior; aplicar solo los eventos posteriores al cursor local omitiría cambios previos ya persistidos.
+- Alcance: mantener un `catalogMemoryCursor_` asociado al estado en memoria. Inicializarlo solo después de hidratar/comparar el snapshot local; avanzar tras sincronización confirmada; permitir la ruta delta solo cuando coincida con el cursor leído junto al snapshot. Si no coincide, conservar fallback de snapshot completo.
+- Para mensajes BroadcastChannel PyS-only, avanzar el cursor de memoria únicamente porque no cambia el snapshot de catálogo. Para mensajes con cambio de catálogo, sincronizar cursor tras aplicar/comparar el snapshot compartido.
+- Riesgo: medio por carreras entre pestañas; el cursor de memoria no sustituye el cursor persistido ni altera la secuencia del feed.
+- Respaldo previo a la corrección: blob inmutable `9ddc6446151114bbb9f4ea7d790ff8ab42adf378`.
+- Estado: registrado antes de aplicar el guard de concurrencia.
