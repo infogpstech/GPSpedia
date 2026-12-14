@@ -293,3 +293,11 @@
 - Decisión: conservar la ruta temporalmente; no retirar ni relajar la validación offline de snapshots antiguos. Retirada condicionada a telemetría real, ventana sin uso y versión mínima de cliente.
 - Sin cambios de código. No se consultaron deployments ni logs reales.
 - T-004 cerrada. Próxima tarea: T-005, pruebas aisladas de concurrencia y recuperación de cargas de imágenes.
+
+
+## Cierre de T-005 — Pruebas aisladas de cargas de imágenes (2026-12-14)
+- Auditoría y matriz A-006 en Auditoría.txt.
+- Se ejecutaron funciones reales de JS/Services/write.js en un harness V8 con mocks de SpreadsheetApp, DriveApp, LockService, PropertiesService y Utilities.
+- PASS: repetición operationKey/contenido conserva URL/fileId y no duplica archivo/eventos; contenido distinto con misma operationKey se rechaza; lease activa devuelve IMAGE_UPLOAD_IN_PROGRESS; recuperación desde reserved + archivo temporal reutiliza fileId; conflicto de dos fileId produce requires_review; fileId ausente anexa file_missing; linked repetido no duplica transición.
+- Sin cambios de código. No hubo dos ejecuciones Apps Script reales en paralelo ni pruebas con Drive/Sheets productivos.
+- T-005 cerrada. Próxima tarea: T-006, sincronización entre sesiones y reemplazo de imagen con URL/fileId constante en entorno de pruebas.
