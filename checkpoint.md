@@ -485,3 +485,13 @@
 - **Pendiente:** Drive/Sheets reales, medición productiva y revisión del resto de las rutas de carga/reemplazo. No desplegado.
 - **Commit:** `b5a8af6a08f8e21c97d2bc69707054322874d335`.
 - **Siguiente paso dentro de T-021:** continuar la revisión de cargas ADMIN/WRITE para localizar otras lecturas remotas repetidas que puedan eliminarse sin omitir controles de integridad ni recuperación.
+
+
+## T-022.2 — Preparación paralela de imágenes suplementarias en Stage 3 (2026-12-14)
+- **Tarea realizada:** `HTML/add_cortes.html`, `handleStage3Submit()` ahora inicia en paralelo las lecturas FileReader de `imgCableAlimen` e `imgApertura` mediante `Promise.all()`.
+- **Preservación:** no se modificó `fileToBase64()`, su WeakMap de promesas por objeto File, validaciones de tamaño/MIME/archivo vacío, payload, selección de slot, opIds, journal ni recuperación offline.
+- **Validación:** revisión estática PASS; simulación aislada PASS al comprobar que ambas lecturas se inician antes de esperar y cada valor conserva su asignación.
+- **Pendiente:** prueba real en navegador/dispositivo y medición del tiempo de preparación. No desplegado.
+- **Commit:** `5392fb7027158f02810b6fe097d3e0e04338f17a`.
+- **Estado general:** T-022 sigue en curso; quedan otros recorridos de formulario. T-021 sigue en curso; su sub-tarea T-021.1 (reutilización del Blob en verificación ADMIN) ya quedó registrada.
+- **Siguiente análisis:** continuar T-021 revisando las rutas de carga, recuperación y reconciliación ADMIN/WRITE; no introducir paralelismo de Drive mientras las APIs síncronas y los journals compartidos no tengan un protocolo staged probado.

@@ -83,6 +83,8 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - [ ] Mantener una única operación lógica idempotente para cada aporte; no dividir escrituras dependientes ni permitir duplicados por reintentos.
 - [ ] Mostrar confirmación tras la persistencia requerida y continuar en segundo plano con trabajo no crítico para la respuesta, como la propagación visual.
 - [ ] Actualizar la ficha afectada con el delta/proyección confirmada, sin refrescar el catálogo completo.
+- [x] T-022.2: las conversiones FileReader de `imgCableAlimen` e `imgApertura` en Stage 3 se inician juntas con `Promise.all()`; se conservan la caché WeakMap, las validaciones y el mapeo de cada resultado al mismo campo del payload.
+- Estado T-022.2: implementación y simulación aislada PASS; pruebas de navegador/dispositivo pendientes.
 
 ### Fase 4 — Edición in-modal del rol Desarrollador (T-023)
 - [ ] Auditar el flujo de edición de campos e imágenes, confirmación ADMIN, materialización en Cortes y publicación CATALOG.

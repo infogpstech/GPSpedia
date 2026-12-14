@@ -174,3 +174,13 @@ ENTRADA 021 — T-021.1: reutilización del Blob en verificación ADMIN (2026-12
 - No se probaron Drive/Sheets reales ni se midió latencia productiva. No desplegado.
 - Commit: `b5a8af6a08f8e21c97d2bc69707054322874d335`.
 - T-021 continúa en curso.
+
+
+ENTRADA 022 — T-022.2: paralelizar preparación de imágenes en Stage 3 (2026-12-14)
+- Archivo: HTML/add_cortes.html; función handleStage3Submit().
+- Cambio: las conversiones `fileToBase64()` de `imgCableAlimen` e `imgApertura` se inician en paralelo con `Promise.all()` en lugar de ejecutarse con dos await consecutivos.
+- No se cambia el número de archivos ni las solicitudes HTTP; solo se solapa la preparación local de dos archivos independientes.
+- Se conserva la caché WeakMap de `fileToBase64()`, validación de MIME/tamaño/archivo vacío, payload, selección de slot de alimentación, IDs idempotentes, snapshot offline y recuperación.
+- Revisión estática del cambio PASS. Simulación aislada PASS: ambas conversiones arrancan antes de esperar y los valores regresan a sus campos originales.
+- Prueba real en navegador/dispositivo y medición productiva pendientes. No desplegado.
+- Commit: `5392fb7027158f02810b6fe097d3e0e04338f17a`.

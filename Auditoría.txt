@@ -665,3 +665,11 @@ HALLAZGO A-019 — ADMIN vuelve a obtener el Blob de Drive dentro de una misma v
 - Integridad: se mantienen sin cambios las verificaciones de MIME, tamaño, SHA/hash, carpeta, token, metadatos y papelera.
 - Validación: diff estático PASS; simulación aislada PASS con una sola llamada getBlob() y rechazo conservado para MIME, tamaño, hash, carpeta y archivo en papelera.
 - No hay validación real de Drive/Sheets ni medición productiva. No desplegado.
+
+
+ADENDA DE IMPLEMENTACIÓN — HALLAZGO A-018.4 / T-022.2 (2026-12-14)
+- El problema de conversión secuencial en `HTML/add_cortes.html`, `handleStage3Submit()`, quedó corregido.
+- `fileToBase64(imgCableAlimen)` y `fileToBase64(imgApertura)` ahora se inician en el mismo `Promise.all()`; se conserva el orden de los resultados para asignar cada Data URL al campo correcto.
+- La caché WeakMap y todas las validaciones existentes permanecen dentro de `fileToBase64()`; no se cambió el contrato WRITE ni el payload persistido.
+- Revisión estática y simulación aislada PASS. No hay prueba real de navegador ni medición productiva. No desplegado.
+- Commit: `5392fb7027158f02810b6fe097d3e0e04338f17a`.
