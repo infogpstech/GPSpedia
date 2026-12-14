@@ -95,3 +95,7 @@ Auditoría A-004 completada. Se prioriza eliminar las búsquedas repetidas de la
 
 ### T-003 — Cierre de auditoría e implementación
 Se eliminó la repetición de TextFinder por token en la reconciliación ADMIN de ImageUploadEvents mediante una sola lectura de la columna token por lote y agrupación en memoria. Cortes y AportesVehiculo se mantienen sin índices persistentes: las lecturas identificadas conservan controles de duplicidad, orden global, conflictos y referencias de imagen; reutilizar snapshots entre escrituras o etapas concurrentes no sería seguro. Las relecturas de WRITE alrededor de Drive/anexos se mantienen como confirmaciones de estado.
+
+
+### T-004 — Decisión sobre la ruta heredada
+Auditoría A-005 completada. El cliente activo siempre envía contributionOpIds y la cola offline los exige. El backend conserva una ruta sin esos IDs que escribe directamente en Cortes, no registra eventos en AportesVehiculo y no ofrece la misma idempotencia; el código emite un Logger específico para detectar su uso. Se decide conservarla temporalmente: no hay acceso a logs productivos ni inventario de clientes para demostrar uso cero. No se habilita recuperación offline de snapshots antiguos sin IDs porque la repetición podría duplicar contenido. La retirada queda condicionada a evidencia de telemetría y política de versión mínima.
