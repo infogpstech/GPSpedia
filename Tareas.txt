@@ -2,10 +2,10 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- T-008 — Reducir la espera de propagación del catálogo entre sesiones (sondeo 5 s → 3 s).
+- (T-008 completada) Sondeo CATALOG ajustado a 3 s y backoff máximo a 15 s; parser y Code Review estático PASS. Medición productiva pendiente.
 
 ## Bloqueadas / decisión pendiente
-- (T-006 resuelta) Se conserva reemplazo con archivo y fileId nuevos; no se implementa reemplazo in-place.
+- T-006 completada: se decidió conservar reemplazo con archivo y fileId nuevos; no se implementa reemplazo in-place.
 
 ## Pendientes
 - (No hay tareas pendientes independientes de T-006 en el plan actual.)
