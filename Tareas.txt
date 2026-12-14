@@ -17,4 +17,4 @@ Fecha: 2026-12-14
 - [ ] T-007 — Completar diagnóstico de telemetría de operaciones internas backend.
 
 ## Completadas
-- (Sin tareas de este plan cerradas todavía.)
+- T-001 completada: commit 97f3255b66cc51102933b4ad643839189d1f1ab6.
