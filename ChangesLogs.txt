@@ -93,3 +93,12 @@ ENTRADA 012 — T-014 (2026-12-14)
 - Cambio: la búsqueda de confirmación del UUID del evento se limita al rango de filas agregadas entre el getLastRow() previo a appendRow() y el getLastRow() posterior a flush().
 - Se mantiene flush(), la exigencia de exactamente una coincidencia y el error IMAGE_UPLOAD_EVENT_UNCONFIRMED.
 - Commit: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
+
+
+ENTRADA 013 — T-015 (2026-12-14)
+- Archivo: JS/Services/write.js.
+- Función: findExistingImageUpload().
+- Cambio: se registra por fileId cada archivo encontrado por nombre temporal y se omite una segunda lectura getDescription() cuando el recorrido completo de la carpeta vuelve a encontrar ese mismo archivo.
+- Se mantiene el recorrido folder.getFiles() completo para localizar archivos renombrados mediante token, además de deduplicación, fallo cerrado ante múltiples coincidencias y verificación final de integridad.
+- Pruebas aisladas de lógica: PASS en cinco escenarios de coincidencia/duplicidad y recuperación. Pruebas reales Drive/Sheets y medición productiva pendientes.
+- Commit: b29f2160afec23af63584566774c265ed1cecf90.
