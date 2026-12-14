@@ -115,3 +115,7 @@ Se confirmó que el flujo actual de ADMIN reemplaza una imagen creando un archiv
 
 ### T-007 — Auditoría de telemetría backend
 A-008 detectó que el ID de transporte se pierde antes de doPostInternal_(), WRITE/FEEDBACK no tienen resumen general por operación y ADMIN/CATALOG ya tienen registros persistentes parciales. Se implementará un Logger JSON de una línea por POST en WRITE, FEEDBACK, ADMIN y CATALOG con ID de transporte por intento, ID lógico cuando exista, duración, resultado y código; sin payload ni PII y sin escrituras extra a Sheets.
+
+
+### T-007 — Cierre de instrumentación backend
+Se añadió un resumen Logger JSON por POST en WRITE, FEEDBACK, ADMIN y CATALOG. transportRequestId distingue intentos HTTP; logicalOperationId agrupa reintentos cuando el payload ya proporciona opId/operationId/requestId; AdminOperationAudit aporta eventId persistente. Sin PII, payload ni nuevas escrituras. Los GET de polling no se registran para evitar ruido. La verificación de Cloud Logs reales queda pendiente de despliegue autorizado.
