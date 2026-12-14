@@ -355,3 +355,13 @@ T-008 seleccionado:
 - Mantener la exclusión Web Locks, sondeo solo visible/en línea, ruta delta, fallback de snapshot, inicio al reanudar y espera durante carga.
 - Impacto esperado: aproximadamente 67% más consultas de feed por sesión activa estable (una cada 3 s en vez de cada 5 s). Se acepta como compromiso para reducir la espera de propagación; no reduce el tiempo interno de la escritura inicial ni sustituye mediciones de producción.
 - No cambiar el comportamiento de los resets ni las escrituras del feed.
+
+
+ADENDA A-009 — Resultado de implementación T-008
+- JS/Frontend/auth.js, líneas 114–115: CATALOG_POLL_INTERVAL_MS pasó de 5000 a 3000 ms; CATALOG_POLL_MAX_INTERVAL_MS pasó de 30000 a 15000 ms.
+- Diff exacto contra el respaldo: solo dos líneas cambiadas; 1.177 líneas antes y después.
+- Parser V8 del archivo completo: PASS.
+- Verificación estática: Web Locks, pausa por pestaña oculta, pausa offline, feed incremental y backoff exponencial conservados.
+- Cálculo de propagación: máximo teórico entre sondeos exitosos 5 s → 3 s (40% menos); promedio teórico 2,5 s → 1,5 s. En fallos transitorios, techo de backoff 30 s → 15 s.
+- Coste: una consulta cada 3 s en vez de cada 5 s por sesión activa estable (aprox. 67% más solicitudes GET de feed). El impacto real de cuota/carga debe observarse tras despliegue autorizado.
+- No se ejecutaron usuarios reales, Apps Script ni mediciones de latencia productiva. No se desplegó.
