@@ -7,7 +7,7 @@ import { createPrintableQrDataUrl } from './printQr.js';
 // - Use document.createElement, not HTML strings.
 
 import { getFeedbackItems, getInboxRecipients, getInboxConversations, getInboxMessages, createInboxConversation, sendInboxMessage, markInboxRead, markInboxUnread, deleteInboxConversation, archiveInboxConversation, closeInboxConversation as apiCloseInboxConversation, sendContactForm, addTutorial, replyToFeedback, markAsResolved, deleteFeedbackItem, clearActivityLogs, clearSensitiveLogs, checkAllServicesHealth, checkServiceHealth, getActivityLogs, recordVehicleView, routeAction, setCutUseful, getMyUsefulCuts, reportProblem, suggestYear, suggestCutChange, approveVideo, rejectVideo, getRichTextMode, loadRichTextMode, setRichTextMode, routeActionWithRetry } from './api-config.js';
-import { getState, setState, subscribe } from './state.js';
+import { getState, setState, subscribe, getCatalogDataRevision } from './state.js';
 import { getBrowserServiceTrafficSnapshot } from './serviceTelemetry.js';
 import * as offline from './offline.js';
 import { createEditBackupStore, getEditBackupFieldsToRestore } from './editBackupStore.js';
@@ -3521,7 +3521,7 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
  * comparando los datos nuevos con los existentes y actualizando únicamente
  * los elementos modificados en el DOM sin recargar la interfaz ni perder el estado.
  */
-export async function performSilentSync(newCatalogData, deltaChanges = null) {
+export async function performSilentSync(newCatalogData, deltaChanges = null, expectedGeneration = null) {
     try {
         if (!offline.isCompleteCatalogSnapshot(newCatalogData)) {
             throw new Error('La sincronización recibió una instantánea incompleta o con IDs de Corte inválidos.');
@@ -3581,6 +3581,11 @@ export async function performSilentSync(newCatalogData, deltaChanges = null) {
                     await insertNewVehicleFluently(change.snapshot);
                 }
             }
+
+            // Una mutación local durante los awaits de DOM invalida la base del delta.
+            // No confirmar una proyección parcial sobre un estado que ya cambió.
+            if (Number.isSafeInteger(expectedGeneration) &&
+                getCatalogDataRevision() !== expectedGeneration) return false;
 
             // updateFullState conserva los conteos derivados y refresca solo las
             // vistas de Tutoriales/Relay/Logos que hayan recibido cambios.
