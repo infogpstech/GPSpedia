@@ -250,3 +250,13 @@ ENTRADA 028 — T-021.3: agrupar lecturas contiguas del journal ADMIN (2026-12-1
 - Simulación aislada de equivalencia PASS en siete escenarios válidos de TextFinder: sin coincidencias, una fila, bloque contiguo, filas intercaladas, bloques múltiples, última fila y varias coincidencias separadas.
 - No se ejecutaron Apps Script/Sheets reales, concurrencia ni medición productiva. No desplegado.
 - Commit: `7c18518c351f20bd967e4a6d1e02eb894f28ce27`.
+
+
+ENTRADA 029 — T-021.4: agrupar lecturas contiguas del journal WRITE (2026-12-14)
+- Archivo: JS/Services/write.js; se añadió findImageUploadEventsByColumnValue_() y se conservaron los wrappers readImageUploadEventsByToken_() y findImageUploadEventsByOperationKey_().
+- Ambos wrappers ahora usan TextFinder exacto sobre sus columnas respectivas y comparten la lectura agrupada de filas contiguas. Se preservan coincidencia sensible a mayúsculas, coincidencia de celda completa, orden ascendente, índices reales, ancho del journal y exclusión de filas intermedias.
+- No se lee todo el journal, no se limita el historial y no se modifica la proyección de eventos.
+- Code Review detectó inicialmente la eliminación accidental del comentario JSDoc de projectImageUploadEvents_(). Se registró A-026, se restauró el comentario con su espaciado original y se repitió la comparación. El archivo final coincide exactamente con la versión previa fuera de los dos helpers sustituidos.
+- Comparación post-edición: PASS. Code Review estático: PASS. Simulación aislada de equivalencia PASS en seis escenarios: vacío, una fila, bloque contiguo, filas intercaladas, varios bloques y última fila.
+- No se ejecutaron Apps Script/Sheets reales, concurrencia ni medición productiva. No desplegado.
+- Commit de implementación: `feb607c2d197c534000bfc9fe672b3bf09dbf32d`; commit de restauración documental: `7b67ab53dc36187c49a7bb47ac3c7a72e1e691ae`; ajuste de espaciado original: `c642086f45d432b376ba4cd76216c759487b48f9`.
