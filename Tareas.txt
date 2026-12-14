@@ -76,3 +76,5 @@ Fecha: 2026-12-14
 - T-021.4 — cierre de observación Code Review A-026: el comentario JSDoc de projectImageUploadEvents_() y su espaciado original fueron restaurados. La comparación final confirmó que el único cambio funcional corresponde a los dos helpers auditados.
 
 - T-024.1: EN CURSO. Auditoría A-029 detectó comparación completa redundante en performSilentSync(), normalización duplicada en updateFullState() y reescritura del snapshot del catálogo en páginas PyS-only. Implementación prevista: aplicar directamente los cambios validados del feed a las vistas afectadas, omitir compareCatalogSnapshots() en deltas, evitar normalización duplicada y persistir solo cursor cuando no cambie ninguna colección del catálogo. Mantener full snapshot para carga inicial/reset/fallback. Pendiente implementación, pruebas aisladas y Code Review. No desplegado.
+
+- T-024.1 — salvaguarda A-030: antes de aplicar deltas directamente, comprobar que el cursor asociado al estado en memoria coincide con el cursor del snapshot local. Si no coincide, forzar recuperación completa para no omitir cambios de otra pestaña. Pendiente implementación y validación.
