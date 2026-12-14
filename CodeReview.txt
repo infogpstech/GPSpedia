@@ -306,3 +306,22 @@ Archivo revisado: JS/Services/write.js, appendImageUploadEvent_().
 - No se ejecutaron pruebas reales/concurrentes con Sheets ni medición productiva. No se desplegó.
 
 Commit revisado: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
+
+
+T-015 — Revisión estática de búsqueda de archivos existentes en Drive (2026-12-14)
+
+Resultado: PASS (revisión estática del diff y simulación aislada de lógica).
+
+Archivo revisado: JS/Services/write.js, findExistingImageUpload().
+
+- El Map unique se inicializa con todos los archivos devueltos por getFilesByName(), indexados por fileId.
+- El recorrido folder.getFiles() permanece completo; no se usa Drive searchFiles ni una consulta indexada que pueda omitir archivos recientes.
+- Para cada archivo del recorrido completo se obtiene fileId; si ya está en unique, se evita getDescription(). Los archivos restantes siguen examinándose por token.
+- Un archivo renombrado con el token continúa siendo recuperable.
+- Dos archivos distintos por nombre o token siguen produciendo unique.size > 1 y el mismo error cerrado.
+- La selección final sigue pasando por verifyImageUploadFile_(); no se reutiliza un archivo sin validar su integridad.
+- Simulación aislada PASS: coincidencia por nombre, archivo renombrado recuperable por token, duplicados por nombre, duplicados por token y coincidencia por ambas vías.
+- La optimización elimina únicamente lecturas redundantes de descripción; no reduce el recorrido completo ni garantiza una mejora perceptible de latencia.
+- No se ejecutaron Apps Script/Drive/Sheets reales ni medición productiva. No se desplegó.
+
+Commit revisado: b29f2160afec23af63584566774c265ed1cecf90.
