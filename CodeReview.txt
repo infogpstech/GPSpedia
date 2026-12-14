@@ -32,3 +32,42 @@ No hay otros archivos funcionales incluidos en el commit.
 Code Review estático: APROBADO para el alcance limitado de este cambio.
 No se solicitan reversiones ni correcciones. No hay observaciones que reinicien el ciclo de auditoría.
 La aprobación no equivale a validación de servicios desplegados ni autoriza despliegue.
+
+
+CODE REVIEW — T-002 / Snapshot dirigido de Cortes
+Fecha: 2026-12-14
+Commits revisados: 0b4c08f51d3cd762902e98ed029f6969c6c3015c y 91cd08067e881c7b419594475cabfdf87e743229.
+Archivo: JS/Services/catalog.js
+Funciones: buildCatalogCortesSnapshot_() y resolveCanonicalCatalogChange_().
+Respaldo exacto: BACKUP_TEMP/catalog.js.pre-T002.txt; blob original 70cb5afd0a77f4b228237b33320354ea6afda1f2.
+
+## Alcance revisado
+- Se añadió un constructor dirigido para deltas de Cortes.
+- El resolvedor usa ese constructor solo para collection=cortes. PyS conserva su constructor existente y tutoriales mantiene temporalmente el flujo anterior.
+- El cambio comparado contra el respaldo queda limitado al constructor nuevo y a la selección del constructor en el resolvedor. No se modificaron otros archivos funcionales.
+
+## Safety & Side Effects
+- Se mantiene una única lectura de getDataRange() de Cortes para que ID, VIN y la fila objetivo provengan de la misma lectura; no se introdujo una lectura fragmentada susceptible de desalinearse por inserciones concurrentes.
+- Se conserva el contexto ID/VIN de todos los vehículos físicos, necesario para detectar conflictos VIN entre registros.
+- Se mapea completamente solo el vehículo solicitado; no se reconstruyen los objetos de todos los vehículos.
+- Se mantienen completas las lecturas/validaciones de FeedbackLikes y AportesVehiculo y se llama al proyector original sin filtrar eventos. No se alteran validaciones globales de opId, supersession, resolución, VIN ni candidatos.
+- El snapshot físico se genera con mapCatalogVehicleRowForPhysicalModal_() desde la misma fila leída y se adjunta como __physicalSnapshot. No incorpora votos ni ledger.
+- Los deltas de Cortes dejan de reconstruir LogosMarca, Tutorial, TutorialEditEvents, TutorialRenameEvents y Relay.
+- No se modifica el bloqueo, idempotencia, revisión, retención, esquema ni escritura del feed.
+- Los upsert sin fila física mantienen reset global; los delete sin fila mantienen delete.
+- No se introducen cachés, escrituras en Sheets/Drive, cambios de IndexedDB, Service Worker ni frontend.
+- La lectura completa de Cortes y de los registros FeedbackLikes/AportesVehiculo permanece intencionalmente; no se afirma una reducción de esas lecturas.
+
+## Pruebas
+- Parser JavaScript V8 sobre el archivo completo: PASS.
+- Mocks del código real: snapshot dirigido JSON idéntico al snapshot del constructor global anterior para registro base: PASS.
+- Mocks con voto activo en FeedbackLikes y aporte accepted en AportesVehiculo: igualdad JSON PASS; el voto y el aporte se reflejan en la proyección.
+- Separación física/proyectada: PASS; el aporte aparece en la proyección y no altera el snapshot físico.
+- Mocks con colisión VIN entre un evento del vehículo objetivo y el VIN físico de otro vehículo: igualdad JSON PASS; se conserva candidate reason vin_conflict.
+- Upsert sin registro: reset global PASS. Delete sin registro: delete PASS.
+- Comparación contra respaldo: cambios limitados a JS/Services/catalog.js; constructor nuevo y modificación del resolvedor. No se encontraron cambios ajenos.
+- No se ejecutó Apps Script ni Spreadsheet/Drive reales; no hay validación de servicio desplegado.
+
+## Resultado
+Code Review estático: APROBADO para la ruta de deltas de Cortes en el código versionado.
+La fase T-002 continúa abierta porque tutoriales aún usa el constructor global y requiere auditoría independiente. No se solicita reversión. No autoriza despliegue.
