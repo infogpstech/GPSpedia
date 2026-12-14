@@ -150,3 +150,15 @@ ENTRADA 019 — Diseño y registro del plan T-022.1 (2026-12-14)
 - Decisión: reutilizar `catalogVehicleProjection` validada para el mismo ID; actualizar solo el registro local y el detalle abierto; fallback dirigido `getVehicleProjection`; reservar `getCatalogData` completo para recuperación global demostrable.
 - La tarea de diseño queda completada. No se modificó código ni se ejecutaron pruebas de implementación.
 - Siguiente tarea: T-022.1, implementar el refresco incremental en `JS/Frontend/ui.js` y verificar el contrato en `JS/Frontend/api-config.js`.
+
+
+ENTRADA 020 — Implementación T-022.1: refresco incremental del botón «+» (2026-12-14)
+- Archivo principal: JS/Frontend/ui.js.
+- Se sustituyó la descarga completa `getCatalogData({forceRefresh:true})` posterior al aporte por la reutilización de `writeResult.catalogVehicleProjection`, validada como objeto físico con ID exacto del vehículo solicitado.
+- Importante sobre el contrato: la respuesta `catalogVehicleProjection` contiene la fila física de Cortes que alimenta el modal; no contiene el snapshot general enriquecido. Por ello se actualiza exclusivamente `catalogData.cortesPhysical`. La colección `cortes`, otras colecciones, contadores, ordenamientos y metadatos se preservan para que el feed CATALOG aplique su delta general.
+- Si la proyección no existe, no coincide, o `catalogSyncPending` es true, se ejecuta `getVehicleProjection` dirigido con la sesión activa. No se usa una descarga completa como fallback ordinario.
+- Se conserva el renderizado del detalle y se adapta el consumidor de aprobación de vídeo al nuevo contrato de refresco dirigido.
+- Revisión estática de los diffs: PASS. Simulación aislada de la lógica en siete escenarios: proyección directa sin GET, fallback dirigido, publicación pendiente, inserción de ID ausente sin duplicar, duplicados locales con fallo cerrado, proyección de ID incorrecto y respuesta dirigida inválida: PASS.
+- No se ejecutaron pruebas en navegador, Apps Script/Sheets/Drive reales, concurrencia entre sesiones ni medición productiva. No desplegado.
+- Commits: `c2e84ca5d34aa2657690a9184ed574c29f52a5f5`, `0ea962c98a9a320a43e26dbf6920d7600d1f87b2`, `870ee3084c003bff5f3114abf13da16b09ddd3d7`.
+- Siguiente tarea: T-021, optimizar el ciclo de carga/reemplazo de imágenes; T-022 permanece en curso para los demás recorridos de formularios.

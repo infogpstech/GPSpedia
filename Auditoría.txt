@@ -642,3 +642,16 @@ PRIORIDAD PROPUESTA A PARTIR DE A-018
 5. Medir y después optimizar el costo de buildCatalogCortesSnapshot_ y los bytes de imagen. Mantener secuenciales las cargas Drive en backend hasta diseñar un protocolo staged seguro.
 
 Estado: hallazgos registrados para T-020; no se modificó código, no se ejecutaron servicios reales, no se midió latencia productiva y no se desplegó.
+
+
+
+ADENDA DE IMPLEMENTACIÓN — A-018.1 / T-022.1 (2026-12-14)
+- Estado: implementado en frontend; revisión estática y simulación aislada PASS.
+- Se confirmó en el contrato de CATALOG que `vehicleProjection` devuelta por `publishCatalogChange` se extrae de `snapshot.__physicalSnapshot`. Por tanto, `catalogVehicleProjection` en WRITE es la fila física de Cortes, no la proyección general con votos/aportes.
+- `refreshVehicleDetailAfterExpansion_()` ahora reutiliza esa fila si es un objeto y su ID coincide exactamente con el vehículo guardado. Actualiza solo el elemento de `catalogData.cortesPhysical`, fuente exclusiva de `mostrarDetalleModal()`.
+- No se modifica `catalogData.cortes`, `logos`, `tutoriales`, `relay`, `categoryCounts`, `sortedCategories` ni otros metadatos. El feed CATALOG mantiene la responsabilidad de aplicar el snapshot enriquecido al catálogo general.
+- Cuando no existe una proyección válida o `catalogSyncPending` es true, se realiza una consulta dirigida `getVehicleProjection` para el ID solicitado. Se retiró la llamada a `getCatalogData(forceRefresh:true)` de este refresco.
+- Si el ID físico ya existe una vez, se reemplaza esa fila; si no existe, se agrega una sola fila; si está duplicado, se rechaza la mutación local. La respuesta dirigida también se valida por ID.
+- Se adaptó `syncApprovedVehicleVideoDetail_()` al nuevo contrato; conserva la condición de reabrir el modal solo si el detalle de ese vehículo ya estaba visible.
+- Simulación aislada: siete escenarios PASS. No equivale a pruebas reales del navegador, Apps Script, Sheets, Drive o sesiones concurrentes. No hay medición productiva y no se desplegó.
+- La auditoría T-020 permanece abierta para mediciones segmentadas y rutas de recuperación/concurrencia.

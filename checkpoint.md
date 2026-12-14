@@ -462,3 +462,15 @@
 - **Siguiente tarea exacta:** T-022.1 — implementar el refresco incremental del botón «+», cubrir proyección válida, fallback dirigido, publicación pendiente, preservación de otros registros/colecciones y protección frente a eventos antiguos.
 - **Estado del código:** todavía sin cambios para T-022.1. Esta actualización registra el plan; no representa implementación ni pruebas de código.
 - **Estado de T-020:** continúa en curso hasta completar medición segmentada y análisis de recuperación/concurrencia. No se desplegó ningún servicio.
+
+
+## Cierre de implementación T-022.1 — refresco incremental del botón «+» (2026-12-14)
+- **Tarea realizada:** se eliminó del refresco posterior al aporte el GET completo `getCatalogData(forceRefresh:true)`.
+- **Implementación:** `JS/Frontend/ui.js` valida `catalogVehicleProjection` por ID y la aplica únicamente a `catalogData.cortesPhysical`, que es la fuente física usada por `mostrarDetalleModal()`. Se identificó que esa respuesta no es la proyección general enriquecida; por tanto, no se copia sobre `catalogData.cortes`. El feed CATALOG continúa aplicando el delta general a esa colección.
+- **Fallback:** cuando falta la proyección, su ID no coincide o la publicación queda pendiente, se consulta `getVehicleProjection` para el vehículo específico. No se llama a `getCatalogData` desde este helper.
+- **Preservación:** se conserva la referencia y contenido de `cortes`, logos, tutoriales, relay, contadores, ordenamientos y metadatos locales; se reemplaza solo la fila física coincidente. Si no existe en el arreglo local, se incorpora una sola vez; si hay IDs duplicados, se falla sin mutar el estado.
+- **Compatibilidad:** `syncApprovedVehicleVideoDetail_()` se adaptó para pasar sus dependencias al nuevo contrato y mantener su política de reabrir el detalle solo cuando corresponde.
+- **Validación:** revisión estática de los diffs PASS. Simulación aislada PASS en siete escenarios (proyección directa sin GET; fallback dirigido; publicación pendiente; fila local ausente; duplicados locales; proyección con ID distinto; respuesta dirigida inválida).
+- **Pendiente de validación externa:** navegador/dispositivo real, Apps Script/Sheets/Drive, concurrencia entre sesiones y medición productiva. No se desplegó.
+- **Commits:** implementación `c2e84ca5d34aa2657690a9184ed574c29f52a5f5`; compatibilidad del consumidor de vídeo `0ea962c98a9a320a43e26dbf6920d7600d1f87b2`; ajuste final `870ee3084c003bff5f3114abf13da16b09ddd3d7`.
+- **Siguiente tarea exacta:** T-021 — optimizar el ciclo de carga/reemplazo de imágenes. T-022 continúa en curso para los demás recorridos de formularios `add_cortes.html`. T-020 sigue en curso para completar la medición segmentada y el análisis de recuperación/concurrencia.
