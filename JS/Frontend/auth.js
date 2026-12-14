@@ -789,14 +789,16 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                             catalogPhysicalChanges = null;
                             cursorToPersist = delta.currentRevision;
                         } else {
-                            const physicalById = new Map((Array.isArray(applied.snapshot.cortesPhysical)
-                                ? applied.snapshot.cortesPhysical : []).map(record => [String(record && record.id || "").trim(), record]));
-                            physicalChanges.forEach(change => {
-                                if (!change.recordId) return;
-                                if (change.operation === "delete") physicalById.delete(change.recordId);
-                                else physicalById.set(change.recordId, change.snapshot);
-                            });
-                            applied.snapshot.cortesPhysical = Array.from(physicalById.values());
+                            if (physicalChanges.length) {
+                                const physicalById = new Map((Array.isArray(applied.snapshot.cortesPhysical)
+                                    ? applied.snapshot.cortesPhysical : []).map(record => [String(record && record.id || "").trim(), record]));
+                                physicalChanges.forEach(change => {
+                                    if (!change.recordId) return;
+                                    if (change.operation === "delete") physicalById.delete(change.recordId);
+                                    else physicalById.set(change.recordId, change.snapshot);
+                                });
+                                applied.snapshot.cortesPhysical = Array.from(physicalById.values());
+                            }
                             const cortesChanged = catalogDeltaChanges.some(change => change.collection === "cortes");
                             snapshotToApply = cortesChanged ? normalizeCatalogData(applied.snapshot) : applied.snapshot;
                             cursorToPersist = delta.cursor;
