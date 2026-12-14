@@ -478,3 +478,20 @@ Integridad: no se modifica el contenido del evento, el UUID, el orden append-onl
 Efecto esperado: la búsqueda de confirmación queda acotada a las filas nuevas desde el inicio de la operación, en vez de recorrer todas las filas históricas. La reducción depende del nivel de concurrencia y del crecimiento del journal.
 
 Límites: revisión estática del diff; no se ejecutaron pruebas concurrentes en Apps Script/Sheets reales ni mediciones productivas.
+
+
+ENTRADA 016 — T-015: evitar lectura repetida de descripción en búsqueda de archivos Drive (2026-12-14)
+
+Alcance: JS/Services/write.js, findExistingImageUpload().
+
+Hallazgo: la función consultaba primero folder.getFilesByName(temporaryFilename) y después recorría folder.getFiles() para localizar archivos por token. Los archivos del primer resultado también aparecían en el recorrido completo, por lo que su descripción se volvía a leer sin necesidad.
+
+Cambio aplicado: se sustituyó la lista intermedia por un Map indexado por fileId. Los archivos localizados por nombre se registran primero; durante el recorrido completo se conserva la inspección de todos los demás archivos, pero se omite getDescription() para IDs ya encontrados.
+
+Integridad y recuperación: el recorrido completo folder.getFiles() se mantiene para detectar cargas interrumpidas que hayan sido renombradas y solo puedan reconocerse por el token de su descripción. Se conservan la deduplicación por fileId, el error cerrado ante más de un archivo, el retorno null cuando no existe coincidencia y verifyImageUploadFile_() antes de reutilizar un archivo. No se sustituye la búsqueda por consultas indexadas de Drive.
+
+Efecto esperado: una lectura de descripción menos por cada archivo que coincide con el nombre temporal y que también aparece en el recorrido completo. El número de archivos recorridos y las búsquedas de Drive se mantienen; no se afirma una reducción del tiempo total de la operación.
+
+Pruebas aisladas de lógica: PASS para coincidencia por nombre, recuperación por token de archivo renombrado, duplicados por nombre, duplicados por token y archivo único coincidente por ambas vías. La simulación confirma que no se lee la descripción del archivo ya localizado por nombre. No equivale a ejecución real de Apps Script/Drive.
+
+Límites: no se midió latencia real ni se ejecutaron pruebas con Drive/Sheets reales.
