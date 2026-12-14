@@ -596,6 +596,58 @@ function buildCatalogCortesSnapshot_(recordId, spreadsheetRef) {
         snapshot: Object.assign({}, snapshot, { __physicalSnapshot: physicalSnapshot })
     };
 }
+function buildCatalogTutorialSnapshot_(recordId, spreadsheetRef) {
+    const spreadsheet = spreadsheetRef || getSpreadsheet();
+    const sheet = spreadsheet.getSheetByName(SHEET_NAMES.TUTORIALES);
+    if (!sheet) return null;
+
+    const data = sheet.getDataRange().getValues();
+    data.shift();
+    const editEventsSheet = spreadsheet.getSheetByName("TutorialEditEvents");
+    const renameEventsSheet = spreadsheet.getSheetByName("TutorialRenameEvents");
+    let editEventRows = [], renameEventRows = [];
+
+    if (editEventsSheet) {
+        const editData = editEventsSheet.getDataRange().getValues();
+        const expectedHeaders = ["operationId", "payloadHash", "tutorialId", "expectedHash", "snapshotJson", "createdAt"];
+        if (!editData.length || expectedHeaders.some((header, index) => String(editData[0][index] || "").trim() !== header)) {
+            throw new Error("El esquema de TutorialEditEvents no coincide; no se pudo proyectar el catálogo.");
+        }
+        editEventRows = editData.slice(1);
+    }
+    if (renameEventsSheet) {
+        const renameData = renameEventsSheet.getDataRange().getValues();
+        const expectedRenameHeaders = ["operationId", "payloadHash", "tutorialId", "expectedTitleKey", "title", "createdAt"];
+        if (!renameData.length || expectedRenameHeaders.some((header, index) => String(renameData[0][index] || "").trim() !== header)) {
+            throw new Error("El esquema de TutorialRenameEvents no coincide; no se pudo proyectar el catálogo.");
+        }
+        renameEventRows = renameData.slice(1);
+    }
+
+    const target = String(recordId || "").trim();
+    const targetRow = data.find(row => row && row.some(value => value !== "" && value !== null && value !== undefined) &&
+        String(row[0] || "").trim() === target) || null;
+
+    // Los proyectores validan todos los eventos aunque el registro solicitado
+    // no exista. Solo reciben la fila objetivo para evitar mapear otros tutoriales.
+    const projectedEditRows = projectTutorialCatalogRows_(targetRow ? [targetRow] : [], editEventRows);
+    const tutorialReferenceIds = projectedEditRows.map(row => {
+        const physicalId = String(row[0] || "").trim();
+        const physicalTitle = String(row[1] || "").trim();
+        return physicalId || (physicalTitle ? tutorialLegacyIdentity_(physicalTitle) : null);
+    });
+    const projectedTitleRows = projectTutorialCatalogTitles_(projectedEditRows, renameEventRows);
+    const tutorials = dedupeTutorialCatalogRows_(projectedTitleRows.map((row, index) => {
+        const tutorial = mapRowToObject(row, COLS_TUTORIALES, IMAGE_FIELDS_TUTORIALES);
+        if (tutorial) tutorial.referenceId = tutorialReferenceIds[index] || tutorial.ID || null;
+        return tutorial;
+    }).filter(Boolean));
+    const snapshot = tutorials.find(record => String(record && record.ID || "").trim() === target);
+    if (!snapshot) return null;
+
+    return { collection: "tutoriales", recordId, operation: "upsert", snapshot };
+}
+
 function resolveCanonicalCatalogChange_(change) {
     const collection = String(change.collection || "").trim().toLowerCase();
     const recordId = String(change.recordId || "").trim();
@@ -619,16 +671,12 @@ function resolveCanonicalCatalogChange_(change) {
         return resolved;
     }
 
-    // Tutoriales conserva temporalmente el constructor global hasta completar
-    // la auditoría independiente de sus eventos de edición, renombrado y deduplicación.
-    const catalog = handleGetCatalogData({ forceRefresh: true });
-    if (!catalog || catalog.status !== "success" || !catalog.data || !Array.isArray(catalog.data.tutoriales)) throw new Error("No se pudo reconstruir el snapshot canónico del catálogo.");
-    const match = catalog.data.tutoriales.find(record => String(record && record.ID || "").trim() === recordId);
-    if (!match) {
+    const resolved = buildCatalogTutorialSnapshot_(recordId);
+    if (!resolved) {
         if (operation === "delete") return { collection, recordId, operation: "delete", snapshot: null };
         return { collection: "*", recordId: "*", operation: "reset", snapshot: null };
     }
-    return { collection, recordId, operation: "upsert", snapshot: match };
+    return resolved;
 }
 
 function publishCatalogResetForActor_(payload, actor, feed) {
