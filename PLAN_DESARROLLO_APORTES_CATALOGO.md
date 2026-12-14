@@ -157,3 +157,7 @@ La auditoría A-013 detectó que el formulario esperaba secuencialmente las conv
 
 ### T-013 — Reutilización de carpeta para dos imágenes de una misma operación
 A-014 detectó dos llamadas consecutivas a findOrCreateVehicleFolder() con el mismo folderInfo cuando una operación adjunta imagen del corte e imagen del vehículo. Se añadió una caché local de la carpeta dentro de handleAppendExistingVehicleCut_(). Las imágenes conservan operationKey, token, nombres y validaciones independientes. Revisión estática PASS; medición con Drive real pendiente. Commit: 5099254a1f929452672c385ed90e4aea4d4b4287.
+
+
+### T-014 — Acotar la confirmación del append en ImageUploadEvents
+A-015 encontró que appendImageUploadEvent_() buscaba el UUID del evento nuevo en toda la columna histórica. La búsqueda ahora cubre solo las filas agregadas entre la captura previa y la lectura posterior al flush, conservando la comprobación de exactamente una coincidencia y el fallo cerrado. Revisión estática PASS; prueba concurrente en Sheets y medición productiva pendientes. Commit: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
