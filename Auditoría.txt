@@ -704,3 +704,13 @@ HALLAZGO A-021 — El flujo VIN tenía una exclusión conservadora del camino r�
 - El normalizador solo acepta equivalencia comprobable; entradas en formato distinto mantienen el GET dirigido. El validador backend no se modificó.
 - Revisión estática PASS; simulación aislada PASS para caso equivalente y tres condiciones de fallback. No hay prueba real de Sheets/ADMIN ni medición productiva. No desplegado.
 - Commit: `95877cc078628fd781dd196467fc7a0bdf6ba04b`.
+
+
+HALLAZGO A-022 — El reemplazo de imagen actualizaba URL local sin actualizar su eventId fuente.
+- Recorrido: JS/Frontend/ui.js, submitAdminImageUploadOperation() -> applyAdminImageToLocalCatalog_() / commitAdminImageReplacementBaseline_().
+- El modal inicializa adminModalFieldVersions desde activeItem.contributionSources. Antes del cambio, el reemplazo actualizaba la URL en cortes/cortesPhysical y en el baseline, pero dejaba contributionSources[fieldName].eventId con el evento anterior.
+- Riesgo: al salir y volver a entrar al modo edición, el frontend podía reconstruir un par URL/eventId incoherente y enviar expectedSourceEventId obsoleto, haciendo fallar el compare-and-set aunque la imagen nueva ya estuviera confirmada.
+- Cambio T-023.4: propagar el eventId confirmado junto con la URL en las dos colecciones locales y las copias del modal/baseline. Si no hay un eventId nuevo confirmado, conservar el existente.
+- No se añadieron solicitudes HTTP ni se cambió el backend, ledger, validación de archivos o CAS.
+- Revisión estática PASS; simulación aislada PASS. No se probó IndexedDB/navegador real ni concurrencia. No desplegado.
+- Commit: `527e417c8eae0b9658fc2730910c132bfd4c650d`.

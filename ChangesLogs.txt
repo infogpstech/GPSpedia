@@ -217,3 +217,13 @@ ENTRADA 025 — T-023.3: reutilización segura de confirmación ADMIN para VIN (
 - Revisión estática PASS; simulación aislada PASS (arreglo JSON equivalente evita GET; formato no equivalente, eventId distinto o materialización no confirmada conservan fallback).
 - No se probaron ADMIN/Sheets reales, concurrencia ni latencia productiva. No desplegado.
 - Commit: `95877cc078628fd781dd196467fc7a0bdf6ba04b`.
+
+
+ENTRADA 026 — T-023.4: mantener URL y eventId coherentes tras reemplazar una imagen (2026-12-14)
+- Archivo: JS/Frontend/ui.js; applyAdminImageToLocalCatalog_(), commitAdminImageReplacementBaseline_() y submitAdminImageUploadOperation().
+- Hallazgo: después de una carga confirmada, el frontend actualizaba la URL de la imagen en el catálogo y el baseline local, pero no actualizaba `contributionSources[fieldName].eventId`. Al reabrir el modo edición, adminModalFieldVersions se reconstruye desde contributionSources; podía recuperar el eventId anterior aunque la URL ya fuera la nueva, provocando un compare-and-set obsoleto en el siguiente reemplazo.
+- Cambio: propagar el eventId vigente junto con la URL a cortes, cortesPhysical, originalItemBackup y editedItemBuffer. Actualizar contributionSources solo cuando se dispone de un eventId confirmado; si no hay eventId (por ejemplo, consulta de cancelación), conservar el anterior.
+- La respuesta ADMIN ya entrega currentSourceEventId/eventId; no se añade ninguna solicitud HTTP.
+- Revisión estática PASS. Simulación aislada PASS para mantener URL/eventId emparejados en las dos colecciones y baseline, y para conservar el eventId anterior si no se proporciona uno nuevo.
+- Pruebas reales de navegador/IndexedDB y concurrencia pendientes. No desplegado.
+- Commit: `527e417c8eae0b9658fc2730910c132bfd4c650d`.

@@ -97,6 +97,8 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - Estado T-023.2: implementado y revisado estáticamente; simulación aislada PASS. No se paralizaron escrituras ni decisiones de reconciliación. Pruebas reales Apps Script/Drive/Sheets pendientes.
 - [x] T-023.3: habilitar reutilización de la respuesta ADMIN para VIN solo cuando la materialización física está confirmada, eventId/currentSourceEventId coinciden y el valor normalizado coincide exactamente. El validador especializado de VIN en backend permanece intacto; entradas no equivalentes mantienen GET dirigido.
 - Estado T-023.3: revisión estática y simulación aislada PASS; pruebas reales de ADMIN/Sheets pendientes.
+- [x] T-023.4: al confirmar un reemplazo de imagen, propagar el mismo `currentSourceEventId/eventId` junto con la URL en `catalogData.cortes`, `cortesPhysical`, `originalItemBackup` y `editedItemBuffer`. Si no existe un eventId autoritativo (p. ej. reconciliación de cancelación), conservar el anterior.
+- Estado T-023.4: implementación, diff estático y simulación aislada PASS; IndexedDB/navegador real pendientes.
 - [ ] Aplicar en el modal el campo confirmado y el delta del catálogo sin cerrar/reabrir la ficha ni reconstruir todas las colecciones.
 
 ### Fase 5 — Propagación incremental y caché del catálogo (T-024)

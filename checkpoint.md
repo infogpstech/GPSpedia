@@ -527,3 +527,13 @@
 - **Validación:** revisión estática PASS; simulación aislada PASS para JSON equivalente, formato no equivalente, eventId distinto y materialización ausente. No se probaron ADMIN/Sheets reales ni concurrencia. No desplegado.
 - **Commit:** `95877cc078628fd781dd196467fc7a0bdf6ba04b`.
 - **Siguiente paso exacto:** continuar T-023 con los casos de reemplazo de imagen y la propagación local de sus eventId; después completar T-024.
+
+
+## T-023.4 — Sincronización de eventId tras reemplazo de imagen (2026-12-14)
+- **Tarea realizada:** el reemplazo de imagen ahora actualiza la URL y el eventId fuente como una misma versión lógica en las copias locales.
+- **Antes:** `applyAdminImageToLocalCatalog_()` cambiaba el campo de URL, pero no `contributionSources[fieldName].eventId`. Al reabrir el modo edición, el mapa de versiones se reconstruía con el eventId anterior y podía enviar un compare-and-set obsoleto.
+- **Ahora:** se propaga `currentSourceEventId/eventId` a `catalogData.cortes`, `cortesPhysical`, `originalItemBackup`, `editedItemBuffer` y `adminModalFieldVersions`. `contributionSources` se actualiza solo con un eventId disponible; las reconciliaciones sin eventId nuevo conservan el anterior.
+- **Solicitudes:** no se añadió ninguna. Se reutiliza la respuesta de `uploadAdminImage`.
+- **Validación:** revisión estática PASS; simulación aislada PASS para URL/eventId en ambas colecciones y baseline. Navegador/IndexedDB real y concurrencia pendientes. No desplegado.
+- **Commit:** `527e417c8eae0b9658fc2730910c132bfd4c650d`.
+- **Siguiente paso exacto:** terminar la revisión de imagen/VIN y cerrar T-023 solo después de revisar las rutas de reconciliación y errores; después iniciar T-024 (propagación incremental en sesiones).
