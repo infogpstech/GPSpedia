@@ -63,3 +63,11 @@ Archivos: JS/Services/catalog.js, JS/Frontend/api-config.js y HTML/add_cortes.ht
 Cambio: las publicaciones nuevas de upsert en Cortes devuelven vehicleProjection a partir de __physicalSnapshot, únicamente cuando su ID coincide con recordId. api-config.js propaga la proyección como catalogVehicleProjection en el resultado de WRITE. refreshSelectedVehicleMatch() reutiliza esa proyección y conserva getVehicleProjection como fallback para duplicados, recuperación y respuestas sin proyección. No se modifica el esquema persistido del feed.
 Commits: 0c2334c3558e917ca14c4a07c519c954cd19bd33; b92a9b723afc19101ed4efabe30ef473e007666d; 6ee9764878092b7ff49bbcd3affe6b3dbdefa029.
 Efecto esperado: una solicitud HTTP menos a CATALOG por registro normal de corte cuando la publicación nueva devuelve la proyección válida. No se dispone de medición de duración.
+
+
+ENTRADA 009 — T-011 (2026-12-14)
+- Archivo: JS/Services/write.js.
+- Función: verifyImageUploadFile_().
+- Cambio: el Blob recuperado de Drive se obtiene una sola vez y se reutiliza tanto para extraer los bytes usados en la validación de tamaño/SHA-256 como para calcular el token de operación.
+- Se conserva la totalidad de las comprobaciones de MIME, tamaño, hash, carpeta, token y metadatos.
+- Commit: 6c4877543734af2ae3163ecc261a0a30f70aad76.
