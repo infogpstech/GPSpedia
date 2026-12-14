@@ -714,3 +714,14 @@ HALLAZGO A-022 — El reemplazo de imagen actualizaba URL local sin actualizar s
 - No se añadieron solicitudes HTTP ni se cambió el backend, ledger, validación de archivos o CAS.
 - Revisión estática PASS; simulación aislada PASS. No se probó IndexedDB/navegador real ni concurrencia. No desplegado.
 - Commit: `527e417c8eae0b9658fc2730910c132bfd4c650d`.
+
+
+HALLAZGO A-023 — Verificación duplicada del mismo archivo Drive en las rutas de carga WRITE y ADMIN.
+- Recorridos auditados: JS/Services/write.js, uploadImageToDriveWithShortLedgerLocks_(); JS/Services/admin.js, uploadImageToDrive().
+- En ambos recorridos, cuando el journal ya proporciona un fileId recuperable mediante DriveApp.getFileById(), se ejecuta verifyImageUploadFile_() dentro de la rama de recuperación y nuevamente inmediatamente después del bloque condicional.
+- En las ramas alternativas, findExistingImageUpload(..., false) omite deliberadamente la verificación interna y la llamada común posterior realiza la verificación obligatoria. Los archivos recién creados también pasan por esa llamada común.
+- La verificación común posterior cubre por tanto todas las rutas: archivo recuperado por ID, archivo encontrado por nombre/token y archivo recién creado. La llamada dentro de la rama de recuperación no añade una garantía distinta; repite lecturas de MIME, Blob/hash, carpeta, token y descripción del mismo archivo.
+- Impacto: una verificación duplicada por carga reutilizada desde fileId en WRITE y otra en ADMIN, incluyendo una segunda lectura remota del Blob en cada ruta.
+- Alcance propuesto T-021.2: retirar únicamente la llamada interior redundante en ambos archivos y conservar la verificación común posterior sin cambios. No modificar findExistingImageUpload(), el contrato del journal, la adquisición de leases ni la validación de integridad.
+- Riesgo revisado: bajo y localizado. La llamada común permanece fuera del condicional y se ejecuta antes de obtener fileId, construir URL, escribir descripción o anexar transición pendiente.
+- Estado: hallazgo registrado antes de implementación. No se ha modificado código ni se han ejecutado servicios reales.
