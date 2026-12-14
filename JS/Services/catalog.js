@@ -556,6 +556,19 @@ function resolveCanonicalCatalogChange_(change) {
         if (operation === "delete") return { collection, recordId, operation: "delete", snapshot: null };
         return { collection: "*", recordId: "*", operation: "reset", snapshot: null };
     }
+    if (collection === "cortes") {
+        // La ficha de detalle se alimenta de Cortes físico (cortesPhysical), no
+        // de la proyección general. Publicar ambos snapshots evita que el delta
+        // actualice el listado y deje obsoleta la ficha/modal en otros clientes.
+        const physical = Array.isArray(catalog.data.cortesPhysical)
+            ? catalog.data.cortesPhysical.find(record => String(record && record.id || "").trim() === recordId)
+            : null;
+        if (!physical) return { collection: "*", recordId: "*", operation: "reset", snapshot: null };
+        return {
+            collection, recordId, operation: "upsert",
+            snapshot: Object.assign({}, match, { __physicalSnapshot: physical })
+        };
+    }
     return { collection, recordId, operation: "upsert", snapshot: match };
 }
 
