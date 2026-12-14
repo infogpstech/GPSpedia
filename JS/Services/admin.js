@@ -9781,6 +9781,51 @@ function findImageUploadEventsByOperationKeyForAdmin_(sheet,operationKey) {
     const clean=String(operationKey||"").trim();
     return readImageUploadEventsForAdmin_(sheet).filter(entry=>String(entry.values[2]||"").trim()===clean);
 }
+function acquireAdminImageUploadOperationLease_(operationKey) {
+    const cleanKey = String(operationKey || "").trim();
+    if (!cleanKey) throw new Error("La carga de imagen requiere un identificador de operación.");
+    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.newBlob(cleanKey).getBytes())
+        .map(value => ("0" + ((value + 256) % 256).toString(16)).slice(-2)).join("");
+    const propertyKey = "GP_ADMIN_IMAGE_UPLOAD_LEASE_" + digest;
+    const properties = PropertiesService.getScriptProperties();
+    const lock = LockService.getScriptLock();
+    if (!lock || !lock.tryLock(5000)) {
+        const busy = new Error("ADMIN está coordinando otra reserva de imagen. Conserva el mismo opId y reintenta.");
+        busy.code = "IMAGE_UPLOAD_IN_PROGRESS";
+        throw busy;
+    }
+    try {
+        const now = Date.now();
+        let current = null;
+        try { current = JSON.parse(properties.getProperty(propertyKey) || "null"); } catch (error) {}
+        if (current && Number(current.expiresAt) > now) {
+            const busy = new Error("La misma operación de imagen ya está en curso. Conserva el mismo opId y reintenta.");
+            busy.code = "IMAGE_UPLOAD_IN_PROGRESS";
+            throw busy;
+        }
+        const lease = { owner: Utilities.getUuid(), expiresAt: now + 8 * 60 * 1000 };
+        properties.setProperty(propertyKey, JSON.stringify(lease));
+        const confirmed = JSON.parse(properties.getProperty(propertyKey) || "null");
+        if (!confirmed || confirmed.owner !== lease.owner) throw new Error("ADMIN no pudo confirmar la reserva exclusiva de la imagen.");
+        return { propertyKey, owner: lease.owner };
+    } finally {
+        lock.releaseLock();
+    }
+}
+function releaseAdminImageUploadOperationLease_(lease) {
+    if (!lease || !lease.propertyKey || !lease.owner) return;
+    const lock = LockService.getScriptLock();
+    if (!lock || !lock.tryLock(5000)) return;
+    try {
+        const properties = PropertiesService.getScriptProperties();
+        let current = null;
+        try { current = JSON.parse(properties.getProperty(lease.propertyKey) || "null"); } catch (error) {}
+        if (current && current.owner === lease.owner) properties.deleteProperty(lease.propertyKey);
+    } finally {
+        lock.releaseLock();
+    }
+}
+
 function uploadImageToDrive(imageData,filename,folder,operationKey) {
     if(!imageData)return "";
     if(!folder||typeof folder.getId!=="function")throw new Error("No se encontró una carpeta válida para guardar la imagen.");
@@ -9808,6 +9853,8 @@ function uploadImageToDrive(imageData,filename,folder,operationKey) {
     const extension=getExtensionFromMimeType(mimeType),originalFilename=String(filename||"imagen")+extension;
     const token=buildImageUploadToken(stableOperationKey,blob,folder,mimeType),temporaryFilename="__GPSpediaUpload_"+token+extension;
     const expected={token,operationKey:stableOperationKey,folderId:String(folder.getId()),mimeType,sizeBytes:bytes.length,contentHash};
+    const operationLease=acquireAdminImageUploadOperationLease_(stableOperationKey);
+    try{
     const eventsSheet=getOrCreateImageUploadEventsSheetForAdmin_();
     if(!stableOperationKey.startsWith("legacy|")){
         const sameOperation=findImageUploadEventsByOperationKeyForAdmin_(eventsSheet,stableOperationKey);
@@ -9853,6 +9900,7 @@ function uploadImageToDrive(imageData,filename,folder,operationKey) {
     if(!confirmed||confirmed.state==="requires_review"||confirmed.fileId!==fileId)
         throw new Error("El journal no confirmó un archivo único; la carga quedó para revisión.");
     return url;
+    }finally{releaseAdminImageUploadOperationLease_(operationLease);}
 }
 function markImageUploadLinked(imageUrl) {
     const fileId=getImageUploadFileId_(imageUrl);if(!fileId)return false;
