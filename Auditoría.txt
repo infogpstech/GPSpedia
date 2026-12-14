@@ -245,3 +245,18 @@ Matriz de pruebas aisladas propuesta:
 7. Transición linked repetida: no duplicar evento linked cuando ya existe uno confirmado.
 
 Alcance de evidencia: las pruebas se ejecutarán con mocks en memoria de DriveApp, SpreadsheetApp, LockService, PropertiesService y Utilities. Simulan intercalaciones/leases, no dos ejecuciones Apps Script reales. La prueba de concurrencia real y las cuotas/latencia de Drive/Sheets requieren entorno de pruebas autorizado y quedan pendientes si no hay acceso.
+
+
+ADENDA A-006 — Ejecución de pruebas aisladas con funciones reales y servicios simulados
+Resultado: todas las pruebas de la matriz aislada pasaron.
+- Repetición de la misma operationKey/contenido: devolvió la misma URL/fileId, mantuvo un solo archivo y no añadió eventos adicionales después de reserved + pending.
+- Misma operationKey con contenido distinto: rechazó la solicitud por conflicto de contenido y no creó un segundo archivo.
+- Lease activa para la misma operationKey: rechazó la segunda ejecución con IMAGE_UPLOAD_IN_PROGRESS.
+- Recuperación con evento reserved y archivo temporal ya creado, simulando interrupción antes de pending: reutilizó el mismo fileId, añadió pending y mantuvo un solo archivo.
+- Dos fileId distintos para el mismo token: proyectó requires_review, rechazó la reutilización y no creó archivo nuevo.
+- FileId registrado ausente en Drive: anexó file_missing, devolvió error y no fabricó un archivo sustituto.
+- markImageUploadLinkedWithShortLedgerLock_() repetido: ambas llamadas confirmaron linked y solo quedó un evento linked.
+- El archivo JS/Services/write.js se cargó y ejecutó en el harness V8; el parser aceptó el archivo completo.
+- Los mocks cubrieron SpreadsheetApp, DriveApp, PropertiesService, LockService y Utilities. Se ejecutaron las funciones reales del repositorio, no una reimplementación del algoritmo.
+- Límite: no se ejecutaron dos instancias reales de Apps Script en paralelo ni se probaron cuotas, latencias, permisos o condiciones de red reales. La lease activa se simuló mediante PropertiesService/LockService; no equivale a una prueba de concurrencia productiva.
+- No se modificó código en T-005; solo se registraron diseño y resultados.
