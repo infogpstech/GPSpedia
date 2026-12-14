@@ -93,3 +93,34 @@ ADENDA A-002 — Ajuste de diseño por consistencia de lectura y resultado de pr
 - Se ejecutó compilación sintáctica del archivo completo mediante el parser JavaScript de V8: PASS.
 - El respaldo temporal coincide byte por byte con el blob original 70cb5afd0a77f4b228237b33320354ea6afda1f2 y se retirará después de esta revisión.
 - Límite: las pruebas son aisladas con mocks; no se ejecutó Apps Script, Spreadsheet ni CATALOG desplegado. La lectura de Cortes continúa siendo completa para conservar el contexto global de VIN y una vista coherente; la reducción está en el mapeo/proyección de vehículos no solicitados y en evitar reconstruir las demás colecciones.
+
+
+ENTRADA 003 — Resolución dirigida del snapshot canónico de Tutoriales
+Estado: auditoría estática del alcance completada; implementación pendiente de respaldo y verificación.
+Archivos auditados: JS/Services/catalog.js y JS/Services/feedback.js.
+Funciones de CATALOG revisadas: handleGetCatalogData(), projectTutorialCatalogRows_(), projectTutorialCatalogTitles_(), dedupeTutorialCatalogRows_(), tutorialLegacyIdentity_(), mapRowToObject() y resolveCanonicalCatalogChange_().
+Funciones de escritura revisadas en FEEDBACK: getTutorialSheet_(), getTutorialEditEventsSheet_(), getTutorialRenameEventsSheet_(), appendTutorialEditEvent_(), appendTutorialRenameEvent_(), handleUpdateTutorialItem() y handleAddTutorial().
+
+Hallazgo A-003:
+El delta de tutoriales también invoca handleGetCatalogData({forceRefresh:true}), por lo que reconstruye Cortes, FeedbackLikes, AportesVehiculo, LogosMarca y Relay aunque solo requiere un tutorial. La proyección del tutorial depende únicamente de la fila física correspondiente, TutorialEditEvents y TutorialRenameEvents; los eventos deben validarse completos para no ignorar registros corruptos.
+
+Contratos y reglas que se deben preservar:
+- Tutorial usa columnas A:H mapeadas como ID, Tema, Imagen, comoIdentificarlo, dondeEncontrarlo, Detalles, Video y Colaborador.
+- TutorialEditEvents requiere encabezados operationId, payloadHash, tutorialId, expectedHash, snapshotJson y createdAt. projectTutorialCatalogRows_ valida cada evento, deduplica operationId y aplica snapshot solo cuando expectedHash coincide con los campos actuales.
+- TutorialRenameEvents requiere encabezados operationId, payloadHash, tutorialId, expectedTitleKey, title y createdAt. projectTutorialCatalogTitles_ valida el hash, el formato de operationId, identidad y título; aplica renombrados encadenados solo si expectedTitleKey coincide con el título vigente.
+- dedupeTutorialCatalogRows_ conserva la primera fila física para IDs duplicados (first-write-wins).
+- La identidad legacy se calcula a partir del título físico para filas sin ID; no debe confundirse referenceId con la columna ID.
+- TutorialTitleEvents es utilizado por FEEDBACK para reservar/validar títulos, pero el constructor actual de CATALOG no lo consulta para formar snapshots. No se añadirá esa hoja a la proyección.
+- handleAddTutorial escribe la fila física y gestiona la reserva de título; handleUpdateTutorialItem anexa eventos de edición/renombrado. No se modifican estas rutas.
+
+Diseño seguro propuesto:
+1. Leer la hoja Tutorial y ambas hojas de eventos en el mismo orden lógico del constructor global.
+2. Validar encabezados de eventos con los mismos contratos actuales y cargar todas sus filas.
+3. Localizar la primera fila física cuyo ID coincide exactamente con recordId, manteniendo first-write-wins.
+4. Ejecutar projectTutorialCatalogRows_ sobre esa fila objetivo, pero con el conjunto completo de eventos de edición para conservar validaciones, deduplicación y expectedHash.
+5. Ejecutar projectTutorialCatalogTitles_ sobre el resultado y con todos los eventos de renombrado; calcular referenceId con la misma regla anterior al renombrado.
+6. Mapear el objeto con COLS_TUTORIALES/IMAGE_FIELDS_TUTORIALES y pasar por dedupeTutorialCatalogRows_ para conservar el contrato de salida.
+7. Validar los dos ledgers incluso si no se encuentra el registro; para un objetivo inexistente, mantener delete/reset según la operación.
+8. No modificar TutorialTitleEvents, la escritura de FEEDBACK, el feed ni la ruta de catálogo completo solicitada por clientes.
+
+Límite de evidencia: revisión estática de código versionado. La equivalencia del constructor dirigido deberá compararse con handleGetCatalogData({forceRefresh:true}) mediante mocks que incluyan edición vigente/obsoleta, renombrado vigente/obsoleto, duplicados de ID, referencia inexistente y ledger inválido. No se ejecutará Apps Script ni se accederá a hojas reales.
