@@ -44,7 +44,7 @@ Fecha: 2026-12-14
 
 ## Nuevo alcance de optimización — T-020 a T-025 (2026-12-14)
 
-- T-020: medir y mapear solicitudes/tiempos por etapa en los cuatro recorridos autorizados: ciclo de imágenes, formularios HTML/add_cortes.html, botón «+» del modal y edición in-modal Desarrollador. Pendiente de auditoría e implementación.
+- T-020: EN CURSO. Auditoría estática inicial registrada como A-018. Hallazgos: el botón «+» hace getCatalogData(forceRefresh:true) tras recibir potencialmente catalogVehicleProjection; updateVehicleField repite getVehicleProjection pese a materialización verificada por ADMIN; updateVehicleField/uploadAdminImage publican reset global; Stage 3 lee dos imágenes secuencialmente; el snapshot delta CATALOG aún lee contexto global; las cargas Drive backend siguen secuenciales por APIs síncronas. Falta medición segmentada y completar rutas de recuperación/concurrencia.
 - T-021: optimizar el ciclo de carga/reemplazo de imágenes mediante reutilización de resultados y paralelismo seguro de archivos independientes, sin retirar validaciones ni controles de recuperación. Pendiente.
 - T-022: optimizar formularios add_cortes.html y aportes del botón «+»: reutilizar respuestas autoritativas, eliminar solicitudes duplicadas demostradas y actualizar tras confirmación sin bloquear la respuesta con refrescos globales. Pendiente.
 - T-023: optimizar edición in-modal para Desarrollador: reutilizar respuesta ADMIN/materialización y evitar lecturas posteriores redundantes con fallback dirigido y protección de versiones. Pendiente.
