@@ -111,3 +111,7 @@ La matriz de A-006 se ejecutó contra las funciones reales de JS/Services/write.
 
 ### T-006 — Resultado de auditoría y bloqueo de decisión
 Se confirmó que el flujo actual de ADMIN reemplaza una imagen creando un archivo nuevo y cambiando fileId/URL; ese camino activa comparación e invalidación y se sincroniza por BroadcastChannel/polling. El escenario de contenido cambiado con fileId constante no está soportado: el comparador no detecta cambios, no purga miniaturas y las claves IndexedDB/ObjectURL dependen solo de fileId/ancho. No existe API Drive in-place en el repositorio. La implementación queda detenida hasta decidir si se mantiene el reemplazo con ID nuevo o se desarrolla soporte in-place con versionado/hash de contenido y una API Drive autorizada. No se desplegó ni modificó código.
+
+
+### T-007 — Auditoría de telemetría backend
+A-008 detectó que el ID de transporte se pierde antes de doPostInternal_(), WRITE/FEEDBACK no tienen resumen general por operación y ADMIN/CATALOG ya tienen registros persistentes parciales. Se implementará un Logger JSON de una línea por POST en WRITE, FEEDBACK, ADMIN y CATALOG con ID de transporte por intento, ID lógico cuando exista, duración, resultado y código; sin payload ni PII y sin escrituras extra a Sheets.
