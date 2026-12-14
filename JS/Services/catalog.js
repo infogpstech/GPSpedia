@@ -536,6 +536,72 @@ function buildCatalogPysSnapshot_(recordId) {
     };
 }
 
+function buildCatalogCortesSnapshot_(recordId, spreadsheetRef) {
+    const spreadsheet = spreadsheetRef || getSpreadsheet();
+    const sheet = spreadsheet.getSheetByName(SHEET_NAMES.CORTES);
+    const lastRow = sheet ? Number(sheet.getLastRow()) || 0 : 0;
+    const lastColumn = sheet ? Number(sheet.getLastColumn()) || 0 : 0;
+    if (!sheet || lastRow < 2 || lastColumn < 1) return null;
+
+    const columnMap = getCortesColumnMap(sheet);
+    const idColumn = Number(columnMap.id) || COLS_CORTES.id;
+    const vinColumn = Number(columnMap.vin) || 0;
+    const rowCount = lastRow - 1;
+    const ids = sheet.getRange(2, idColumn, rowCount, 1).getValues();
+    const vins = vinColumn
+        ? sheet.getRange(2, vinColumn, rowCount, 1).getValues()
+        : Array.from({ length: rowCount }, () => [null]);
+    const target = String(recordId || "").trim();
+    const projectionVehicles = [];
+    let targetContextIndex = -1;
+    let targetSheetRow = -1;
+
+    for (let index = 0; index < rowCount; index++) {
+        const rawId = String(ids[index] && ids[index][0] || "").trim();
+        if (!rawId) continue;
+        let normalizedId = rawId;
+        try { normalizedId = normalizeCatalogVehicleId_(rawId, "Proyección de vehículo"); }
+        catch (error) { /* conservar IDs históricos igual que el mapper canónico */ }
+
+        if (targetSheetRow < 0 && normalizedId === target) {
+            targetSheetRow = index + 2;
+            targetContextIndex = projectionVehicles.length;
+        }
+        projectionVehicles.push({
+            id: normalizedId,
+            vin: vins[index] ? vins[index][0] : null
+        });
+    }
+
+    if (targetSheetRow < 0 || targetContextIndex < 0) return null;
+
+    // Solo se lee completa la fila solicitada. El resto del contexto físico se
+    // limita a ID/VIN para conservar la detección global de colisiones VIN.
+    const targetRow = sheet.getRange(targetSheetRow, 1, 1, lastColumn).getValues()[0];
+    const feedbackLikeEventCounts = readFeedbackLikeEventCounts_(spreadsheet);
+    const targetProjection = mapCatalogVehicleRowForProjection_(
+        targetRow, columnMap, feedbackLikeEventCounts, {}
+    );
+    const physicalSnapshot = mapCatalogVehicleRowForPhysicalModal_(targetRow, columnMap);
+    if (!targetProjection || !physicalSnapshot) return null;
+
+    // El proyector recibe el ledger completo y el inventario global de VIN.
+    // No se filtran eventos: las validaciones de opId, resoluciones y conflictos
+    // entre vehículos forman parte del contrato canónico.
+    projectionVehicles[targetContextIndex] = targetProjection;
+    const sourceEvents = readVehicleContributionEvents_(spreadsheet);
+    const projectedVehicles = projectVehicleContributionEvents_(projectionVehicles, sourceEvents);
+    const snapshot = projectedVehicles[targetContextIndex];
+    if (!snapshot || String(snapshot.id || "").trim() !== target) return null;
+
+    return {
+        collection: "cortes",
+        recordId,
+        operation: "upsert",
+        snapshot: Object.assign({}, snapshot, { __physicalSnapshot: physicalSnapshot })
+    };
+}
+
 function resolveCanonicalCatalogChange_(change) {
     const collection = String(change.collection || "").trim().toLowerCase();
     const recordId = String(change.recordId || "").trim();
@@ -550,26 +616,23 @@ function resolveCanonicalCatalogChange_(change) {
         return { collection, recordId: snapshot.id_problem, operation: "upsert", snapshot };
     }
     if (!["cortes", "tutoriales"].includes(collection)) throw new Error("La colección no admite deltas desde FEEDBACK.");
+    if (collection === "cortes") {
+        const resolved = buildCatalogCortesSnapshot_(recordId);
+        if (!resolved) {
+            if (operation === "delete") return { collection, recordId, operation: "delete", snapshot: null };
+            return { collection: "*", recordId: "*", operation: "reset", snapshot: null };
+        }
+        return resolved;
+    }
+
+    // Tutoriales conserva temporalmente el constructor global hasta completar
+    // la auditoría independiente de sus eventos de edición, renombrado y deduplicación.
     const catalog = handleGetCatalogData({ forceRefresh: true });
-    if (!catalog || catalog.status !== "success" || !catalog.data || !Array.isArray(catalog.data[collection])) throw new Error("No se pudo reconstruir el snapshot canónico del catálogo.");
-    const idField = collection === "tutoriales" ? "ID" : "id";
-    const match = catalog.data[collection].find(record => String(record && record[idField] || "").trim() === recordId);
+    if (!catalog || catalog.status !== "success" || !catalog.data || !Array.isArray(catalog.data.tutoriales)) throw new Error("No se pudo reconstruir el snapshot canónico del catálogo.");
+    const match = catalog.data.tutoriales.find(record => String(record && record.ID || "").trim() === recordId);
     if (!match) {
         if (operation === "delete") return { collection, recordId, operation: "delete", snapshot: null };
         return { collection: "*", recordId: "*", operation: "reset", snapshot: null };
-    }
-    if (collection === "cortes") {
-        // La ficha de detalle se alimenta de Cortes físico (cortesPhysical), no
-        // de la proyección general. Publicar ambos snapshots evita que el delta
-        // actualice el listado y deje obsoleta la ficha/modal en otros clientes.
-        const physical = Array.isArray(catalog.data.cortesPhysical)
-            ? catalog.data.cortesPhysical.find(record => String(record && record.id || "").trim() === recordId)
-            : null;
-        if (!physical) return { collection: "*", recordId: "*", operation: "reset", snapshot: null };
-        return {
-            collection, recordId, operation: "upsert",
-            snapshot: Object.assign({}, match, { __physicalSnapshot: physical })
-        };
     }
     return { collection, recordId, operation: "upsert", snapshot: match };
 }
