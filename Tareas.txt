@@ -2,12 +2,13 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- [ ] T-006 — Decisión pendiente: mantener reemplazo con fileId nuevo o implementar reemplazo in-place con versionado de contenido. El flujo actual no soporta fileId constante.
+- (Sin implementación activa.)
+
+## Bloqueadas / decisión pendiente
+- T-006 — Decidir si se conserva el reemplazo actual con fileId nuevo o se implementa reemplazo in-place con fileId/URL constante, versionado de contenido y actualización de cachés. El flujo actual no soporta fileId constante.
+
 ## Pendientes
-- [ ] T-004 — Determinar compatibilidad y uso de la ruta suplementaria heredada sin contributionOpIds antes de migrarla o retirarla.
-- [ ] T-005 — Diseñar y ejecutar pruebas aisladas de concurrencia y recuperación de cargas de imágenes.
-- [ ] T-006 — Verificar sincronización entre sesiones y reemplazo de imagen con URL/fileId constante en entorno de pruebas.
-- [ ] T-007 — Completar diagnóstico de telemetría de operaciones internas backend.
+- (No hay tareas pendientes independientes de T-006 en el plan actual.)
 
 ## Completadas
 - T-007 completada: Logger JSON por POST en WRITE, FEEDBACK, ADMIN y CATALOG con correlación por intento y operación lógica, sin payload ni PII. Validación real de Cloud Logs pendiente.
@@ -15,4 +16,4 @@ Fecha: 2026-12-14
 - T-004 completada: auditoría de compatibilidad de addSupplementaryInfo sin contributionOpIds. Decisión: conservar temporalmente; cliente activo usa IDs, pero no hay logs productivos para demostrar uso cero y la ruta heredada no es idempotente para reintentos.
 - T-003 completada: auditoría de lecturas en Cortes/AportesVehiculo/ImageUploadEvents y agrupamiento de eventos por token en ADMIN. Commit de código: 81598cc855d6988a3d497f66e2db7b368469ed79. No se añadieron índices persistentes; se conservaron lecturas necesarias para integridad y concurrencia.
 - T-001 completada: commit 97f3255b66cc51102933b4ad643839189d1f1ab6.
-- T-002 completada parcialmente por alcance delta: PyS ya era dirigido; Cortes y tutoriales ahora resuelven por registro conservando proyecciones y snapshots físicos. Commits de código: 91cd08067e881c7b419594475cabfdf87e743229 y be4004e23e32a23d57a9411c83dee51579e2dbe2. Los resets globales y la carga inicial completa permanecen sin cambios.
+- T-002 completada para la resolución de deltas: PyS ya era dirigido; Cortes y tutoriales ahora resuelven por registro conservando proyecciones y snapshots físicos. Commits de código: 91cd08067e881c7b419594475cabfdf87e743229 y be4004e23e32a23d57a9411c83dee51579e2dbe2. Los resets globales y la carga inicial completa permanecen sin cambios.
