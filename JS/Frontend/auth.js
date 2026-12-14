@@ -4,7 +4,7 @@
 // - Interact with the API module for backend communication.
 // - Update the user state.
 
-import { setState, getState } from './state.js';
+import { setState, getState, getCatalogDataRevision } from './state.js';
 import { routeAction, fetchCatalogData, getCatalogChanges, login as apiLogin, validateSession as apiValidateSession, completeLoginRequest } from './api-config.js';
 import { showLoginScreen, showApp, showGlobalError, performSilentSync, loadRichTextModePreference } from './ui.js';
 import * as offline from './offline.js';
@@ -116,6 +116,7 @@ const CATALOG_POLL_MAX_INTERVAL_MS = 15000;
 const CATALOG_SYNC_SIGNAL_KEY = "gpsepedia_catalog_sync_signal";
 let catalogLoadController_ = null;
 let catalogMemoryCursor_ = null;
+let catalogMemoryGeneration_ = null;
 let catalogFeedSetupNoticeLogged_ = false;
 const CATALOG_FEED_SETUP_NOTICE_KEY_ = "gpsepedia_catalog_feed_setup_notice";
 function isCatalogFeedNotInitializedError_(error) {
@@ -196,10 +197,12 @@ async function handleCatalogSyncMessage_(message) {
         if (!isCurrentSession(user)) return;
         if (!changed) {
             if (Number.isSafeInteger(localState.cursor)) catalogMemoryCursor_ = localState.cursor;
+            catalogMemoryGeneration_ = getCatalogDataRevision();
             return;
         }
         if (await performSilentSync(incoming) === true) {
             if (Number.isSafeInteger(localState.cursor)) catalogMemoryCursor_ = localState.cursor;
+            catalogMemoryGeneration_ = getCatalogDataRevision();
             markCatalogSync_();
         }
     } catch (error) {
@@ -650,6 +653,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             }
             catalogLoaded = true;
             catalogMemoryCursor_ = cachedCursor;
+            catalogMemoryGeneration_ = getCatalogDataRevision();
             if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
         } else if (cachedCatalog) {
             console.warn('Se descartó una caché de catálogo incompleta o con IDs inválidos.');
@@ -685,6 +689,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                 if (shouldRehydrate && processCatalogData(normalizedCached) !== true) throw new Error('No se confirmó el procesamiento del catálogo local.');
                 catalogLoaded = true;
                 catalogMemoryCursor_ = cachedCursor;
+                catalogMemoryGeneration_ = getCatalogDataRevision();
                 if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
             } else cachedCatalog = null;
         } catch (fallbackError) {
@@ -714,7 +719,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             try {
                 const delta = await fetchCatalogDelta_(cachedCursor, currentUser, loadController.signal);
                 if (!isCurrentLoad()) return;
-                if (catalogMemoryCursor_ !== cachedCursor) {
+                if (catalogMemoryCursor_ !== cachedCursor || catalogMemoryGeneration_ !== getCatalogDataRevision()) {
                     // El estado en memoria no corresponde al snapshot/cursor leído;
                     // no aplicar un delta parcial sobre una base posiblemente antigua.
                     requiresFullSnapshot = true;
@@ -732,6 +737,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                     }
                     if (delta.cursor > cachedCursor) await offline.saveCatalogCursor(delta.cursor);
                     catalogMemoryCursor_ = delta.cursor;
+                    catalogMemoryGeneration_ = getCatalogDataRevision();
                     if (!isCurrentLoad()) return;
                     markCatalogSync_();
                     if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
@@ -857,6 +863,20 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                 catalogDeltaChanges.some(change => change.collection === "cortes");
             if (cortesChanged) await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply, Array.isArray(catalogDeltaChanges) ? catalogPhysicalChanges : null);
             if (!isCurrentLoad()) return;
+            if (Array.isArray(catalogDeltaChanges) && catalogMemoryGeneration_ !== getCatalogDataRevision()) {
+                // Una acción local reemplazó catalogData durante la invalidación asíncrona.
+                // Releer el snapshot completo antes de tocar el DOM con un delta parcial.
+                const fullCatalog = await fetchCatalogData(currentUser, loadController.signal);
+                if (!isCurrentLoad()) return;
+                if (!offline.isCompleteCatalogSnapshot(fullCatalog)) {
+                    throw new Error("No se pudo recuperar un snapshot completo tras cambiar el estado local.");
+                }
+                snapshotToApply = normalizeCatalogData(fullCatalog);
+                catalogDeltaChanges = null;
+                catalogPhysicalChanges = null;
+                await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply);
+                if (!isCurrentLoad()) return;
+            }
             if (catalogLoaded) {
                 if (!isCurrentLoad()) return;
                 if (await performSilentSync(snapshotToApply, Array.isArray(catalogDeltaChanges) ? catalogDeltaChanges : null) !== true) {
@@ -918,6 +938,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
         await Promise.all(persistenceTasks);
         if (!isCurrentLoad()) return;
         catalogMemoryCursor_ = Number.isSafeInteger(cursorToPersist) ? cursorToPersist : null;
+        catalogMemoryGeneration_ = getCatalogDataRevision();
         markCatalogSync_();
         broadcastCatalogSync_(currentUser, requiresFullSnapshot || pysDeltaChanges.length > 0, Boolean(snapshotToApply), cursorToPersist, cachedCursor);
         catalogLoaded = true;
@@ -935,6 +956,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                     if (processCatalogData(normalizedCached) !== true) throw new Error('No se confirmó la recuperación del catálogo local.');
                     catalogLoaded = true;
                     catalogMemoryCursor_ = null;
+                    catalogMemoryGeneration_ = getCatalogDataRevision();
                     if (!silent) setState({ catalogLoadStatus: 'stale', catalogLoadError: error.message || 'La red no está disponible.' });
                     return false;
                 }
