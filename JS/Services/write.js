@@ -2310,22 +2310,42 @@ function appendImageUploadEvent_(sheet, event) {
     return { eventId: row[0], rowIndex: matches[0].getRow(), values: row };
 }
 
-function readImageUploadEventsByToken_(sheet, token) {
-    const cleanToken = String(token || "").trim();
+function findImageUploadEventsByColumnValue_(sheet, column, value) {
+    const clean = String(value || "").trim();
     const lastRow = sheet && typeof sheet.getLastRow === "function" ? sheet.getLastRow() : 0;
-    if (!cleanToken || lastRow < 2) return [];
-    const matches = sheet.getRange(2, 2, lastRow - 1, 1)
-        .createTextFinder(cleanToken).matchCase(true).matchEntireCell(true).findAll();
-    return matches.map(match => {
-        const rowIndex = match.getRow();
-        return { rowIndex, values: sheet.getRange(rowIndex, 1, 1, IMAGE_UPLOAD_EVENTS_HEADERS_.length).getValues()[0] };
+    if (!clean || lastRow < 2) return [];
+    const matches = sheet.getRange(2, column, lastRow - 1, 1)
+        .createTextFinder(clean).matchCase(true).matchEntireCell(true).findAll();
+    const rowIndexes = Array.from(new Set(matches
+        .map(match => Number(match.getRow()))
+        .filter(rowIndex => Number.isInteger(rowIndex) && rowIndex >= 2 && rowIndex <= lastRow)))
+        .sort((a, b) => a - b);
+    if (!rowIndexes.length) return [];
+
+    const matchedRows = new Set(rowIndexes), entries = [];
+    let blockStart = rowIndexes[0], blockEnd = blockStart;
+    const readBlock = (first, last) => {
+        const rows = sheet.getRange(first, 1, last - first + 1, IMAGE_UPLOAD_EVENTS_HEADERS_.length).getValues();
+        rows.forEach((values, offset) => {
+            const rowIndex = first + offset;
+            if (matchedRows.has(rowIndex)) entries.push({ rowIndex, values });
+        });
+    };
+    rowIndexes.slice(1).forEach(rowIndex => {
+        if (rowIndex === blockEnd + 1) {
+            blockEnd = rowIndex;
+            return;
+        }
+        readBlock(blockStart, blockEnd);
+        blockStart = blockEnd = rowIndex;
     });
+    readBlock(blockStart, blockEnd);
+    return entries;
 }
 
-/**
- * Proyección determinista: los eventos no se sobrescriben. Si el mismo token
- * termina asociado a varios fileId o metadatos incompatibles, no elige ganador.
- */
+function readImageUploadEventsByToken_(sheet, token) {
+    return findImageUploadEventsByColumnValue_(sheet, 2, token);
+}
 function projectImageUploadEvents_(events) {
     const entries = Array.isArray(events) ? events : [];
     if (!entries.length) return null;
@@ -2387,20 +2407,8 @@ function appendImageUploadEventTransition_(expected, state, fileId, references, 
 
 
 function findImageUploadEventsByOperationKey_(sheet, operationKey) {
-    const key = String(operationKey || "").trim();
-    const lastRow = sheet && sheet.getLastRow ? sheet.getLastRow() : 0;
-    if (!key || lastRow < 2) return [];
-    const matches = sheet.getRange(2, 3, lastRow - 1, 1)
-        .createTextFinder(key).matchCase(true).matchEntireCell(true).findAll();
-    return matches.map(match => {
-        const rowIndex = match.getRow();
-        return {
-            rowIndex,
-            values: sheet.getRange(rowIndex, 1, 1, IMAGE_UPLOAD_EVENTS_HEADERS_.length).getValues()[0]
-        };
-    });
+    return findImageUploadEventsByColumnValue_(sheet, 3, operationKey);
 }
-
 function appendImageUploadEventRequired_(sheet, expected, state, fileId, references, fileName, lastError) {
     return appendImageUploadEvent_(sheet, {
         token: expected.token, operationKey: expected.operationKey, folderId: expected.folderId,
