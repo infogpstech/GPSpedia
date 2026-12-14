@@ -160,7 +160,98 @@ Estos puntos son pistas iniciales; no constituyen todavía el inventario complet
 - No se consultaron ni modificaron datos productivos, Drive ni hojas de cálculo. No se midieron tiempos reales ni cantidades reales de filas/archivos.
 - Debe confirmarse la ruta exacta de lectura de miniaturas en el renderer y revisar despliegues/telemetría sin ejecutar escrituras.
 
-## 6. Entregables
+## 6. Segunda etapa — Inventario de llamadas y operaciones internas
+
+### 6.1 Solicitudes HTTP por recorrido
+
+Las cantidades siguientes son solicitudes lógicas del flujo normal, no métricas medidas en producción. Se excluyen reintentos de transporte, validaciones interactivas que el usuario puede activar varias veces y operaciones opcionales de Inbox.
+
+| Recorrido | Solicitudes del navegador | Solicitudes adicionales automáticas | Total base estimado |
+|---|---|---|---:|
+| Paso 1: comprobar vehículo | `checkVehicle` → WRITE | Ninguna | 1 |
+| Paso 2: aporte de corte, `opId` nuevo | `checkOperation` condicional + `addOrUpdateCut` → WRITE | `publishCatalogChange` → CATALOG después de WRITE | 2–3 |
+| Paso 2: `opId` recuperado y ya completado | `checkOperation` → WRITE | Ninguna; no repite la mutación ni publica | 1 |
+| Paso 3: información suplementaria con `catalogChange` | `addSupplementaryInfo` → WRITE | `publishCatalogChange` → CATALOG | 2 |
+| Paso 2/3: verificación/actualización dirigida | `getVehicleProjection` → CATALOG | Ninguna | 1 adicional por verificación |
+
+El recorrido típico de un vehículo nuevo sin VIN y sin recuperación previa supone 4 solicitudes hasta confirmar el primer corte: `checkVehicle`, `checkOperation`, `addOrUpdateCut`, publicación automática del delta y `getVehicleProjection` (5 si se cuentan separadamente las dos llamadas originadas por `routeAction`). La llamada de publicación es una solicitud real adicional aunque esté oculta dentro de `routeAction`.
+
+Con información suplementaria se agregan `addSupplementaryInfo`, su publicación automática y `getVehicleProjection`: 3 solicitudes más. Por tanto, el recorrido completo típico puede alcanzar 8 solicitudes lógicas. El número baja cuando `checkOperation` se omite para un `opId` recién generado, o cambia si se introduce VIN, recuperación de Inbox o reintentos.
+
+### 6.2 Validaciones condicionales
+
+- `checkVehicle`: una solicitud al enviar la primera etapa; WRITE ejecuta `getDataRange().getValues()` sobre `Cortes` y compara marca, modelo, versiones, año y encendido. No es una verificación dirigida por ID.
+- `checkVinDuplicate`: se ejecuta si hay VIN. `checkVinDuplicateOnce_()` conserva resultado/promesa por la combinación VIN + vehículo, de modo que el evento de entrada y el envío pueden compartir una misma consulta si la clave no cambia. WRITE revisa duplicados en `Cortes`.
+- `checkOperation`: se omite cuando `state.opIdRequiresServerCheck === false`; se consulta al recuperar una operación pendiente o una operación cuyo origen exige comprobar el servidor. Busca primero en `Idempotencia` y, si no encuentra, revisa `Cortes`/`AportesVehiculo`. Es necesaria para recuperación segura; no es necesaria para cada operación recién creada.
+- `getVehicleProjection`: el formulario la usa después de confirmar el primer corte para refrescar únicamente el vehículo y determinar disponibilidad. En etapa suplementaria se usa para verificar que los campos escritos se reflejan. No reconstruye el catálogo completo, pero sí es una lectura HTTP adicional.
+
+### 6.3 Publicación automática y fallback
+
+- `routeActionInternal_()` convierte una respuesta exitosa de WRITE/FEEDBACK que incluya `catalogChange` en una segunda solicitud a `publishCatalogChange`. El formulario no necesita llamar directamente al publicador.
+- Para acciones WRITE configuradas como mutaciones de catálogo, si no existe `catalogChange` y la operación no es `alreadyPresent` ni `dryRun`, `routeActionInternal_()` puede publicar `publishCatalogReset`. Este fallback es más amplio que un delta y debe conservarse solo para acciones que no puedan proporcionar un snapshot individual.
+- `addSupplementaryInfo` en la ruta moderna devuelve tanto `catalogChange` como `catalogResetRequired: true`; el wrapper evalúa primero `catalogChange` y publica el delta. La bandera reset no provoca una segunda publicación en ese mismo camino.
+- Si la publicación del delta falla, el resultado de WRITE se conserva con `catalogSyncPending: true` y se emite `gpsepedia:catalog-refresh-pending`. La mutación puede estar persistida aunque la publicación no se haya confirmado; es un estado parcial que requiere reconciliación.
+- La publicación CATALOG no recibe el snapshot desde el navegador: solo recibe colección, ID y operación. CATALOG reconstruye el snapshot canónico desde sus hojas.
+
+### 6.4 Operaciones internas de CATALOG por publicación de delta
+
+En `publishChange()`, bajo el ScriptLock del feed, el orden estático observado es:
+
+1. Leer estado (`CatalogChangeState`, una fila) y eventos retenidos (`CatalogChangeEvents`, hasta 100 filas) para revisar duplicados.
+2. Si no es duplicado, ejecutar el resolvedor canónico antes de anexar el evento.
+3. Para `cortes`/`tutoriales`, `resolveCanonicalCatalogChange_()` llama a `handleGetCatalogData({forceRefresh:true})`.
+4. Reconstruir `Cortes`, ledger de aportes, valoraciones, logos, tutoriales, eventos de edición/renombre y Relay; para cortes también construye vistas físicas y proyectadas.
+5. Localizar el ID afectado y construir snapshot. En `cortes` incluye `__physicalSnapshot` junto con la proyección del catálogo.
+6. Anexar evento, aplicar retención, releer eventos, escribir estado y volver a leer estado/eventos para confirmar.
+
+Esto confirma que el delta que reciben los clientes es selectivo, pero el costo de generarlo no lo es. Además, la reconstrucción canónica se ejecuta dentro del lock del feed; las solicitudes de lectura/publicación del feed pueden esperar o fallar con `feed ocupado` durante el trabajo.
+
+### 6.5 Operaciones internas de WRITE y almacenamiento
+
+#### `checkVehicle` y `checkOperation`
+- `checkVehicle` lee el rango completo de `Cortes` en una operación de lectura de rango y hace la comparación en memoria.
+- `checkOperation` usa el índice lógico `opId`: consulta `Idempotencia` mediante `findRowByOpId()`; si no encuentra una operación moderna, busca eventos en `AportesVehiculo`; para rutas heredadas puede usar `TextFinder` sobre `Cortes` y después leer la fila física. No equivale a una lectura de catálogo completa.
+
+#### `addOrUpdateCut`
+- Para vehículo existente, localiza el ID en `Cortes`, lee la fila completa y sus fórmulas, consulta el registro idempotente por `opId`, prepara la mutación y puede restaurar fila/registro si ocurre un error antes de liberar el lock.
+- Para vehículo nuevo, reserva el ID en el ledger de IDs y usa ScriptLock para insertar la fila y el estado idempotente. La ruta de alta nueva tiene más operaciones de reserva/validación que una actualización de vehículo existente.
+- La carga de imagen ocurre mediante helpers de Drive/journal. Las imágenes presentes pueden incluir imagen del vehículo y del corte; cada archivo se procesa por separado.
+- Después de confirmar y liberar la transacción física, WRITE devuelve `catalogChange` y calcula `catalogVersion`. El frontend usa el identificador de solicitud derivado de `opId` para idempotencia de publicación; `catalogVersion` no reemplaza la revisión oficial de CATALOG.
+
+#### `addSupplementaryInfo`
+- La ruta moderna lee el vehículo antes de procesar imágenes; prepara las imágenes fuera del lock; luego toma ScriptLock y vuelve a leer el vehículo para recalcular el plan con el estado más reciente.
+- Puede anexar un evento `opening` y otro `feed` en `AportesVehiculo`, leer el ledger completo, materializar eventos pendientes en `Cortes` y, si aplica, escribir `notaImportante`.
+- Tras liberar el lock, marca cada imagen como vinculada. El frontend hace una lectura dirigida adicional (`getVehicleProjection`) y comprueba que los campos de apertura/alimentación están presentes.
+- La ruta legacy sin `contributionOpIds` escribe directamente la información suplementaria y no sigue el mismo contrato append-only. Debe mantenerse separada en la matriz de compatibilidad hasta determinar si hay clientes que aún la utilizan.
+
+#### `ImageUploadEvents` y Google Drive
+- Por cada imagen se calcula SHA-256 y un token estable; se comprueba la clave de operación y se leen eventos del token. La búsqueda por operación usa `TextFinder`; la lectura por token recorre todas las filas de `ImageUploadEvents` en memoria.
+- Si no hay reserva, se anexa `reserved`; `appendImageUploadEvent_()` hace `flush()` y busca el ID recién anexado para confirmar. Luego se busca o crea el archivo en Drive, se verifica archivo/carpeta/contenido, se escribe descripción y se lee nuevamente para confirmar.
+- Antes de terminar, se vuelve a leer el journal por token; si falta el evento `pending`, se anexa; después se vuelve a leer por token para confirmar el fileId único.
+- Tras persistir el aporte, `markImageUploadLinked()` vuelve a abrir el archivo, lee metadatos, carpeta y contenido, recorre las filas de `Cortes` y `AportesVehiculo` para reconstruir referencias, vuelve a leer eventos por token, puede anexar `linked` y finalmente vuelve a leer el journal.
+- La ruta de recuperación con fileId ya registrado puede llamar `verifyImageUploadFile_()` dentro de la rama y otra vez al salir de ella. La verificación duplicada del mismo archivo es una redundancia concreta que debe comprobarse con una prueba unitaria aislada antes de proponer su eliminación.
+
+### 6.6 Tabla de costo y clasificación preliminar
+
+| Operación | Costo estático observado | Clasificación provisional |
+|---|---|---|
+| `checkVehicle` | Lectura completa de `Cortes` por envío de etapa 1 | Necesaria funcionalmente; costosa y candidata a índice/consulta dirigida |
+| `checkVinDuplicate` | Consulta de duplicados en `Cortes`; solo si VIN | Condicional; caché local evita repetición inmediata |
+| `checkOperation` | Consulta por opId en idempotencia y fallback a ledger/hoja | Condicional y necesaria para recuperación |
+| `getVehicleProjection` | Lectura dirigida de una fila/vehículo | Condicional; útil para refresco/confirmación |
+| `publishCatalogChange` | Segunda solicitud HTTP + reconstrucción completa del catálogo en CATALOG | Necesaria para delta actual; implementación interna excesivamente amplia |
+| `publishCatalogReset` | Evento global que obliga a snapshot completo en clientes | Fallback condicional; problemático si se usa para cambios que admiten delta |
+| `ImageUploadEvents` por imagen | Varias lecturas completas del journal, confirmaciones y transiciones | Necesarias para trazabilidad, pero con alto costo de escaneo |
+| `markImageUploadLinked` | Verificación Drive + escaneo de Cortes y ledger + nuevas lecturas del journal | Necesaria para reconciliar referencias; costosa y potencialmente duplicada |
+| `verifySupplementaryCatalogWrite_` | GET dirigido después de que CATALOG confirmó el snapshot al publicar | Redundante en parte; conserva valor como verificación independiente de persistencia |
+
+### 6.7 Limitaciones de conteo
+
+- No se asignan números absolutos de lecturas/escrituras de Sheets o llamadas Drive por aporte porque dependen de cantidad de imágenes, si el archivo ya existe, estado previo del journal, cantidad de eventos/filas, si hay reintento y si se trata de vehículo nuevo o existente.
+- `serviceTelemetry.js` mide tráfico lógico del navegador y bytes/duración, pero no entrega contadores completos de intentos HTTP, llamadas internas Apps Script, operaciones SpreadsheetApp ni operaciones Drive. Los reintentos de transporte pueden quedar agregados en una métrica lógica.
+- Los conteos exactos requieren instrumentación pasiva en una versión controlada o pruebas aisladas con mocks/fixtures. No se ejecutarán en producción durante esta auditoría.
+
+## 7. Entregables
 
 1. Diagrama del flujo completo.
 2. Inventario de llamadas frontend/backend/Drive/Sheets.
@@ -172,7 +263,7 @@ Estos puntos son pistas iniciales; no constituyen todavía el inventario complet
 8. Arquitectura optimizada propuesta.
 9. Plan de corrección con dependencias y validaciones, sin implementar cambios.
 
-## 7. Registro de avance
+## 8. Registro de avance
 
 | Fecha | Etapa | Actividad | Estado |
 |---|---|---|---|
@@ -180,8 +271,8 @@ Estos puntos son pistas iniciales; no constituyen todavía el inventario complet
 | 2026-12-14 | Documentación | Búsqueda de normas, contexto y registro de tareas | Parcial; archivos no localizados en rutas consultadas |
 | 2026-12-14 | A | Formulario, idempotencia, imágenes y solicitudes principales | Primera pasada estática completada; matriz detallada pendiente |
 | 2026-12-14 | B–E | WRITE, CATALOG, feed incremental, polling y cachés | Primera pasada estática completada; profundización y matrices pendientes |
-| Pendiente | F | Consolidación de informe y propuesta | Pendiente |
+| 2026-12-14 | B | Inventario de solicitudes HTTP y operaciones de backend | Primera matriz estática completada; conteos exactos pendientes |
 
-## 8. Criterio de cierre
+## 9. Criterio de cierre
 
 La auditoría solo se considerará terminada cuando cada conclusión importante tenga referencia al archivo/función y evidencia suficiente; se identifiquen explícitamente las partes no verificables sin acceso a producción; y el informe distinga claramente hechos, inferencias, riesgos y pruebas pendientes.
