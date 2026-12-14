@@ -196,3 +196,5 @@
 - Pendiente verificar el despliegue de los microservicios CATALOG y ADMIN/WRITE; el repositorio del App Shell no despliega automáticamente esos servicios.
 - `NORMAS_DESAROLLO.md` y `contexto_personal.md` no se encontraron en la rama/rutas consultadas. No se modificó `JS/Frontend/offline.js`, zona protegida de IndexedDB.
 - No se modificó `main`.
+
+- Commit adicional `7a678157c06e6056c699265c048930fa5ecc266d` en `JS/Frontend/auth.js`: el arranque instala los listeners de sincronización antes de cualquier salida temprana. Si existe una instantánea local completa y el dispositivo está offline, se muestra inmediatamente sin esperar el timeout del feed; el evento `online` programa la sincronización al recuperar conexión.
