@@ -1332,7 +1332,7 @@ function readFeedbackLikeEventCounts_(spreadsheetRef) {
     counts.schema = "legacy-events";
     if (!sheet || sheet.getLastRow() < 2) return counts;
 
-    const headers = sheet.getRange(1, 1, 1, Math.max(7, sheet.getLastColumn()))
+    const headers = sheet.getRange(1, 1, 1, 7)
         .getValues()[0].map(value => String(value || "").trim());
     const stateHeaders = ["actorKey", "vehicleId", "corteId", "isUseful", "createdAt", "updatedAt"];
     const legacyHeaders = ["actorKey", "vehicleId", "corteIndex", "previousCount", "targetCount", "status", "createdAt"];
