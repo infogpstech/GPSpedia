@@ -383,10 +383,21 @@ function createCatalogChangeFeed_(dependencies) {
             !confirmed.events.length || confirmed.events[confirmed.events.length - 1].revision !== revision) {
             throw new Error("El evento del catálogo no superó la lectura de confirmación.");
         }
-        return {
+        const response = {
             status: "success", revision, firstRevision: revision, lastRevision: revision,
             resetRequired: operation === "reset", duplicate: false
         };
+        // La proyección física ya forma parte del snapshot canónico persistido.
+        // Se devuelve solo en una publicación nueva de Cortes para que el cliente
+        // actualice su formulario sin otra lectura HTTP; no se adjunta en duplicados.
+        const physicalProjection = collection === "cortes" && operation === "upsert" &&
+            snapshot && snapshot.__physicalSnapshot &&
+            typeof snapshot.__physicalSnapshot === "object" &&
+            !Array.isArray(snapshot.__physicalSnapshot) &&
+            String(snapshot.__physicalSnapshot.id || "").trim() === recordId
+            ? snapshot.__physicalSnapshot : null;
+        if (physicalProjection) response.vehicleProjection = physicalProjection;
+        return response;
     }
 
     function publishReset(source) {
