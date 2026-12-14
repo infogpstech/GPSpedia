@@ -136,3 +136,30 @@ Respaldo exacto: BACKUP_TEMP/admin.js.pre-T003.txt; blob original 925012554208cc
 
 ## Resultado
 Code Review estático: APROBADO para el agrupamiento por token de ImageUploadEvents. No se solicita reversión ni corrección. No autoriza despliegue.
+
+
+CODE REVIEW — T-007 / Telemetría estructurada de POST backend
+Fecha: 2026-12-14
+Archivos: JS/Services/write.js, JS/Services/feedback.js, JS/Services/admin.js y JS/Services/catalog.js.
+Commits de código: 9043f0ef6e3b639dd928d428ea91282faa64c787; 2637f1437dd1539f24e73144381140779607c3c3; a79a75d48fe1424f9123e8f8924d1654862ae39d; 823768bc6d647e71b6925a2d41c0670ab2fc7db7.
+
+## Safety & Side Effects
+- La instrumentación se ejecuta en el wrapper doPost alrededor de doPostRequest_(); mide autenticación + ejecución del servicio y registra una sola línea por POST.
+- El ID de transporte se obtiene del mecanismo iframe ya existente y no se agrega al payload de negocio. No se alteran autenticación, permisos, acciones, resultados, códigos, feed, locks ni reintentos.
+- Se registran solo metadatos de operación: servicio, acción, requestId de transporte, ID lógico permitido, eventId de auditoría ADMIN, duración, resultado/código y longitudes.
+- No se registran userId, sessionToken, VIN, URLs, nombres de archivo, contentHash, payload ni mensajes completos.
+- Se omiten ping e invalidación de caché de sesión. No se instrumentan GET del feed en esta etapa.
+- No se crea hoja ni se realizan escrituras adicionales en Sheets/Drive. AdminOperationAudit y CatalogChangeEvents permanecen intactos.
+- Si Logger falla, el helper captura el error y no bloquea la respuesta del servicio.
+
+## Pruebas
+- Parser V8 de los cuatro archivos completos: PASS.
+- Helper ejecutado para WRITE, FEEDBACK, ADMIN y CATALOG: service/action/transportRequestId/logicalOperationId/outcome/auditEventId correctos: PASS.
+- Datos sensibles sintéticos (userId, sessionToken, VIN, filename y contentHash) ausentes del log: PASS.
+- ping e invalidación de caché omitidos: PASS.
+- Wrapper doPost conserva respuesta directa y respuesta iframe; registra duración; el error iframe conserva SERVICE_ERROR genérico: PASS.
+- Diff contra respaldos exactos: cambios limitados al helper y wrapper doPost de los cuatro servicios.
+- No se ejecutó Apps Script desplegado ni se verificó Cloud Logging real.
+
+## Resultado
+Code Review estático: APROBADO. No se solicita reversión. No autoriza despliegue.
