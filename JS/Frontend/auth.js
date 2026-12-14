@@ -522,6 +522,40 @@ function handleLoginSuccess(user, persist = true) {
     return appReady;
 }
 
+async function invalidateChangedCatalogImageThumbnails_(previousSnapshot, nextSnapshot) {
+    if (!previousSnapshot || !nextSnapshot ||
+        !Array.isArray(previousSnapshot.cortesPhysical) ||
+        !Array.isArray(nextSnapshot.cortesPhysical) ||
+        typeof offline.removeThumbnail !== "function") return;
+    const imageFields = [
+        "imagenVehiculo", "imgCorte1", "imgCorte2", "imgCorte3",
+        "imgApertura", "imgCableAlimen", "imgCableAlimen2", "imgCableAlimen3"
+    ];
+    const previousById = new Map(previousSnapshot.cortesPhysical.map(record =>
+        [String(record && record.id || "").trim(), record]));
+    const invalidations = new Set();
+    nextSnapshot.cortesPhysical.forEach(record => {
+        const id = String(record && record.id || "").trim();
+        const previous = previousById.get(id);
+        if (!id || !previous) return;
+        imageFields.forEach(field => {
+            const before = String(previous[field] || "").trim();
+            const after = String(record && record[field] || "").trim();
+            if (before !== after) {
+                if (before) invalidations.add(before);
+                if (after) invalidations.add(after);
+            }
+        });
+    });
+    if (!invalidations.size) return;
+    await Promise.all(Array.from(invalidations, value =>
+        offline.removeThumbnail(value).catch(error => {
+            console.warn("No se pudo invalidar una miniatura sustituida:", error && error.message ? error.message : error);
+            return null;
+        })
+    ));
+}
+
 export async function loadInitialData(forceRefresh = false, options = {}) {
     const settings = options && typeof options === "object" ? options : {};
     const silent = settings.silent === true;
@@ -742,6 +776,11 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             snapshotToApply = normalizeCatalogData(rawCatalogData);
         }
 
+        if (!isCurrentLoad()) return;
+        // Invalidar únicamente miniaturas cuyo recurso cambió. Se conserva la
+        // caché offline de las demás imágenes y se vuelve a generar la miniatura
+        // de la nueva URL cuando la ficha la solicite.
+        await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply);
         if (!isCurrentLoad()) return;
         if (catalogLoaded) {
             if (!isCurrentLoad()) return;
