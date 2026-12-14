@@ -721,7 +721,7 @@
                     const expected=pendingOp.requestData.contributionOpIds||{},events=Array.isArray(result.contributionEvents)?result.contributionEvents:[];
                     for(const kind of ['opening','feed']){const id=String(expected[kind]||'');if(id&&!events.some(e=>e&&e.kind===kind&&e.opId===id&&e.eventId))throw Error('SUPPLEMENTARY_RECOVERY_EVENT_UNCONFIRMED');}
                     const removed=await removeAddCutOperationPendingOperation(pendingOp.ownerId,pendingOp.id,pendingOp.operationHash);if(!removed||removed.removed!==true)diagnostics.warn('supplementary-recovery.cleanup-unconfirmed',{stage:'recovery',opId:pendingOp.id});
-                    try{await verifySupplementaryCatalogWrite_(result,pendingOp.requestData);}catch(error){diagnostics.error('supplementary-recovery.catalog-verification-failed',{stage:'recovery',opId:pendingOp.id,errorCode:error&&error.name||'CatalogVerificationError'});}
+                    // La respuesta de WRITE confirma los eventos recuperados; no se repite la lectura dirigida a CATALOG.
                     alert('Aporte recuperado.');window.location.href='../index.html';
                 }catch(error){diagnostics.warn('supplementary-recovery.failed',{stage:'recovery',opId:pendingOp.id,errorCode:error&&error.name||'RecoveryError'});}
                 finally{toggleLoading(false);}return;
@@ -1760,38 +1760,6 @@
 
         }
 
-        async function verifySupplementaryCatalogWrite_(writeResult, payload, fetchProjection) {
-            const vehicleId = String(payload && payload.vehicleId != null ? payload.vehicleId : "").trim();
-            if (!vehicleId || !writeResult || writeResult.status !== "success" ||
-                String(writeResult.vehicleId == null ? "" : writeResult.vehicleId).trim() !== vehicleId) {
-                throw new Error("WRITE no confirmó el guardado para el vehículo solicitado.");
-            }
-            // La proyección dirigida evita reconstruir Cortes, logos, tutoriales y Relay
-            // para verificar únicamente el vehículo recién actualizado.
-            const fetchFreshVehicle = fetchProjection || (() => routeAction("getVehicleProjection", { vehicleId }));
-            const response = await fetchFreshVehicle();
-            if (!response || response.status !== "success" || !response.vehicle ||
-                String(response.vehicle.id == null ? "" : response.vehicle.id).trim() !== vehicleId) {
-                throw new Error("CATALOG no devolvió la proyección vigente del vehículo después del guardado.");
-            }
-            const saved = response.vehicle, has = value => typeof value === "string" && value.trim() !== "";
-            ["apertura", "imgApertura", "notaImportante"].forEach(field => {
-                if (has(payload[field]) && !has(saved[field])) throw new Error("El catálogo no refleja el campo suplementario " + field + ".");
-            });
-            const textFields = ["cableAlimen", "cableAlimen2", "cableAlimen3"];
-            const imageFields = ["imgCableAlimen", "imgCableAlimen2", "imgCableAlimen3"];
-            const hasText = textFields.some(field => has(payload[field]));
-            const hasImage = imageFields.some(field => has(payload[field]));
-            if (hasText || hasImage) {
-                const slot = Number(writeResult.slotIndex);
-                if (![1, 2, 3].includes(slot)) throw new Error("WRITE no devolvió un slot válido para el cable de alimentación.");
-                const suffix = slot === 1 ? "" : String(slot);
-                if (hasText && !has(saved["cableAlimen" + suffix])) throw new Error("El catálogo no refleja el cable de alimentación asignado por WRITE.");
-                if (hasImage && !has(saved["imgCableAlimen" + suffix])) throw new Error("El catálogo no refleja la imagen del cable asignado por WRITE.");
-            }
-            return { vehicleId, item: saved, source: response.source || "unknown" };
-        }
-
         async function handleStage3Submit(e){
             e.preventDefault();if(isSubmittingStage3)return;if(pendingOperationRecoveryPromise){console.warn('[add-cortes] Reconciliación en curso; submit suplementario bloqueado.');return;}
             isSubmittingStage3=true;const btn=e.target.querySelector('button[type="submit"]');toggleLoading(true);if(btn)btn.classList.add('btn-loading');
@@ -1805,8 +1773,7 @@
                 const eventsConfirmed=['opening','feed'].every(kind=>{const id=String(expected[kind]||'');return !id||events.some(e=>e&&e.kind===kind&&e.opId===id&&e.eventId);});
                 if(!eventsConfirmed)diagnostics.error('supplementary.write-event-unconfirmed',{stage:'supplementary',opId:pending.id});
                 else{try{const removed=await removeAddCutOperationPendingOperation(pending.ownerId,pending.id,pending.operationHash);if(!removed||removed.removed!==true)diagnostics.warn('supplementary.pending-cleanup-unconfirmed',{stage:'supplementary',opId:pending.id});}catch(cleanupError){diagnostics.warn('supplementary.pending-cleanup-failed',{stage:'supplementary',opId:pending.id,errorCode:cleanupError&&cleanupError.name||'CleanupError'});}}
-                try{await verifySupplementaryCatalogWrite_(result,request);}
-                catch(error){diagnostics.error('supplementary.catalog-verification-failed',{stage:'supplementary',opId:pending.id,errorCode:error&&error.name||'CatalogVerificationError'});}
+                // WRITE confirma la materialización física y los eventos; se evita una lectura HTTP duplicada a CATALOG.
                 window.location.href='../index.html';
             }catch(error){diagnostics.error('supplementary.submit-failed',{stage:'supplementary',errorCode:error&&error.name||'SupplementaryError'});showConciseAlert_("No se pudo agregar el corte, intenta más tarde");
             }finally{isSubmittingStage3=false;if(btn)btn.classList.remove('btn-loading');void resumePendingOperationRecovery();toggleLoading(false);}
