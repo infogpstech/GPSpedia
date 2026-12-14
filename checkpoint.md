@@ -516,3 +516,14 @@
 - **Pendiente:** Apps Script/Drive/Sheets reales, carreras de sesión, latencia productiva y otros casos especiales de imagen/VIN. No desplegado.
 - **Commit:** `a1da0563cf5605b94ed2ca6fa7f3d9736719892f`.
 - **Siguiente paso exacto:** continuar T-023 auditando las rutas especiales VIN e imagen y el refresco local tras edición, sin duplicar las lecturas ya cubiertas. Luego T-024: propagación incremental del delta en sesiones.
+
+
+## T-023.3 — Reutilización condicionada de confirmación para VIN (2026-12-14)
+- **Tarea realizada:** se retiró la exclusión absoluta de VIN del camino rápido del frontend.
+- **Fundamento:** VIN usa el validador especializado `handleUpdateVehicleVinCollection_()`, pero termina en `appendAdminVehicleFieldUpdate_()), que realiza compare-and-set, materializa en Cortes y devuelve los mismos campos de confirmación versionada.
+- **Condición:** solo se evita `getVehicleProjection` si ADMIN confirma materialización física, `projectionVerification=verified_backend`, mismo `eventId/currentSourceEventId), existe `currentValue` y el normalizador de arreglos confirma equivalencia exacta con el valor solicitado.
+- **Fallback:** formatos que no coinciden tras normalización, respuesta incompleta, conflicto/superseded, candidato pendiente, evento distinto o falta de materialización siguen consultando Cortes de forma dirigida. Imágenes permanecen excluidas.
+- **Integridad:** no se modificó el validador VIN backend, límites de versiones, protección de posiciones, detección de duplicados ni compare-and-set.
+- **Validación:** revisión estática PASS; simulación aislada PASS para JSON equivalente, formato no equivalente, eventId distinto y materialización ausente. No se probaron ADMIN/Sheets reales ni concurrencia. No desplegado.
+- **Commit:** `95877cc078628fd781dd196467fc7a0bdf6ba04b`.
+- **Siguiente paso exacto:** continuar T-023 con los casos de reemplazo de imagen y la propagación local de sus eventId; después completar T-024.

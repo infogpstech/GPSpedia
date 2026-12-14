@@ -206,3 +206,14 @@ ENTRADA 024 — T-023.2: paralelizar lecturas independientes al reconciliar imá
 - Revisión estática del diff PASS. Simulación aislada PASS: ambas solicitudes se inician antes de resolver cualquiera; un ID de vehículo incorrecto se rechaza; respuesta de journal inválida no conduce a descarte.
 - No se probaron Apps Script/Drive/Sheets reales ni concurrencia de sesiones. No hay medición productiva. No desplegado.
 - Commit: `a1da0563cf5605b94ed2ca6fa7f3d9736719892f`.
+
+
+ENTRADA 025 — T-023.3: reutilización segura de confirmación ADMIN para VIN (2026-12-14)
+- Archivo: JS/Frontend/ui.js; hasVerifiedAdminFieldMaterializationFrontend_().
+- Auditoría: ADMIN dirige VIN a handleUpdateVehicleVinCollection_(), que valida la colección con reglas especializadas y luego usa appendAdminVehicleFieldUpdate_(). La misma función versionada materializa el valor en Cortes y devuelve materializedInCortes, projectionVerification, eventId, currentSourceEventId y currentValue.
+- Cambio: quitar la exclusión absoluta de VIN del camino rápido. El frontend solo reutiliza la respuesta cuando se cumplen todos los controles existentes y el normalizador de colecciones confirma equivalencia exacta entre el valor solicitado y el materializado.
+- El validador backend VIN no se modificó. Se conservan límites de versiones, prohibición de mover/reemplazar VIN existentes, detección de duplicados y compare-and-set. Si la entrada no usa un formato equivalente (p. ej. texto simple frente a arreglo JSON serializado), la condición falla y se conserva getVehicleProjection dirigido.
+- Las imágenes siguen excluidas del camino rápido.
+- Revisión estática PASS; simulación aislada PASS (arreglo JSON equivalente evita GET; formato no equivalente, eventId distinto o materialización no confirmada conservan fallback).
+- No se probaron ADMIN/Sheets reales, concurrencia ni latencia productiva. No desplegado.
+- Commit: `95877cc078628fd781dd196467fc7a0bdf6ba04b`.

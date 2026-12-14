@@ -695,3 +695,12 @@ HALLAZGO A-020 — Espera secuencial de dos lecturas independientes en recuperac
 - Validación: diff estático PASS; simulación aislada PASS (inicio concurrente, ID incorrecto rechazado, journal inválido no aceptado). No equivale a pruebas reales de Apps Script/Drive/Sheets.
 - No hay medición productiva. No desplegado.
 - Commit: `a1da0563cf5605b94ed2ca6fa7f3d9736719892f`.
+
+
+HALLAZGO A-021 — El flujo VIN tenía una exclusión conservadora del camino rápido aunque ADMIN devolvía confirmación versionada.
+- Backend: handleUpdateVehicleField() dirige VIN a handleUpdateVehicleVinCollection_(); este aplica el validador especializado y llama a appendAdminVehicleFieldUpdate_(). La materialización usa getVinColumnIndex(sheet) y devuelve la confirmación de la versión/eventId.
+- Frontend: hasVerifiedAdminFieldMaterializationFrontend_() excluía siempre fieldName==="vin", provocando getVehicleProjection adicional aun cuando la respuesta especializada ya acreditaba materialización y coincidencia de versión.
+- Cambio T-023.3: permitir el camino rápido para VIN únicamente si materializedInCortes=true, projectionVerification=verified_backend, eventId=currentSourceEventId, currentValue existe y coincide con el valor solicitado después de normalizar las colecciones.
+- El normalizador solo acepta equivalencia comprobable; entradas en formato distinto mantienen el GET dirigido. El validador backend no se modificó.
+- Revisión estática PASS; simulación aislada PASS para caso equivalente y tres condiciones de fallback. No hay prueba real de Sheets/ADMIN ni medición productiva. No desplegado.
+- Commit: `95877cc078628fd781dd196467fc7a0bdf6ba04b`.

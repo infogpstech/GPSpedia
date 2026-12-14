@@ -95,6 +95,8 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - [ ] Paralelizar únicamente preparación de archivos y lecturas independientes; serializar las escrituras que compiten por el mismo vehículo/campo.
 - [x] T-023.2: en la reconciliación previa al descarte de cambios, consultar en paralelo el journal ADMIN/Drive (`getAdminImageUploadStatus`) y la fila física CATALOG/Cortes (`getVehicleProjection`). Son lecturas independientes; la validación de ID, estado del journal, integridad del archivo, sesión y reintento permanece sin cambios.
 - Estado T-023.2: implementado y revisado estáticamente; simulación aislada PASS. No se paralizaron escrituras ni decisiones de reconciliación. Pruebas reales Apps Script/Drive/Sheets pendientes.
+- [x] T-023.3: habilitar reutilización de la respuesta ADMIN para VIN solo cuando la materialización física está confirmada, eventId/currentSourceEventId coinciden y el valor normalizado coincide exactamente. El validador especializado de VIN en backend permanece intacto; entradas no equivalentes mantienen GET dirigido.
+- Estado T-023.3: revisión estática y simulación aislada PASS; pruebas reales de ADMIN/Sheets pendientes.
 - [ ] Aplicar en el modal el campo confirmado y el delta del catálogo sin cerrar/reabrir la ficha ni reconstruir todas las colecciones.
 
 ### Fase 5 — Propagación incremental y caché del catálogo (T-024)
