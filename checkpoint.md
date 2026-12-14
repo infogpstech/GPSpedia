@@ -346,3 +346,14 @@
 - Diff revisado: solo HTML/add_cortes.html. Relectura posterior: no quedan referencias al helper.
 - No se ejecutaron parser V8, pruebas de navegador ni Apps Script/Sheets/Drive reales. No se midió latencia productiva. No se desplegó.
 - Revisión estática registrada en CodeReview.txt; validación dinámica pendiente.
+
+
+## Cierre T-010 — Reutilización de proyección física (2026-12-14)
+- Auditoría A-011 y adenda de implementación en Auditoría.txt.
+- Archivos: JS/Services/catalog.js, JS/Frontend/api-config.js y HTML/add_cortes.html.
+- Commits: 0c2334c3558e917ca14c4a07c519c954cd19bd33; b92a9b723afc19101ed4efabe30ef473e007666d; 6ee9764878092b7ff49bbcd3affe6b3dbdefa029.
+- Una publicación nueva de Cortes devuelve la proyección física que ya estaba dentro de __physicalSnapshot. api-config.js la adjunta al resultado WRITE y el formulario la reutiliza para actualizar state.matches, evitando getVehicleProjection adicional en el flujo normal.
+- Duplicados, recuperación y respuestas sin proyección conservan el GET; se evita usar snapshots antiguos.
+- No cambia el esquema del feed ni sus eventos persistidos.
+- Respaldos pre-T010 verificados por SHA y eliminados después de Code Review.
+- Revisión estática PASS. No se ejecutó parser V8, harness, navegador ni Apps Script/Sheets/Drive reales. No se midió latencia productiva. No se desplegó.
