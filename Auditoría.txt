@@ -218,3 +218,30 @@ Decisión:
 - La retirada requiere revisar logs reales durante una ventana acordada, comprobar el ciclo de vida de clientes y definir una versión mínima/sunset. Esa evidencia no está disponible en este entorno.
 
 Límite: auditoría estática del repositorio y archivos históricos; no se consultaron registros de ejecución, deployments ni clientes conectados.
+
+
+ENTRADA 006 — Diseño de pruebas aisladas de concurrencia y recuperación de cargas
+Estado: auditoría del flujo completada; matriz de pruebas preparada.
+Archivo principal: JS/Services/write.js. Integración revisada: JS/Services/admin.js.
+Funciones: uploadImageToDriveWithShortLedgerLocks_(), acquireWriteImageUploadOperationLease_(), releaseWriteImageUploadOperationLease_(), appendImageUploadEvent_(), readImageUploadEventsByToken_(), findImageUploadEventsByOperationKey_(), projectImageUploadEvents_(), findExistingImageUpload(), verifyImageUploadFile_(), markImageUploadLinkedWithShortLedgerLock_() y reconcileImageUploadEventsForAdmin_().
+
+Contratos confirmados:
+- operationKey identifica la operación/campo; token deriva de operationKey, folderId, MIME y bytes. El contentHash valida el contenido.
+- La reserva exclusiva usa ScriptProperties con lease de ocho minutos y LockService corto para crear/eliminar la lease. Un conflicto devuelve IMAGE_UPLOAD_IN_PROGRESS.
+- Antes de crear el archivo se anexa evento reserved y se confirma por lectura. El archivo se crea con nombre temporal determinista __GPSpediaUpload_<token>.<ext>.
+- Tras crear/reutilizar, se verifica MIME, tamaño, hash, carpeta y token; se escribe descripción Drive y se vuelve a leer el journal.
+- Los eventos son append-only. El proyector agrupa por token, marca requires_review si hay metadatos incompatibles o más de un fileId y no elige un ganador.
+- La recuperación busca primero el fileId registrado y luego el nombre temporal/metadatos del token. No debe crear un segundo archivo si el primero existe.
+- markImageUploadLinkedWithShortLedgerLock_ valida referencias y agrega transiciones pending/linked; el estado final se confirma leyendo el journal otra vez.
+- El journal ImageUploadEvents es secundario durante la migración respecto de ImageUploadLedger para reconciliación ADMIN; la reconciliación no elimina archivos.
+
+Matriz de pruebas aisladas propuesta:
+1. Repetición secuencial de la misma operaciónKey y contenido: mismo fileId/URL, un solo archivo y sin duplicar transición pending.
+2. Misma operationKey con contenido diferente: rechazo por conflicto, sin segundo archivo.
+3. Lease activa para la misma operationKey: rechazo IMAGE_UPLOAD_IN_PROGRESS.
+4. Recuperación tras archivo creado y evento reserved, pero antes del evento pending: reutilizar archivo temporal y completar journal sin crear otro archivo.
+5. Historial del mismo token con dos fileId distintos: requires_review y sin seleccionar ganador ni crear archivo.
+6. FileId registrado no disponible en Drive: anexar file_missing y conservar error para reconciliación.
+7. Transición linked repetida: no duplicar evento linked cuando ya existe uno confirmado.
+
+Alcance de evidencia: las pruebas se ejecutarán con mocks en memoria de DriveApp, SpreadsheetApp, LockService, PropertiesService y Utilities. Simulan intercalaciones/leases, no dos ejecuciones Apps Script reales. La prueba de concurrencia real y las cuotas/latencia de Drive/Sheets requieren entorno de pruebas autorizado y quedan pendientes si no hay acceso.
