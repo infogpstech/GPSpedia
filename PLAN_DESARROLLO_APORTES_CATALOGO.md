@@ -38,7 +38,8 @@ Reducir lecturas y trabajo repetido en el recorrido de aportes e imágenes, cons
 - [x] Implementar el snapshot dirigido para Cortes y retirar su reconstrucción global; tutoriales conserva temporalmente el flujo anterior.
 - [x] Mantener reset/delete cuando el registro físico no sea recuperable.
 - [x] Probar con mocks la equivalencia de Cortes, votos, aportes, snapshot físico, conflicto VIN, reset y delete.
-- [ ] Auditar e implementar el snapshot dirigido de tutoriales sin alterar sus eventos de edición, renombrado ni deduplicación.
+- [x] Auditar los contratos de Tutorial, TutorialEditEvents y TutorialRenameEvents, incluidas las reglas de first-write-wins.
+- [ ] Implementar y probar snapshot dirigido de tutoriales sin alterar eventos de edición, renombrado, identidad legacy ni deduplicación.
 - [ ] No introducir caché granular sin invalidación confiable en todas las rutas de escritura.
 
 ### Fase 3 — Índices y referencias de imágenes
