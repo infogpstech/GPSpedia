@@ -461,3 +461,20 @@ Seguridad: no se comparte estado entre solicitudes. Cada imagen conserva su nomb
 Efecto esperado: cuando se cargan ambas imágenes, una resolución de ruta de carpetas en lugar de dos. No reduce la cantidad de archivos ni omite comprobaciones del journal o Drive.
 
 Límites: no se midió tiempo real de Drive; no se ejecutaron servicios Apps Script/Drive/Sheets reales.
+
+
+ENTRADA 015 — T-014: confirmación de eventos mediante búsqueda sobre todo el journal (2026-12-14)
+
+Alcance: JS/Services/write.js, appendImageUploadEvent_().
+
+Hallazgo: después de appendRow() y SpreadsheetApp.flush(), la función buscaba el UUID recién creado en toda la columna A desde la fila 2. Al crecer ImageUploadEvents, el rango de búsqueda crecía con todo el historial aunque el evento nuevo solo podía estar entre las filas añadidas durante esa operación.
+
+Cambio aplicado: capturar getLastRow() antes de appendRow(), ejecutar appendRow() y flush(), volver a leer getLastRow() y buscar el UUID únicamente entre previousLastRow + 1 y currentLastRow.
+
+Concurrencia: el rango cubre todas las filas agregadas desde la captura inicial hasta la lectura posterior, no solamente una fila supuesta. Por ello también incluye filas que otras ejecuciones hayan añadido concurrentemente en ese intervalo. Se mantiene la condición de exactamente una coincidencia; cero o varias siguen generando IMAGE_UPLOAD_EVENT_UNCONFIRMED.
+
+Integridad: no se modifica el contenido del evento, el UUID, el orden append-only, flush(), ni la comprobación de unicidad. No se reutiliza una fila histórica ni se suprime la confirmación.
+
+Efecto esperado: la búsqueda de confirmación queda acotada a las filas nuevas desde el inicio de la operación, en vez de recorrer todas las filas históricas. La reducción depende del nivel de concurrencia y del crecimiento del journal.
+
+Límites: revisión estática del diff; no se ejecutaron pruebas concurrentes en Apps Script/Sheets reales ni mediciones productivas.
