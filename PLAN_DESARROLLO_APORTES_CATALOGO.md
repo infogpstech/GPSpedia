@@ -27,7 +27,7 @@ Reducir lecturas y trabajo repetido en el recorrido de aportes e imágenes, cons
 
 ### Fase 1 — Reducción de lecturas redundantes de encabezados y registros
 - [x] Auditar readFeedbackLikeEventCounts_ en JS/Services/catalog.js.
-- [ ] Limitar la lectura de encabezados de FeedbackLikes a las 7 columnas máximas del contrato.
+- [x] Limitar la lectura de encabezados de FeedbackLikes a las 7 columnas máximas del contrato.
 - [ ] Probar los esquemas actuales (6 columnas) y heredado (7 columnas).
 - [ ] Revisar diff y registrar Code Review.
 - [ ] Evaluar otros encabezados/lecturas solo después de auditar sus consumidores y contratos.
