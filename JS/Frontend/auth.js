@@ -880,7 +880,27 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             }
             if (catalogLoaded) {
                 if (!isCurrentLoad()) return;
-                if (await performSilentSync(snapshotToApply, Array.isArray(catalogDeltaChanges) ? catalogDeltaChanges : null) !== true) {
+                let syncConfirmed = await performSilentSync(
+                    snapshotToApply,
+                    Array.isArray(catalogDeltaChanges) ? catalogDeltaChanges : null,
+                    catalogMemoryGeneration_
+                );
+                if (syncConfirmed !== true && Array.isArray(catalogDeltaChanges)) {
+                    // Si el estado cambió durante los awaits del DOM, recuperar la
+                    // instantánea canónica antes de volver a confirmar la sincronización.
+                    const fullCatalog = await fetchCatalogData(currentUser, loadController.signal);
+                    if (!isCurrentLoad()) return;
+                    if (!offline.isCompleteCatalogSnapshot(fullCatalog)) {
+                        throw new Error("No se recibió un snapshot completo tras invalidarse el delta.");
+                    }
+                    snapshotToApply = normalizeCatalogData(fullCatalog);
+                    catalogDeltaChanges = null;
+                    catalogPhysicalChanges = null;
+                    await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply);
+                    if (!isCurrentLoad()) return;
+                    syncConfirmed = await performSilentSync(snapshotToApply);
+                }
+                if (syncConfirmed !== true) {
                     throw new Error('La sincronización del catálogo no confirmó su actualización.');
                 }
             } else {
