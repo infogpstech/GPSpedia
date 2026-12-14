@@ -540,3 +540,18 @@ Integridad: se conserva el recorrido de todas las filas históricas de ambas hoj
 Efecto esperado: se reduce el volumen de datos leído de Cortes cuando la hoja contiene columnas adicionales y se evita crear un Set por cada aporte. No se reduce el número de filas históricas examinadas ni las lecturas de payloads de aportes, para no sacrificar la detección de referencias.
 
 Simulación aislada de equivalencia: PASS en cuatro escenarios (columnas adicionales, hoja con menor ancho, sin columnas de imagen válidas y ancho exacto). No se ejecutaron servicios reales de Sheets/Apps Script ni se midió latencia productiva. No desplegado.
+
+
+ENTRADA 020 — T-019: acotar confirmación append-only de ImageUploadEvents en ADMIN (2026-12-14)
+
+Alcance: JS/Services/admin.js, appendImageUploadEventForAdmin_().
+
+Hallazgo: el helper ADMIN anexaba un evento y luego buscaba su UUID desde la fila 2 hasta el final de toda la hoja. El helper equivalente de WRITE ya limitaba esa confirmación al intervalo de filas nuevas.
+
+Cambio: se captura previousLastRow antes de appendRow(), se conserva SpreadsheetApp.flush(), se captura currentLastRow y se ejecuta TextFinder exacto únicamente desde max(2, previousLastRow + 1) hasta currentLastRow. Se incluye cualquier fila concurrente anexada dentro de ese intervalo. Se exige exactamente una coincidencia, como antes.
+
+Integridad: no se modifica la fila del evento, UUID, columnas, append-only, flush ni criterio de coincidencia exacta. Un UUID duplicado dentro del intervalo sigue provocando error. Las filas históricas anteriores al append ya no se consultan para confirmar el evento nuevo.
+
+Efecto esperado: la búsqueda de confirmación pasa de recorrer todo el historial a revisar solo el pequeño intervalo añadido durante la operación. Es consistente con appendImageUploadEvent_() de WRITE y con la estrategia de T-014.
+
+Simulación aislada PASS en cinco escenarios: una fila nueva, anexado concurrente, UUID duplicado en filas nuevas, ninguna fila nueva y journal con historial grande. No se ejecutaron Sheets/Apps Script reales ni mediciones productivas. No desplegado.
