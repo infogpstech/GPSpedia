@@ -622,6 +622,49 @@ Fecha: 2026-12-14. Se extrajeron en memoria las funciones reales de la rama y se
 5. Conservar las pruebas de delta por ID como regresión: un cambio de un vehículo nunca debe borrar ni reescribir semánticamente los otros vehículos del snapshot.
 
 
+### 7.18 Doble sondeo del feed CATALOG y reconstrucciones completas redundantes
+
+Fecha: 2026-12-14. Revisión estática de los archivos actuales de la rama. Este hallazgo se basa en rutas de ejecución y llamadas identificables en el código; no representa una medición de tráfico de producción.
+
+#### Evidencia
+
+- `JS/Frontend/auth.js` mantiene el sincronizador principal de catálogo:
+  - `CATALOG_POLL_INTERVAL_MS = 5000` y máximo de 30 segundos.
+  - `runCatalogPoll_()` comprueba la sesión, respeta el estado de conexión y adquiere una lease por usuario antes de llamar `loadInitialData(true, { silent: true, fromPoll: true })`.
+  - `loadInitialData()` recupera el cursor de `offline.getCatalogSyncState()`, consulta el feed desde ese cursor, aplica deltas por ID y persiste snapshot/cursor. La coordinación entre pestañas usa BroadcastChannel o el evento storage.
+- `JS/Frontend/ui.js` declara un segundo sincronizador independiente:
+  - Inicializa `catalogFeedCursor_ = 0` y `catalogFeedInitialized_ = false`.
+  - Ejecuta `startCentralCatalogChangePolling_()` al evaluar el módulo; no espera a que exista una sesión.
+  - Consulta `getCatalogChanges(catalogFeedCursor_, 50)` y repite cada 30 segundos, además de hacerlo al recuperar foco/visibilidad.
+  - Cuando detecta cambios, llama `routeAction("getCatalogData", { forceRefresh: true })` y ejecuta `performSilentSync(response.data)`, es decir, descarga y aplica una instantánea completa en vez de aplicar los eventos por ID.
+  - Mantiene cursor solo en memoria del módulo: no recupera el cursor persistido de IndexedDB, no comparte la lease del sincronizador de AUTH y no usa el canal de coordinación entre pestañas para evitar su propio sondeo.
+- `JS/Frontend/api-config.js` implementa `getCatalogChanges(cursor, limit, sessionPayload, options)` como una solicitud GET directa al endpoint CATALOG. El cuerpo de esta función no incorpora `sessionPayload` a la URL ni a la solicitud; el feed se consulta sin enviar la sesión desde este helper.
+- El sondeo de `ui.js` tampoco comprueba `navigator.onLine` antes de consultar. Si no hay conexión, registra el error y vuelve a intentarlo en el siguiente intervalo fijo de 30 segundos; el sondeo de AUTH sí pausa el temporizador cuando recibe el evento offline.
+
+#### Hallazgo y efecto
+
+**Hallazgo confirmado en el código: existen dos rutas de polling activas para el mismo feed CATALOG.**
+
+1. En una misma pestaña pueden ejecutarse el sondeo incremental de AUTH (normalmente cada 5 segundos) y el sondeo independiente de UI (cada 30 segundos). Ambos consultan el mismo feed.
+2. Cuando UI detecta cualquier cambio, descarga el catálogo completo. Esto duplica trabajo con AUTH, que ya consulta el mismo evento y puede aplicar el delta por ID sin descargar todas las colecciones.
+3. Como el cursor de UI comienza en cero en cada carga del módulo, una página que ya tenga revisiones publicadas puede volver a procesar eventos antiguos y provocar una descarga completa al iniciar, aunque la instantánea local y el cursor persistido ya estén actualizados.
+4. El sondeo de UI carece de coordinación entre pestañas. Cada pestaña puede mantener su propio temporizador y solicitar el feed/instantánea completa, incluso cuando AUTH haya elegido una pestaña coordinadora.
+5. El sondeo de UI se inicia sin esperar la sesión y el helper GET no envía credenciales de sesión. Esto confirma que el cliente intenta consultar el feed antes del inicio de sesión; no permite concluir, sin revisar el servicio desplegado, qué controles de acceso aplica el backend al endpoint GET.
+
+**Impacto probable:** solicitudes de feed adicionales, lecturas completas de catálogo que no son necesarias para el ciclo incremental, procesamiento repetido de snapshots y mayor consumo de Apps Script/Sheets y ancho de banda. El impacto cuantitativo requiere instrumentación o prueba controlada de navegador.
+
+#### Clasificación
+
+- Doble sondeo del mismo feed: **confirmado por inspección estática**.
+- Descarga completa desde UI al detectar cambios: **confirmada por inspección estática**.
+- Sondeo UI sin cursor persistido ni coordinación de pestañas: **confirmado por inspección estática**.
+- Número de solicitudes duplicadas en producción, latencia y consumo de cuotas: **pendiente de medición**.
+- Autorización efectiva del endpoint GET en CATALOG: **no verificable desde el App Shell**; requiere revisar el código desplegado del servicio CATALOG.
+
+#### Recomendación registrada (sin implementación)
+
+Evaluar la consolidación del polling en un único coordinador. La ruta de UI debería dejar de iniciar un sondeo paralelo y consumir las actualizaciones ya aplicadas por AUTH/BroadcastChannel. Mantener el uso de delta por ID para cambios ordinarios y reservar `getCatalogData` completo para reset real, cursor vencido, snapshot ausente/corrupto o evento no aplicable. Antes de retirar la ruta paralela, comprobar si tiene alguna responsabilidad funcional adicional no cubierta por AUTH.
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
@@ -644,7 +687,7 @@ Fecha: 2026-12-14. Se extrajeron en memoria las funciones reales de la rama y se
 | 2026-12-14 | B–E | WRITE, CATALOG, feed incremental, polling y cachés | Primera pasada estática completada; profundización y matrices pendientes |
 | 2026-12-14 | B | Inventario de solicitudes HTTP y operaciones de backend | Primera matriz estática completada; conteos exactos pendientes |
 | 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Primera pasada estática completada; referencias heredadas ImageUploadLedger aclaradas; pruebas aisladas pendientes |
-| 2026-12-14 | D | Feed incremental, IndexedDB, miniaturas, Service Worker y coordinación entre pestañas | Primera pasada estática y pruebas aisladas completadas; navegador/servicios reales pendientes |
+| 2026-12-14 | D | Feed incremental, IndexedDB, miniaturas, Service Worker y coordinación entre pestañas | Primera pasada estática y pruebas aisladas completadas; doble polling CATALOG registrado; navegador/servicios reales pendientes |
 | 2026-12-14 | F | Diagramas de extremo a extremo, matrices de solicitudes/registros y arquitectura objetivo | Primera versión documentada; validaciones aisladas y contraste con producción pendientes |
 
 ## 10. Criterio de cierre
