@@ -19,3 +19,5 @@ Fecha: 2026-12-14
 - T-003: auditoría de lecturas en Cortes/AportesVehiculo/ImageUploadEvents y agrupamiento de eventos por token en ADMIN. Commit de código: 81598cc855d6988a3d497f66e2db7b368469ed79. No se añadieron índices persistentes; se conservaron lecturas necesarias para integridad y concurrencia.
 - T-002: resolución dirigida de deltas para Cortes y tutoriales conservando proyecciones y snapshots físicos. Commits de código: 91cd08067e881c7b419594475cabfdf87e743229 y be4004e23e32a23d57a9411c83dee51579e2dbe2. Los resets globales y la carga inicial completa permanecen sin cambios.
 - T-001: lectura exacta de siete columnas de encabezados FeedbackLikes. Commit de código: 97f3255b66cc51102933b4ad643839189d1f1ab6.
+
+- T-009: eliminada la lectura redundante getVehicleProjection posterior a addSupplementaryInfo en el flujo normal y recuperación. Se mantienen las confirmaciones de WRITE y los IDs idempotentes. Commit: 1be16134c01d7d221712f645ce3c735fa8b157a2. Revisión estática registrada; pruebas dinámicas y medición productiva pendientes.
