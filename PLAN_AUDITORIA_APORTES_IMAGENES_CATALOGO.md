@@ -895,3 +895,56 @@ La auditoría de la rama `GPSpedia2.2.5_work` queda completada en el alcance que
 ## 10. Criterio de cierre
 
 La auditoría solo se considerará terminada cuando cada conclusión importante tenga referencia al archivo/función y evidencia suficiente; se identifiquen explícitamente las partes no verificables sin acceso a producción; y el informe distinga claramente hechos, inferencias, riesgos y pruebas pendientes.
+
+
+## 11. Implementación inicial — rama GPSpedia2.6_work
+
+Fecha: 2026-12-14. La implementación de las correcciones derivadas de esta auditoría comenzó en una rama independiente, creada desde el último estado de `GPSpedia2.2.5_work`.
+
+### Cambios registrados
+
+- `JS/Services/catalog.js`: el feed vacío con revisión cero y cursor cero deja de solicitar un reset. Se conserva el reset cuando el cursor está por delante de la revisión actual, el historial retenido ya no cubre el cursor o existen revisiones sin eventos recuperables.
+- `JS/Services/admin.js`: la consulta de estado de una carga sin eventos devuelve `not_found` sin acceder a una variable no declarada.
+- `JS/Frontend/auth.js`: la coordinación del sondeo entre pestañas utiliza Web Locks cuando el navegador lo admite. Se eliminó la falsa garantía de exclusión basada en una secuencia no atómica de lecturas/escrituras de localStorage. En navegadores sin Web Locks, cada pestaña mantiene su sondeo para no dejar de sincronizar.
+- `JS/Frontend/ui.js`: se retiró el segundo sondeo independiente de CATALOG. AUTH queda como coordinador del feed y el cliente conserva la aplicación incremental por ID.
+- `JS/Services/write.js` y `JS/Services/admin.js`: se añadieron reservas temporales por operación para evitar que dos solicitudes concurrentes con el mismo identificador ejecuten simultáneamente la fase de reserva/creación de una imagen. La exclusión global se mantiene breve; la operación Drive continúa fuera del bloqueo.
+- WRITE y ADMIN: las búsquedas de eventos por token/operationKey se restringieron con TextFinder y lectura de las filas coincidentes.
+- WRITE y ADMIN: las operaciones que vinculan varias imágenes reutilizan un mapa de referencias durante la misma ejecución, evitando reconstruirlo por cada archivo.
+- ADMIN: la reconciliación de `ImageUploadEvents` ahora admite recorrido por páginas mediante `startRow` y `limit`; la respuesta incluye el siguiente cursor para continuar. El ledger heredado conserva su paginación.
+- `JS/Frontend/catalogRequest.js`, `serviceTelemetry.js` y `api-config.js`: la telemetría distingue operaciones lógicas de intentos HTTP físicos para el sondeo del feed CATALOG. Los reintentos se cuentan por separado.
+- WRITE: la ruta heredada de información suplementaria se conserva para compatibilidad, pero registra en el log cuándo se utiliza sin `contributionOpIds`. No se retiró porque el uso por clientes antiguos todavía no está descartado.
+
+### Validaciones aisladas ejecutadas
+
+- Comprobación sintáctica de los módulos modificados: correcta.
+- Feed vacío en cursor 0/revisión 0: devuelve `resetRequired=false`, sin cambios y cursor 0.
+- Feed sin eventos con revisión 5 y cursor 4: solicita reset, como corresponde a un historial no recuperable.
+- ADMIN, hoja de journal existente y operación sin eventos: devuelve `operationStatus=not_found`.
+- Reservas WRITE y ADMIN: una segunda solicitud para la misma operación queda bloqueada; después de liberar la reserva, una nueva solicitud puede adquirirla.
+- Reintentos CATALOG: tres intentos físicos simulados producen dos errores HTTP 503 y un éxito HTTP 200; la telemetría conserva una operación lógica y tres intentos HTTP.
+- Mapa de referencias WRITE: dos imágenes consultadas con la misma caché provocan una sola construcción del mapa.
+- Paginación de journal ADMIN: una página de tres filas avanza el cursor de 2 a 5 y la página final devuelve cursor nulo.
+
+### Commits de implementación
+
+- `3d805d71a38f0d3288ed08d73fa6ef20ed3d3fb4` — corrección de feed vacío y estado ADMIN.
+- `4e70d8090c0de0796f47e109f57d40e75b2b8c56` — sondeo único y Web Locks.
+- `c5c9f322194b9b47044993820e1321908fac546e` — reserva de cargas WRITE.
+- `6d18a29b4bb02228adb3312726d39899bccf3e94` — reserva de cargas ADMIN.
+- `e3f3e9e0465470447e54fbdda8b5ef3da18d71cf` — búsquedas dirigidas del journal.
+- `78fb6d9a781d172aab20d02eb831cecd700b98a2` — reutilización del mapa de referencias WRITE.
+- `d9f928b10bedd17e0f84aa93e93d1d7ad679e08a` — reutilización del mapa de referencias ADMIN.
+- `9bd5b05b7e80fa3956743e14bf6f75235d6bb3bd` — paginación de reconciliación de ImageUploadEvents.
+- `f452d490c51f5e5368d53b4cc7d95736a02dc4d1` — telemetría separada de operaciones e intentos HTTP.
+- `d39f492319a8e7317dfcda60c41c2f2cb7467937` — registro de uso de la ruta suplementaria heredada.
+
+### Límites y tareas que permanecen
+
+- Estas pruebas son aisladas y utilizan mocks; no certifican el comportamiento de los Apps Script desplegados ni las hojas/archivos reales.
+- La construcción del snapshot canónico de CATALOG continúa leyendo datos amplios de Sheets para resolver el cambio. Su optimización requiere conservar exactamente la proyección canónica y los snapshots físicos del modal.
+- Los intentos HTTP del feed consultado desde el navegador ahora se distinguen; las llamadas internas entre servicios ejecutadas en backend no aparecen en la telemetría local del navegador.
+- La ruta heredada de suplemento sigue existiendo. El log permitirá comprobar su uso antes de decidir su retiro o migración.
+- La paginación del journal reduce el conjunto de tokens procesados por lote; la construcción del mapa de referencias de Cortes/AportesVehiculo y la lectura de identificadores del ledger heredado aún requieren optimización independiente.
+- La reserva temporal por operación expira automáticamente; las pruebas reales de concurrencia con Drive/Sheets deben confirmar los tiempos y la recuperación tras interrupciones.
+- No se desplegaron estos cambios en producción ni se modificaron hojas o archivos Drive.
+- Los documentos normativos `NORMAS_DESAROLLO.md`, `contexto_personal.md` y `Tareas_Activas.md` siguen sin estar disponibles en la rama consultada.

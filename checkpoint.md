@@ -198,3 +198,42 @@
 - No se modificó `main`.
 
 - Commit adicional `7a678157c06e6056c699265c048930fa5ecc266d` en `JS/Frontend/auth.js`: el arranque instala los listeners de sincronización antes de cualquier salida temprana. Si existe una instantánea local completa y el dispositivo está offline, se muestra inmediatamente sin esperar el timeout del feed; el evento `online` programa la sincronización al recuperar conexión.
+
+
+## Continuidad de implementación — GPSpedia 2.6 — 2026-12-14
+
+- Rama nueva: `GPSpedia2.6_work`.
+- Base de creación: HEAD de `GPSpedia2.2.5_work`, commit `4c5acaeb3a24dd1e3769ab4a5e9456c5678c56cd`.
+- La rama protegida `GPSpedia2.2.5` y la rama `main` no se modificaron.
+- Documento rector de hallazgos: `PLAN_AUDITORIA_APORTES_IMAGENES_CATALOGO.md`, sección 11 para el registro de implementación.
+
+### Implementado en GPSpedia2.6_work
+
+1. Feed CATALOG vacío: cursor cero/revisión cero ya no fuerza reset.
+2. ADMIN: corregida la respuesta de estado sin eventos.
+3. Sondeo duplicado de CATALOG retirado de UI; AUTH conserva la coordinación principal.
+4. Web Locks como exclusión entre pestañas cuando está disponible; fallback por pestaña sin afirmar que localStorage sea atómico.
+5. Reservas temporales por operationKey en cargas de imagen WRITE y ADMIN.
+6. Búsquedas del journal por token/operación mediante TextFinder.
+7. Reutilización del mapa de referencias para grupos de imágenes en WRITE y ADMIN.
+8. Paginación de ImageUploadEvents en reconciliación ADMIN.
+9. Telemetría CATALOG separa operación lógica de intentos HTTP.
+10. Log de compatibilidad para la ruta suplementaria heredada sin contributionOpIds.
+
+### Validación realizada
+
+- Sintaxis de los módulos modificados comprobada.
+- Pruebas aisladas de feed vacío, feed con historial ausente, estado ADMIN sin evento, reservas concurrentes, reintentos/telemetría, caché del mapa de referencias y cursor de paginación.
+- No se ejecutaron Apps Script desplegados, Spreadsheet real ni Drive real.
+- No se cambió IndexedDB ni su zona segura.
+- No se modificó la rama protegida ni se desplegaron servicios.
+
+### Pendientes de implementación
+
+- Reducir la reconstrucción amplia del snapshot canónico en CATALOG sin perder la proyección ni el snapshot físico de Cortes.
+- Evaluar el índice/paginación de referencias en Cortes y AportesVehiculo; la paginación del journal ya está incorporada.
+- Definir migración o retiro de la ruta suplementaria heredada según los logs de uso.
+- Completar pruebas de concurrencia con Drive/Sheets y verificación de cargas interrumpidas.
+- Verificar en entorno de pruebas la sincronización de dos sesiones y la sustitución de imágenes con URL constante.
+- Revisar los límites de telemetría: los transportes internos entre servicios no se observan desde el navegador.
+- Las normas `NORMAS_DESAROLLO.md`, `contexto_personal.md` y `Tareas_Activas.md` no se localizaron en esta rama.
