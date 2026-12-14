@@ -2,7 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- T-010: reutilización de la proyección física ya generada por CATALOG para evitar getVehicleProjection adicional después de una publicación nueva de Cortes. Auditoría A-011 completada; implementación pendiente.
+(Sin implementación activa.)
 
 ## Bloqueadas / decisión pendiente
 - (Ninguna.)
@@ -11,6 +11,7 @@ Fecha: 2026-12-14
 - (No hay tareas pendientes independientes registradas en el plan actual.)
 
 ## Completadas
+- T-010: CATALOG devuelve la proyección física en publicaciones nuevas de Cortes; api-config.js la propaga y add_cortes.html la reutiliza para evitar un GET adicional. Revisión estática registrada. Pruebas dinámicas y validación productiva pendientes. Commits: 0c2334c3558e917ca14c4a07c519c954cd19bd33, b92a9b723afc19101ed4efabe30ef473e007666d y 6ee9764878092b7ff49bbcd3affe6b3dbdefa029.
 - T-008: sondeo CATALOG reducido de 5 s a 3 s y backoff máximo de 30 s a 15 s. Parser V8 y Code Review estático PASS. Medición productiva pendiente.
 - T-007: Logger JSON por POST en WRITE, FEEDBACK, ADMIN y CATALOG con correlación por intento y operación lógica, sin payload ni PII. Validación real de Cloud Logs pendiente.
 - T-006: decisión de conservar reemplazo de imágenes mediante archivo y fileId/URL nuevos; no se implementa reemplazo in-place.
