@@ -1,0 +1,20 @@
+REGISTRO DE TAREAS — GPSpedia 2.6_work
+Fecha: 2026-12-14
+
+## En curso
+- [ ] T-001 — Optimizar lectura de encabezados FeedbackLikes en JS/Services/catalog.js.
+  - Alcance: limitar a siete columnas la lectura de encabezados en readFeedbackLikeEventCounts_().
+  - Auditoría: Auditoría.txt, entrada A-001.
+  - Plan: PLAN_DESARROLLO_APORTES_CATALOGO.md, Fase 1.
+  - Estado: implementación y pruebas aisladas pendientes de cierre.
+
+## Pendientes
+- [ ] T-002 — Reducir reconstrucción global del snapshot canónico CATALOG preservando proyección y snapshot físico de Cortes.
+- [ ] T-003 — Optimizar lecturas repetidas e índices de referencias en Cortes, AportesVehiculo e ImageUploadEvents.
+- [ ] T-004 — Determinar compatibilidad y uso de la ruta suplementaria heredada sin contributionOpIds antes de migrarla o retirarla.
+- [ ] T-005 — Diseñar y ejecutar pruebas aisladas de concurrencia y recuperación de cargas de imágenes.
+- [ ] T-006 — Verificar sincronización entre sesiones y reemplazo de imagen con URL/fileId constante en entorno de pruebas.
+- [ ] T-007 — Completar diagnóstico de telemetría de operaciones internas backend.
+
+## Completadas
+- (Sin tareas de este plan cerradas todavía.)
