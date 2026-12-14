@@ -784,3 +784,16 @@ ADENDA DE CIERRE — HALLAZGO A-026 / Code Review T-021.4 (2026-12-14)
 - Acción: se restauró el comentario y su espaciado original. Se repitió la comparación contra la versión anterior a T-021.4.
 - Resultado: PASS; fuera de los helpers de búsqueda sustituidos, el archivo coincide exactamente con su versión previa. La observación queda resuelta.
 - Commits de corrección: `7b67ab53dc36187c49a7bb47ac3c7a72e1e691ae` y `c642086f45d432b376ba4cd76216c759487b48f9`.
+
+
+HALLAZGO A-027 — Revisión de lecturas en markImageUploadLinked() y reconciliación ADMIN.
+- Recorrido auditado: JS/Services/admin.js, markImageUploadLinked(), verifyImageUploadFile_(), getImageUploadReferenceMap_() y handleReconcilePendingImageUploads().
+- La lectura inicial de la descripción en markImageUploadLinked() permite obtener token/operationKey/metadatos para construir la identidad esperada. verifyImageUploadFile_() vuelve a leer la descripción después de verificar MIME, Blob/hash, carpeta y token; esa segunda lectura confirma que los metadatos de Drive siguen coincidiendo tras la verificación de contenido. Reutilizar la primera descripción podría ocultar una modificación concurrente, por lo que no se elimina.
+- Las relecturas de ImageUploadEvents posteriores a cada append en markImageUploadLinked() confirman el estado más reciente, fileId único y ausencia de conflictos concurrentes; no se sustituyen por snapshots locales.
+- getImageUploadReferenceMap_() se reutiliza mediante referenceCache en los recorridos que vinculan varias imágenes en una misma operación. Los consumidores de una sola imagen lo generan una sola vez. La reconciliación construye un mapa por ejecución; no se comparte entre peticiones porque Cortes/AportesVehiculo pueden cambiar entre páginas.
+- Resultado: no se identificó una lectura segura de eliminar sin debilitar detección de cambios concurrentes, integridad o referencias históricas. No se modifica código. Este barrido permite cerrar T-021 a nivel de código; las pruebas reales y mediciones siguen pendientes.
+
+HALLAZGO A-028 — Revisión de preparación de imágenes restante en add_cortes.html.
+- Archivo auditado: HTML/add_cortes.html, todas las apariciones de fileToBase64() y los manejadores de envío Stage 1/2/3.
+- Stage 2 inicia las lecturas de imagenVehiculo e imgCorte1 antes de esperar ambas mediante Promise.all(). Stage 3 hace lo mismo con imgCableAlimen e imgApertura. Stage 1 no contiene otra conversión de imagen en su envío. La lectura adicional de fileToBase64() corresponde a vista previa y no bloquea la preparación de un envío.
+- Resultado: no queda una secuencia de conversiones de imágenes independientes en el camino de envío que pueda paralelizarse de forma segura. T-022 puede cerrarse a nivel de código con las implementaciones T-022.1 y T-022.2 ya registradas; pruebas reales de navegador y medición siguen pendientes. No se modifica código.
