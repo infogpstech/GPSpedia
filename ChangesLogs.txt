@@ -41,3 +41,10 @@ Estado: implementado y revisado estáticamente; validación de Cloud Logs reales
 Archivos: JS/Services/write.js, JS/Services/feedback.js, JS/Services/admin.js y JS/Services/catalog.js.
 Cambio: helper gpsepediaLogBackendRequestTelemetry_() y wrapper doPost instrumentado en los cuatro servicios. Registra una línea Logger por POST con ID de transporte por intento, ID lógico si existe, servicio/acción, duración, resultado/código, eventId ADMIN y longitudes; excluye datos personales y payload. No modifica contratos ni escribe en Sheets/Drive.
 Commits: 9043f0ef6e3b639dd928d428ea91282faa64c787; 2637f1437dd1539f24e73144381140779607c3c3; a79a75d48fe1424f9123e8f8924d1654862ae39d; 823768bc6d647e71b6925a2d41c0670ab2fc7db7.
+
+
+ENTRADA 006
+Archivo: JS/Frontend/auth.js
+Líneas: 114–115
+Cambio: el intervalo base de sondeo del catálogo se redujo de 5.000 a 3.000 ms y el límite máximo de backoff de 30.000 a 15.000 ms. No se modificaron otras líneas del archivo.
+Commit: 48fb07076003221cafcf6c8ba7d46ae7fbb86b02.
