@@ -11,6 +11,8 @@ Fecha: 2026-12-14
 - (No hay tareas pendientes independientes registradas en el plan actual.)
 
 ## Completadas
+
+- T-011: completada. verifyImageUploadFile_() reutiliza un único Blob por verificación, evitando una segunda obtención del mismo contenido de Drive sin retirar validaciones. Revisión estática PASS; pruebas dinámicas y medición productiva pendientes. Commit: 6c4877543734af2ae3163ecc261a0a30f70aad76.
 - T-010: CATALOG devuelve la proyección física en publicaciones nuevas de Cortes; api-config.js la propaga y add_cortes.html la reutiliza para evitar un GET adicional. Revisión estática registrada. Pruebas dinámicas y validación productiva pendientes. Commits: 0c2334c3558e917ca14c4a07c519c954cd19bd33, b92a9b723afc19101ed4efabe30ef473e007666d y 6ee9764878092b7ff49bbcd3affe6b3dbdefa029.
 - T-008: sondeo CATALOG reducido de 5 s a 3 s y backoff máximo de 30 s a 15 s. Parser V8 y Code Review estático PASS. Medición productiva pendiente.
 - T-007: Logger JSON por POST en WRITE, FEEDBACK, ADMIN y CATALOG con correlación por intento y operación lógica, sin payload ni PII. Validación real de Cloud Logs pendiente.
