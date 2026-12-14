@@ -744,3 +744,12 @@ HALLAZGO A-024 — Lectura individual por fila al buscar eventos ADMIN coinciden
 - Alcance propuesto T-021.3: conservar TextFinder(matchCase=true, matchEntireCell=true), ordenar los índices encontrados, agrupar únicamente filas contiguas y leer cada bloque una vez; filtrar las filas intermedias no coincidentes. No leer el journal completo, no limitar el historial y no cambiar la proyección.
 - Riesgo: bajo si el conjunto de filas devueltas coincide exactamente con TextFinder y se preserva el orden original. Los bloques no deben incluir registros intermedios en el resultado.
 - Estado: hallazgo registrado antes de implementación. No se ha modificado código para T-021.3.
+
+
+ADENDA DE IMPLEMENTACIÓN — HALLAZGO A-024 / T-021.3 (2026-12-14)
+- Estado: implementado en ADMIN; comparación post-edición, Code Review estático y simulación aislada PASS.
+- findImageUploadEventsByColumnValueForAdmin_() conserva TextFinder exacto y agrupa las filas coincidentes contiguas para leer cada bloque en una llamada. Se filtran las filas intermedias que no coinciden.
+- Los wrappers por token y operationKey siguen utilizando el helper común. Se conservan el orden, los índices, el ancho del journal y el historial completo.
+- Siete escenarios válidos de coincidencias se compararon contra la lectura individual anterior y produjeron resultados equivalentes.
+- No se ejecutaron Apps Script/Sheets reales, concurrencia ni medición productiva. No desplegado.
+- Commit: `7c18518c351f20bd967e4a6d1e02eb894f28ce27`.
