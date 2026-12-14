@@ -4,7 +4,7 @@
 - Repositorio: `infogpstech/GPSpedia`
 - Rama de trabajo: `GPSpedia2.2.5_work`
 - Rama protegida: `main` (no modificar)
-- Estado: auditoría de solo lectura en curso (primera pasada estática de A–F documentada; contraste con producción y pruebas aisladas pendientes)
+- Estado: auditoría de solo lectura en curso (primera pasada estática de A–F documentada; pruebas aisladas ejecutadas; contraste con producción y pruebas de navegador/servicios reales pendientes)
 - Fecha de inicio: 2026-12-14
 
 ## 1. Objetivo
@@ -583,6 +583,45 @@ flowchart TD
 - **El archivo Drive no es el registro maestro.** Su descripción y contenido se verifican contra ImageUploadEvents y las referencias de Cortes/AportesVehiculo; no debe considerarse vinculado solo porque exista en la carpeta.
 
 
+
+### 7.17 Pruebas aisladas ejecutadas contra código fuente de la rama
+
+Fecha: 2026-12-14. Se extrajeron en memoria las funciones reales de la rama y se ejecutaron con dobles de prueba (fake Spreadsheet/LockService, localStorage compartido, Cache Storage, fetch y tareas diferidas). No se invocaron URLs de Apps Script, hojas reales ni carpetas de Drive. Los SHA indicados identifican exactamente los archivos de origen utilizados.
+
+| Prueba | Archivo / SHA de origen | Resultado | Observación |
+|---|---|---|---|
+| Feed vacío, cursor 0 | JS/Services/catalog.js — 1d5e0c225a543e1111989fc13f9c99ac88ed6bbd | **FALLA (hallazgo confirmado)** | El código devuelve resetRequired=true, changes=[], currentRevision=0, minRevision=1, nextCursor=0. El resultado correcto para un feed inicializado vacío y cursor 0 sería resetRequired=false, sin cambios y cursor 0. Reproduce el problema detectado en auditoría. |
+| Publicación nueva, revisión monotónica y lectura incremental | JS/Services/catalog.js — 1d5e0c225a543e1111989fc13f9c99ac88ed6bbd | **PASA** | La primera publicación crea revisión 1 y el feed devuelve un evento para cursor 0. |
+| Idempotencia de publicación repetida | JS/Services/catalog.js — 1d5e0c225a543e1111989fc13f9c99ac88ed6bbd | **PASA con redundancia** | Repetir mismo service + operation + requestId devuelve duplicate=true y no agrega otra fila. Aun así, el camino duplicado vuelve a escribir y confirmar CatalogChangeState aunque la revisión no avance. |
+| Retención y cursor vencido | JS/Services/catalog.js — 1d5e0c225a543e1111989fc13f9c99ac88ed6bbd | **PASA** | Con retención simulada de dos eventos, al publicar tres conserva revisiones 2 y 3; cursor 0 recibe reset y cursor 1 recupera ambas revisiones. |
+| Snapshot suministrado por el navegador | JS/Services/catalog.js — 1d5e0c225a543e1111989fc13f9c99ac88ed6bbd | **PASA** | publishChange rechaza la propiedad snapshot en change; el servidor conserva la responsabilidad de reconstruir el snapshot canónico. |
+| Cursor negativo | JS/Services/catalog.js — 1d5e0c225a543e1111989fc13f9c99ac88ed6bbd | **PASA** | El feed rechaza un cursor negativo antes de consultar eventos. |
+| Upsert por ID, conservación de otros vehículos y propiedades | JS/Frontend/offline.js — 1595785958edb137317c7ccef721553df99ebc1d | **PASA** | Actualiza el vehículo objetivo y conserva los demás registros y propiedades del snapshot. |
+| Delete por ID | JS/Frontend/offline.js — 1595785958edb137317c7ccef721553df99ebc1d | **PASA** | Elimina solo el registro cuyo ID coincide. |
+| Evento PyS dentro del feed principal | JS/Frontend/offline.js — 1595785958edb137317c7ccef721553df99ebc1d | **PASA** | El snapshot principal no cambia; PyS se procesa por su ruta/caché independiente. |
+| Reset, colección no soportada, ID base inválido y upsert con ID discordante | JS/Frontend/offline.js — 1595785958edb137317c7ccef721553df99ebc1d | **PASA** | El consumidor solicita reset o rechaza el snapshot/evento inválido, sin inventar claves. |
+| Imágenes: red primero y respaldo offline | service-worker.js — b357f23ccff9faf2e1c6fe635de85f184be3918e | **PASA** | Con fetch simulado, la imagen online se entrega y se guarda; al fallar la red se entrega la copia almacenada. Se comprobó que ambas solicitudes usan cache:'reload'. No se prueba CDN ni caché HTTP real. |
+| Límite de compresiones simultáneas | JS/Frontend/thumbnailCompressionQueue.js — ff4ee0cbfd14f589278adcb1e23ebc8fc8f52ad4 | **PASA** | Con cinco tareas diferidas y límite 2, el máximo activo observado fue 2; las cinco finalizaron y la cola terminó vacía. |
+| Carrera de lease entre pestañas | JS/Frontend/auth.js — 728becaf87f59045d40de9cb92ab1fd10557a067 | **FALLA (riesgo reproducido)** | Se intercalaron las lecturas iniciales de dos pestañas sobre una lease vacía. Ambas funciones devolvieron true y ambas pudieron iniciar un sondeo; la última escritura quedó como propietaria. La verificación posterior no convierte localStorage en un lock atómico. |
+
+#### 7.17.1 Interpretación de las pruebas
+
+- Las pruebas de feed y aplicación de deltas ejecutaron las funciones de la rama, no una reimplementación conceptual. Las dependencias de Google Apps Script se sustituyeron por dobles en memoria; por eso validan lógica de negocio y no latencia, cuotas, permisos ni comportamiento de Sheets/Drive reales.
+- La prueba de Service Worker ejecutó el archivo real con implementaciones simuladas de fetch y Cache Storage. Confirma la estrategia de red primero para imágenes y el respaldo offline; no puede validar cabeceras de Drive/CDN ni el comportamiento de un navegador móvil físico.
+- La prueba de lease reproduce un intercalado posible, no mide frecuencia de carrera en producción. Sí demuestra que el algoritmo no garantiza exclusión mutua.
+- La cola de compresión limita simultaneidad dentro de una instancia JavaScript; no limita globalmente dos o más pestañas, porque cada pestaña mantiene su propia cola.
+- No se ejecutaron pruebas end-to-end del formulario, WRITE, Drive, hojas de Google, Apps Script desplegados, autenticación real, navegador Android ni Cache Storage físico. La clonación local del repositorio mediante Git no fue posible desde el entorno de ejecución por falta de resolución de red hacia github.com; las funciones reales se obtuvieron de GitHub y se ejecutaron en memoria. No se presenta esto como una instalación completa del repositorio en disco.
+- No se modificó código de producción ni se enviaron solicitudes a los servicios desplegados. La premisa de equivalencia entre despliegue y repositorio se acepta para el alcance de estas pruebas, pero no se verificó por consulta directa.
+
+#### 7.17.2 Correcciones confirmadas para el plan
+
+1. Corregir getChanges() para aceptar feed sin eventos cuando cursor=0 y currentRevision=0; conservar reset para cursor inválido, vencido, hueco o evento corrupto.
+2. Evitar la segunda escritura de estado en el camino de publicación duplicada. Mantener la deduplicación dentro del lock.
+3. Evaluar reemplazo de lease localStorage por Web Locks, o una coordinación con fencing token/propietario y verificación que no permita que dos pestañas se consideren propietarias del mismo ciclo.
+4. Mantener el diseño de Service Worker red-primero para imágenes y verificar en un navegador real la sustitución de contenido con URL constante; no borrar todas las cachés por cada aporte.
+5. Conservar las pruebas de delta por ID como regresión: un cambio de un vehículo nunca debe borrar ni reescribir semánticamente los otros vehículos del snapshot.
+
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
@@ -605,7 +644,7 @@ flowchart TD
 | 2026-12-14 | B–E | WRITE, CATALOG, feed incremental, polling y cachés | Primera pasada estática completada; profundización y matrices pendientes |
 | 2026-12-14 | B | Inventario de solicitudes HTTP y operaciones de backend | Primera matriz estática completada; conteos exactos pendientes |
 | 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Primera pasada estática completada; referencias heredadas ImageUploadLedger aclaradas; pruebas aisladas pendientes |
-| 2026-12-14 | D | Feed incremental, IndexedDB, miniaturas, Service Worker y coordinación entre pestañas | Primera pasada estática completada; pruebas de concurrencia/offline y contraste con producción pendientes |
+| 2026-12-14 | D | Feed incremental, IndexedDB, miniaturas, Service Worker y coordinación entre pestañas | Primera pasada estática y pruebas aisladas completadas; navegador/servicios reales pendientes |
 | 2026-12-14 | F | Diagramas de extremo a extremo, matrices de solicitudes/registros y arquitectura objetivo | Primera versión documentada; validaciones aisladas y contraste con producción pendientes |
 
 ## 10. Criterio de cierre
