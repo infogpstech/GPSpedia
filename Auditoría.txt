@@ -817,3 +817,11 @@ HALLAZGO A-030 — El camino delta requiere demostrar que el estado en memoria c
 - Riesgo: medio por carreras entre pestañas; el cursor de memoria no sustituye el cursor persistido ni altera la secuencia del feed.
 - Respaldo previo a la corrección: blob inmutable `9ddc6446151114bbb9f4ea7d790ff8ab42adf378`.
 - Estado: registrado antes de aplicar el guard de concurrencia.
+
+
+HALLAZGO A-031 — Code Review T-024.1: restauración de comentario documental y formato en updateFullState().
+- El reemplazo de performSilentSync() eliminó accidentalmente el comentario `No se sintetizan claves por Tema/configuración: esas propiedades pueden repetirse.` del camino de snapshot completo y dejó sin línea en blanco la separación con updateFullState().
+- El envoltorio de normalización incremental también desplazó la indentación del bloque existente.
+- Corrección requerida: restaurar literalmente el comentario y separación; reindentar el bloque existente sin cambiar instrucciones ni orden. Repetir comparación para comprobar que los cambios ajenos desaparecieron.
+- Respaldo previo a la corrección: blob inmutable `2b30dcbd1216b32b4345d5a63e578960211b0655`.
+- Estado: observación registrada; no se ha aplicado la corrección.
