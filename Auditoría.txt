@@ -446,3 +446,18 @@ Compatibilidad: se mantienen los archivos nuevos, state.savedFiles, state.restor
 Efecto esperado: el tiempo de preparación de dos imágenes pasa de acumular ambas lecturas a quedar limitado aproximadamente por la más lenta de las dos. No cambia el número de archivos ni las solicitudes HTTP.
 
 Límites: no se midió en navegador real ni en dispositivo Android; la mejora temporal es una consecuencia del paralelismo de lecturas independientes, no una medición productiva.
+
+
+ENTRADA 014 — T-013: búsqueda repetida de la carpeta de vehículo al cargar dos imágenes (2026-12-14)
+
+Alcance: JS/Services/write.js, handleAppendExistingVehicleCut_().
+
+Hallazgo: la carga del corte y la carga de imagenVehiculo utilizaban el mismo folderInfo, pero cada rama llamaba por separado a findOrCreateVehicleFolder(folderInfo). Si ambas imágenes se adjuntaban, WRITE repetía la resolución/creación de la misma ruta de carpetas en Drive dentro de una sola operación.
+
+Cambio aplicado: se añadió un getter local getUploadFolder() que resuelve la carpeta la primera vez y reutiliza el mismo objeto Folder para la segunda imagen.
+
+Seguridad: no se comparte estado entre solicitudes. Cada imagen conserva su nombre, operationKey, token, hash, registro y verificación independientes. Si solo se carga una imagen, la carpeta se resuelve una sola vez como antes. La información de carpeta sigue derivándose del mismo folderInfo.
+
+Efecto esperado: cuando se cargan ambas imágenes, una resolución de ruta de carpetas en lugar de dos. No reduce la cantidad de archivos ni omite comprobaciones del journal o Drive.
+
+Límites: no se midió tiempo real de Drive; no se ejecutaron servicios Apps Script/Drive/Sheets reales.
