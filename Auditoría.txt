@@ -296,3 +296,27 @@ Decisión requerida antes de implementar:
 - Mantener el diseño actual de reemplazo con archivo/fileId nuevo (ya sincronizable), o implementar reemplazo in-place con fileId constante.
 - La segunda opción requiere un mecanismo de versión/hash de contenido en snapshot/feed, invalidación de IndexedDB y ObjectURL, actualización/re-render de todos los consumidores y una API autorizada de Drive para actualizar contenido sin cambiar fileId. No existe esa ruta actualmente.
 - No se modificó código ni se intentó cambiar archivos de Drive. No hay entorno de pruebas real conectado; las pruebas fueron mocks.
+
+
+ENTRADA 008 — Diagnóstico de telemetría de operaciones backend
+Estado: auditoría estática completada; se identifica instrumentación estructurada de bajo impacto.
+Servicios auditados: JS/Services/write.js, feedback.js, admin.js y catalog.js; cliente: JS/Frontend/api-config.js y serviceTelemetry.js.
+
+Estado actual:
+- WRITE: doPostInternal_() captura errores en Logger, pero no registra un resumen estructurado de cada operación exitosa ni su duración/ID de transporte.
+- FEEDBACK: no tiene un registro persistente general por acción; los errores se devuelven al cliente y algunos handlers mantienen logs puntuales.
+- ADMIN: AdminOperationAudit persiste acciones mutables con eventId, actor, recurso, inicio/fin, duración, resultado y retención de 180 días (máx. 300 finalizados/20 pendientes). Los logs de etapa se devuelven en respuesta. El eventId no se correlaciona actualmente con el ID de transporte HTTP.
+- CATALOG: CatalogChangeEvents guarda sourceRequestId, servicio/operación, colección/registro, versión y timestamp para publicaciones; no registra duración ni cada intento HTTP.
+- JS/Frontend/serviceTelemetry.js guarda métricas efímeras en memoria del navegador actual; no las persiste ni las transmite al backend. api-config.js genera traceId/requestId por intento y el iframe transport incluye __gpsepedia_request_id en la URL.
+- gpsepediaTransportReadPostEvent_() extrae el requestId de transporte para envolver la respuesta, pero no lo pasa a doPostRequest_()/doPostInternal_(). Por tanto, Cloud Logs y la traza del navegador no pueden correlacionarse por ese ID.
+- payload.opId/operationId/requestId son IDs lógicos estables para varias mutaciones y reintentos; CatalogChangeEvents.sourceRequestId ya permite correlación lógica en CATALOG.
+
+Cambio acotado propuesto:
+- Instrumentar el límite doPost de WRITE, FEEDBACK, ADMIN y CATALOG con un único resumen Logger JSON por solicitud.
+- Campos permitidos: service, action, transportRequestId, logicalOperationId (opId/operationId/requestId/eventId cuando exista), adminAuditEventId cuando aplique, durationMs, outcome y code.
+- Omitir userId, sessionToken, payload, URLs, nombres de archivo, VIN, hashes y datos personales.
+- El requestId de transporte identifica cada intento HTTP; logicalOperationId agrupa reintentos de una misma operación cuando existe. No inventar un ID lógico estable para acciones que no lo proporcionan.
+- No crear una hoja de telemetría ni escrituras adicionales en Sheets. Mantener AdminOperationAudit y CatalogChangeEvents como registros existentes.
+- Excluir ping e invalidación de caché de sesión para evitar ruido.
+
+Límite: instrumentación de solicitudes POST. Las consultas GET del feed no se registrarán en esta primera etapa para evitar un volumen alto por sondeo; ya cuentan con medición efímera del lado del navegador. Los logs backend estarán sujetos a retención/cuotas de Apps Script/Cloud Logging.
