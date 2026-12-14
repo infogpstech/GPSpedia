@@ -325,3 +325,22 @@ Archivo revisado: JS/Services/write.js, findExistingImageUpload().
 - No se ejecutaron Apps Script/Drive/Sheets reales ni medición productiva. No se desplegó.
 
 Commit revisado: b29f2160afec23af63584566774c265ed1cecf90.
+
+
+T-016 — Revisión estática de verificación duplicada en recuperación de imágenes (2026-12-14)
+
+Resultado: PASS (revisión estática de ambas definiciones y de todos los puntos de llamada).
+
+Archivos: JS/Services/write.js y JS/Services/admin.js.
+
+- Ambas definiciones de findExistingImageUpload() aceptan verifyBeforeReturn y mantienen verifyImageUploadFile_() por defecto.
+- Se localizaron y revisaron los seis consumidores actuales: dos en WRITE y cuatro en ADMIN.
+- Los seis pasan false y conservan verifyImageUploadFile_() explícitamente después de recuperar el archivo.
+- Los consumidores de reconciliación conservan el manejo de errores de verificación; un archivo alterado no se acepta como válido.
+- Los caminos que recuperan por fileId siguen verificando el archivo como antes.
+- Las verificaciones de MIME, tamaño, SHA-256, carpeta, token y metadatos no se han retirado.
+- Ambas implementaciones mantienen la búsqueda completa por token de T-015; la definición ADMIN también usa Map por fileId para no volver a leer la descripción de los archivos ya encontrados por nombre temporal.
+- Se comprobó mediante inspección automatizada que cada llamada con false tiene una verificación posterior explícita.
+- No se ejecutaron pruebas con Drive/Sheets reales, Apps Script ni mediciones productivas. No se desplegó.
+
+Commits de código: d6b1a5e956778685b1283ec52e227fae13f95974; 71690e996f87a3cdb2e38374ab43244f88cf34d4; 58af3477df17918a85e9b1a21d4001fb3549c376; 1a18478138fb0e46ad00ec4a9319e3c44dd599e6.
