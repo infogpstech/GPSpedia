@@ -735,10 +735,20 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                     } else {
                         setPysDataCursor(delta.cursor);
                     }
+                    const generationBeforeCursorSave = getCatalogDataRevision();
                     if (delta.cursor > cachedCursor) await offline.saveCatalogCursor(delta.cursor);
                     if (!isCurrentLoad()) return;
-                    catalogMemoryCursor_ = delta.cursor;
-                    catalogMemoryGeneration_ = getCatalogDataRevision();
+                    const generationAfterCursorSave = getCatalogDataRevision();
+                    if (generationAfterCursorSave === generationBeforeCursorSave &&
+                        (!Number.isSafeInteger(catalogMemoryCursor_) || catalogMemoryCursor_ <= delta.cursor)) {
+                        catalogMemoryCursor_ = delta.cursor;
+                        catalogMemoryGeneration_ = generationAfterCursorSave;
+                    } else {
+                        if (!Number.isSafeInteger(catalogMemoryCursor_) || catalogMemoryCursor_ < delta.cursor) {
+                            catalogMemoryCursor_ = delta.cursor;
+                        }
+                        catalogMemoryGeneration_ = null;
+                    }
                     markCatalogSync_();
                     if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
                     return true;
@@ -956,10 +966,23 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                 console.warn("No se pudo persistir el cursor del catálogo:", storageError);
             }));
         }
+        const generationBeforePersistence = getCatalogDataRevision();
         await Promise.all(persistenceTasks);
         if (!isCurrentLoad()) return;
-        catalogMemoryCursor_ = Number.isSafeInteger(cursorToPersist) ? cursorToPersist : null;
-        catalogMemoryGeneration_ = getCatalogDataRevision();
+        const generationAfterPersistence = getCatalogDataRevision();
+        const persistedCursor = Number.isSafeInteger(cursorToPersist) ? cursorToPersist : null;
+        const memoryCursorAdvanced = Number.isSafeInteger(catalogMemoryCursor_) &&
+            Number.isSafeInteger(persistedCursor) && catalogMemoryCursor_ > persistedCursor;
+        if (generationAfterPersistence === generationBeforePersistence && !memoryCursorAdvanced) {
+            catalogMemoryCursor_ = persistedCursor;
+            catalogMemoryGeneration_ = generationAfterPersistence;
+        } else {
+            if (!Number.isSafeInteger(catalogMemoryCursor_) ||
+                (Number.isSafeInteger(persistedCursor) && catalogMemoryCursor_ < persistedCursor)) {
+                catalogMemoryCursor_ = persistedCursor;
+            }
+            catalogMemoryGeneration_ = null;
+        }
         markCatalogSync_();
         broadcastCatalogSync_(currentUser, requiresFullSnapshot || pysDeltaChanges.length > 0, Boolean(snapshotToApply), cursorToPersist, cachedCursor);
         catalogLoaded = true;
