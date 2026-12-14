@@ -191,22 +191,28 @@ async function applyCatalogBroadcastDelta_(message, user) {
         const supported = new Set(["cortes", "tutoriales", "relay", "logos"]);
         const cortesByRevision = new Map();
         const seenChangeRevisions = new Set();
+        let lastCatalogRevision = previousCursor;
         for (const change of changes) {
             if (!change || !Number.isSafeInteger(change.revision) || !revisionSet.has(change.revision) ||
+                change.revision <= lastCatalogRevision ||
                 !supported.has(String(change.collection || "")) ||
                 !["upsert", "delete"].includes(change.operation) ||
                 !String(change.recordId || "").trim() || seenChangeRevisions.has(change.revision)) {
                 return false;
             }
+            lastCatalogRevision = change.revision;
             seenChangeRevisions.add(change.revision);
             if (change.collection === "cortes") cortesByRevision.set(change.revision, change);
         }
         if (!changes.length || !isCurrentSession(user)) return false;
 
         const physicalByRevision = new Map();
+        let lastPhysicalRevision = previousCursor;
         for (const physical of physicalChanges) {
             if (!physical || !Number.isSafeInteger(physical.revision) ||
+                physical.revision <= lastPhysicalRevision ||
                 !revisionSet.has(physical.revision) || physicalByRevision.has(physical.revision)) return false;
+            lastPhysicalRevision = physical.revision;
             physicalByRevision.set(physical.revision, physical);
         }
         if (physicalByRevision.size !== cortesByRevision.size) return false;
