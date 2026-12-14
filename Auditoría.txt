@@ -408,3 +408,11 @@ Cambio acotado propuesto:
 - En add_cortes.html, permitir que refreshSelectedVehicleMatch() utilice esa proyección cuando su ID coincide; conservar la lectura getVehicleProjection para recuperación, duplicados, fallos y respuestas sin proyección.
 
 Límites: revisión estática de funciones y callsites. La igualdad de los mappers se fundamenta en el uso compartido de mapCatalogVehicleRowForPhysicalModal_(); no se ejecutaron pruebas dinámicas ni Apps Script/Sheets reales. No se ha modificado código.
+
+
+ADENDA A-011 — Implementación T-010
+- JS/Services/catalog.js: una publicación nueva de Cortes devuelve vehicleProjection desde snapshot.__physicalSnapshot solo si el objeto es válido y su ID coincide con recordId. La proyección se toma del mismo mapper físico que utiliza getVehicleProjection; no se añade a la fila del feed ni se cambia el snapshot persistido.
+- JS/Frontend/api-config.js: publishCatalogChangeAfterMutation_() propaga catalogVehicleProjection al resultado original de WRITE únicamente para Cortes y con ID coincidente.
+- HTML/add_cortes.html: refreshSelectedVehicleMatch() reutiliza la proyección recibida; si falta o no coincide, ejecuta el GET anterior. Los dos caminos tras confirmación WRITE pasan la proyección. Los caminos de recuperación que no proceden de una publicación nueva mantienen el GET.
+- Duplicados: no se devuelve proyección en respuestas duplicate, evitando reutilizar un snapshot de una publicación anterior que podría haber quedado obsoleto.
+- Los respaldos exactos pre-T010 se verificaron por blob SHA: catalog.js c525750b05869756fbee0399159784798bbd124d; api-config.js 5b2b4685350508436e0c6c23f5b7ed336c03af35; add_cortes.html 4c9874b261fcad939970d4d93c75bc1a467a8bec.
