@@ -147,6 +147,10 @@ Estos puntos son pistas iniciales; no constituyen todavía el inventario complet
 - Si el contenido de un archivo Drive se reemplaza conservando exactamente la misma URL/fileId, esa comparación no detecta el cambio y no purga la miniatura persistida asociada a ese ID. El Service Worker vuelve a solicitar la imagen original desde red, pero debe verificarse si el renderer actual consume la miniatura IndexedDB antes de confirmar el impacto visible.
 - `removeThumbnail()` es selectiva por fileId y variantes de tamaño; no vacía el almacén completo. No se modificó ni se modificará el esquema de IndexedDB.
 
+#### Confirmación de la ruta de miniaturas
+- `JS/Frontend/ui.js:setOptimizedImage()` consulta `offline.getThumbnail()` usando una clave basada en `fileId` y tamaño. En la ruta normal inicia la descarga remota y, si la miniatura local llega antes de que cargue la red, puede sustituir la fuente por el Blob almacenado. La Biblioteca también dispone de una opción `cacheFirst`.
+- Las miniaturas persistentes tienen TTL de 90 días y se identifican por `fileId::w{size}`. Por tanto, reemplazar el contenido de Drive conservando el mismo fileId/URL deja intacta la clave local; el comparador actual de URLs no dispara `removeThumbnail()`. Esto confirma un riesgo real de mostrar una miniatura antigua, aunque el Service Worker obtenga la imagen original actualizada desde red.
+- La invalidación de miniaturas debe contemplar una versión/hash de contenido o una señal explícita de reemplazo, no depender exclusivamente de que cambie la URL. No se propone ni aplica cambio durante esta auditoría.
 ### Límites de verificación
 - Los hallazgos anteriores son análisis estático de `GPSpedia2.2.5_work`. No prueban que WRITE/CATALOG desplegados correspondan a estos archivos, ni que las hojas productivas tengan los encabezados, volúmenes o estados esperados.
 - No se consultaron ni modificaron datos productivos, Drive ni hojas de cálculo. No se midieron tiempos reales ni cantidades reales de filas/archivos.
