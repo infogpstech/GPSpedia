@@ -365,3 +365,21 @@ ADENDA A-009 — Resultado de implementación T-008
 - Cálculo de propagación: máximo teórico entre sondeos exitosos 5 s → 3 s (40% menos); promedio teórico 2,5 s → 1,5 s. En fallos transitorios, techo de backoff 30 s → 15 s.
 - Coste: una consulta cada 3 s en vez de cada 5 s por sesión activa estable (aprox. 67% más solicitudes GET de feed). El impacto real de cuota/carga debe observarse tras despliegue autorizado.
 - No se ejecutaron usuarios reales, Apps Script ni mediciones de latencia productiva. No se desplegó.
+
+
+ENTRADA 010 — Lectura redundante posterior a aporte suplementario
+Estado: auditoría estática de la ruta normal y de recuperación; optimización implementada en HTML/add_cortes.html.
+
+Flujos revisados:
+- handleStage3Submit(): ejecuta addSupplementaryInfo en WRITE, valida status/vehicleId y confirma los eventId de opening/feed devueltos frente a contributionOpIds.
+- Recuperación suplementaria: vuelve a ejecutar addSupplementaryInfo con los mismos IDs idempotentes, valida status/vehicleId y exige los eventId esperados antes de limpiar la operación pendiente.
+- WRITE.handleAddSupplementaryInfo(): bajo ScriptLock vuelve a leer la ficha, anexa eventos idempotentes, materializa los eventos en la fila física y exige slotIndex cuando existe aporte de alimentación. La respuesta se construye después de liberar el lock y completar el procesamiento de imágenes.
+- verifySupplementaryCatalogWrite_() realizaba después una solicitud adicional a CATALOG.getVehicleProjection para releer el mismo vehículo. Su resultado solo generaba un diagnóstico; los errores se capturaban y ambos flujos continuaban a la navegación, por lo que no era una condición efectiva de aceptación ni una garantía de integridad.
+
+Decisión:
+- Eliminar la consulta posterior a CATALOG en los dos flujos (normal y recuperación) y retirar el helper que solo servía a esas llamadas.
+- Mantener las validaciones de respuesta WRITE, vehicleId, contributionOpIds/eventId, la confirmación de slotIndex en WRITE, los locks, la idempotencia y la reconciliación de operaciones pendientes.
+- No cambiar el contrato de addSupplementaryInfo, el feed, el sondeo entre sesiones, la materialización física ni la publicación/reset del catálogo.
+- La reducción esperada es una solicitud HTTP menos a CATALOG por aporte suplementario normal o recuperado. No se afirma una duración exacta sin medición.
+
+Límites de validación: se revisó el diff y las funciones implicadas en el código versionado. No se ejecutaron Apps Script, Sheets, Drive ni usuarios reales; no se midió latencia productiva ni se desplegó.
