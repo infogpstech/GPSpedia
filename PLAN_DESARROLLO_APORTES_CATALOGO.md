@@ -9,63 +9,99 @@
 - Estado: implementación iniciada; no desplegar servicios.
 
 ## Objetivo
-Reducir lecturas y trabajo repetido en el recorrido de aportes e imágenes, conservando la integridad de la información, la autoría, la idempotencia, la trazabilidad, la proyección física/proyectada y la sincronización incremental de los clientes.
+Reducir el tiempo de respuesta percibido y real en cuatro recorridos concretos: (1) carga y reemplazo de imágenes; (2) actualización de información desde los formularios de `HTML/add_cortes.html`; (3) aportes ejecutados desde el botón «+» del modal de detalle; y (4) edición dentro del modal para el rol Desarrollador.
 
-## Reglas de ejecución
-1. Auditar los archivos y funciones del alcance antes de modificarlos.
-2. Registrar hallazgos en Auditoría.txt.
-3. Conservar una referencia exacta del contenido original antes de editar.
-4. Implementar únicamente cambios directamente relacionados con el hallazgo.
-5. Verificar sintaxis y comportamiento mediante pruebas aisladas cuando sea posible.
-6. Comparar el resultado con el original y revisar cada cambio.
-7. Registrar objetivamente archivos y líneas en ChangesLogs.txt.
-8. Actualizar Tareas.txt sin borrar el historial.
-9. No modificar IndexedDB, zonas seguras, ramas protegidas ni servicios desplegados.
-10. Si Code Review detecta cambios necesarios, reiniciar el ciclo de auditoría para los archivos afectados.
+El catálogo debe reflejar cada cambio confirmado mediante actualizaciones incrementales de los registros afectados, sin recargar, reiniciar ni borrar el caché completo. Se conservarán la integridad de datos, autoría, validaciones, idempotencia, recuperación offline, concurrencia, trazabilidad, proyección física/proyectada y compatibilidad de los contratos existentes.
 
-## Fases de desarrollo
+## Alcance exclusivo de esta auditoría
+La auditoría de rendimiento y las nuevas implementaciones de este plan se limitan a:
+- El ciclo completo de carga/reemplazo de imágenes, desde la selección/preparación del archivo hasta su persistencia, publicación y visualización.
+- Los formularios de actualización de información en `HTML/add_cortes.html`.
+- Las operaciones de aporte del botón «+» en el modal de detalle.
+- La edición in-modal habilitada para el rol Desarrollador.
 
-### Fase 1 — Reducción de lecturas redundantes de encabezados y registros
-- [x] Auditar readFeedbackLikeEventCounts_ en JS/Services/catalog.js.
-- [x] Limitar la lectura de encabezados de FeedbackLikes a las 7 columnas máximas del contrato.
-- [x] Probar los esquemas actuales (6 columnas) y heredado (7 columnas) con mocks aislados.
-- [x] Revisar diff y registrar Code Review.
-- [ ] Evaluar otros encabezados/lecturas solo después de auditar sus consumidores y contratos.
+No se abrirán auditorías generales de otras áreas ni se optimizarán rutas ajenas a estos cuatro flujos. Si una dependencia compartida debe revisarse porque participa directamente en uno de ellos, la revisión se limitará a las funciones, contratos y efectos que esos recorridos consumen.
 
-### Fase 2 — Snapshot canónico CATALOG
-- [x] Auditar la resolución actual de deltas y la construcción de snapshots de Cortes; tutoriales, logos y Relay quedan identificados como trabajo separado.
-- [x] Diseñar una resolución dirigida para Cortes que conserve el proyector completo, el contexto global ID/VIN y el snapshot físico del modal.
-- [x] Implementar el snapshot dirigido para Cortes y retirar su reconstrucción global; tutoriales conserva temporalmente el flujo anterior.
-- [x] Mantener reset/delete cuando el registro físico no sea recuperable.
-- [x] Probar con mocks la equivalencia de Cortes, votos, aportes, snapshot físico, conflicto VIN, reset y delete.
-- [x] Auditar los contratos de Tutorial, TutorialEditEvents y TutorialRenameEvents, incluidas las reglas de first-write-wins.
-- [x] Implementar y probar snapshot dirigido de tutoriales sin alterar eventos de edición, renombrado, identidad legacy ni deduplicación.
-- [x] No introducir caché granular sin invalidación confiable en todas las rutas de escritura.
+## Reglas de ejecución y seguridad
+1. Auditar función por función los recorridos exactos del alcance antes de cambiar cada archivo y registrar/actualizar el hallazgo correspondiente en `Auditoría.txt`.
+2. Conservar una referencia exacta del contenido original antes de editar.
+3. Medir y separar, cuando sea posible, el tiempo de preparación en navegador, solicitudes HTTP, procesamiento backend, Drive/Sheets, publicación CATALOG y aplicación visual del delta.
+4. Reutilizar respuestas, proyecciones, IDs, carpetas, archivos y resultados ya obtenidos durante la misma operación, siempre que correspondan al mismo registro y versión confirmada.
+5. Ejecutar en paralelo únicamente operaciones independientes. No paralelizar pasos con dependencias de estado, escrituras sobre el mismo registro, reservas/leases, confirmaciones ni transiciones del journal.
+6. Eliminar solicitudes redundantes solo cuando la respuesta anterior sea autoritativa y cubra exactamente la validación o dato que se pretendía volver a consultar. Mantener fallbacks cuando la respuesta no incluya evidencia suficiente.
+7. Priorizar deltas dirigidos y actualización del elemento afectado. No reconstruir el catálogo completo ni invalidar todo el caché para propagar un cambio individual.
+8. No retirar comprobaciones de MIME, tamaño, hash, token, carpeta, permisos, unicidad, capacidad, sesión, autoría, idempotencia, concurrencia, confirmación física ni recuperación.
+9. No reutilizar snapshots entre operaciones distintas ni almacenar índices/cachés persistentes sin estrategia de invalidación demostrable.
+10. Verificar sintaxis, pruebas aisladas, comparación contra el original, diff y Code Review; registrar límites de evidencia y mediciones no disponibles.
+11. Actualizar `ChangesLogs.txt`, `Tareas.txt` y `checkpoint.md` conforme se completen cambios. No crear otro archivo de plan ni otro archivo de auditoría.
+12. No modificar la rama protegida ni desplegar servicios sin autorización expresa.
 
-### Fase 3 — Índices y referencias de imágenes
-- [ ] Auditar lecturas de Cortes, AportesVehiculo e ImageUploadEvents.
-- [ ] Identificar lecturas completas repetidas y consumidores reales.
-- [ ] Optimizar índices por ejecución o paginación real sin retirar verificaciones de integridad.
-- [ ] Mantener comprobación de referencias físicas y eventos durables.
+## Hallazgos y decisiones técnicas que guían el nuevo plan
+- Ya se ejecutaron optimizaciones puntuales de preparación paralela de imágenes, reutilización de carpeta, reutilización de Blob, eliminación de doble verificación, reducción de lecturas del journal y reutilización de proyección física en respuestas de publicación. Deben tratarse como base existente y no repetirse.
+- `HTML/add_cortes.html` ya elimina una consulta `getVehicleProjection` posterior a `addSupplementaryInfo`; y para nuevas publicaciones de Cortes reutiliza la proyección física devuelta por CATALOG. Los casos de duplicado, recuperación o ausencia de proyección conservan fallback.
+- Los aportes del botón «+» conservan almacenamiento/recuperación idempotente y el refresco del catálogo se ejecuta en segundo plano después de la confirmación de WRITE. No se debe volver a bloquear la respuesta del formulario esperando un refresco global.
+- El feed CATALOG ya usa deltas dirigidos para Cortes y Tutoriales y el polling exitoso fue reducido a 3 segundos. El siguiente avance debe reducir trabajo y solicitudes por operación, no aumentar el sondeo indiscriminadamente.
+- No hay mediciones productivas de latencia ni pruebas contra Drive/Sheets reales en los registros consultados. Por tanto, las mejoras anteriores son reducciones verificadas de trabajo/llamadas en código o simulaciones, no promesas de milisegundos ahorrados.
+- La estrategia de sustitución de imagen seguirá creando un archivo con fileId/URL nuevos. No se implementará reemplazo in-place con ID constante ni una invalidación general del caché.
 
-### Fase 4 — Ruta suplementaria heredada
-- [ ] Revisar telemetría/logs de uso de llamadas sin contributionOpIds.
-- [ ] Mantener compatibilidad hasta contar con evidencia de que no existen clientes antiguos.
-- [ ] Definir migración o retiro únicamente con evidencia y pruebas.
+## Nuevo plan de implementación
 
-### Fase 5 — Integración y concurrencia
-- [ ] Preparar pruebas aisladas para cargas interrumpidas, reintentos, reservas vencidas y dos operaciones concurrentes.
-- [ ] Probar dos sesiones con snapshots previos y sincronización por delta.
-- [ ] Probar reemplazo de imagen conservando URL/fileId.
-- [ ] Verificar recuperación online/offline.
-- [ ] La validación real con Drive/Sheets requiere entorno de pruebas autorizado; no se ejecutará contra producción desde esta tarea.
+### Fase 1 — Medición por etapas y mapa de solicitudes (T-020)
+- [ ] Auditar los cuatro recorridos y dibujar la secuencia real de llamadas, dependencias y respuestas utilizadas.
+- [ ] Identificar solicitudes duplicadas, lecturas repetidas, esperas secuenciales evitables y trabajo de interfaz que bloquea la confirmación.
+- [ ] Añadir medición ligera por etapa en navegador y correlacionarla con la telemetría POST ya existente, sin registrar payloads ni datos personales.
+- [ ] Separar duración total percibida, tiempo de red, procesamiento backend, operaciones Drive/Sheets, publicación y aplicación del cambio en UI.
+- [ ] Establecer una línea base reproducible; si no hay entorno real, declarar las mediciones como pendientes y no inventar resultados.
 
-### Fase 6 — Telemetría y revisión final
-- [ ] Distinguir métricas del navegador de operaciones internas backend.
-- [ ] Correlacionar solicitudes lógicas, intentos HTTP y operaciones de servicio cuando la arquitectura lo permita.
-- [ ] Code Review completo de cada conjunto de cambios.
-- [ ] Actualizar checkpoint con cambios, límites y pendientes.
-- [ ] No desplegar sin autorización expresa.
+### Fase 2 — Optimización del ciclo de imágenes (T-021)
+- [ ] Auditar selección, conversión, preparación, carga, recuperación, verificación, almacenamiento, publicación y renderizado.
+- [ ] Reutilizar resultados de preparación y metadatos dentro de la misma operación; aprovechar paralelismo para archivos independientes y operaciones previas que no dependan del resultado de otra.
+- [ ] Comprobar si la carga de dos imágenes independientes puede solaparse sin competir por una reserva, carpeta o transición de estado compartida.
+- [ ] Evitar consultas repetidas a Drive/Sheets cuando la misma operación ya dispone de un resultado validado y vigente.
+- [ ] Separar la confirmación de la escritura del trabajo visual posterior, sin informar éxito antes de que la persistencia requerida esté confirmada.
+- [ ] Mantener verificación integral de cada archivo, recuperación de cargas interrumpidas, detección de duplicados y manejo de conflictos.
+
+### Fase 3 — Formularios add_cortes.html y botón «+» del modal (T-022)
+- [ ] Auditar los formularios y sus rutas normal, error, reintento y recuperación offline.
+- [ ] Reutilizar en la respuesta de WRITE los datos/proyecciones que el cliente solicita inmediatamente después, siempre que la respuesta sea autoritativa y corresponda al registro actualizado.
+- [ ] Agrupar solicitudes independientes o ejecutarlas en paralelo cuando no exista dependencia entre sus resultados; evitar llamadas secuenciales de solo lectura que puedan concurrir.
+- [ ] Mantener una única operación lógica idempotente para cada aporte; no dividir escrituras dependientes ni permitir duplicados por reintentos.
+- [ ] Mostrar confirmación tras la persistencia requerida y continuar en segundo plano con trabajo no crítico para la respuesta, como la propagación visual.
+- [ ] Actualizar la ficha afectada con el delta/proyección confirmada, sin refrescar el catálogo completo.
+
+### Fase 4 — Edición in-modal del rol Desarrollador (T-023)
+- [ ] Auditar el flujo de edición de campos e imágenes, confirmación ADMIN, materialización en Cortes y publicación CATALOG.
+- [ ] Reutilizar la respuesta ADMIN y la proyección física/materializada cuando incluyan el valor y la versión/evento que acaba de confirmarse.
+- [ ] Eliminar GET posteriores que repitan una confirmación ya autoritativa; mantener fallback dirigido cuando la respuesta no pueda demostrar el estado físico.
+- [ ] Paralelizar únicamente preparación de archivos y lecturas independientes; serializar las escrituras que compiten por el mismo vehículo/campo.
+- [ ] Aplicar en el modal el campo confirmado y el delta del catálogo sin cerrar/reabrir la ficha ni reconstruir todas las colecciones.
+
+### Fase 5 — Propagación incremental y caché del catálogo (T-024)
+- [ ] Auditar cómo cada uno de los cuatro flujos publica un cambio y cómo las sesiones lo reciben y aplican.
+- [ ] Asegurar que cada mutación publique un delta mínimo con identidad del registro, campos modificados y versión/eventId suficiente para descartar eventos antiguos.
+- [ ] Reutilizar el snapshot/proyección calculado durante la escritura/publicación; no reconstruirlo otra vez en el cliente ni ejecutar una segunda lectura si ya fue devuelto.
+- [ ] Aplicar el delta sobre el estado en memoria y actualizar únicamente la ficha/tarjeta/imagen afectada; preservar ordenamientos y contadores derivados que sí cambien.
+- [ ] Mantener el snapshot completo solo para carga inicial, recuperación de secuencia perdida o reset explícito; no usarlo para cada actualización individual.
+- [ ] Revisar invalidación de miniaturas por fileId/URL nuevos y evitar reutilización de recursos visuales obsoletos.
+- [ ] Mantener BroadcastChannel/Web Locks/polling y backoff existentes; evaluar mejoras de propagación con medición, sin generar consultas excesivas.
+
+### Fase 6 — Pruebas comparativas, revisión y cierre (T-025)
+- [ ] Probar cada recorrido normal, error, reintento, doble envío, operación concurrente y recuperación offline.
+- [ ] Verificar que el catálogo de otra sesión recibe el delta sin recarga manual, borrado de caché ni reinicio.
+- [ ] Comparar solicitudes HTTP, lecturas/escrituras Drive/Sheets, tiempo por etapa y tiempo total antes/después.
+- [ ] Verificar integridad de autoría, contenido, imágenes, IDs, orden, conteos, proyección física y estado del modal.
+- [ ] Revisar cada diff y ejecutar Code Review; corregir cualquier hallazgo mediante el ciclo de auditoría correspondiente.
+- [ ] Registrar resultados reales y límites de prueba; actualizar checkpoint. No desplegar sin autorización.
+
+## Criterios de priorización
+1. Primero eliminar una solicitud o lectura duplicada cuya respuesta ya exista y sea válida.
+2. Después solapar preparación o lecturas realmente independientes.
+3. Luego reducir el tamaño/alcance del dato procesado mediante deltas dirigidos y lecturas acotadas.
+4. Finalmente evaluar mecanismos de propagación más rápidos solo si la medición muestra que el polling actual es el cuello de botella.
+5. No introducir paralelismo si aumenta el riesgo de carreras, duplicados, escritura fuera de orden o consumo de cuotas.
+
+## Primera implementación histórica (T-001)
+Esta selección corresponde al inicio del plan anterior y se conserva como historial; las siguientes tareas activas se rigen por el alcance exclusivo y las fases T-020 a T-025 definidos arriba.
 
 ## Primera implementación seleccionada
 Archivo: JS/Services/catalog.js
