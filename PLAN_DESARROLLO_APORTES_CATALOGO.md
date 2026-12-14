@@ -177,3 +177,7 @@ En la reconciliación ADMIN, groupImageUploadEventsByTokensForAdmin_() leía la 
 
 ### T-018 — Acotar el ancho del mapa de referencias de imágenes ADMIN
 getImageUploadReferenceMap_() recorría correctamente todo el historial de Cortes, pero leía hasta getLastColumn() aunque solo usa ocho columnas de imágenes. Se limitó el ancho de lectura a la última columna realmente necesaria, sin reducir filas ni campos. También se trasladó fuera del bucle el Set fijo de campos de imagen de aportes y se capturaron una sola vez sus límites de hoja. Se conserva el historial completo y no se añade caché para evitar referencias desactualizadas. Simulación de equivalencia PASS en cuatro escenarios y revisión estática PASS; pruebas reales y medición productiva pendientes. Commit: f5ae3f33fe7f239418232be46d307ba2a99a6747.
+
+
+### T-019 — Acotar confirmación del append de ImageUploadEvents en ADMIN
+El helper ADMIN verificaba cada nuevo UUID buscando en todo el historial. Se alineó con WRITE y T-014: captura la última fila antes del append, ejecuta flush y busca el UUID solo en las filas nuevas hasta la última fila observada. Se conserva la coincidencia exacta y el requisito de una única coincidencia, incluyendo filas anexadas concurrentemente en la ventana. Simulación aislada de cinco escenarios y revisión estática PASS; pruebas reales y medición productiva pendientes. Commit: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
