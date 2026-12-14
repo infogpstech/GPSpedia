@@ -551,3 +551,17 @@
 - **Validación externa pendiente:** ejecución real en Apps Script/Drive/Sheets, pruebas de concurrencia y medición de latencia. No desplegado.
 - **Estado:** T-021.2 completada a nivel de código y revisión estática. T-021 permanece en curso.
 - **Siguiente paso exacto:** continuar T-021 con auditoría de reutilización de lecturas del journal y del mapa de referencias entre llamadas relacionadas, sin introducir caché compartida entre ejecuciones ni acotar el historial de reconciliación.
+
+
+## Cierre T-021.3 — agrupar lecturas contiguas del journal ADMIN (2026-12-14)
+- **Tarea realizada:** se optimizó `findImageUploadEventsByColumnValueForAdmin_()` en `JS/Services/admin.js`, helper compartido por la búsqueda por token y por operationKey.
+- **Antes:** TextFinder encontraba las filas exactas, pero cada coincidencia generaba una llamada independiente `getRange(row,1,1,...).getValues()`.
+- **Ahora:** se conservan TextFinder con coincidencia exacta y sensible a mayúsculas; se ordenan los índices de fila, se agrupan bloques estrictamente contiguos y se lee cada bloque una vez. Solo las filas que pertenecen al conjunto de coincidencias se agregan al resultado.
+- **Integridad:** se conserva el orden ascendente, índices reales, ancho completo del journal, detección de todos los eventos y exclusión de filas intermedias. No se acotó ni paginó el historial.
+- **Comparación post-edición:** PASS. El archivo coincide con su versión previa fuera del helper modificado.
+- **Code Review estático:** PASS. Se confirmó que ambos wrappers continúan usando el helper común.
+- **Simulación aislada:** equivalencia PASS en siete escenarios válidos de TextFinder: sin coincidencias, una fila, bloque contiguo, filas intercaladas, bloques múltiples, última fila y varias coincidencias separadas.
+- **Commit:** `7c18518c351f20bd967e4a6d1e02eb894f28ce27`.
+- **Validación externa pendiente:** Apps Script/Sheets reales, concurrencia y medición productiva. No desplegado.
+- **Estado:** T-021.3 completada a nivel de código y revisión estática. T-021 permanece en curso.
+- **Siguiente paso exacto:** continuar T-021 auditando la lectura y confirmación del journal en las rutas de vinculación/reconciliación, sin reutilizar snapshots que puedan ocultar transiciones concurrentes.
