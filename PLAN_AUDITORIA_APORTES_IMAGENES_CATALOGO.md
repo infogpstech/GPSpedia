@@ -348,6 +348,67 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 - No se puede afirmar cuántos archivos huérfanos existen, cuántos eventos están pendientes, si hay duplicados reales ni cuánto tarda cada operación sin datos/telemetría de producción.
 - No se ejecutaron cargas, reintentos, rollbacks ni pruebas de concurrencia; los escenarios de fallo descritos son inferencias de rutas de control del código.
 
+
+### 7.10 Cuarta etapa — Feed incremental y actualización del catálogo
+
+#### 7.10.1 Registro de cambios y revisiones CATALOG
+
+- El feed usa dos hojas: CatalogChangeState (una fila con schemaVersion, revision, minRevision, updatedAt) y CatalogChangeEvents (revisión, colección, ID, operación, snapshot JSON, fecha, servicio/operación/solicitud origen y bandera reset).
+- Cada publicación se protege con ScriptLock. Se valida el origen y el identificador de solicitud; se evita duplicar una publicación mediante la combinación sourceService + sourceOperation + sourceRequestId. Un evento nuevo incrementa la revisión, se anexa, se recortan eventos antiguos, se actualiza el estado y se vuelve a leer para confirmar.
+- La retención está limitada a 100 eventos (CATALOG_FEED_MAX_EVENTS_). La API permite páginas de hasta 50. Por tanto, el feed no es un historial permanente: un cliente que quede más de 100 revisiones atrás recibe resetRequired y debe obtener un snapshot completo.
+- El cliente solicita como máximo cinco páginas de 50 eventos por ciclo (límite teórico de 250), pero el backend solo conserva 100; en condiciones normales el máximo recuperable es dos páginas. Si no logra completar la secuencia o detecta un hueco de revisión, solicita snapshot completo.
+- Hallazgo de costo: publishChange() obtiene el estado y busca duplicados; si no encuentra uno, llama a appendEvent_(), que vuelve a obtener el estado y vuelve a buscar el mismo duplicado bajo el mismo lock. La comprobación se repite en una publicación nueva. En el camino duplicado también se reescribe y relee CatalogChangeState aunque la revisión no cambie. Son lecturas/escrituras redundantes que pueden simplificarse sin retirar la protección idempotente.
+- El resolvedor canónico de cortes y tutoriales llama a handleGetCatalogData({forceRefresh:true}). Esa función lee y proyecta varias hojas completas (Cortes, ledger de aportes, Likes/feedback, logos, tutoriales y eventos de edición/renombrado, Relay, entre otras rutas auxiliares). Luego selecciona un único registro para guardar el snapshot en el feed. Así, el payload enviado al cliente es selectivo, pero construirlo no es una lectura dirigida. En cortes se empaquetan dos vistas: proyección de catálogo y __physicalSnapshot para la ficha/modal.
+- El resolvedor y la escritura del evento se ejecutan dentro del ScriptLock del feed. Una reconstrucción amplia prolonga la sección crítica y puede aumentar la contención de publicaciones concurrentes. El feed no es una cola desacoplada: la publicación espera a que se reconstruya y confirme el evento.
+- Caso especial del feed vacío: getChanges() devuelve resetRequired cuando no hay filas de eventos, incluso si currentRevision === 0 y el cursor del cliente también es 0. En un entorno recién inicializado, un cliente que ya guardó snapshot con cursor 0 volverá a descargar el catálogo completo en cada sondeo hasta que exista el primer evento. Es un costo evitable: el estado válido revision=0, minRevision=1, sin eventos, debería poder responder una página vacía sin reset cuando el cursor sea 0. Esta conclusión es estática; no se consultaron hojas productivas.
+
+#### 7.10.2 Aplicación incremental en IndexedDB
+
+- GPSpedia_DB usa el almacén catalog; el snapshot se guarda bajo current y la revisión bajo syncCursor. getCatalogSyncState() lee ambos dentro de una sola transacción readonly para evitar combinar un snapshot con un cursor de momentos distintos.
+- saveCatalogWithCursor() escribe snapshot y cursor en una sola transacción readwrite. El cursor no adelanta al snapshot. Si se guarda una instantánea completa sin revisión mediante saveCatalog(), el cursor anterior se pone en null, forzando una sincronización inicial segura.
+- applyCatalogChangesToSnapshot() indexa por ID estable solo las colecciones soportadas (cortes, tutoriales, relay, logos). Aplica upsert y delete sobre los mapas, conserva las demás propiedades del snapshot y recalcula categorías cuando cambian Cortes. Si faltan IDs, hay duplicados, aparece una colección no soportada o llega un reset, solicita snapshot completo en vez de inventar claves.
+- PyS se excluye del snapshot principal y tiene caché/cursor independientes. Sus eventos avanzan con la misma revisión del feed, pero se aplican mediante pys-data.js; si su caché no está alineada o falla la aplicación, se solicita una actualización propia.
+- Un evento de Cortes contiene snapshot de catálogo y snapshot físico. El frontend separa __physicalSnapshot, actualiza cortes y cortesPhysical por el mismo ID y después normaliza el resultado. Esto evita que la lista se actualice mientras la ficha/modal conserva datos anteriores.
+- La persistencia de IndexedDB y la copia alternativa de Cache Storage se ejecutan después de procesar el snapshot en memoria. Si IndexedDB falla, el catálogo ya procesado puede seguir disponible durante esa sesión; el cursor no debe considerarse persistido y se requiere reconciliación posterior.
+
+#### 7.10.3 Polling, reconexión y coordinación entre pestañas
+
+- El cliente consulta el feed cada 5 segundos cuando la sesión está activa, la pestaña visible y hay conexión. Si falla, aplica backoff hasta 30 segundos. Pausa el temporizador al quedar offline o la pestaña oculta y reanuda al recibir online o al volver a primer plano.
+- Antes de sondear, cada pestaña intenta adquirir una lease en localStorage, con propietario por ID de pestaña y expiración de 60 segundos. Esto reduce las consultas duplicadas, pero no es un mutex atómico: dos pestañas pueden leer simultáneamente una lease vencida/ausente y escribir sus propietarios casi al mismo tiempo. La lectura posterior reduce la carrera, no la elimina en todos los intercalados. Si localStorage falla, el código permite sondear para priorizar no perder cambios.
+- La coordinación de cambios usa BroadcastChannel("gpsepedia-catalog-sync"); si no está disponible, usa el evento storage. El mensaje contiene usuario, pestaña origen y si PyS debe refrescarse, no transporta el snapshot. La pestaña receptora lee el snapshot compartido desde IndexedDB y solo actualiza memoria si detecta diferencias y la misma sesión/usuario sigue activa.
+- El cursor/snapshot compartido evita que cada pestaña tenga que descargar el feed. La lease reduce llamadas remotas, pero no garantiza exclusión perfecta; una carrera puede producir sondeos duplicados. El procesamiento y la persistencia usan comprobaciones de sesión y de generación de carga para descartar respuestas tardías.
+- Si la pestaña está desconectada, conserva el snapshot local y no sondea. Al volver la conexión se reanuda el polling. Si el cursor quedó fuera de la ventana de 100 eventos, el servidor solicita snapshot completo. No se depende de que el usuario borre manualmente la caché.
+
+#### 7.10.4 Imágenes, miniaturas y cachés del navegador
+
+- Antes de aplicar un snapshot nuevo, invalidateChangedCatalogImageThumbnails_() compara cortesPhysical anterior y nuevo por ID y revisa los campos imagenVehiculo, imgCorte1..3, imgApertura y imgCableAlimen/variantes 2 y 3. Cuando cambia una URL, intenta borrar de IndexedDB las miniaturas asociadas tanto a la URL anterior como a la nueva. Las imágenes no modificadas no se invalidan.
+- La miniatura persistente está en el almacén IndexedDB thumbnails, con claves por ID/URL normalizada y ancho; TTL de 90 días y máximo de 500 entradas con política LRU. cacheItemImages() precarga campos de imagen de los últimos 15 vehículos del snapshot guardado, y también puede precargar imágenes de elementos vistos recientemente.
+- removeThumbnail() elimina variantes de una imagen del almacén IndexedDB, pero no elimina directamente entradas del Cache Storage administrado por el Service Worker ni revoca por sí sola Object URLs en memoria. Por tanto, la invalidación de miniaturas no equivale a purgar todas las capas de caché.
+- El Service Worker usa gpsepedia-cache-v93. Para imágenes aplica red primero con fetch(..., {cache:'reload'}); si la red responde correctamente, actualiza Cache Storage como respaldo offline. Conserva hasta 150 respuestas de imagen en esa caché. Si falla la red, puede entregar la respuesta anterior almacenada. Esto ayuda a refrescar la misma URL al estar online, pero una imagen reemplazada que conserva URL puede seguir mostrándose antigua en modo offline hasta que la caché de red se actualice.
+- La estrategia del Service Worker es distinta de las miniaturas comprimidas de IndexedDB. Un cambio de URL se refleja al comparar el snapshot; un cambio de contenido manteniendo exactamente la misma URL no puede detectarse comparando campos y depende del comportamiento network-first del Service Worker. Si el proveedor de imágenes/CDN conserva caché HTTP propia, esa capa queda fuera del control de removeThumbnail().
+- La activación del Service Worker elimina las versiones anteriores de caché cuyo nombre comienza por gpsepedia-cache-, y conserva la versión actual. La orden explícita GPSEPEDIA_CLEAR_RUNTIME_CACHE elimina recursos runtime de esos caches salvo los assets esenciales. No se ejecuta automáticamente por cada aporte y no debe confundirse con la actualización incremental del catálogo.
+
+#### 7.10.5 Clasificación de hallazgos
+
+| Hallazgo | Efecto | Clasificación |
+|---|---|---|
+| Reconstrucción completa de hojas para crear delta de Cortes/Tutoriales | El evento es pequeño, pero publicar puede leer gran parte de la base y retener ScriptLock | Principal candidato de optimización backend |
+| Estado y búsqueda de duplicado repetidos entre publishChange y appendEvent_ | Lecturas duplicadas por publicación nueva | Redundancia concreta |
+| Reescritura de estado en publicación duplicada | Escritura/lectura de estado sin avance de revisión | Redundancia concreta |
+| Feed vacío con revisión 0 produce reset | Snapshot completo repetido hasta primer evento | Comportamiento evitable / impacto alto en instalaciones nuevas |
+| Retención de 100 eventos | Clientes desconectados por más de 100 cambios deben descargar snapshot completo | Límite funcional, no error |
+| Polling 5–30 s y lease localStorage | Mantiene frescura sin polling de todas las pestañas; la lease no es exclusión atómica | Diseño razonable con carrera residual |
+| IndexedDB snapshot + cursor en transacción | Evita cursor adelantado respecto al snapshot | Protección necesaria |
+| Invalidación de miniaturas solo en IndexedDB | Cache Storage y caches externas pueden retener una copia antigua hasta refrescar por red | Riesgo residual de imagen obsoleta offline |
+
+### 7.11 Límites de la cuarta etapa
+
+- La revisión cubre código fuente de la rama GPSpedia2.2.5_work; no demuestra que los proyectos Apps Script desplegados ni el Service Worker servido en producción coincidan con esta versión.
+- No se leyeron las hojas CatalogChangeState/CatalogChangeEvents, IndexedDB de dispositivos, Cache Storage de usuarios, encabezados HTTP/CDN ni registros reales de sondeo. No se afirma que existan eventos perdidos, leases en carrera o imágenes obsoletas en dispositivos reales.
+- No se ejecutaron pruebas multi-pestaña, offline/online, feed vacío, vencimiento de retención ni sustitución de imagen con URL constante. Son escenarios identificados por inspección estática y deben validarse con pruebas automatizadas aisladas antes de cambiar el comportamiento.
+- La eliminación de miniaturas se hace por URL/ID en IndexedDB; no se considera prueba suficiente de purga del navegador completo. Se requiere una prueba visual con imagen sustituida, misma URL y modo offline/online para determinar qué capa entrega el recurso.
+
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
@@ -370,6 +431,7 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 | 2026-12-14 | B–E | WRITE, CATALOG, feed incremental, polling y cachés | Primera pasada estática completada; profundización y matrices pendientes |
 | 2026-12-14 | B | Inventario de solicitudes HTTP y operaciones de backend | Primera matriz estática completada; conteos exactos pendientes |
 | 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Primera pasada estática completada; consumidores ADMIN y pruebas aisladas pendientes |
+| 2026-12-14 | D | Feed incremental, IndexedDB, miniaturas, Service Worker y coordinación entre pestañas | Primera pasada estática completada; pruebas de concurrencia/offline y contraste con producción pendientes |
 
 ## 10. Criterio de cierre
 
