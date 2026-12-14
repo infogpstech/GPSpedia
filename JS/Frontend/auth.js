@@ -574,6 +574,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
     let cachedCatalog = null;
     let cachedCursor = null;
     let pysDeltaChanges = [];
+    let catalogDeltaChanges = null;
 
     // 1. Renderizar primero la instantánea local junto con su cursor persistido.
     try {
@@ -694,49 +695,66 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                     return true;
                 } else {
                     pysDeltaChanges = delta.changes.filter(change => change && change.collection === "pys");
+                    const supportedCollections = new Set(["cortes", "tutoriales", "relay", "logos"]);
+                    catalogDeltaChanges = delta.changes.filter(change =>
+                        change && supportedCollections.has(String(change.collection || ""))
+                    );
+                    const unsupportedChanges = delta.changes.filter(change =>
+                        change && change.collection !== "pys" && !supportedCollections.has(String(change.collection || ""))
+                    );
 
-                    // Los cambios de Cortes actualizan dos vistas distintas:
-                    // cortes (catálogo) y cortesPhysical (ficha/modal). El feed
-                    // entrega ambos snapshots para mantenerlas sincronizadas sin
-                    // descargar nuevamente todas las colecciones.
-                    const physicalChanges = [];
-                    let deltaSnapshotsComplete = true;
-                    const normalizedChanges = delta.changes.map(change => {
-                        if (!change || change.collection !== "cortes") return change;
-                        if (change.operation === "delete") {
-                            physicalChanges.push({ operation: "delete", recordId: String(change.recordId || "").trim() });
-                            return change;
-                        }
-                        const sourceSnapshot = change.snapshot;
-                        const physicalSnapshot = sourceSnapshot && sourceSnapshot.__physicalSnapshot;
-                        const recordId = String(change.recordId || "").trim();
-                        if (!physicalSnapshot || typeof physicalSnapshot !== "object" ||
-                            String(physicalSnapshot.id || "").trim() !== recordId) {
-                            deltaSnapshotsComplete = false;
-                            return change;
-                        }
-                        const projectedSnapshot = Object.assign({}, sourceSnapshot);
-                        delete projectedSnapshot.__physicalSnapshot;
-                        physicalChanges.push({ operation: "upsert", recordId, snapshot: physicalSnapshot });
-                        return Object.assign({}, change, { snapshot: projectedSnapshot });
-                    });
-                    const applied = deltaSnapshotsComplete
-                        ? offline.applyCatalogChangesToSnapshot(cachedCatalog, normalizedChanges)
-                        : { resetRequired: true, snapshot: null };
-                    if (applied.resetRequired) {
+                    if (unsupportedChanges.length) {
+                        // Un evento nuevo/desconocido nunca se ignora: se recupera el snapshot canónico.
                         requiresFullSnapshot = true;
+                        catalogDeltaChanges = null;
                         cursorToPersist = delta.currentRevision;
-                    } else {
-                        const physicalById = new Map((Array.isArray(applied.snapshot.cortesPhysical)
-                            ? applied.snapshot.cortesPhysical : []).map(record => [String(record && record.id || "").trim(), record]));
-                        physicalChanges.forEach(change => {
-                            if (!change.recordId) return;
-                            if (change.operation === "delete") physicalById.delete(change.recordId);
-                            else physicalById.set(change.recordId, change.snapshot);
-                        });
-                        applied.snapshot.cortesPhysical = Array.from(physicalById.values());
-                        snapshotToApply = normalizeCatalogData(applied.snapshot);
+                    } else if (!catalogDeltaChanges.length) {
+                        // PyS conserva su caché separada. No reconstruir ni reescribir
+                        // el snapshot de Cortes/Tutoriales/Relay/Logos si no cambió.
                         cursorToPersist = delta.cursor;
+                    } else {
+                        // Los cambios de Cortes actualizan cortes y cortesPhysical.
+                        const physicalChanges = [];
+                        let deltaSnapshotsComplete = true;
+                        catalogDeltaChanges = catalogDeltaChanges.map(change => {
+                            if (change.collection !== "cortes") return change;
+                            if (change.operation === "delete") {
+                                physicalChanges.push({ operation: "delete", recordId: String(change.recordId || "").trim() });
+                                return change;
+                            }
+                            const sourceSnapshot = change.snapshot;
+                            const physicalSnapshot = sourceSnapshot && sourceSnapshot.__physicalSnapshot;
+                            const recordId = String(change.recordId || "").trim();
+                            if (!physicalSnapshot || typeof physicalSnapshot !== "object" ||
+                                String(physicalSnapshot.id || "").trim() !== recordId) {
+                                deltaSnapshotsComplete = false;
+                                return change;
+                            }
+                            const projectedSnapshot = Object.assign({}, sourceSnapshot);
+                            delete projectedSnapshot.__physicalSnapshot;
+                            physicalChanges.push({ operation: "upsert", recordId, snapshot: physicalSnapshot });
+                            return Object.assign({}, change, { snapshot: projectedSnapshot });
+                        });
+                        const applied = deltaSnapshotsComplete
+                            ? offline.applyCatalogChangesToSnapshot(cachedCatalog, catalogDeltaChanges)
+                            : { resetRequired: true, snapshot: null };
+                        if (applied.resetRequired) {
+                            requiresFullSnapshot = true;
+                            catalogDeltaChanges = null;
+                            cursorToPersist = delta.currentRevision;
+                        } else {
+                            const physicalById = new Map((Array.isArray(applied.snapshot.cortesPhysical)
+                                ? applied.snapshot.cortesPhysical : []).map(record => [String(record && record.id || "").trim(), record]));
+                            physicalChanges.forEach(change => {
+                                if (!change.recordId) return;
+                                if (change.operation === "delete") physicalById.delete(change.recordId);
+                                else physicalById.set(change.recordId, change.snapshot);
+                            });
+                            applied.snapshot.cortesPhysical = Array.from(physicalById.values());
+                            const cortesChanged = catalogDeltaChanges.some(change => change.collection === "cortes");
+                            snapshotToApply = cortesChanged ? normalizeCatalogData(applied.snapshot) : applied.snapshot;
+                            cursorToPersist = delta.cursor;
+                        }
                     }
                 }
             } catch (feedError) {
@@ -779,27 +797,31 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                 throw new Error('El servicio no devolvió una instantánea completa con colecciones válidas.');
             }
             snapshotToApply = normalizeCatalogData(rawCatalogData);
+            catalogDeltaChanges = null;
         }
 
         if (!isCurrentLoad()) return;
-        // Invalidar únicamente miniaturas cuyo recurso cambió. Se conserva la
-        // caché offline de las demás imágenes y se vuelve a generar la miniatura
-        // de la nueva URL cuando la ficha la solicite.
-        await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply);
-        if (!isCurrentLoad()) return;
-        if (catalogLoaded) {
+        if (snapshotToApply) {
+            // Invalidar miniaturas solo cuando la proyección de Cortes cambió o
+            // se recibió un snapshot completo (inicio/reset/recuperación).
+            const cortesChanged = !Array.isArray(catalogDeltaChanges) ||
+                catalogDeltaChanges.some(change => change.collection === "cortes");
+            if (cortesChanged) await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply);
             if (!isCurrentLoad()) return;
-            if (await performSilentSync(snapshotToApply) !== true) {
-                throw new Error('La sincronización del catálogo no confirmó su actualización.');
+            if (catalogLoaded) {
+                if (!isCurrentLoad()) return;
+                if (await performSilentSync(snapshotToApply, Array.isArray(catalogDeltaChanges) ? catalogDeltaChanges : null) !== true) {
+                    throw new Error('La sincronización del catálogo no confirmó su actualización.');
+                }
+            } else {
+                if (processCatalogData(snapshotToApply) !== true) {
+                    throw new Error('No se confirmó el procesamiento del catálogo recibido.');
+                }
+                // Desde este punto el catálogo remoto ya es utilizable en memoria.
+                // El almacenamiento local y los datos auxiliares no deben retener el arranque.
+                catalogLoaded = true;
+                if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
             }
-        } else {
-            if (processCatalogData(snapshotToApply) !== true) {
-                throw new Error('No se confirmó el procesamiento del catálogo recibido.');
-            }
-            // Desde este punto el catálogo remoto ya es utilizable en memoria.
-            // El almacenamiento local y los datos auxiliares no deben retener el arranque.
-            catalogLoaded = true;
-            if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
         }
         if (!isCurrentLoad()) return;
 
@@ -823,18 +845,25 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             setPysDataCursor(cursorToPersist);
         }
 
-        // La caché local es secundaria: una indisponibilidad de IndexedDB no debe
-        // descartar el catálogo remoto que ya se procesó correctamente en memoria.
+        // La caché local es secundaria: un fallo de persistencia no descarta
+        // el catálogo remoto ya procesado en memoria.
         const persistenceTasks = [];
-        const indexedDbSave = Number.isSafeInteger(cursorToPersist)
-            ? offline.saveCatalogWithCursor(snapshotToApply, cursorToPersist)
-            : offline.saveCatalog(snapshotToApply);
-        persistenceTasks.push(Promise.resolve(indexedDbSave).catch(storageError => {
-            console.warn("El catálogo se actualizó en memoria, pero no pudo persistirse en IndexedDB:", storageError);
-        }));
-        if (typeof offline.saveCatalogFallbackCache === "function") {
-            persistenceTasks.push(Promise.resolve(offline.saveCatalogFallbackCache(snapshotToApply, cursorToPersist)).catch(fallbackStorageError => {
-                console.warn("No se pudo actualizar la caché alternativa del catálogo:", fallbackStorageError && fallbackStorageError.name || "CacheStorageError");
+        if (snapshotToApply) {
+            const indexedDbSave = Number.isSafeInteger(cursorToPersist)
+                ? offline.saveCatalogWithCursor(snapshotToApply, cursorToPersist)
+                : offline.saveCatalog(snapshotToApply);
+            persistenceTasks.push(Promise.resolve(indexedDbSave).catch(storageError => {
+                console.warn("El catálogo se actualizó en memoria, pero no pudo persistirse en IndexedDB:", storageError);
+            }));
+            if (typeof offline.saveCatalogFallbackCache === "function") {
+                persistenceTasks.push(Promise.resolve(offline.saveCatalogFallbackCache(snapshotToApply, cursorToPersist)).catch(fallbackStorageError => {
+                    console.warn("No se pudo actualizar la caché alternativa del catálogo:", fallbackStorageError && fallbackStorageError.name || "CacheStorageError");
+                }));
+            }
+        } else if (Number.isSafeInteger(cursorToPersist)) {
+            // Páginas PyS-only avanzan el cursor sin reescribir el snapshot del catálogo.
+            persistenceTasks.push(Promise.resolve(offline.saveCatalogCursor(cursorToPersist)).catch(storageError => {
+                console.warn("No se pudo persistir el cursor del catálogo:", storageError);
             }));
         }
         await Promise.all(persistenceTasks);
