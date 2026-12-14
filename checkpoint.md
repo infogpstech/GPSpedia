@@ -310,3 +310,12 @@
 - Pruebas aisladas: mismo ID -> sin diff, sin acciones DOM y sin purga; ID nuevo -> diff, actualización de tarjeta/modal/estado y purga; clave de miniatura estable por fileId/ancho.
 - No existe API Drive in-place en el código actual; no se modificó ni se reemplazó contenido en Drive. Sin entorno real conectado.
 - T-006 queda bloqueada hasta decidir entre conservar reemplazo con ID nuevo o implementar versionado/hash de contenido y actualización Drive in-place.
+
+
+## Cierre de T-007 — Telemetría backend (2026-12-14)
+- Auditoría A-008 y CodeReview en Auditoría.txt y CodeReview.txt.
+- Logger JSON por POST añadido en WRITE, FEEDBACK, ADMIN y CATALOG. Registra service, action, transportRequestId por intento, logicalOperationId cuando existe, adminAuditEventId, durationMs, outcome, code y longitudes.
+- No registra userId, sessionToken, VIN, URLs, nombres, hashes ni payload. Omite ping e invalidación de sesión; GET de polling no instrumentados.
+- No crea hojas ni escrituras extra. No cambia respuestas ni contratos.
+- Parser V8 y harness de helper/wrapper: PASS. No se desplegó; Cloud Logs reales pendientes.
+- T-007 cerrada. T-006 sigue bloqueada por decisión sobre reemplazo con fileId constante.
