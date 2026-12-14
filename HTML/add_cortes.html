@@ -1786,7 +1786,10 @@
             e.preventDefault();if(isSubmittingStage3)return;if(pendingOperationRecoveryPromise){console.warn('[add-cortes] Reconciliación en curso; submit suplementario bloqueado.');return;}
             isSubmittingStage3=true;const btn=e.target.querySelector('button[type="submit"]');toggleLoading(true);if(btn)btn.classList.add('btn-loading');
             try{const cable=document.getElementById('cableAlimen').value,cf=document.getElementById('imgCableAlimen'),of=document.getElementById('imgApertura');
-                const imgCable=await fileToBase64(cf&&cf.files?cf.files[0]:null),imgOpening=await fileToBase64(of&&of.files?of.files[0]:null);
+                const [imgCable,imgOpening]=await Promise.all([
+                    fileToBase64(cf&&cf.files?cf.files[0]:null),
+                    fileToBase64(of&&of.files?of.files[0]:null)
+                ]);
                 const payload={vehicleId:state.selectedVehicleId,apertura:document.getElementById('apertura').value,notaImportante:document.getElementById('notaImportante').value,imgApertura:imgOpening,timestamp:state.timestamp};
                 const slot=state.cableSlotToRegister||1;if(slot===1){payload.cableAlimen=cable;payload.imgCableAlimen=imgCable;}else if(slot===2){payload.cableAlimen2=cable;payload.imgCableAlimen2=imgCable;}else if(slot===3){payload.cableAlimen3=cable;payload.imgCableAlimen3=imgCable;}
                 const pending=await getOrCreateSupplementaryOperation_(payload),session=getCurrentSessionForOwner(state.userId),request=Object.assign({},pending.requestData,{userId:session.userId,sessionToken:session.sessionToken});
