@@ -167,3 +167,32 @@
 - Commit: `0b334d06fe41479a65320531de77f5f07d5f91ef` — `Restore detail styles and add small action inset`.
 - Recuperación: el archivo de estilos se restauró íntegramente desde el commit previo `e6675eaf0ade7ecbc1e5226925de4a62de07578a` antes de aplicar el margen, preservando las reglas anteriores.
 - Validación: cambio CSS acotado; pendiente comprobación visual en móvil y escritorio.
+
+
+
+## Corrección de sincronización del catálogo y caché de imágenes — 2026-12-14
+
+### Cambios implementados
+- `service-worker.js`:
+  - Commit `a2e46f85f530a1ab52087b1a6be33d61fe1df289`: nueva estrategia de red primero para imágenes; la caché local queda como respaldo offline. Las solicitudes de imágenes fuerzan revalidación de la caché HTTP para permitir reemplazos que conservan la URL.
+  - Commit `8bcdc25cd2586f4319ea5951bb52bac2283f625b`: se aceptan respuestas de imagen opacas como respuestas de red válidas; de lo contrario el Service Worker podía sustituirlas por una copia antigua almacenada.
+  - Se incrementó la versión del caché del Service Worker a `gpsepedia-cache-v93`, conservando la precarga de recursos esenciales y la recuperación offline.
+- `JS/Services/catalog.js`:
+  - Commit `2e455658dc5a8fa9f899bfb9a2d98b88f3de58f4`: los deltas de `cortes` incluyen tanto el snapshot proyectado del catálogo como `__physicalSnapshot`, que contiene la fila física de `Cortes` utilizada por la ficha/modal.
+  - Commit `fb12792a4d031ea40f22e7ac7251a71f11c15fee`: límite de tamaño del evento incremental aumentado de 7.500 a 20.000 caracteres para admitir ambos snapshots sin superar el límite de celda de Google Sheets.
+- `JS/Frontend/auth.js`:
+  - Commit `f4cb38db485f21c0348f7017feeebe7041a78513`: al recibir deltas de vehículos, separa el snapshot físico del proyectado, actualiza `cortes` y `cortesPhysical` en la misma operación y conserva el modo incremental. Si un evento antiguo no incluye el snapshot físico, se solicita una instantánea completa para evitar dejar la ficha desactualizada.
+  - Commit `98101cd2f5a6e7f7275311bd82224901feb87d9b`: compara las imágenes de la instantánea anterior y la nueva e invalida únicamente las miniaturas asociadas a URLs sustituidas mediante la función existente `offline.removeThumbnail()`. No se vacía la caché completa.
+
+### Alcance de la solución
+- Altas de vehículos y aportes nuevos: el feed incremental actualiza el catálogo y la fuente física de detalle.
+- Ediciones administrativas de texto e imágenes: el evento reset ya existente provoca la reconciliación completa cuando el cambio no se publica como delta.
+- Imágenes: se solicita la versión de red mientras hay conexión y se conserva la copia almacenada como respaldo offline.
+- Offline: no se modificó el esquema ni la estructura de IndexedDB; se conservan las instantáneas locales y la caché del App Shell.
+
+### Validación pendiente
+- Los archivos modificados fueron recuperados nuevamente desde la rama de trabajo después de cada commit para confirmar que los cambios quedaron publicados en `GPSpedia2.2.5_work`.
+- Pendiente ejecutar pruebas funcionales con dos sesiones/dispositivos: aporte de apertura, alta de vehículo, edición de campo, reemplazo de imagen y navegación offline/online.
+- Pendiente verificar el despliegue de los microservicios CATALOG y ADMIN/WRITE; el repositorio del App Shell no despliega automáticamente esos servicios.
+- `NORMAS_DESAROLLO.md` y `contexto_personal.md` no se encontraron en la rama/rutas consultadas. No se modificó `JS/Frontend/offline.js`, zona protegida de IndexedDB.
+- No se modificó `main`.
