@@ -35,9 +35,10 @@ Reducir lecturas y trabajo repetido en el recorrido de aportes e imágenes, cons
 ### Fase 2 — Snapshot canónico CATALOG
 - [x] Auditar la resolución actual de deltas y la construcción de snapshots de Cortes; tutoriales, logos y Relay quedan identificados como trabajo separado.
 - [x] Diseñar una resolución dirigida para Cortes que conserve el proyector completo, el contexto global ID/VIN y el snapshot físico del modal.
-- [ ] Implementar y demostrar equivalencia del snapshot dirigido antes de retirar la reconstrucción global para Cortes.
-- [ ] Mantener reset cuando el cursor/historial/snapshot no sea recuperable.
-- [ ] Agregar pruebas aisladas de upsert, delete, reset, contribuciones y actualización de snapshot físico.
+- [x] Implementar el snapshot dirigido para Cortes y retirar su reconstrucción global; tutoriales conserva temporalmente el flujo anterior.
+- [x] Mantener reset/delete cuando el registro físico no sea recuperable.
+- [x] Probar con mocks la equivalencia de Cortes, votos, aportes, snapshot físico, conflicto VIN, reset y delete.
+- [ ] Auditar e implementar el snapshot dirigido de tutoriales sin alterar sus eventos de edición, renombrado ni deduplicación.
 - [ ] No introducir caché granular sin invalidación confiable en todas las rutas de escritura.
 
 ### Fase 3 — Índices y referencias de imágenes
@@ -73,3 +74,7 @@ Motivo: eliminar lectura de encabezados que no se utilizan, sin alterar validaci
 
 ## Criterio de cierre
 Cada fase se cerrará solo con diff revisado, pruebas disponibles registradas y documentación actualizada. Las pruebas no ejecutadas se marcarán explícitamente como pendientes. El cierre de la implementación del repositorio no equivale a despliegue o certificación de los servicios reales.
+
+
+### Resultado parcial de Fase 2 — Cortes
+Los deltas de Cortes ya no reconstruyen las colecciones ajenas. Se mantiene la lectura física completa de Cortes para conservar una vista coherente y el contexto global de VIN; FeedbackLikes y AportesVehiculo siguen leyéndose completos por sus validaciones y efectos sobre la proyección. Tutoriales es el siguiente subalcance de esta fase.
