@@ -2,7 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- (Sin implementación activa.)
+- T-010: reutilización de la proyección física ya generada por CATALOG para evitar getVehicleProjection adicional después de una publicación nueva de Cortes. Auditoría A-011 completada; implementación pendiente.
 
 ## Bloqueadas / decisión pendiente
 - (Ninguna.)
@@ -21,6 +21,3 @@ Fecha: 2026-12-14
 - T-001: lectura exacta de siete columnas de encabezados FeedbackLikes. Commit de código: 97f3255b66cc51102933b4ad643839189d1f1ab6.
 
 - T-009: eliminada la lectura redundante getVehicleProjection posterior a addSupplementaryInfo en el flujo normal y recuperación. Se mantienen las confirmaciones de WRITE y los IDs idempotentes. Commit: 1be16134c01d7d221712f645ce3c735fa8b157a2. Revisión estática registrada; pruebas dinámicas y medición productiva pendientes.
-
-## En curso
-- T-010: reutilización de la proyección física ya generada por CATALOG para evitar getVehicleProjection adicional después de una publicación nueva de Cortes. Auditoría A-011 completada; implementación pendiente.
