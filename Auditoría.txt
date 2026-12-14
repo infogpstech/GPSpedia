@@ -431,3 +431,18 @@ Seguridad: se mantienen la validación de MIME, tamaño, hash SHA-256, carpeta p
 Efecto esperado: una llamada getBlob() en lugar de dos por ejecución de verifyImageUploadFile_(). La función puede ejecutarse varias veces durante carga, recuperación y vinculación; por tanto, se evita una obtención redundante por cada verificación.
 
 Límites: no se midió latencia real de Drive ni se ejecutó Apps Script/Drive/Sheets. La reducción de llamadas es estática y no equivale a una medición de tiempo productivo.
+
+
+ENTRADA 013 — T-012: conversiones Base64 secuenciales en formulario de alta (2026-12-14)
+
+Alcance: HTML/add_cortes.html, envío del formulario de alta/actualización de corte.
+
+Hallazgo: cuando se seleccionan una imagen del vehículo y una imagen del corte, el flujo esperaba fileToBase64() para la primera antes de iniciar la segunda. Las lecturas son independientes y fileToBase64() ya conserva una promesa por objeto File mediante WeakMap.
+
+Cambio aplicado: iniciar ambas promesas de lectura antes de esperar el resultado conjunto con Promise.all(). Se conserva la condición que omite la imagen del corte cuando el tipo es «No recomendado».
+
+Compatibilidad: se mantienen los archivos nuevos, state.savedFiles, state.restoredFiles, la caché WeakMap, las validaciones de tamaño/MIME/lectura, el payload y la huella de operación. Los valores restaurados siguen copiándose a savedFiles cuando antes se hacía.
+
+Efecto esperado: el tiempo de preparación de dos imágenes pasa de acumular ambas lecturas a quedar limitado aproximadamente por la más lenta de las dos. No cambia el número de archivos ni las solicitudes HTTP.
+
+Límites: no se midió en navegador real ni en dispositivo Android; la mejora temporal es una consecuencia del paralelismo de lecturas independientes, no una medición productiva.
