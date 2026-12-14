@@ -332,3 +332,26 @@ ADENDA A-008 — Instrumentación implementada y verificada
 - Prueba del wrapper doPost: respuesta preservada en transporte iframe y directo, logging ejecutado en ambos y error convertido al mismo SERVICE_ERROR en el caso iframe: PASS.
 - Los respaldos exactos de los cuatro archivos coinciden con el estado previo a T-007 y se eliminarán después de Code Review.
 - Límite: Logger/Cloud Logs no equivale a un almacén de métricas persistente. La retención y disponibilidad dependen de Apps Script/Cloud Logging. No se desplegó.
+
+
+ENTRADA 009 — Latencia de propagación del catálogo entre sesiones
+Estado: auditoría estática completada; cambio acotado de intervalo de sondeo seleccionado.
+Archivo auditado: JS/Frontend/auth.js (blob original 3a8ec45d3ed846505061bf7203f700821dbcf903).
+
+Hallazgos:
+- Las sesiones del mismo origen/navegador se notifican mediante BroadcastChannel o storage event; sesiones de otros usuarios/dispositivos no reciben ese canal y dependen del sondeo del feed.
+- El sondeo se ejecuta solo cuando la página está visible y en línea; tras un resultado exitoso vuelve a programarse cada 5.000 ms. El primer sondeo al reanudar visibilidad/conexión se programa a 1.000 ms.
+- Cada sondeo usa loadInitialData(true, {silent:true, fromPoll:true}), consulta el feed CATALOG y aplica los cambios incrementales; los snapshots completos solo se solicitan cuando el cursor/feed exige reset o no hay snapshot/cursor válido.
+- En navegadores con Web Locks, las pestañas del mismo usuario/origen comparten exclusión mutua para evitar duplicar el sondeo; sin Web Locks cada pestaña puede sondear independientemente.
+- Si falla el sondeo, el intervalo se duplica hasta 30.000 ms. Si el catálogo está cargando, se espera 5.000 ms.
+- El feed GET lee la fila de estado y hasta 50 eventos recientes bajo ScriptLock; es una ruta acotada, pero cada intervalo adicional aumenta las consultas CATALOG. No hay mecanismo push entre usuarios.
+
+Decisión de T-006:
+- Mantener el reemplazo actual mediante archivo nuevo y fileId/URL nuevo. Es el camino con invalidación existente y sincronización ya comprobada; no se añade soporte in-place ni hash de contenido. La decisión no se presenta como aceleración directa de publicación.
+
+T-008 seleccionado:
+- Reducir el intervalo exitoso de 5.000 a 3.000 ms (hasta 40% menos de espera máxima entre sondeos; promedio teórico aprox. 1,5 s en vez de 2,5 s si la llegada del cambio es uniforme).
+- Reducir backoff máximo de 30.000 a 15.000 ms para recuperar antes tras fallos transitorios.
+- Mantener la exclusión Web Locks, sondeo solo visible/en línea, ruta delta, fallback de snapshot, inicio al reanudar y espera durante carga.
+- Impacto esperado: aproximadamente 67% más consultas de feed por sesión activa estable (una cada 3 s en vez de cada 5 s). Se acepta como compromiso para reducir la espera de propagación; no reduce el tiempo interno de la escritura inicial ni sustituye mediciones de producción.
+- No cambiar el comportamiento de los resets ni las escrituras del feed.
