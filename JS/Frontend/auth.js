@@ -572,6 +572,9 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
     const isCurrentLoad = () => catalogLoadController_ === loadController && !loadController.signal.aborted;
     const currentUser = getState().currentUser;
     ensureCatalogSyncChannel_();
+    // Registrar los listeners incluso si el arranque termina usando solo la
+    // instantánea local; al recuperar conexión, el evento online reanuda el feed.
+    ensureCatalogPollListeners_();
     let catalogLoaded = false;
     let cachedCatalog = null;
     let cachedCursor = null;
@@ -659,6 +662,13 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
 
     if (!isCurrentLoad()) return;
     if (!catalogLoaded && !silent) setState({ catalogLoadStatus: 'loading', catalogLoadError: null });
+    // Si ya existe una instantánea completa, no se debe bloquear la apertura
+    // offline esperando el timeout del feed. Se muestra la copia local y el
+    // listener online sincronizará los cambios cuando vuelva la conexión.
+    if (typeof navigator !== "undefined" && navigator.onLine === false && catalogLoaded) {
+        if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
+        return true;
+    }
     if (!forceRefresh && catalogLoaded && hasFreshCatalogSync_()) return;
 
     try {
