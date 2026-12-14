@@ -2291,10 +2291,17 @@ function appendImageUploadEvent_(sheet, event) {
         String(event.referencesJson || "[]"), String(event.fileName || ""),
         String(event.createdAt || new Date().toISOString()), String(event.lastError || "").slice(0, 500)
     ];
+    // El evento se añade al final. Limitar la confirmación a las filas nuevas
+    // evita buscar su UUID en todo el historial creciente del journal.
+    const previousLastRow = sheet.getLastRow();
     sheet.appendRow(row);
     SpreadsheetApp.flush();
-    const matches = sheet.getRange(2, 1, Math.max(1, sheet.getLastRow() - 1), 1)
-        .createTextFinder(row[0]).matchCase(true).matchEntireCell(true).findAll();
+    const currentLastRow = sheet.getLastRow();
+    const firstNewRow = Math.max(2, previousLastRow + 1);
+    const matches = currentLastRow >= firstNewRow
+        ? sheet.getRange(firstNewRow, 1, currentLastRow - firstNewRow + 1, 1)
+            .createTextFinder(row[0]).matchCase(true).matchEntireCell(true).findAll()
+        : [];
     if (matches.length !== 1) {
         const error = new Error("No se pudo confirmar el evento append-only de ImageUploadEvents.");
         error.code = "IMAGE_UPLOAD_EVENT_UNCONFIRMED";
