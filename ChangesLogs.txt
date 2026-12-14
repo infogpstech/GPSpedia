@@ -1,0 +1,10 @@
+CHANGE LOG — GPSpedia 2.6_work
+Fecha de creación: 2026-12-14
+
+ENTRADA 001
+Estado: cambio planificado; pendiente de verificación final.
+Archivo: JS/Services/catalog.js
+Función: readFeedbackLikeEventCounts_()
+Línea objetivo en la versión auditada: 1335.
+Cambio previsto: limitar la lectura de encabezados de FeedbackLikes a 7 columnas, que cubren el máximo de los dos esquemas reconocidos por la función.
+Alcance: no cambia la lectura de filas, los encabezados esperados, la selección de esquema ni el cálculo de conteos.
