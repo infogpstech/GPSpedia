@@ -2508,7 +2508,7 @@ function verifyImageUploadFile_(file, folder, expected) {
     return true;
 }
 
-function findExistingImageUpload(folder, temporaryFilename, expected, token) {
+function findExistingImageUpload(folder, temporaryFilename, expected, token, verifyBeforeReturn) {
     // Los archivos hallados por nombre también aparecerán en el recorrido completo.
     // Guardarlos por ID permite omitir una segunda lectura de su descripción.
     const unique = new Map();
@@ -2535,7 +2535,9 @@ function findExistingImageUpload(folder, temporaryFilename, expected, token) {
     if (!unique.size) return null;
 
     const file = Array.from(unique.values())[0];
-    verifyImageUploadFile_(file, folder, expected);
+    // Los flujos que ya verifican el archivo inmediatamente después pueden evitar
+    // duplicar getBlob(); por defecto se mantiene la verificación para otros consumidores.
+    if (verifyBeforeReturn !== false) verifyImageUploadFile_(file, folder, expected);
     return file;
 }
 const WRITE_VEHICLE_CONTRIBUTIONS_SHEET_NAME_ = "AportesVehiculo";
@@ -3105,7 +3107,7 @@ function uploadImageToDriveWithShortLedgerLocks_(imageData, filename, folder, op
         try { file = DriveApp.getFileById(projection.fileId); }
         catch (lookupError) { file = null; }
         if (!file) {
-            file = findExistingImageUpload(folder, temporaryFilename, expected, token);
+            file = findExistingImageUpload(folder, temporaryFilename, expected, token, false);
             if (!file) {
                 appendImageUploadEventRequired_(eventsSheet, expected, "file_missing", projection.fileId, [],
                     originalFilename, "El archivo registrado no está disponible en Drive.");
@@ -3115,7 +3117,7 @@ function uploadImageToDriveWithShortLedgerLocks_(imageData, filename, folder, op
             verifyImageUploadFile_(file, folder, expected);
         }
     } else {
-        file = findExistingImageUpload(folder, temporaryFilename, expected, token);
+        file = findExistingImageUpload(folder, temporaryFilename, expected, token, false);
         if (!file) {
             blob.setName(temporaryFilename);
             file = folder.createFile(blob);
