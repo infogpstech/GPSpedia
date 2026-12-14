@@ -10079,7 +10079,9 @@ function getImageUploadReferenceMap_() {
     const map = new Map();
     const spreadsheet = getSpreadsheet();
     const sheet = spreadsheet.getSheetByName(SHEET_NAMES.CORTES);
-    if (sheet && sheet.getLastRow() >= 2) {
+    const corteLastRow = sheet ? sheet.getLastRow() : 0;
+    const corteLastColumn = sheet ? sheet.getLastColumn() : 0;
+    if (sheet && corteLastRow >= 2) {
         const fields = [
             ["imagenVehiculo", COLS_CORTES.imagenVehiculo],
             ["imgCorte1", COLS_CORTES.imgCorte1],
@@ -10090,30 +10092,39 @@ function getImageUploadReferenceMap_() {
             ["imgCableAlimen2", COLS_CORTES.imgCableAlimen2],
             ["imgCableAlimen3", COLS_CORTES.imgCableAlimen3]
         ].filter(item => Number(item[1]) > 0);
-        const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
-        rows.forEach((row, offset) => fields.forEach(field => {
-            const fileId = getImageUploadFileId_(row[field[1] - 1]);
-            if (!fileId) return;
-            if (!map.has(fileId)) map.set(fileId, []);
-            map.get(fileId).push({
-                sheet: SHEET_NAMES.CORTES, row: offset + 2, field: field[0],
-                column: field[1], url: String(row[field[1] - 1] || "")
-            });
-        }));
+        const requiredLastColumn = fields.reduce((maximum, field) =>
+            Math.max(maximum, Number(field[1]) || 0), 0);
+        // La reconciliación solo consume los campos de imagen; evita transferir
+        // columnas adicionales de Cortes que no participan en el mapa.
+        const readLastColumn = Math.min(corteLastColumn, requiredLastColumn);
+        if (readLastColumn > 0) {
+            const rows = sheet.getRange(2, 1, corteLastRow - 1, readLastColumn).getValues();
+            rows.forEach((row, offset) => fields.forEach(field => {
+                const fileId = getImageUploadFileId_(row[field[1] - 1]);
+                if (!fileId) return;
+                if (!map.has(fileId)) map.set(fileId, []);
+                map.get(fileId).push({
+                    sheet: SHEET_NAMES.CORTES, row: offset + 2, field: field[0],
+                    column: field[1], url: String(row[field[1] - 1] || "")
+                });
+            }));
+        }
     }
 
     const contributions = spreadsheet.getSheetByName(ADMIN_VEHICLE_CONTRIBUTIONS_SHEET_NAME_);
-    if (contributions && contributions.getLastRow() >= 2 &&
-        contributions.getLastColumn() >= ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length) {
-        const rows = contributions.getRange(2, 1, contributions.getLastRow() - 1,
+    const contributionLastRow = contributions ? contributions.getLastRow() : 0;
+    const contributionLastColumn = contributions ? contributions.getLastColumn() : 0;
+    if (contributions && contributionLastRow >= 2 &&
+        contributionLastColumn >= ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length) {
+        const rows = contributions.getRange(2, 1, contributionLastRow - 1,
             ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length).getValues();
+        const imageFields = new Set(["imagenVehiculo", "imgCorte1", "imgCorte2", "imgCorte3",
+            "imgApertura", "imgCableAlimen", "imgCableAlimen2", "imgCableAlimen3"]);
         rows.forEach((row, offset) => {
             let payload = null;
             try { payload = JSON.parse(String(row[5] || "{}")); } catch (error) { payload = null; }
             if (!payload || typeof payload !== "object") return;
             const contributionKind = String(row[4] || "");
-            const imageFields = new Set(["imagenVehiculo", "imgCorte1", "imgCorte2", "imgCorte3",
-                "imgApertura", "imgCableAlimen", "imgCableAlimen2", "imgCableAlimen3"]);
             const image = contributionKind === "vehicle_update" && imageFields.has(String(payload.fieldName || ""))
                 ? String(payload.value || "").trim()
                 : String(payload.image || payload.imagenVehiculo || "").trim();
