@@ -110,3 +110,11 @@ ENTRADA 014 — T-016 (2026-12-14)
 - Cambio: se añadió el parámetro opcional verifyBeforeReturn. Los seis consumidores actuales pasan false porque ya verifican explícitamente el archivo inmediatamente después de recuperarlo; la función conserva la verificación predeterminada para otros consumidores.
 - Se actualizaron ambas definiciones de la función. ADMIN también incorpora la búsqueda por Map/fileId de T-015, evitando una segunda lectura de descripción para archivos coincidentes por nombre sin retirar el recorrido completo.
 - Se conserva verifyImageUploadFile_() en todos los flujos antes de continuar. Revisión estática PASS; Drive/Sheets reales y medición productiva pendientes. No desplegado.
+
+
+ENTRADA 015 — T-017 (2026-12-14)
+- Archivo: JS/Services/admin.js; función groupImageUploadEventsByTokensForAdmin_().
+- Cambio: las filas del journal coincidentes con los tokens solicitados se agrupan por continuidad y se leen en bloques mediante getRange().getValues(), evitando una llamada individual por cada fila cuando existen filas consecutivas.
+- Se conserva la lectura de tokens, coincidencia exacta, columnas del esquema, índices de fila, orden por token y lógica de reconciliación.
+- Simulación aislada PASS en cuatro escenarios. No se probaron Sheets/Apps Script reales ni se midió latencia productiva. No desplegado.
+- Commit de código: 140a351a9560bad0a42875585dbc388103d69d70.
