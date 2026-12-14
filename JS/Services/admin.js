@@ -8067,7 +8067,7 @@ function handleGetAdminImageUploadStatus(payload, logMessage) {
     if (!eventsSheet) return { status: "success", operationStatus: "not_found", currentImageUrl: "", newImageUrl: "", fileIntegrity: "not_available" };
     const operationKey = buildImageUploadOperationKey(operationId, cleanVehicleId, cleanFieldName);
     const entries = findImageUploadEventsByOperationKeyForAdmin_(eventsSheet, operationKey);
-    if (!entries.length) return { status: "success", operationStatus: "not_found", currentImageUrl: materializedImageUrl, newImageUrl: "", fileIntegrity: "not_available" };
+    if (!entries.length) return { status: "success", operationStatus: "not_found", currentImageUrl: "", newImageUrl: "", fileIntegrity: "not_available" };
     const currentImageUrl = "";
     const tokens = new Set(entries.map(entry => String(entry.values[1] || "").trim()));
     if (tokens.size !== 1) return { status: "success", operationStatus: "requires_review", currentImageUrl, newImageUrl: "", fileIntegrity: "invalid" };
