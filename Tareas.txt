@@ -2,7 +2,6 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- [ ] T-007 — Agregar correlación y resumen estructurado de operaciones POST en servicios backend.
 - [ ] T-006 — Decisión pendiente: mantener reemplazo con fileId nuevo o implementar reemplazo in-place con versionado de contenido. El flujo actual no soporta fileId constante.
 ## Pendientes
 - [ ] T-004 — Determinar compatibilidad y uso de la ruta suplementaria heredada sin contributionOpIds antes de migrarla o retirarla.
@@ -11,6 +10,7 @@ Fecha: 2026-12-14
 - [ ] T-007 — Completar diagnóstico de telemetría de operaciones internas backend.
 
 ## Completadas
+- T-007 completada: Logger JSON por POST en WRITE, FEEDBACK, ADMIN y CATALOG con correlación por intento y operación lógica, sin payload ni PII. Validación real de Cloud Logs pendiente.
 - T-005 completada: harness con mocks ejecutó las funciones reales de WRITE y verificó idempotencia, lease, recuperación de archivo, conflicto de fileId, file_missing y linked repetido. No equivale a concurrencia real de Apps Script.
 - T-004 completada: auditoría de compatibilidad de addSupplementaryInfo sin contributionOpIds. Decisión: conservar temporalmente; cliente activo usa IDs, pero no hay logs productivos para demostrar uso cero y la ruta heredada no es idempotente para reintentos.
 - T-003 completada: auditoría de lecturas en Cortes/AportesVehiculo/ImageUploadEvents y agrupamiento de eventos por token en ADMIN. Commit de código: 81598cc855d6988a3d497f66e2db7b368469ed79. No se añadieron índices persistentes; se conservaron lecturas necesarias para integridad y concurrencia.
