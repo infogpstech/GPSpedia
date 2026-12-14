@@ -168,6 +168,15 @@ async function handleCatalogSyncMessage_(message) {
     const userId = String(user && (user.ID || user.id) || "").trim();
     if (!userId || !isCurrentSession(user) || String(message.userId || "") !== userId) return;
     try {
+        if (message.catalogChanged === false) {
+            if (message.refreshPys === true) {
+                const cursor = Number.isSafeInteger(message.cursor) ? message.cursor : null;
+                loadPysData({ refresh: true })
+                    .then(() => { if (Number.isSafeInteger(cursor)) setPysDataCursor(cursor); })
+                    .catch(error => console.warn("No se pudo refrescar PyS desde otra pestaña:", error));
+            }
+            return;
+        }
         const localState = await offline.getCatalogSyncState();
         if (message.refreshPys === true) {
             const cursor = localState && Number.isSafeInteger(localState.cursor) ? localState.cursor : null;
@@ -205,10 +214,16 @@ function ensureCatalogSyncChannel_() {
         });
     }
 }
-function broadcastCatalogSync_(user, refreshPys = false) {
+function broadcastCatalogSync_(user, refreshPys = false, catalogChanged = true, cursor = null) {
     const userId = String(user && (user.ID || user.id) || "").trim();
     if (!userId) return;
-    const message = { type: "catalog-updated", source: catalogTabId_, userId, refreshPys: refreshPys === true, timestamp: Date.now() };
+    const message = {
+        type: "catalog-updated", source: catalogTabId_, userId,
+        refreshPys: refreshPys === true,
+        catalogChanged: catalogChanged !== false,
+        cursor: Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null,
+        timestamp: Date.now()
+    };
     ensureCatalogSyncChannel_();
     try {
         if (catalogSyncChannel_) catalogSyncChannel_.postMessage(message);
@@ -869,7 +884,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
         await Promise.all(persistenceTasks);
         if (!isCurrentLoad()) return;
         markCatalogSync_();
-        broadcastCatalogSync_(currentUser, requiresFullSnapshot || pysDeltaChanges.length > 0);
+        broadcastCatalogSync_(currentUser, requiresFullSnapshot || pysDeltaChanges.length > 0, Boolean(snapshotToApply), cursorToPersist);
         catalogLoaded = true;
         if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
         return true;
