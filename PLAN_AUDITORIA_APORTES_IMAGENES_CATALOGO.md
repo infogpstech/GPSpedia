@@ -422,6 +422,55 @@ Esto confirma que el delta que reciben los clientes es selectivo, pero el costo 
 - La cola de compresión expone métricas internas de encolado, prioridad, espera, duración, éxitos y fallos, pero no se observó que se integren en serviceTelemetry.js. Esas métricas no deben confundirse con telemetría de solicitudes HTTP ni con datos persistentes de producción.
 
 
+
+### 7.13 Síntesis y arquitectura objetivo propuesta (sin implementación)
+
+#### 7.13.1 Flujo objetivo para un aporte con imágenes
+
+1. El formulario genera un opId estable, conserva localmente el payload pendiente y envía la mutación a WRITE.
+2. WRITE valida y prepara las imágenes, persiste el aporte durable (Cortes para la ruta clásica o AportesVehiculo para las rutas modernas), confirma la materialización que corresponda y deja identificadas las imágenes vinculadas. Los estados parciales deben seguir siendo recuperables por el mismo opId.
+3. WRITE publica a CATALOG únicamente la referencia del cambio: colección, ID estable, operación, requestId y versión/hash del origen. No debe enviar un snapshot que el cliente pueda inventar ni forzar una reconstrucción global.
+4. CATALOG construye el snapshot canónico del registro afectado mediante lecturas dirigidas: fila física del vehículo/tutorial, eventos ledger del vehículo o tutorial y dependencias específicas necesarias para esa proyección. La publicación se deduplica y obtiene una revisión monotónica.
+5. El feed conserva eventos suficientes para el periodo normal de desconexión. Solo responde reset cuando el cursor es inválido, hay huecos, expiró la retención o el esquema cambió; un feed vacío con revisión cero es una respuesta incremental vacía válida.
+6. El cliente aplica upsert/delete por ID, actualiza la vista general y la vista física del vehículo, aplica PyS en su caché separada y guarda snapshot+cursor en una sola transacción IndexedDB.
+7. Tras confirmar persistencia, la pestaña emisora notifica a las demás. Las pestañas receptoras leen el snapshot compartido y actualizan memoria sin repetir la descarga de red.
+8. Las imágenes usan una versión de contenido estable (hash o imageVersion) en la identidad de caché. Las miniaturas se generan para registros afectados, no se recorren repetidamente registros no modificados. La URL de una imagen reemplazada no debe conservar la misma identidad de caché si el contenido cambió.
+9. Un snapshot completo queda reservado para inicio sin caché/cursor, reset real, cursor fuera de retención, evento inválido o incompatibilidad de esquema. El snapshot debe informar la revisión consistente con los datos devueltos o permitir reconciliarla sin perder eventos.
+
+#### 7.13.2 Correcciones priorizadas
+
+| Prioridad | Corrección propuesta | Motivo y validación necesaria |
+|---|---|---|
+| P0 | Corregir el caso feed vacío/revisión 0 para devolver changes=[] y nextCursor=0 sin reset | Evita que instalaciones nuevas descarguen el catálogo completo en cada sondeo antes del primer aporte. Prueba con feed inicializado sin eventos. |
+| P1 | Sustituir la reconstrucción completa de handleGetCatalogData() por constructores canónicos dirigidos por registro | Reduce lecturas de Sheets y duración del ScriptLock. Comparar snapshot dirigido contra snapshot completo para vehículos con ledger, imágenes, VIN, likes y datos suplementarios. |
+| P1 | Mantener snapshot y revisión consistentes en la ruta de carga completa | Evita cursor adelantado o desfasado respecto a la instantánea. Pruebas con escritura concurrente entre lectura de revisión y snapshot. |
+| P1 | Versionar la identidad de imágenes por contenido (hash/imageVersion) y alinear IndexedDB, Object URLs y Service Worker | Evita que una URL reutilizada sirva una imagen anterior, especialmente offline. Pruebas de reemplazo con misma URL y con URL nueva, online/offline. |
+| P1 | Conservar la confirmación de WRITE, el ledger y la idempotencia; agregar reconciliación visible de cargas pending sin referencia | Reduce archivos huérfanos y operaciones parcialmente materializadas sin debilitar recuperación. Simular fallos entre Drive, append, materialización y linked. |
+| P2 | Evitar la doble lectura/validación del estado y duplicado entre publishChange() y appendEvent_() | Reduce operaciones Sheets dentro del lock. Pruebas de publicación nueva, duplicada y concurrente. |
+| P2 | Enviar al módulo de miniaturas solo IDs/URLs modificados durante un delta | Evita revisar/precargar los últimos 15 vehículos en cada persistencia incremental. Mantener precarga acotada para snapshot inicial. |
+| P2 | Reemplazar la lease de polling basada solo en localStorage por Web Locks cuando esté disponible, con fallback robusto | Reduce carreras entre pestañas sin sacrificar la recuperación cuando el navegador no ofrece Web Locks. Prueba de 2–5 pestañas simultáneas. |
+| P2 | Medir intentos HTTP individuales, lecturas/escrituras Sheets y operaciones Drive en un entorno de prueba controlado | La telemetría actual registra la operación lógica del navegador, no el costo interno completo ni cada reintento. |
+| P3 | Ajustar la retención del feed usando la tasa real de cambios y el tiempo de desconexión esperado | 100 eventos pueden ser insuficientes en periodos de alta actividad; el ajuste requiere métricas reales y límites de Sheets. |
+| P3 | Evaluar si la función de compresión desde imagen ya cargada puede reemplazar descargas secundarias de miniaturas cuando el elemento sea CORS-clean | Evita una segunda solicitud cuando ya existe una imagen descargada, sin convertir el caché opcional en requisito de visualización. |
+
+#### 7.13.3 Llamadas que deben conservarse y llamadas candidatas a reducir
+
+- **Conservar:** envío de mutación WRITE; confirmación durable/idempotente; publicación de cambio CATALOG; lectura incremental del feed; lectura de snapshot/cursor local en una transacción; persistencia atómica snapshot+cursor; fallback a snapshot cuando hay reset real; recuperación offline del payload pendiente.
+- **Conservar de forma condicional:** consulta checkVehicle/checkOperation según alta y recuperación; lectura getVehicleProjection si la interfaz necesita confirmar una proyección actualizada; refresco de PyS cuando su caché/cursor no coincide; compresión/descarga de miniaturas cuando falta la variante persistida.
+- **Reducir o rediseñar:** reconstrucción global del catálogo para un solo ID; doble lectura de estado/deduplicación al publicar; escritura de estado sin cambio en publicación duplicada; snapshot completo ante feed vacío en revisión cero; precarga indiscriminada de imágenes de los últimos 15 vehículos en cada delta; llamadas secundarias de compresión que puedan reutilizar la imagen ya descargada.
+- **No contar como equivalentes:** invalidar una miniatura IndexedDB no equivale a borrar Cache Storage, caché HTTP o un Object URL ya asignado; publicar un delta pequeño no significa que el backend lo haya construido con lecturas pequeñas; una métrica lógica no equivale a una llamada HTTP ni a una operación interna de Sheets/Drive.
+
+#### 7.13.4 Reglas de consistencia que no deben sacrificarse
+
+- No avanzar el cursor si el snapshot/delta correspondiente no quedó aplicado y persistido.
+- No eliminar un evento durable del ledger solo porque la materialización física falló; debe poder reintentarse.
+- No marcar una imagen linked si no se verificó su identidad y al menos una referencia durable.
+- No borrar un archivo Drive pending automáticamente sin comprobar que no tenga referencia o una operación recuperable.
+- No reemplazar un snapshot completo por un delta cuando falten IDs estables o el tipo de evento no esté soportado.
+- No purgar indiscriminadamente la caché local de todos los vehículos para corregir la imagen de un solo aporte.
+- No declarar que la producción cumple este flujo hasta contrastar el código desplegado, las hojas y la caché real de al menos un dispositivo de prueba.
+
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
