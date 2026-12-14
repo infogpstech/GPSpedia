@@ -325,3 +325,12 @@
 - Decisión autorizada por el usuario: conservar reemplazo de imágenes con archivo y fileId/URL nuevos. No se implementa reemplazo in-place.
 - A-009 auditó JS/Frontend/auth.js: el polling estable era 5.000 ms, backoff máximo 30.000 ms; pestañas ocultas no sondean; Web Locks evita polling duplicado entre pestañas compatibles; el feed GET lee estado y hasta 50 eventos.
 - T-008: se implementará intervalo estable de 3.000 ms y backoff máximo de 15.000 ms. Espera máxima teórica entre sondeos se reduce 40%; consultas estables aumentan aprox. 67%. No reduce la duración interna de WRITE.
+
+
+## Cierre T-008 — Menor espera de propagación (2026-12-14)
+- Commit de código: 48fb07076003221cafcf6c8ba7d46ae7fbb86b02.
+- JS/Frontend/auth.js líneas 114–115: intervalo estable 5.000 → 3.000 ms; backoff máximo 30.000 → 15.000 ms.
+- Diff exacto: dos constantes, ninguna otra línea; parser V8 PASS; Web Locks, pausas hidden/offline, deltas y fallback de snapshot conservados.
+- Code Review estático aprobado. Espera máxima teórica entre sondeos 40% menor; aprox. 67% más GET del feed por sesión activa.
+- No se midió latencia real, no se ejecutó Apps Script ni se desplegó.
+- T-006 cerrada con la decisión de conservar reemplazo por archivo/fileId nuevo. T-008 cerrada a nivel de código.
