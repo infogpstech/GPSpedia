@@ -9449,12 +9449,39 @@ function groupImageUploadEventsByTokensForAdmin_(sheet, tokens, lastRow) {
         rowIndexesByToken.get(token).push(index + 2);
     });
 
-    rowIndexesByToken.forEach((rowIndexes, token) => {
-        grouped.set(token, rowIndexes.map(rowIndex => ({
-            rowIndex,
-            values: sheet.getRange(rowIndex, 1, 1, IMAGE_UPLOAD_EVENTS_HEADERS_.length).getValues()[0]
-        })));
+    // Leer los registros coincidentes en bloques contiguos evita una llamada
+    // getRange().getValues() por cada evento sin cargar columnas ajenas al journal.
+    const tokenByRow = new Map();
+    const matchingRows = [];
+    rowIndexesByToken.forEach((rowIndexes, token) => rowIndexes.forEach(rowIndex => {
+        tokenByRow.set(rowIndex, token);
+        matchingRows.push(rowIndex);
+    }));
+    matchingRows.sort((a, b) => a - b);
+
+    let blockStart = 0, blockEnd = 0;
+    const readBlock = (first, last) => {
+        if (!first) return;
+        const rows = sheet.getRange(first, 1, last - first + 1,
+            IMAGE_UPLOAD_EVENTS_HEADERS_.length).getValues();
+        rows.forEach((values, offset) => {
+            const rowIndex = first + offset;
+            const token = tokenByRow.get(rowIndex);
+            if (!token) return;
+            grouped.get(token).push({ rowIndex, values });
+        });
+    };
+    matchingRows.forEach(rowIndex => {
+        if (!blockStart) {
+            blockStart = blockEnd = rowIndex;
+        } else if (rowIndex === blockEnd + 1) {
+            blockEnd = rowIndex;
+        } else {
+            readBlock(blockStart, blockEnd);
+            blockStart = blockEnd = rowIndex;
+        }
     });
+    readBlock(blockStart, blockEnd);
     return grouped;
 }
 
