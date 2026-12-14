@@ -431,3 +431,11 @@
 - Cortes limita la lectura al ancho máximo requerido por los ocho campos de imagen, sin transferir columnas extra. Los aportes conserva el recorrido histórico completo y reutiliza el Set de campos fijos fuera del bucle.
 - Se mantienen los campos, extracción de ID, índices y reglas de referencias; no se añade caché/paginación.
 - Simulación aislada de equivalencia PASS en cuatro escenarios; revisión estática PASS. Sin pruebas reales de Sheets/Apps Script ni medición productiva. No desplegado.
+
+
+## Cierre T-019 — Confirmación append-only ADMIN acotada (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivo: JS/Services/admin.js, appendImageUploadEventForAdmin_().
+- Commit de código: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
+- La confirmación del UUID se limita a filas nuevas desde previousLastRow + 1 hasta currentLastRow, conservando flush, TextFinder exacto, anexos concurrentes y exigencia de coincidencia única.
+- Simulación aislada PASS en cinco escenarios; revisión estática PASS. Sin pruebas reales de Sheets/Apps Script ni medición productiva. No desplegado.
