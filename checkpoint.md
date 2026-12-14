@@ -272,3 +272,14 @@
 - Respaldo temporal exacto eliminado después de revisión.
 - T-002 cerrada. Próxima tarea: T-003, auditoría de lecturas repetidas e índices en Cortes, AportesVehiculo e ImageUploadEvents.
 - No se desplegó ningún servicio.
+
+
+## Cierre de T-003 — Lecturas repetidas e índices (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Auditoría A-004 registrada en Auditoría.txt para JS/Services/write.js, JS/Services/admin.js y JS/Services/catalog.js.
+- Cambio: JS/Services/admin.js, commit 81598cc855d6988a3d497f66e2db7b368469ed79. groupImageUploadEventsByTokensForAdmin_() agrupa todos los eventos de los tokens de una página tras una única lectura de la columna token, conservando orden, coincidencia exacta y sensibilidad a mayúsculas.
+- Pruebas con mocks comparadas contra TextFinder: salida equivalente; una lectura de columna sustituye tres búsquedas TextFinder en el caso probado; filas completas coincidentes iguales. Parser V8 PASS.
+- Cortes/AportesVehiculo: se conservaron lecturas necesarias para detectar IDs duplicados, conflictos VIN/opId, orden del ledger y referencias de imágenes. No se creó índice persistente por falta de invalidación demostrable en todas las rutas.
+- WRITE: relecturas alrededor de Drive/anexos y confirmaciones de eventId permanecen por concurrencia.
+- Code Review estático aprobado. No se ejecutó ADMIN/Sheets/Drive reales ni se desplegó.
+- T-003 cerrada. Próxima tarea: T-004, auditar la ruta suplementaria heredada sin contributionOpIds.
