@@ -439,3 +439,17 @@
 - Commit de código: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - La confirmación del UUID se limita a filas nuevas desde previousLastRow + 1 hasta currentLastRow, conservando flush, TextFinder exacto, anexos concurrentes y exigencia de coincidencia única.
 - Simulación aislada PASS en cinco escenarios; revisión estática PASS. Sin pruebas reales de Sheets/Apps Script ni medición productiva. No desplegado.
+
+
+## T-020 — Auditoría estática inicial A-018 (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivos revisados: HTML/add_cortes.html; JS/Frontend/api-config.js; JS/Frontend/ui.js; JS/Frontend/auth.js; JS/Services/write.js; JS/Services/admin.js; JS/Services/catalog.js.
+- Hallazgo prioritario del botón «+»: routeAction WRITE publica delta y puede devolver catalogVehicleProjection, pero completeVehicleExpansionSave_() inicia refreshVehicleDetailAfterExpansion_(), que usa getCatalogData(forceRefresh:true) y sustituye el catálogo completo.
+- Edición modal Desarrollador: ADMIN devuelve currentValue/currentSourceEventId/eventId/materializedInCortes y projectionVerification=verified_backend; saveFieldSilently() ejecuta después getVehicleProjection adicional. Investigar supresión segura en campos ordinarios y conservar rutas especiales/fallback.
+- Publicación ADMIN: updateVehicleField y uploadAdminImage generan catalogResetRequired; api-config publica reset wildcard. CATALOG ya permite las acciones en allowlist ADMIN, pero publishCatalogChangeForActor_() solo admite FEEDBACK/WRITE y falta mapa de colección ADMIN. Propuesta: deltas de Cortes restringidos a estas dos acciones y fallback reset ante ambigüedad/mutaciones masivas.
+- add_cortes Stage 3: fileToBase64(imgCable) y fileToBase64(imgApertura) se esperan secuencialmente; Stage 2 ya usa Promise.all. Candidato directo de paralelismo seguro en navegador.
+- WRITE backend: uploads de imgCorte1/imagenVehiculo y imgApertura/imgCableAlimen se realizan secuencialmente. APIs Apps Script síncronas; no introducir Promise.all ficticio. Requiere protocolo staged idempotente para separar solicitudes.
+- CATALOG buildCatalogCortesSnapshot_() aún lee dataRange completo de Cortes, FeedbackLikes y AportesVehiculo para proyectar un solo registro. T-002 preservó estas lecturas por contexto ID/VIN y conflictos; cualquier reducción exige nueva prueba de invariantes.
+- Los helpers de imagen leen archivo original Data URL/Base64; no se observó compresión/redimensionamiento previo. Medir peso/dimensiones antes de evaluar compresión para no degradar imágenes técnicas.
+- Instrumentación disponible: recordBrowserServiceTraffic() mide duración/bytes por acción; T-007 mide POST backend. No hay desglose completo de etapas ni latencia productiva registrada.
+- Estado: hallazgos A-018 registrados en Auditoría.txt. T-020 sigue en curso; falta medición segmentada y revisión completa de recuperación/concurrencia. No se modificó código ni se desplegó.
