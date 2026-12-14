@@ -256,3 +256,20 @@ Archivo revisado: JS/Services/write.js, función verifyImageUploadFile_().
 - No se ejecutaron pruebas Apps Script/Drive reales, harness dinámico ni medición de latencia productiva. No se desplegó.
 
 Commit revisado: 6c4877543734af2ae3163ecc261a0a30f70aad76.
+
+
+T-012 — Revisión estática de lectura paralela de imágenes (2026-12-14)
+
+Resultado: PASS (revisión estática del diff).
+
+Archivo revisado: HTML/add_cortes.html, preparación Base64 antes de construir requestData.
+
+- Ambas lecturas independientes se inician antes de await Promise.all().
+- La imagen del corte sigue excluida cuando el tipo es «No recomendado».
+- Los archivos recién seleccionados siguen almacenándose en state.savedFiles.
+- Los datos guardados prevalecen sobre restoredFiles, y los datos restaurados se copian a savedFiles cuando corresponde.
+- fileToBase64() no se duplicó ni se modificó; mantiene WeakMap, validación MIME/tamaño y manejo de errores.
+- No cambia la huella, el payload, los identificadores de idempotencia ni el flujo de envío.
+- No se ejecutó navegador, prueba Android ni medición temporal real. No se desplegó.
+
+Commit revisado: 52034d177a3659787fa1fde98282c8fb54292035.
