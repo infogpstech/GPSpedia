@@ -141,3 +141,7 @@ A-010 identificó que el cliente realizaba una consulta getVehicleProjection a C
 
 ### T-010 — Reutilizar proyección física en la respuesta de publicación
 A-011 identificó que CATALOG ya construye y persiste __physicalSnapshot durante la publicación de un delta nuevo de Cortes, pero el cliente descarta esa proyección y después solicita getVehicleProjection. Se propone devolver vehicleProjection solo en publicaciones nuevas de Cortes, propagarla por publishCatalogChangeAfterMutation_() y reutilizarla en refreshSelectedVehicleMatch() cuando el ID coincide. Las publicaciones duplicadas, recuperaciones y respuestas sin proyección conservarán el fallback HTTP para evitar usar snapshots potencialmente obsoletos. No se cambia el esquema del feed. Objetivo: eliminar una solicitud HTTP CATALOG por alta/actualización de corte en el flujo normal.
+
+
+### T-010 — Cierre de implementación
+Se implementó la reutilización de la proyección física en la respuesta de publicación nueva de Cortes. El formulario evita el GET getVehicleProjection cuando recibe una proyección con ID coincidente; duplicados, recuperaciones y respuestas sin proyección mantienen el fallback. Revisión estática registrada en CodeReview.txt. Pruebas dinámicas, medición productiva y validación en servicios reales pendientes. No se desplegó.
