@@ -169,3 +169,7 @@ A-016 detectó que findExistingImageUpload() consultaba getDescription() para ar
 
 ### T-016 — Eliminar doble verificación del archivo recuperado
 La revisión de WRITE y ADMIN encontró que findExistingImageUpload() verificaba el contenido del archivo y sus consumidores repetían inmediatamente la misma verificación. Se añadió verifyBeforeReturn opcional: la función conserva su verificación por defecto, pero los seis consumidores actuales la omiten internamente porque todos verifican explícitamente después de recuperarla. Se actualizaron ambas definiciones globales; la versión ADMIN también adopta la búsqueda por Map/fileId de T-015. No se retira ninguna comprobación de integridad. Revisión estática PASS; validación con Drive/Sheets reales y medición productiva pendientes. No desplegado.
+
+
+### T-017 — Agrupar lecturas de filas coincidentes en ImageUploadEvents
+En la reconciliación ADMIN, groupImageUploadEventsByTokensForAdmin_() leía la columna de tokens en bloque y después recuperaba cada fila coincidente con una llamada individual. Se cambió para ordenar las filas coincidentes y leerlas en bloques contiguos, reconstruyendo el agrupamiento por token sin cambiar la coincidencia exacta ni los datos utilizados. Esto reduce llamadas cuando hay eventos consecutivos del mismo lote; si las filas están muy dispersas, el ahorro puede ser pequeño. Simulación aislada de cuatro escenarios y revisión estática PASS. Sheets/Apps Script reales y medición productiva pendientes. Commit: 140a351a9560bad0a42875585dbc388103d69d70.
