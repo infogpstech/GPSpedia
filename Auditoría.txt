@@ -797,3 +797,14 @@ HALLAZGO A-028 — Revisión de preparación de imágenes restante en add_cortes
 - Archivo auditado: HTML/add_cortes.html, todas las apariciones de fileToBase64() y los manejadores de envío Stage 1/2/3.
 - Stage 2 inicia las lecturas de imagenVehiculo e imgCorte1 antes de esperar ambas mediante Promise.all(). Stage 3 hace lo mismo con imgCableAlimen e imgApertura. Stage 1 no contiene otra conversión de imagen en su envío. La lectura adicional de fileToBase64() corresponde a vista previa y no bloquea la preparación de un envío.
 - Resultado: no queda una secuencia de conversiones de imágenes independientes en el camino de envío que pueda paralelizarse de forma segura. T-022 puede cerrarse a nivel de código con las implementaciones T-022.1 y T-022.2 ya registradas; pruebas reales de navegador y medición siguen pendientes. No se modifica código.
+
+
+HALLAZGO A-029 — El consumidor vuelve a comparar snapshots completos después de recibir deltas canónicos.
+- Recorridos: JS/Frontend/auth.js, loadInitialData(); JS/Frontend/ui.js, performSilentSync() y updateFullState(); JS/Frontend/offline.js, applyCatalogChangesToSnapshot().
+- El feed ya entrega cambios ordenados por revisión con colección, recordId, operación y snapshot canónico. auth.js aplica el delta, pero después performSilentSync() ejecuta compareCatalogSnapshots() sobre todo Cortes y compara Tutoriales/Relay/Logos completos para volver a descubrir los cambios que el feed ya identificó.
+- updateFullState() repite tres recorridos completos para normalizar casing aunque auth.js ya ejecutó normalizeCatalogData() en el mismo delta de Cortes.
+- Los eventos exclusivamente PyS pasan por applyCatalogChangesToSnapshot(), normalizeCatalogData(), performSilentSync() y escritura del snapshot completo aunque la caché de catálogo no cambie; PyS mantiene una caché separada.
+- Alcance propuesto T-024.1: pasar los deltas de colección ya validados a performSilentSync() para actualizar solo tarjetas/colecciones afectadas sin compareCatalogSnapshots(); permitir que updateFullState() omita la normalización duplicada cuando el snapshot ya fue normalizado; omitir procesamiento y escritura del snapshot de catálogo en páginas PyS-only y avanzar únicamente el cursor de catálogo. Mantener el snapshot completo para carga inicial, reset, secuencia inválida o fallback.
+- No cambiar el contrato del feed, el orden de revisiones, la caché independiente PyS, la invalidación de imágenes en cambios de Cortes ni la persistencia del snapshot cuando sí cambia una colección del catálogo.
+- Riesgo: medio. Requiere coalescer múltiples eventos del mismo recordId por página, distinguir altas/modificaciones usando el estado anterior y conservar refresco de tutoriales, relay y logos.
+- Estado: hallazgo registrado antes de implementación. No se ha modificado código para T-024.1.
