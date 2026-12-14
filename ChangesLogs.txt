@@ -7,4 +7,4 @@ Archivo: JS/Services/catalog.js
 Función: readFeedbackLikeEventCounts_()
 Línea modificada en la versión auditada: 1335 (línea física del archivo; el cambio reemplaza una sola expresión).
 Cambio implementado: la lectura de encabezados de FeedbackLikes utiliza un ancho fijo de 7 columnas, que cubre el máximo de los dos esquemas reconocidos por la función.
-Alcance: no cambia la lectura de filas, los encabezados esperados, la selección de esquema ni el cálculo de conteos.
+Alcance verificado en el diff: no cambia la lectura de filas, los encabezados esperados, la selección de esquema ni el cálculo de conteos. Commit: 97f3255b66cc51102933b4ad643839189d1f1ab6.
