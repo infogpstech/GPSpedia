@@ -391,7 +391,8 @@ function handleAppendExistingVehicleCut_(preparedRequest) {
         if(!slotIndex)throw new Error("No se pudo guardar el corte en un espacio disponible de la fila del vehículo.");
         candidateReviewPending=false;
     }finally{lock.releaseLock();}
-    [cutImageUrl,vehicleImageUrl].filter(Boolean).forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true}))Logger.log("El aporte quedó registrado, pero la imagen permanece pendiente de reconciliación: "+url);}catch(error){Logger.log("El aporte quedó registrado, pero no se pudo actualizar el journal de imágenes: "+String(error&&error.message||error));}});
+    const imageReferenceCache = {};
+    [cutImageUrl,vehicleImageUrl].filter(Boolean).forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true,referenceCache:imageReferenceCache}))Logger.log("El aporte quedó registrado, pero la imagen permanece pendiente de reconciliación: "+url);}catch(error){Logger.log("El aporte quedó registrado, pero no se pudo actualizar el journal de imágenes: "+String(error&&error.message||error));}});
     let message=slotIndex?"Corte agregado exitosamente.":"El corte se conservó como candidato porque los espacios disponibles están ocupados.";
     if(vinConflictAfterAppend)message+=" El VIN quedó pendiente de revisión por una colisión concurrente.";
     return{status:"success",message,vehicleId,opId,timestamp:Utilities.formatDate(new Date(),"GMT-6","dd/MM/yyyy"),slotIndex,contributionEventId:event.eventId,operationHash,duplicate:event.duplicate===true,catalogResetRequired:true,candidateReviewPending,vinConflictPending:Boolean(vinConflictAfterAppend)};
@@ -1455,8 +1456,9 @@ function handleAddOrUpdateCutLockedUnsafe_(payload, lock, lockState, collaborato
                 sheet.getRange(rowIndex, COLS_CORTES.timestamp).setValue(match.timestamp);
             }
             SpreadsheetApp.flush();
-            runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(rowValues[COLS_CORTES.imagenVehiculo - 1], { shortLedgerLock: true }));
-            runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(rowValues[COLS_CORTES["imgCorte" + slotIndex] - 1], { shortLedgerLock: true }));
+            const imageReferenceCache = {};
+            runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(rowValues[COLS_CORTES.imagenVehiculo - 1], { shortLedgerLock: true, referenceCache: imageReferenceCache }));
+            runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(rowValues[COLS_CORTES["imgCorte" + slotIndex] - 1], { shortLedgerLock: true, referenceCache: imageReferenceCache }));
             if (opId && rowObj.id) {
                 recordOpId(opId, rowObj.id, slotIndex, match.timestamp || rowObj.timestamp, "completed", operationHash, idempotencyEntriesSnapshot);
             }
@@ -1671,8 +1673,9 @@ function handleAddOrUpdateCutLockedUnsafe_(payload, lock, lockState, collaborato
         sheet.getRange(rowIndex, COLS_CORTES.timestamp).setValue(formattedDate);
         sheet.getRange(rowIndex, COLS_CORTES.activaTestigo1).setValue(cutData.activaTestigo1 === true);
         SpreadsheetApp.flush();
-        runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(vehiculoImageUrl, { shortLedgerLock: true }));
-        runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(corteImageUrl, { shortLedgerLock: true }));
+        const imageReferenceCache = {};
+        runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(vehiculoImageUrl, { shortLedgerLock: true, referenceCache: imageReferenceCache }));
+        runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(corteImageUrl, { shortLedgerLock: true, referenceCache: imageReferenceCache }));
         if (opId) recordOpId(opId, newId, 1, formattedDate, "completed", operationHash, idempotencyEntriesSnapshot);
     }
 
@@ -1866,7 +1869,8 @@ function handleAddSupplementaryInfo(payload) {
             candidateReviewPending=false;
             if(hasSupplementaryValue_(normalizedPlan.updates.notaImportante))noteResult=handleAddSupplementaryInfoLocked({vehicleId:payload.vehicleId,notaImportante:normalizedPlan.updates.notaImportante,timestamp:payload.timestamp},actorName,sheet);
         }finally{lock.releaseLock();}
-        uploaded.forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true}))Logger.log("Aporte registrado; carga pendiente de reconciliación: "+String(url));}catch(error){Logger.log("Aporte registrado; ImageUploadLedger pendiente: "+String(error&&error.message||error));}});
+        const imageReferenceCache = {};
+        uploaded.forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true,referenceCache:imageReferenceCache}))Logger.log("Aporte registrado; carga pendiente de reconciliación: "+String(url));}catch(error){Logger.log("Aporte registrado; ImageUploadLedger pendiente: "+String(error&&error.message||error));}});
         return{status:"success",message:"Información suplementaria registrada.",vehicleId:String(payload.vehicleId),opId:requestOpId,
             contributionEvents:events.map(entry=>({eventId:entry.event.eventId,opId:entry.event.opId,kind:entry.kind,createdAt:entry.event.createdAt,duplicate:entry.event.duplicate===true})),
             contributionEventId:events.length?events[0].event.eventId:"",operationHash:events.length?events[0].event.operationHash:"",
@@ -1882,7 +1886,7 @@ function handleAddSupplementaryInfo(payload) {
     let result;
     try{result=handleAddSupplementaryInfoLocked(preparedPayload,actorName,sheet);}
     finally{legacyLock.releaseLock();}
-    if(result&&result.status==="success"){uploadedUrls.forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true}))Logger.log("La información suplementaria se guardó, pero la carga permanece pendiente de reconciliación: "+String(url));}catch(error){Logger.log("La información suplementaria se guardó, pero no se pudo actualizar ImageUploadLedger: "+String(error&&error.message||error));}});result.catalogChange={collection:"cortes",recordId:String(payload.vehicleId),operation:"upsert"};try{result.catalogVersion=nextWriteCatalogSourceVersion_(payload.vehicleId);}catch(error){result.catalogResetRequired=true;Logger.log("La información suplementaria se guardó, pero no se pudo reservar versión de catálogo: "+String(error&&error.message||error));}}
+    if(result&&result.status==="success"){const imageReferenceCache = {};uploadedUrls.forEach(url=>{try{if(!markImageUploadLinked(url,{shortLedgerLock:true,referenceCache:imageReferenceCache}))Logger.log("La información suplementaria se guardó, pero la carga permanece pendiente de reconciliación: "+String(url));}catch(error){Logger.log("La información suplementaria se guardó, pero no se pudo actualizar ImageUploadLedger: "+String(error&&error.message||error));}});result.catalogChange={collection:"cortes",recordId:String(payload.vehicleId),operation:"upsert"};try{result.catalogVersion=nextWriteCatalogSourceVersion_(payload.vehicleId);}catch(error){result.catalogResetRequired=true;Logger.log("La información suplementaria se guardó, pero no se pudo reservar versión de catálogo: "+String(error&&error.message||error));}}
     return result;
 }
 
@@ -2788,39 +2792,29 @@ function appendVehicleContributionEvent_(options) {
     };
 }
 
-function getImageUploadReferences_(fileId) {
+function buildWriteImageUploadReferenceMap_() {
     const spreadsheet = getSpreadsheet();
-    const references = [];
+    const map = new Map();
+    const addReference = (value, reference) => {
+        const fileId = getImageUploadFileId_(value);
+        if (!fileId) return;
+        if (!map.has(fileId)) map.set(fileId, []);
+        map.get(fileId).push(reference);
+    };
     const sheet = spreadsheet.getSheetByName(SHEET_NAMES.CORTES);
     if (sheet && sheet.getLastRow() >= 2) {
         const fields = [
-            ["imagenVehiculo", COLS_CORTES.imagenVehiculo],
-            ["imgCorte1", COLS_CORTES.imgCorte1],
-            ["imgCorte2", COLS_CORTES.imgCorte2],
-            ["imgCorte3", COLS_CORTES.imgCorte3],
-            ["imgApertura", COLS_CORTES.imgApertura],
-            ["imgCableAlimen", COLS_CORTES.imgCableAlimen],
-            ["imgCableAlimen2", COLS_CORTES.imgCableAlimen2],
-            ["imgCableAlimen3", COLS_CORTES.imgCableAlimen3]
+            ["imagenVehiculo", COLS_CORTES.imagenVehiculo], ["imgCorte1", COLS_CORTES.imgCorte1],
+            ["imgCorte2", COLS_CORTES.imgCorte2], ["imgCorte3", COLS_CORTES.imgCorte3],
+            ["imgApertura", COLS_CORTES.imgApertura], ["imgCableAlimen", COLS_CORTES.imgCableAlimen],
+            ["imgCableAlimen2", COLS_CORTES.imgCableAlimen2], ["imgCableAlimen3", COLS_CORTES.imgCableAlimen3]
         ].filter(item => Number(item[1]) > 0);
-        const lastRow = sheet.getLastRow();
-        const lastColumn = sheet.getLastColumn();
-        const rows = sheet.getRange(2, 1, lastRow - 1, lastColumn).getValues();
-        rows.forEach((row, offset) => {
-            fields.forEach(field => {
-                if (getImageUploadFileId_(row[field[1] - 1]) === fileId) {
-                    references.push({
-                        sheet: SHEET_NAMES.CORTES,
-                        row: offset + 2,
-                        field: field[0],
-                        column: field[1],
-                        url: String(row[field[1] - 1] || "")
-                    });
-                }
-            });
-        });
+        const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
+        rows.forEach((row, offset) => fields.forEach(field => addReference(row[field[1] - 1], {
+            sheet: SHEET_NAMES.CORTES, row: offset + 2, field: field[0],
+            column: field[1], url: String(row[field[1] - 1] || "")
+        })));
     }
-
     const contributions = spreadsheet.getSheetByName(WRITE_VEHICLE_CONTRIBUTIONS_SHEET_NAME_);
     if (contributions && contributions.getLastRow() >= 2 &&
         contributions.getLastColumn() >= WRITE_VEHICLE_CONTRIBUTIONS_HEADERS_.length) {
@@ -2833,18 +2827,26 @@ function getImageUploadReferences_(fileId) {
             const vehicleImage = payload.vehicleData && typeof payload.vehicleData === "object"
                 ? String(payload.vehicleData.imagenVehiculo || "") : "";
             const image = String(payload.image || payload.imagenVehiculo || vehicleImage || "").trim();
-            if (getImageUploadFileId_(image) !== fileId) return;
-            references.push({
-                sheet: WRITE_VEHICLE_CONTRIBUTIONS_SHEET_NAME_,
-                row: offset + 2,
-                field: String(row[4] || "contribution") + ".image",
-                url: image
+            addReference(image, {
+                sheet: WRITE_VEHICLE_CONTRIBUTIONS_SHEET_NAME_, row: offset + 2,
+                field: String(row[4] || "contribution") + ".image", url: image
             });
         });
     }
-    return references;
+    return map;
 }
-function markImageUploadLinkedWithShortLedgerLock_(imageUrl) {
+function getImageUploadReferences_(fileId, referenceCache) {
+    const cleanFileId = String(fileId || "").trim();
+    if (!cleanFileId) return [];
+    if (referenceCache && typeof referenceCache === "object") {
+        if (!(referenceCache.map instanceof Map)) referenceCache.map = buildWriteImageUploadReferenceMap_();
+        return (referenceCache.map.get(cleanFileId) || []).slice();
+    }
+    const map = buildWriteImageUploadReferenceMap_();
+    return (map.get(cleanFileId) || []).slice();
+}
+
+function markImageUploadLinkedWithShortLedgerLock_(imageUrl, options) {
     const fileId = getImageUploadFileId_(imageUrl);
     if (!fileId) return false;
     try {
@@ -2859,7 +2861,7 @@ function markImageUploadLinkedWithShortLedgerLock_(imageUrl) {
         };
         const folder = DriveApp.getFolderById(expected.folderId);
         verifyImageUploadFile_(file, folder, expected);
-        const references = getImageUploadReferences_(fileId);
+        const references = getImageUploadReferences_(fileId, options && options.referenceCache);
         if (!references.length) return false;
 
         const eventsSheet = getOrCreateImageUploadEventsSheet_(getSpreadsheet());
@@ -2909,7 +2911,7 @@ function markImageUploadLinkedWithShortLedgerLock_(imageUrl) {
 }
 
 function markImageUploadLinked(imageUrl, options) {
-    return markImageUploadLinkedWithShortLedgerLock_(imageUrl);
+    return markImageUploadLinkedWithShortLedgerLock_(imageUrl, options);
 }
 
 function acquireWriteImageUploadOperationLease_(operationKey) {
