@@ -71,3 +71,40 @@ Respaldo exacto: BACKUP_TEMP/catalog.js.pre-T002.txt; blob original 70cb5afd0a77
 ## Resultado
 Code Review estático: APROBADO para la ruta de deltas de Cortes en el código versionado.
 La fase T-002 continúa abierta porque tutoriales aún usa el constructor global y requiere auditoría independiente. No se solicita reversión. No autoriza despliegue.
+
+
+CODE REVIEW — T-002 / Snapshot dirigido de Tutoriales
+Fecha: 2026-12-14
+Commit revisado: be4004e23e32a23d57a9411c83dee51579e2dbe2.
+Archivo: JS/Services/catalog.js
+Funciones: buildCatalogTutorialSnapshot_() y resolveCanonicalCatalogChange_().
+Respaldo exacto: BACKUP_TEMP/catalog.js.pre-T002-tutorials.txt; blob original 53adf72ed99b502118f2c92805ceb9129dfa8a7a.
+
+## Alcance revisado
+- El resolvedor deja de ejecutar handleGetCatalogData({forceRefresh:true}) para deltas de tutoriales y utiliza el constructor dirigido.
+- El constructor devuelve un único tutorial, manteniendo los proyectores de edición, renombrado y deduplicación existentes.
+- No se modificaron JS/Services/feedback.js, hojas, datos ni rutas de escritura.
+
+## Safety & Side Effects
+- Si Tutorial no existe, se conserva el resultado sin registro. Si existe, se leen las filas físicas y se localiza la primera coincidencia de ID, igual que el first-write-wins actual.
+- Se cargan y validan todos los registros de TutorialEditEvents y TutorialRenameEvents, incluso si el ID no existe. No se filtran eventos ni se relajan los contratos de encabezados.
+- Se reutilizan projectTutorialCatalogRows_(), projectTutorialCatalogTitles_(), tutorialLegacyIdentity_(), mapRowToObject() y dedupeTutorialCatalogRows_(); se preservan expectedHash, expectedTitleKey, orden de eventos, identidad y normalización de imagen.
+- La referencia del tutorial se calcula antes de aplicar el renombrado, como en el constructor global.
+- TutorialTitleEvents no se incorpora: el constructor global de CATALOG tampoco lo consulta para formar el snapshot.
+- Los deltas de tutoriales dejan de reconstruir Cortes, FeedbackLikes, AportesVehiculo, LogosMarca y Relay.
+- El reset global para upsert sin registro y el delete para delete sin registro se conservan.
+- No se modifican el feed, idempotencia, bloqueo, retención, frontend, cachés, IndexedDB, Service Worker ni servicios desplegados.
+
+## Pruebas
+- Parser JavaScript V8 sobre catalog.js completo: PASS.
+- Mocks del código real: snapshot dirigido JSON idéntico al constructor global para tutorial con edición vigente, renombrado vigente y duplicado posterior: PASS.
+- Evento de edición obsoleto no pisa campos físicos: PASS.
+- Evento de renombrado obsoleto no pisa título físico: PASS.
+- Encabezados incompatibles de TutorialEditEvents rechazados: PASS.
+- ID inexistente: reset en upsert y delete en delete: PASS.
+- Las hojas consultadas por el constructor dirigido fueron Tutorial, TutorialEditEvents y TutorialRenameEvents; no consultó otras colecciones: PASS.
+- Diff contra respaldo: 55 adiciones y 7 eliminaciones, solo JS/Services/catalog.js.
+- No se ejecutó Apps Script ni Spreadsheet/Drive reales; no se afirma validación del servicio desplegado.
+
+## Resultado
+Code Review estático: APROBADO para la ruta de deltas de tutoriales. No se solicita reversión ni corrección. La aprobación no equivale a validación productiva ni autoriza despliegue.
