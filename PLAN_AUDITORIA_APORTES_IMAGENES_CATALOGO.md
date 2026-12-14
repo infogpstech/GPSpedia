@@ -698,6 +698,113 @@ Los indicadores del panel de tráfico del navegador no deben usarse como conteo 
 - Diferencia numérica real respecto al tráfico de producción: **pendiente de medición**.
 - Recomendación: instrumentar cada intento de transporte en el límite HTTP común, asignando un identificador de correlación a la solicitud lógica y un identificador por intento. Registrar también las llamadas internas a CATALOG sin duplicar el evento de la operación superior. Mantener separadas las métricas de operación lógica, solicitud HTTP e intento HTTP.
 
+### 7.20 Error reproducible en la consulta de estado de cargas administrativas sin evento
+
+Fecha: 2026-12-14. Revisión de `JS/Services/admin.js`, función `handleGetAdminImageUploadStatus()`.
+
+#### Evidencia
+
+- La acción `getAdminImageUploadStatus` está registrada en el mapa de acciones de `JS/Frontend/api-config.js` como acción del servicio ADMIN y se despacha en `JS/Services/admin.js`.
+- Cuando la hoja `ImageUploadEvents` existe, la función construye `operationKey` y busca los eventos asociados.
+- Si no encuentra eventos, retorna `currentImageUrl: materializedImageUrl`.
+- En el archivo completo, `materializedImageUrl` aparece una sola vez: en esa expresión. No existe declaración local ni otra definición en el archivo.
+- Se ejecutó la función aislada extraída del código de la rama, con parámetros válidos, hoja existente y búsqueda sin resultados. El escenario termina con `ReferenceError: materializedImageUrl is not defined`.
+
+#### Hallazgo
+
+**Error reproducido:** el endpoint de estado falla en la rama `ImageUploadEvents` existente + operación no encontrada, en lugar de responder `not_found`.
+
+La rama en la que la hoja no existe sí devuelve un resultado `not_found` normal. Por tanto, el comportamiento depende de si el journal ya fue inicializado.
+
+Además, cuando sí existen eventos, la función asigna `currentImageUrl = ""` y calcula `superseded` comparando la URL nueva contra esa cadena vacía. Ese indicador no representa la comparación real contra la referencia vigente; el propio comentario de la función indica que la versión vigente debe obtenerse desde CATALOG.
+
+#### Impacto y clasificación
+
+- Error de referencia en la rama sin coincidencias: **confirmado mediante prueba aislada**.
+- Indicador `superseded` calculado sin la referencia actual: **confirmado por inspección estática**.
+- Uso efectivo de esta consulta por el frontend actual y frecuencia del caso: **pendiente de rastreo E2E**; la acción está expuesta por el router.
+
+Recomendación registrada, sin implementación: devolver un estado `not_found` válido sin referencias a variables inexistentes y calcular `superseded` únicamente después de comparar con la proyección vigente obtenida desde CATALOG.
+
+### 7.21 Falta de exclusión por operación durante la reserva y creación de imágenes
+
+Fecha: 2026-12-14. Revisión de `JS/Services/write.js` y `JS/Services/admin.js`.
+
+#### Evidencia
+
+- En WRITE, `uploadImageToDriveWithShortLedgerLocks_()` se ejecuta fuera del ScriptLock global mediante `runWriteDriveWorkOutsideScriptLock_()` en los flujos de alta/recuperación de cortes y cargas suplementarias.
+- Pese al nombre `WithShortLedgerLocks`, el cuerpo de `uploadImageToDriveWithShortLedgerLocks_()` no adquiere `LockService` ni otro mecanismo de exclusión antes de:
+  1. buscar eventos por `operationKey`;
+  2. leer y proyectar eventos por token;
+  3. anexar el estado `reserved`;
+  4. buscar archivos en Drive y crear uno si no encuentra;
+  5. anexar el estado `pending`.
+- En ADMIN, la ruta activa `handleUploadAdminImage()` también llama a `uploadImageToDrive()` antes de anexar el evento de contribución. La función homónima de ADMIN repite la secuencia de lectura, reserva y creación sin adquirir un lock de operación alrededor de ImageUploadEvents/Drive.
+- Los append verifican por lectura que se escribió un eventId, pero esa verificación no serializa dos solicitudes que ejecutan la búsqueda y creación al mismo tiempo.
+- La proyección detecta más de un `fileId` para un token y lo clasifica como `requires_review`; esto evita elegir silenciosamente un archivo ganador, pero no evita que ambos archivos hayan sido creados.
+
+#### Hallazgo y riesgo
+
+**Riesgo de carrera concurrente confirmado por estructura del código; duplicación física no medida en un entorno E2E.**
+
+Dos solicitudes simultáneas con el mismo `operationKey` y contenido pueden leer un journal todavía vacío, anexar reservas independientes y no encontrar todavía un archivo en Drive. Ambas pueden crear un archivo. La lectura posterior detectaría varios IDs y elevaría la operación a `requires_review`, pero los archivos creados pueden quedar en Drive para reconciliación manual.
+
+La misma condición puede ocurrir si una solicitud se reintenta mientras la primera continúa ejecutando la fase Drive, especialmente porque WRITE libera su ScriptLock para ejecutar ese trabajo.
+
+#### Clasificación y recomendación (sin implementación)
+
+- Ausencia de exclusión en las funciones de carga: **confirmada por inspección estática**.
+- Resultado duplicado bajo concurrencia real: **riesgo derivado, pendiente de prueba controlada con dos ejecuciones simultáneas**.
+- Recomendación: usar una reserva atómica/lock de corta duración por `operationKey` o token, liberar el lock durante la operación Drive larga y volver a validar la propiedad con un identificador de fencing antes de confirmar. La deduplicación debe cubrir tanto la reserva del journal como la creación/reutilización del archivo.
+
+### 7.22 La reconciliación por lotes no limita el recorrido de ImageUploadEvents ni de referencias
+
+Fecha: 2026-12-14. Revisión de `handleReconcilePendingImageUploads()`, `reconcileImageUploadEventsForAdmin_()` y `getImageUploadReferenceMap_()` en `JS/Services/admin.js`.
+
+#### Evidencia
+
+- `handleReconcilePendingImageUploads()` acepta `startRow` y `limit` (máximo 100) y aplica ese rango únicamente a las filas del ledger heredado `ImageUploadLedger`.
+- En cada ejecución, antes de clasificar los registros, construye `referenceMap` recorriendo todas las filas de `Cortes` y todas las filas de `AportesVehiculo`.
+- Después llama a `reconcileImageUploadEventsForAdmin_()`, que vuelve a leer todas las filas de `ImageUploadEvents`, agrupa todos los eventos por token y procesa todos los grupos. No recibe `startRow`, cursor ni límite.
+- En el flujo normal de carga, `readImageUploadEventsByTokenForAdmin_()` y `findImageUploadEventsByOperationKeyForAdmin_()` llaman a `readImageUploadEventsForAdmin_()`, que lee todas las filas y todas las columnas del journal antes de filtrar por token/operación.
+- El journal es append-only: las transiciones se agregan, no sustituyen los eventos anteriores.
+
+#### Hallazgo
+
+**El parámetro de lote no limita el trabajo total de reconciliación.** Aunque el ledger heredado se procese por páginas, cada llamada puede volver a escanear la totalidad de ImageUploadEvents y de las referencias en Cortes/AportesVehiculo. A medida que crezcan las hojas, el costo de cada lote seguirá dependiendo del histórico completo.
+
+También hay lecturas repetidas en una sola carga: búsqueda por operación, lectura por token, lectura posterior a Drive y lectura de confirmación vuelven a cargar el journal completo en la ruta ADMIN. WRITE usa TextFinder para la operación, pero la consulta por token sigue leyendo todas las filas.
+
+#### Clasificación y recomendación (sin implementación)
+
+- Alcance limitado de `startRow/limit` al ledger heredado: **confirmado por inspección estática**.
+- Escaneo completo del journal y del mapa de referencias en cada reconciliación: **confirmado por inspección estática**.
+- Impacto real en tiempo/cuotas: **pendiente de medición con volúmenes productivos**.
+- Recomendación: paginar ImageUploadEvents por rango/cursor, mantener un índice de operación/token y construir el mapa de referencias una sola vez por ejecución o mantener un índice reconciliable. No reducir verificaciones de integridad; reducir lecturas repetidas de los mismos datos.
+
+### 7.23 Ruta heredada de información suplementaria sin ledger append-only
+
+Fecha: 2026-12-14. Revisión de `handleAddSupplementaryInfo()` en `JS/Services/write.js` y del formulario actual `HTML/add_cortes.html`.
+
+#### Evidencia
+
+- Cuando el payload contiene `contributionOpIds`, WRITE valida IDs independientes para apertura y alimentación, anexa eventos `opening`/`feed` en `AportesVehiculo` y materializa esos eventos en `Cortes`.
+- Cuando `contributionOpIds` no está presente, la función conserva una ruta alternativa: prepara las imágenes, adquiere ScriptLock y llama directamente a `handleAddSupplementaryInfoLocked()`.
+- Esa ruta alternativa persiste los campos suplementarios directamente en la fila física de `Cortes`; no anexa eventos `opening`/`feed` a `AportesVehiculo` ni aplica los identificadores de operación separados de la ruta nueva.
+- El formulario actual genera y envía `contributionOpIds` en el flujo suplementario revisado.
+
+#### Hallazgo y alcance
+
+Existe una ruta de compatibilidad que puede producir escrituras físicas sin el historial append-only usado por la ruta actual. No es evidencia de que el formulario actual esté omitiendo los IDs; el riesgo corresponde a clientes antiguos, integraciones o llamadas manuales que sigan enviando el payload anterior.
+
+Esto puede crear diferencias de trazabilidad entre aportes suplementarios, aunque la información física en `Cortes` se haya guardado correctamente.
+
+#### Clasificación y recomendación (sin implementación)
+
+- Existencia de la ruta sin ledger: **confirmada por inspección estática**.
+- Uso por clientes en producción: **no verificado**.
+- Recomendación: medir/registrar la versión de cliente que llama la acción y definir una política explícita de compatibilidad. Si se conserva la ruta heredada, documentar su menor trazabilidad y asegurar idempotencia equivalente; no retirarla sin verificar que no existan clientes antiguos.
+
 ## 8. Entregables
 
 1. Diagrama del flujo completo.
@@ -719,9 +826,9 @@ Los indicadores del panel de tráfico del navegador no deben usarse como conteo 
 | 2026-12-14 | A | Formulario, idempotencia, imágenes y solicitudes principales | Primera pasada estática completada; matriz detallada pendiente |
 | 2026-12-14 | B–E | WRITE, CATALOG, feed incremental, polling y cachés | Primera pasada estática completada; profundización y matrices pendientes |
 | 2026-12-14 | B | Inventario de solicitudes HTTP y operaciones de backend | Primera matriz estática completada; conteos exactos pendientes |
-| 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Primera pasada estática completada; referencias heredadas ImageUploadLedger aclaradas; pruebas aisladas pendientes |
+| 2026-12-14 | C | Persistencia, idempotencia y ciclo de vida de imágenes | Profundización completada: error de estado reproducido; riesgo de concurrencia y lecturas completas del journal registrados; E2E pendiente |
 | 2026-12-14 | D | Feed incremental, IndexedDB, miniaturas, Service Worker y coordinación entre pestañas | Primera pasada estática y pruebas aisladas completadas; doble polling CATALOG registrado; navegador/servicios reales pendientes |
-| 2026-12-14 | F | Diagramas de extremo a extremo, matrices de solicitudes/registros y arquitectura objetivo | Primera versión documentada; validaciones aisladas y contraste con producción pendientes |
+| 2026-12-14 | F | Diagramas de extremo a extremo, matrices de solicitudes/registros y arquitectura objetivo | Versión documentada; hallazgos 7.20–7.23 incorporados; contraste con producción y pruebas de concurrencia pendientes |
 
 ## 10. Criterio de cierre
 
