@@ -525,3 +525,18 @@ Integridad: no se cambia la comparación exacta de tokens almacenados, no se rec
 Efecto esperado: una llamada de lectura por bloque contiguo de filas coincidentes, en lugar de una llamada por cada fila. Si los eventos coincidentes están intercalados, el número de bloques puede acercarse al número de filas; no se afirma una reducción garantizada en todos los historiales. La lectura inicial de la columna de tokens sigue siendo una lectura completa del journal.
 
 Pruebas aisladas de agrupación: PASS en cuatro escenarios: coincidencias contiguas entre varios tokens, filas intercaladas, múltiples bloques separados y ausencia de coincidencias. No se ejecutaron Apps Script/Sheets reales ni medición de latencia productiva. No se desplegó.
+
+
+ENTRADA 019 — T-018: reducir ancho de lectura del mapa de referencias ADMIN (2026-12-14)
+
+Alcance: JS/Services/admin.js, getImageUploadReferenceMap_().
+
+Hallazgo: para construir referencias de imágenes de Cortes, la función recuperaba todas las columnas hasta getLastColumn(), aunque solo consulta ocho columnas definidas en COLS_CORTES. Cuando existen columnas adicionales, esos datos se transferían y materializaban sin intervenir en la reconciliación. Además, el conjunto fijo de nombres de campos de imagen de aportes se reconstruía dentro del recorrido de cada fila.
+
+Cambio: se captura una vez el último número de fila y columna de Cortes, se calcula la mayor columna entre los campos de imagen configurados y se limita el ancho de getRange() al menor entre esa columna requerida y getLastColumn(). Si no hay columnas de imagen válidas no se realiza esa lectura. En aportes se captura una vez el límite de filas/columnas y el Set de campos de imagen se crea una sola vez fuera del bucle.
+
+Integridad: se conserva el recorrido de todas las filas históricas de ambas hojas; no se añade paginación, caché ni TTL que pueda ocultar referencias antiguas o recientes. Se mantienen los mismos campos, extracción de fileId, tratamiento de payloads inválidos, tipos de aporte, nombres de campo, URLs e índices de fila. Si una columna configurada está más allá de getLastColumn(), continúa sin aportar valor, igual que antes.
+
+Efecto esperado: se reduce el volumen de datos leído de Cortes cuando la hoja contiene columnas adicionales y se evita crear un Set por cada aporte. No se reduce el número de filas históricas examinadas ni las lecturas de payloads de aportes, para no sacrificar la detección de referencias.
+
+Simulación aislada de equivalencia: PASS en cuatro escenarios (columnas adicionales, hoja con menor ancho, sin columnas de imagen válidas y ancho exacto). No se ejecutaron servicios reales de Sheets/Apps Script ni se midió latencia productiva. No desplegado.
