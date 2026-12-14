@@ -756,6 +756,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
     let pysDeltaChanges = [];
     let catalogDeltaChanges = null;
     let catalogPhysicalChanges = null;
+    let catalogBroadcastRevisions = null;
 
     // 1. Renderizar primero la instantánea local junto con su cursor persistido.
     try {
@@ -910,6 +911,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                         requiresFullSnapshot = true;
                         catalogDeltaChanges = null;
                         catalogPhysicalChanges = null;
+                        catalogBroadcastRevisions = null;
                         cursorToPersist = delta.currentRevision;
                     } else if (!catalogDeltaChanges.length) {
                         // PyS conserva su caché separada. No reconstruir ni reescribir
@@ -923,7 +925,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                         catalogDeltaChanges = catalogDeltaChanges.map(change => {
                             if (change.collection !== "cortes") return change;
                             if (change.operation === "delete") {
-                                physicalChanges.push({ operation: "delete", recordId: String(change.recordId || "").trim() });
+                                physicalChanges.push({ revision: change.revision, operation: "delete", recordId: String(change.recordId || "").trim() });
                                 return change;
                             }
                             const sourceSnapshot = change.snapshot;
@@ -936,7 +938,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                             }
                             const projectedSnapshot = Object.assign({}, sourceSnapshot);
                             delete projectedSnapshot.__physicalSnapshot;
-                            physicalChanges.push({ operation: "upsert", recordId, snapshot: physicalSnapshot });
+                            physicalChanges.push({ revision: change.revision, operation: "upsert", recordId, snapshot: physicalSnapshot });
                             return Object.assign({}, change, { snapshot: projectedSnapshot });
                         });
                         const applied = deltaSnapshotsComplete
@@ -946,6 +948,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                             requiresFullSnapshot = true;
                             catalogDeltaChanges = null;
                             catalogPhysicalChanges = null;
+                            catalogBroadcastRevisions = null;
                             cursorToPersist = delta.currentRevision;
                         } else {
                             if (physicalChanges.length) {
@@ -960,6 +963,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                             }
                             const cortesChanged = catalogDeltaChanges.some(change => change.collection === "cortes");
                             snapshotToApply = cortesChanged ? normalizeCatalogData(applied.snapshot) : applied.snapshot;
+                            catalogBroadcastRevisions = delta.changes.map(change => change.revision);
                             cursorToPersist = delta.cursor;
                         }
                     }
@@ -1006,6 +1010,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             snapshotToApply = normalizeCatalogData(rawCatalogData);
             catalogDeltaChanges = null;
             catalogPhysicalChanges = null;
+            catalogBroadcastRevisions = null;
         }
 
         if (!isCurrentLoad()) return;
@@ -1028,6 +1033,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                 snapshotToApply = normalizeCatalogData(fullCatalog);
                 catalogDeltaChanges = null;
                 catalogPhysicalChanges = null;
+                catalogBroadcastRevisions = null;
                 await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply);
                 if (!isCurrentLoad()) return;
             }
@@ -1049,6 +1055,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                     snapshotToApply = normalizeCatalogData(fullCatalog);
                     catalogDeltaChanges = null;
                     catalogPhysicalChanges = null;
+                    catalogBroadcastRevisions = null;
                     await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply);
                     if (!isCurrentLoad()) return;
                     syncConfirmed = await performSilentSync(snapshotToApply);
@@ -1127,7 +1134,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
             catalogMemoryGeneration_ = null;
         }
         markCatalogSync_();
-        broadcastCatalogSync_(currentUser, requiresFullSnapshot || pysDeltaChanges.length > 0, Boolean(snapshotToApply), cursorToPersist, cachedCursor);
+        broadcastCatalogSync_(currentUser, requiresFullSnapshot || pysDeltaChanges.length > 0, Boolean(snapshotToApply), cursorToPersist, cachedCursor, catalogDeltaChanges, catalogPhysicalChanges, catalogBroadcastRevisions);
         catalogLoaded = true;
         if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
         return true;
