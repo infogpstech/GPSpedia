@@ -863,7 +863,8 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                 catalogDeltaChanges.some(change => change.collection === "cortes");
             if (cortesChanged) await invalidateChangedCatalogImageThumbnails_(cachedCatalog, snapshotToApply, Array.isArray(catalogDeltaChanges) ? catalogPhysicalChanges : null);
             if (!isCurrentLoad()) return;
-            if (Array.isArray(catalogDeltaChanges) && catalogMemoryGeneration_ !== getCatalogDataRevision()) {
+            if (Array.isArray(catalogDeltaChanges) &&
+                (catalogMemoryCursor_ !== cachedCursor || catalogMemoryGeneration_ !== getCatalogDataRevision())) {
                 // Una acción local reemplazó catalogData durante la invalidación asíncrona.
                 // Releer el snapshot completo antes de tocar el DOM con un delta parcial.
                 const fullCatalog = await fetchCatalogData(currentUser, loadController.signal);
