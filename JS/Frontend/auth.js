@@ -176,9 +176,6 @@ async function applyCatalogBroadcastDelta_(message, user) {
             cursor <= previousCursor || !changes || !changes.length || !physicalChanges || !revisions || !revisions.length) {
             return false;
         }
-        if (catalogMemoryCursor_ === cursor && catalogMemoryGeneration_ === getCatalogDataRevision()) return true;
-        if (catalogMemoryCursor_ !== previousCursor || catalogMemoryGeneration_ !== getCatalogDataRevision()) return false;
-
         let expectedRevision = previousCursor + 1;
         const revisionSet = new Set();
         for (const revision of revisions) {
@@ -226,6 +223,8 @@ async function applyCatalogBroadcastDelta_(message, user) {
                     String(physical.snapshot.id || "").trim() !== recordId)) return false;
             if (change.operation === "delete" && physical.snapshot) return false;
         }
+        if (catalogMemoryCursor_ === cursor && catalogMemoryGeneration_ === getCatalogDataRevision()) return true;
+        if (catalogMemoryCursor_ !== previousCursor || catalogMemoryGeneration_ !== getCatalogDataRevision()) return false;
 
         const current = getState().catalogData;
         if (!offline.isCompleteCatalogSnapshot(current)) return false;
@@ -253,7 +252,7 @@ async function applyCatalogBroadcastDelta_(message, user) {
             catalogMemoryGeneration_ !== getCatalogDataRevision()) return false;
 
         const confirmed = await performSilentSync(snapshotToApply, changes, catalogMemoryGeneration_);
-        if (confirmed !== true || !isCurrentSession(user)) return false;
+        if (confirmed !== true || !isCurrentSession(user) || catalogMemoryCursor_ !== previousCursor) return false;
         catalogMemoryCursor_ = cursor;
         catalogMemoryGeneration_ = getCatalogDataRevision();
         markCatalogSync_();
