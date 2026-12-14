@@ -1485,17 +1485,33 @@
                 const silentVal = document.getElementById('silentRegister') ? document.getElementById('silentRegister').checked : false;
                 const serviceOverride = null;
                 const checkbox = document.getElementById('testigoMotor');
-                let base64Veh = null;
                 const vehFileInput = document.getElementById('imagenVehiculo');
-                if (vehFileInput && vehFileInput.files[0]) { base64Veh = await fileToBase64(vehFileInput.files[0]); state.savedFiles.imagenVehiculo = base64Veh; }
-                else if (state.savedFiles.imagenVehiculo) base64Veh = state.savedFiles.imagenVehiculo;
-                else if (state.restoredFiles.imagenVehiculo) { base64Veh = state.restoredFiles.imagenVehiculo; state.savedFiles.imagenVehiculo = base64Veh; }
-                let base64Corte = null;
-                if (!isNoRecomendadoValue(document.getElementById('tipoCorte1').value)) {
-                    const corteFileInput = document.getElementById('imgCorte1');
-                    if (corteFileInput && corteFileInput.files[0]) { base64Corte = await fileToBase64(corteFileInput.files[0]); state.savedFiles.imgCorte1 = base64Corte; }
-                    else if (state.savedFiles.imgCorte1) base64Corte = state.savedFiles.imgCorte1;
-                    else if (state.restoredFiles.imgCorte1) { base64Corte = state.restoredFiles.imgCorte1; state.savedFiles.imgCorte1 = base64Corte; }
+                const vehicleImageFile = vehFileInput && vehFileInput.files[0] ? vehFileInput.files[0] : null;
+                const needsCutImage = !isNoRecomendadoValue(document.getElementById('tipoCorte1').value);
+                const corteFileInput = needsCutImage ? document.getElementById('imgCorte1') : null;
+                const cutImageFile = corteFileInput && corteFileInput.files[0] ? corteFileInput.files[0] : null;
+
+                // Las dos conversiones no dependen entre sí: iniciarlas juntas evita
+                // sumar sus tiempos de lectura cuando se adjuntan ambas imágenes.
+                const vehicleImageRead = vehicleImageFile
+                    ? fileToBase64(vehicleImageFile)
+                    : Promise.resolve(state.savedFiles.imagenVehiculo
+                        ? state.savedFiles.imagenVehiculo
+                        : state.restoredFiles.imagenVehiculo || null);
+                const cutImageRead = !needsCutImage
+                    ? Promise.resolve(null)
+                    : cutImageFile
+                        ? fileToBase64(cutImageFile)
+                        : Promise.resolve(state.savedFiles.imgCorte1
+                            ? state.savedFiles.imgCorte1
+                            : state.restoredFiles.imgCorte1 || null);
+                const [base64Veh, base64Corte] = await Promise.all([vehicleImageRead, cutImageRead]);
+
+                if (vehicleImageFile || (!state.savedFiles.imagenVehiculo && state.restoredFiles.imagenVehiculo)) {
+                    state.savedFiles.imagenVehiculo = base64Veh;
+                }
+                if (needsCutImage && (cutImageFile || (!state.savedFiles.imgCorte1 && state.restoredFiles.imgCorte1))) {
+                    state.savedFiles.imgCorte1 = base64Corte;
                 }
                 // Normaliza una sola vez el selector: null, undefined y cadena vacía
                 // representan alta de vehículo nuevo tanto en el payload como en el snapshot.
