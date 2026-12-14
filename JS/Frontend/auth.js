@@ -113,8 +113,6 @@ const VALIDATION_TIMEOUT_MS = 8000;
 const LOCK_WAIT_TIMEOUT_MS = 5000;
 const CATALOG_POLL_INTERVAL_MS = 5000;
 const CATALOG_POLL_MAX_INTERVAL_MS = 30000;
-const CATALOG_POLL_LEASE_KEY = "gpsepedia_catalog_poll_lease";
-const CATALOG_POLL_LEASE_MS = 60000;
 const CATALOG_SYNC_SIGNAL_KEY = "gpsepedia_catalog_sync_signal";
 let catalogLoadController_ = null;
 let catalogFeedSetupNoticeLogged_ = false;
@@ -164,34 +162,6 @@ function stopCatalogPolling_() {
     catalogPollInterval_ = CATALOG_POLL_INTERVAL_MS;
 }
 
-function getCatalogPollLeaseStorageKey_(user) {
-    const userId = String(user && (user.ID || user.id) || "").trim();
-    return userId ? CATALOG_POLL_LEASE_KEY + ":" + encodeURIComponent(userId) : CATALOG_POLL_LEASE_KEY;
-}
-function tryAcquireCatalogPollLease_(user) {
-    try {
-        if (typeof localStorage === "undefined") return true;
-        const key = getCatalogPollLeaseStorageKey_(user);
-        const now = Date.now();
-        let current = null;
-        try { current = JSON.parse(localStorage.getItem(key) || "null"); } catch (error) {}
-        if (current && current.owner !== catalogTabId_ && Number(current.expiresAt) > now) return false;
-        localStorage.setItem(key, JSON.stringify({ owner: catalogTabId_, expiresAt: now + CATALOG_POLL_LEASE_MS }));
-        const verified = JSON.parse(localStorage.getItem(key) || "null");
-        return Boolean(verified && verified.owner === catalogTabId_);
-    } catch (error) {
-        // Si el almacenamiento está bloqueado, se prefiere sincronizar a omitir cambios.
-        return true;
-    }
-}
-function releaseCatalogPollLease_(user) {
-    try {
-        if (typeof localStorage === "undefined") return;
-        const key = getCatalogPollLeaseStorageKey_(user);
-        const current = JSON.parse(localStorage.getItem(key) || "null");
-        if (current && current.owner === catalogTabId_) localStorage.removeItem(key);
-    } catch (error) {}
-}
 async function handleCatalogSyncMessage_(message) {
     if (!message || message.type !== "catalog-updated" || message.source === catalogTabId_) return;
     const user = getState().currentUser;
@@ -283,23 +253,48 @@ async function runCatalogPoll_() {
         scheduleCatalogPoll_(5000);
         return;
     }
-    if (!tryAcquireCatalogPollLease_(user)) {
-        scheduleCatalogPoll_(catalogPollInterval_);
+
+    catalogPollInFlight_ = true;
+    const executePoll_ = async () => {
+        try {
+            const synced = await loadInitialData(true, { silent: true, fromPoll: true });
+            catalogPollInterval_ = synced === true
+                ? CATALOG_POLL_INTERVAL_MS
+                : Math.min(CATALOG_POLL_MAX_INTERVAL_MS, Math.max(CATALOG_POLL_INTERVAL_MS, catalogPollInterval_ * 2));
+        } catch (error) {
+            catalogPollInterval_ = Math.min(CATALOG_POLL_MAX_INTERVAL_MS, Math.max(CATALOG_POLL_INTERVAL_MS, catalogPollInterval_ * 2));
+            console.warn("Falló la sincronización automática del catálogo:", error && error.message ? error.message : error);
+        } finally {
+            catalogPollInFlight_ = false;
+            scheduleCatalogPoll_(catalogPollInterval_);
+        }
+    };
+
+    // Web Locks proporciona exclusión mutua real entre pestañas del mismo origen.
+    // En navegadores sin esta API cada pestaña mantiene su propio sondeo; no se
+    // presenta localStorage como un bloqueo atómico porque permite carreras.
+    const userId = String(user.ID || user.id || "").trim();
+    const lockName = "gpsepedia-catalog-poll:" + (userId || "anonymous");
+    const locks = typeof navigator !== "undefined" && navigator.locks &&
+        typeof navigator.locks.request === "function" ? navigator.locks : null;
+    if (!locks) {
+        await executePoll_();
         return;
     }
-    catalogPollInFlight_ = true;
+
     try {
-        const synced = await loadInitialData(true, { silent: true, fromPoll: true });
-        catalogPollInterval_ = synced === true
-            ? CATALOG_POLL_INTERVAL_MS
-            : Math.min(CATALOG_POLL_MAX_INTERVAL_MS, Math.max(CATALOG_POLL_INTERVAL_MS, catalogPollInterval_ * 2));
+        const acquired = await locks.request(lockName, { mode: "exclusive", ifAvailable: true }, async lock => {
+            if (!lock) return false;
+            await executePoll_();
+            return true;
+        });
+        if (!acquired) {
+            catalogPollInFlight_ = false;
+            scheduleCatalogPoll_(catalogPollInterval_);
+        }
     } catch (error) {
-        catalogPollInterval_ = Math.min(CATALOG_POLL_MAX_INTERVAL_MS, Math.max(CATALOG_POLL_INTERVAL_MS, catalogPollInterval_ * 2));
-        console.warn("Falló la sincronización automática del catálogo:", error && error.message ? error.message : error);
-    } finally {
-        releaseCatalogPollLease_(user);
-        catalogPollInFlight_ = false;
-        scheduleCatalogPoll_(catalogPollInterval_);
+        console.warn("[AUTH] No se pudo adquirir Web Lock para el sondeo CATALOG; se continúa sin bloqueo:", error);
+        await executePoll_();
     }
 }
 
