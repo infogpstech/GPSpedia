@@ -145,3 +145,7 @@ A-011 identificó que CATALOG ya construye y persiste __physicalSnapshot durante
 
 ### T-010 — Cierre de implementación
 Se implementó la reutilización de la proyección física en la respuesta de publicación nueva de Cortes. El formulario evita el GET getVehicleProjection cuando recibe una proyección con ID coincidente; duplicados, recuperaciones y respuestas sin proyección mantienen el fallback. Revisión estática registrada en CodeReview.txt. Pruebas dinámicas, medición productiva y validación en servicios reales pendientes. No se desplegó.
+
+
+### T-011 — Reducir lectura repetida del contenido de Drive durante verificación
+Auditoría A-012 detectó que verifyImageUploadFile_() obtenía dos veces el Blob del mismo archivo en una única verificación. Se modificó para obtenerlo una vez y reutilizarlo al extraer bytes para tamaño/SHA-256 y al calcular el token. No se retiró ninguna validación de integridad. Revisión estática PASS; pruebas dinámicas y medición real de Drive pendientes. Commit: 6c4877543734af2ae3163ecc261a0a30f70aad76.
