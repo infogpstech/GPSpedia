@@ -392,3 +392,13 @@
 - Commit: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
 - La búsqueda de UUID se limita a las filas nuevas desde antes de appendRow() hasta después de flush(); conserva coincidencia única y fallo cerrado.
 - Revisión estática PASS. Pruebas concurrentes reales y medición productiva pendientes. No se desplegó.
+
+
+## Cierre T-015 — Evitar lectura duplicada de metadatos durante búsqueda Drive (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivo: JS/Services/write.js, findExistingImageUpload().
+- Commit de código: b29f2160afec23af63584566774c265ed1cecf90.
+- Los archivos encontrados por nombre temporal se guardan por fileId. Cuando el recorrido completo de carpeta vuelve a encontrarlos, se omite la segunda lectura getDescription().
+- Se conserva el recorrido completo para detectar archivos renombrados mediante token; no se usa búsqueda indexada de Drive. Se mantienen deduplicación, error cerrado ante múltiples coincidencias y verifyImageUploadFile_().
+- Simulación aislada de cinco escenarios: PASS. Revisión estática PASS.
+- No se ejecutaron Drive/Sheets reales ni medición productiva. No se desplegó.
