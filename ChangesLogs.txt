@@ -239,3 +239,14 @@ ENTRADA 027 — T-021.2: eliminar verificaciones duplicadas de Drive en cargas W
 - Simulación de flujo: PASS para archivo recuperado por fileId, archivo recuperado por búsqueda temporal y archivo recién creado; cada ruta llega una sola vez a la verificación común. No equivale a ejecución real de Drive/Apps Script.
 - No se ejecutaron pruebas reales de Drive/Sheets, concurrencia ni medición productiva. No desplegado.
 - Commits: WRITE `50259b739abde16cde530fdcea263f5ac4bbaecc`; ADMIN `4ce20823edef7f6f4b82d8c622f8eca1210e29fc`.
+
+
+ENTRADA 028 — T-021.3: agrupar lecturas contiguas del journal ADMIN (2026-12-14)
+- Archivo: JS/Services/admin.js; findImageUploadEventsByColumnValueForAdmin_(), usada por readImageUploadEventsByTokenForAdmin_() y findImageUploadEventsByOperationKeyForAdmin_().
+- Antes: después de TextFinder exacto, se ejecutaba una lectura getValues() independiente por cada fila coincidente.
+- Ahora: se conservan las coincidencias exactas de TextFinder, se normalizan sus índices reales, se ordenan y se agrupan únicamente cuando son contiguas. Cada bloque se lee una vez y solo se agregan al resultado las filas cuyo índice pertenece al conjunto coincidente.
+- Se conserva el orden ascendente, el índice real de cada fila, las columnas completas del journal y la búsqueda de todo el historial disponible. No se lee la hoja completa ni se incorporan filas intermedias.
+- Comparación post-edición: PASS; el diff se limita al helper auditado. Code Review estático PASS.
+- Simulación aislada de equivalencia PASS en siete escenarios válidos de TextFinder: sin coincidencias, una fila, bloque contiguo, filas intercaladas, bloques múltiples, última fila y varias coincidencias separadas.
+- No se ejecutaron Apps Script/Sheets reales, concurrencia ni medición productiva. No desplegado.
+- Commit: `7c18518c351f20bd967e4a6d1e02eb894f28ce27`.
