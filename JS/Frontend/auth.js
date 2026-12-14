@@ -171,7 +171,9 @@ async function handleCatalogSyncMessage_(message) {
     try {
         if (message.catalogChanged === false) {
             const cursor = Number.isSafeInteger(message.cursor) ? message.cursor : null;
-            if (Number.isSafeInteger(cursor)) catalogMemoryCursor_ = cursor;
+            const previousCursor = Number.isSafeInteger(message.previousCursor) ? message.previousCursor : null;
+            if (Number.isSafeInteger(cursor) && Number.isSafeInteger(previousCursor) &&
+                catalogMemoryCursor_ === previousCursor) catalogMemoryCursor_ = cursor;
             if (message.refreshPys === true) {
                 loadPysData({ refresh: true })
                     .then(() => { if (Number.isSafeInteger(cursor)) setPysDataCursor(cursor); })
@@ -223,7 +225,7 @@ function ensureCatalogSyncChannel_() {
         });
     }
 }
-function broadcastCatalogSync_(user, refreshPys = false, catalogChanged = true, cursor = null) {
+function broadcastCatalogSync_(user, refreshPys = false, catalogChanged = true, cursor = null, previousCursor = null) {
     const userId = String(user && (user.ID || user.id) || "").trim();
     if (!userId) return;
     const message = {
@@ -231,6 +233,7 @@ function broadcastCatalogSync_(user, refreshPys = false, catalogChanged = true, 
         refreshPys: refreshPys === true,
         catalogChanged: catalogChanged !== false,
         cursor: Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null,
+        previousCursor: Number.isSafeInteger(previousCursor) && previousCursor >= 0 ? previousCursor : null,
         timestamp: Date.now()
     };
     ensureCatalogSyncChannel_();
@@ -914,7 +917,7 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
         if (!isCurrentLoad()) return;
         catalogMemoryCursor_ = Number.isSafeInteger(cursorToPersist) ? cursorToPersist : null;
         markCatalogSync_();
-        broadcastCatalogSync_(currentUser, requiresFullSnapshot || pysDeltaChanges.length > 0, Boolean(snapshotToApply), cursorToPersist);
+        broadcastCatalogSync_(currentUser, requiresFullSnapshot || pysDeltaChanges.length > 0, Boolean(snapshotToApply), cursorToPersist, cachedCursor);
         catalogLoaded = true;
         if (!silent) setState({ catalogLoadStatus: 'ready', catalogLoadError: null });
         return true;
