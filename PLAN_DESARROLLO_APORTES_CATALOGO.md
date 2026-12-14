@@ -103,3 +103,7 @@ Auditoría A-005 completada. El cliente activo siempre envía contributionOpIds 
 
 ### T-005 — Diseño de pruebas de concurrencia y recuperación
 Auditoría A-006 completada. Se probarán idempotencia por operationKey/token, lease activa, contenido distinto bajo la misma operationKey, recuperación después de crear archivo y antes de pending, conflicto de fileId y file_missing. Las pruebas se ejecutarán contra las funciones reales de WRITE cargadas en un harness con mocks; no equivalen a concurrencia real de Apps Script ni a pruebas con Drive/Sheets productivos.
+
+
+### T-005 — Resultado de pruebas aisladas
+La matriz de A-006 se ejecutó contra las funciones reales de JS/Services/write.js con servicios en memoria. Pasaron repetición idempotente, contenido distinto bajo la misma operationKey, lease activa, recuperación tras creación de archivo, conflicto de fileId, file_missing y repetición de linked sin duplicar evento. No hubo cambios de código. La concurrencia entre ejecuciones Apps Script reales y el entorno Drive/Sheets siguen pendientes de un entorno de pruebas autorizado; T-006 aborda sincronización y reemplazo de imagen.
