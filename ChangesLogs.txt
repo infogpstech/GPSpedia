@@ -127,3 +127,11 @@ ENTRADA 016 — T-018 (2026-12-14)
 - Se conserva el recorrido histórico completo, los mismos campos y la detección de referencias por ID. Sin caché ni paginación que pueda omitir referencias.
 - Simulación aislada de equivalencia PASS en cuatro escenarios. No pruebas reales de Sheets/Apps Script ni medición productiva. No desplegado.
 - Commit de código: f5ae3f33fe7f239418232be46d307ba2a99a6747.
+
+
+ENTRADA 017 — T-019 (2026-12-14)
+- Archivo: JS/Services/admin.js; appendImageUploadEventForAdmin_().
+- La confirmación del UUID después de appendRow() ahora busca solo desde previousLastRow + 1 hasta currentLastRow, incluyendo anexos concurrentes en ese intervalo, en vez de recorrer todo el historial.
+- Se mantiene flush(), TextFinder exacto y requisito de una sola coincidencia.
+- Simulación aislada PASS en cinco escenarios. Sin pruebas reales de Sheets/Apps Script ni medición productiva. No desplegado.
+- Commit de código: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
