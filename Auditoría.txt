@@ -842,3 +842,11 @@ HALLAZGO A-033 — El estado puede cambiar después del guard previo mientras se
 - La comprobación no se aplica a snapshots completos ni altera el comportamiento de sus consumidores.
 - Respaldos previos: ui.js `49422d6232514ca899b28a05f5a5fa0d468d0267`; auth.js `da83346dcf21bb356fb123630d9acf36fecb428a`.
 - Estado: registrado antes de implementar la revalidación al cierre del delta.
+
+
+HALLAZGO A-034 — Una mutación puede ocurrir durante la persistencia del cursor/snapshot, después de confirmar el delta.
+- `saveCatalogWithCursor()` y `saveCatalogCursor()` son asíncronos. Una actualización local o un mensaje de otra pestaña puede cambiar la generación/cursor mientras termina la escritura.
+- Alcance: capturar la generación antes de persistir y volver a comprobarla al finalizar. Si cambió, no marcar el estado en memoria como alineado; conservar el cursor más avanzado observado y forzar snapshot completo en la siguiente sincronización. Aplicar la misma protección al retorno de páginas sin cambios.
+- Esto no cambia el snapshot ni el cursor persistidos por la operación actual; evita que el guard en memoria afirme una alineación que ya no puede demostrarse.
+- Respaldo previo: auth.js `acc1344b246db3c2ce72dbdbe6951b7c623f4ce1`.
+- Estado: registrado antes de la corrección.
