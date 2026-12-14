@@ -185,3 +185,36 @@ ADENDA A-004 — Implementación y verificación del agrupamiento de ImageUpload
 - Parser JavaScript V8 del archivo admin.js completo: PASS. Diff contra respaldo exacto: solo JS/Services/admin.js, 34 adiciones y 6 eliminaciones.
 - No se modificaron Cortes ni AportesVehiculo: sus lecturas completas/por ID se conservan cuando se requieren para detectar duplicados, mantener el orden del ledger, validar conflictos globales o encontrar todas las referencias de imagen. No se creó índice persistente.
 - Límite: pruebas aisladas con mocks; no se ejecutó ADMIN, Spreadsheet ni Drive reales.
+
+
+ENTRADA 005 — Compatibilidad de la ruta heredada addSupplementaryInfo sin contributionOpIds
+Estado: auditoría estática completada; decisión registrada: conservar temporalmente la ruta. Sin cambios de código.
+Archivos: JS/Services/write.js, HTML/add_cortes.html, JS/Frontend/offline.js, JS/Frontend/api-config.js y Olds/GPSpedia 2.2/add_cortes.html.
+
+Hallazgos confirmados:
+1. Cliente activo:
+- HTML/add_cortes.html crea una operación durable mediante getOrCreateSupplementaryOperation_() antes de enviar el formulario.
+- El helper genera opId y siempre agrega contributionOpIds como objeto. Genera IDs independientes opening/feed solo cuando existe contenido correspondiente; cuando no hay esos aportes, envía el objeto vacío.
+- El envío normal y la recuperación llaman routeAction('addSupplementaryInfo', request) sin serviceOverride. api-config.js asigna addSupplementaryInfo a WRITE.
+- El cliente confirma los eventId devueltos para cada contributionOpId y conserva la operación pendiente si no se confirman.
+2. Cola offline:
+- JS/Frontend/offline.js exige que requestData.contributionOpIds exista y sea un objeto, permite solo opening/feed y exige IDs OP distintos del opId principal.
+- Por tanto, snapshots locales anteriores sin contributionOpIds no pasan el validador actual y no se recuperan con el flujo offline vigente.
+3. Backend WRITE:
+- assertSupplementaryInfoPayloadKeys_() permite contributionOpIds pero no lo exige; la bifurcación se hace con payload.contributionOpIds !== undefined.
+- Con contributionOpIds, WRITE valida IDs separados, anexa eventos a AportesVehiculo, materializa el ledger y devuelve contributionEvents.
+- Sin contributionOpIds, WRITE registra el marcador Logger "[WRITE] Ruta heredada de información suplementaria utilizada sin contributionOpIds.", prepara imágenes y llama directamente handleAddSupplementaryInfoLocked() para escribir en Cortes. No crea eventos opening/feed en AportesVehiculo ni devuelve contributionEvents. Después publica catalogChange de Cortes y marca las imágenes enlazadas.
+4. Idempotencia y recuperación:
+- La ruta heredada no usa el ledger de contribuciones para deduplicar opId. En una repetición tras una escritura confirmada, una apertura puede entrar en conflicto por estar ocupada y un cable puede ocupar otro slot libre, duplicando el contenido. No es equivalente al contrato idempotente de contributionOpIds.
+- La ruta actual con ledger usa IDs independientes y valida la materialización de eventos antes de confirmar.
+5. Código histórico:
+- Existe Olds/GPSpedia 2.2/add_cortes.html, que no contiene contributionOpIds y usa un serviceOverride ADMIN en parte de su flujo. Es un archivo histórico; su presencia no demuestra que ese cliente esté desplegado ni que el router actual lo acepte.
+- No se encontraron otras llamadas actuales en el código activo además de HTML/add_cortes.html y sus flujos de recuperación.
+
+Decisión:
+- NO retirar ni migrar ahora la rama heredada. El repositorio demuestra que el cliente activo ya utiliza contributionOpIds, pero no demuestra que no existan clientes antiguos, pestañas abiertas, instalaciones en caché o consumidores externos que sigan enviando solicitudes WRITE sin el campo.
+- Mantener el Logger existente como marcador de uso. No se dispone de logs de producción ni inventario de versiones para comprobar que el contador real sea cero.
+- No relajar el validador offline para snapshots antiguos sin IDs: la ruta heredada no garantiza idempotencia frente a reintentos y podría duplicar cables o fallar al repetir aperturas.
+- La retirada requiere revisar logs reales durante una ventana acordada, comprobar el ciclo de vida de clientes y definir una versión mínima/sunset. Esa evidencia no está disponible en este entorno.
+
+Límite: auditoría estática del repositorio y archivos históricos; no se consultaron registros de ejecución, deployments ni clientes conectados.
