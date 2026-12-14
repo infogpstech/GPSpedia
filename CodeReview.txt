@@ -344,3 +344,21 @@ Archivos: JS/Services/write.js y JS/Services/admin.js.
 - No se ejecutaron pruebas con Drive/Sheets reales, Apps Script ni mediciones productivas. No se desplegó.
 
 Commits de código: d6b1a5e956778685b1283ec52e227fae13f95974; 71690e996f87a3cdb2e38374ab43244f88cf34d4; 58af3477df17918a85e9b1a21d4001fb3549c376; 1a18478138fb0e46ad00ec4a9319e3c44dd599e6.
+
+
+T-017 — Revisión estática de lecturas por bloque en ImageUploadEvents (2026-12-14)
+
+Resultado: PASS (diff estático y simulación aislada de agrupación).
+
+Archivo: JS/Services/admin.js, groupImageUploadEventsByTokensForAdmin_().
+
+- La lectura inicial de tokens en columna B permanece intacta.
+- La coincidencia conserva el comportamiento exacto anterior: el valor almacenado se compara sin recortar ni normalizar y solo se aceptan tokens solicitados.
+- Las filas coincidentes se ordenan y se coalescen únicamente cuando sus números son consecutivos.
+- Cada bloque se lee desde la columna 1 con el ancho IMAGE_UPLOAD_EVENTS_HEADERS_.length; no se leen columnas ajenas al journal.
+- tokenByRow permite reconstruir el agrupamiento por token; cada fila conserva su rowIndex real y los eventos quedan en orden ascendente.
+- Las filas no coincidentes dentro de un rango no se agregan a ningún grupo.
+- Simulación aislada PASS: filas contiguas, filas intercaladas, varios bloques y cero coincidencias.
+- No se ejecutaron Apps Script/Sheets reales ni mediciones productivas. No se desplegó.
+
+Commit revisado: 140a351a9560bad0a42875585dbc388103d69d70.
