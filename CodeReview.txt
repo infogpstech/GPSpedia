@@ -213,3 +213,30 @@ Commit: 1be16134c01d7d221712f645ce3c735fa8b157a2.
 
 ## Resultado
 Revisión estática del diff: sin observaciones adicionales identificadas dentro del alcance revisado. Validación dinámica pendiente. No autoriza despliegue.
+
+
+CODE REVIEW — T-010 / Reutilización de proyección física tras publicar Cortes
+Fecha: 2026-12-14
+Archivos: JS/Services/catalog.js, JS/Frontend/api-config.js y HTML/add_cortes.html.
+Commits: 0c2334c3558e917ca14c4a07c519c954cd19bd33; b92a9b723afc19101ed4efabe30ef473e007666d; 6ee9764878092b7ff49bbcd3affe6b3dbdefa029.
+
+## Safety & Side Effects
+- CATALOG devuelve la proyección física solo para un evento nuevo Cortes/upsert después de confirmar la escritura del evento. La fuente es snapshot.__physicalSnapshot, producido por mapCatalogVehicleRowForPhysicalModal_(), el mismo mapper utilizado por getVehicleProjection.
+- La proyección se incluye solo si es un objeto no-array y su id coincide con recordId. No se devuelve para reset, delete, otras colecciones ni duplicados.
+- No se modifica el JSON persistido del feed, el esquema de CatalogChangeEvents, el contenido de snapshots, el cursor, la revisión ni getCatalogChanges.
+- api-config.js solo adjunta catalogVehicleProjection cuando la colección es Cortes y el ID coincide; en caso contrario devuelve el resultado WRITE original.
+- El frontend valida nuevamente el ID antes de reutilizar el objeto. Si la proyección falta o no coincide, mantiene el GET getVehicleProjection. Las rutas de recuperación no asociadas a una publicación nueva continúan usando ese GET.
+- La proyección física no incorpora los campos agregados de aportes ni información de otras colecciones; coincide con el contrato de la consulta física dirigida que sustituye.
+- No se modifican autenticación, roles, idempotencia, locks, materialización, publicación del delta, sondeo ni cachés.
+- Una publicación duplicate no reutiliza su snapshot anterior, evitando devolver una proyección potencialmente obsoleta.
+
+## Verificaciones
+- Diff de catalog.js: solo se añade vehicleProjection al objeto de respuesta de una publicación nueva cuando la proyección física y el ID son válidos.
+- Diff de api-config.js: solo se propaga el objeto de publicación validado.
+- Diff de add_cortes.html: el helper acepta una proyección opcional; dos llamadas posteriores a confirmación WRITE la pasan. Los demás callsites mantienen el comportamiento previo.
+- Los tres respaldos pre-T010 coinciden exactamente con los blobs originales, verificados por SHA.
+- Revisión estática de dependencias y callsites: PASS.
+- No se ejecutaron parser V8, harness dinámico, pruebas de navegador ni Apps Script/Sheets/Drive reales. No se midió latencia productiva. GitHub Actions no reportó runs asociados a los commits revisados.
+
+## Resultado
+Revisión estática: sin observaciones adicionales identificadas dentro del alcance. Validación dinámica pendiente. No autoriza despliegue.
