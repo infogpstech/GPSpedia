@@ -29,7 +29,7 @@ Reducir lecturas y trabajo repetido en el recorrido de aportes e imágenes, cons
 - [x] Auditar readFeedbackLikeEventCounts_ en JS/Services/catalog.js.
 - [x] Limitar la lectura de encabezados de FeedbackLikes a las 7 columnas máximas del contrato.
 - [x] Probar los esquemas actuales (6 columnas) y heredado (7 columnas) con mocks aislados.
-- [ ] Revisar diff y registrar Code Review.
+- [x] Revisar diff y registrar Code Review.
 - [ ] Evaluar otros encabezados/lecturas solo después de auditar sus consumidores y contratos.
 
 ### Fase 2 — Snapshot canónico CATALOG
