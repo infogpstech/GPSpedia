@@ -118,3 +118,12 @@ ENTRADA 015 — T-017 (2026-12-14)
 - Se conserva la lectura de tokens, coincidencia exacta, columnas del esquema, índices de fila, orden por token y lógica de reconciliación.
 - Simulación aislada PASS en cuatro escenarios. No se probaron Sheets/Apps Script reales ni se midió latencia productiva. No desplegado.
 - Commit de código: 140a351a9560bad0a42875585dbc388103d69d70.
+
+
+ENTRADA 016 — T-018 (2026-12-14)
+- Archivo: JS/Services/admin.js; getImageUploadReferenceMap_().
+- Cortes ahora lee únicamente hasta la última columna de imagen requerida, limitada por getLastColumn(), en vez de transferir todas las columnas adicionales de la hoja.
+- Se reutilizan los límites de filas/columnas y el conjunto fijo de campos de imagen durante el recorrido de aportes.
+- Se conserva el recorrido histórico completo, los mismos campos y la detección de referencias por ID. Sin caché ni paginación que pueda omitir referencias.
+- Simulación aislada de equivalencia PASS en cuatro escenarios. No pruebas reales de Sheets/Apps Script ni medición productiva. No desplegado.
+- Commit de código: f5ae3f33fe7f239418232be46d307ba2a99a6747.
