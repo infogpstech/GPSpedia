@@ -259,3 +259,16 @@
 - El respaldo temporal exacto se eliminó después de la revisión.
 - T-002 sigue en curso: falta auditar e implementar la resolución dirigida de tutoriales. T-003 a T-007 continúan pendientes.
 - No se desplegó ningún servicio.
+
+
+## Cierre de T-002 — Resolución dirigida de deltas CATALOG (2026-12-14)
+- Rama: GPSpedia2.6_work. Rama protegida GPSpedia2.2.5_work y main sin modificar.
+- Cortes: buildCatalogCortesSnapshot_() en JS/Services/catalog.js, commit 91cd08067e881c7b419594475cabfdf87e743229. Conserva lectura coherente de Cortes, contexto global ID/VIN, FeedbackLikes/AportesVehiculo completos, proyección íntegra y __physicalSnapshot independiente.
+- Tutoriales: buildCatalogTutorialSnapshot_() en JS/Services/catalog.js, commit be4004e23e32a23d57a9411c83dee51579e2dbe2. Conserva primera fila física, eventos completos de edición/renombrado, validaciones y deduplicación.
+- PyS ya tenía resolución dirigida por ID.
+- Pruebas aisladas con mocks: equivalencia contra handleGetCatalogData global para Cortes base, voto/aporte, conflicto VIN y tutorial con edición/renombrado vigentes y duplicado; eventos obsoletos no pisan datos; encabezados incompatibles rechazados; reset/delete conservados. Parser JavaScript V8 PASS.
+- Code Review estático aprobado para ambas rutas. No se ejecutó Apps Script, Spreadsheet, Drive ni servicio desplegado.
+- Los deltas de Cortes y tutoriales ya no reconstruyen colecciones ajenas. La carga inicial y los resets globales siguen usando el snapshot completo. No se añadió caché granular.
+- Respaldo temporal exacto eliminado después de revisión.
+- T-002 cerrada. Próxima tarea: T-003, auditoría de lecturas repetidas e índices en Cortes, AportesVehiculo e ImageUploadEvents.
+- No se desplegó ningún servicio.
