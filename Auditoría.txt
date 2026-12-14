@@ -1,0 +1,42 @@
+REGISTRO DE AUDITORÍA — GPSpedia
+Repositorio: infogpstech/GPSpedia
+Rama de trabajo: GPSpedia2.6_work
+Rama protegida: GPSpedia2.2.5_work (no modificar)
+Fecha: 2026-12-14
+
+ENTRADA 001 — Optimización de lectura de encabezados FeedbackLikes
+Estado: Auditoría inicial completada; implementación en curso.
+Archivo auditado: JS/Services/catalog.js
+Respaldo de referencia: blob original acdf8a9d5b074c7b686f200b23431992c334927d en la rama GPSpedia2.6_work, recuperado antes de editar. El commit anterior conserva el contenido íntegro original para comparación.
+
+Alcance de la auditoría:
+- Se revisó el archivo catalog.js (2.359 líneas) y se localizó la función readFeedbackLikeEventCounts_ (líneas 1328–1400 en el archivo recuperado).
+- Se revisaron sus dependencias inmediatas: resolución de Spreadsheet, hoja FeedbackLikes, normalización de actor/vehículo, reconocimiento de encabezados y lectura de filas.
+- Se comprobó el uso de la función desde handleGetCatalogData.
+- La función admite dos contratos: estado actual de 6 columnas y eventos heredados de 7 columnas.
+- Ambos contratos solo consultan índices de encabezado 0 a 5 o 0 a 6, respectivamente.
+- La lectura de encabezados usa Math.max(7, sheet.getLastColumn()), por lo que si la hoja contiene columnas adicionales se transfieren encabezados que no se consultan.
+- La lectura de datos ya está limitada correctamente a 6 o 7 columnas según el esquema.
+
+Hallazgo A-001:
+La lectura de encabezados de FeedbackLikes puede abarcar columnas adicionales sin consumidor. Esto genera transferencia y procesamiento innecesarios, sin aportar validación adicional al contrato de la función.
+Clasificación: optimización segura y dentro del alcance.
+Riesgo: bajo. La anchura requerida por ambos esquemas es fija y conocida (máximo 7 columnas).
+Cambio autorizado: sustituir la anchura dinámica por 7 columnas exactas. No modificar los encabezados esperados, la selección de esquema, la lectura de filas ni el cálculo de conteos.
+
+Dependencias y efectos colaterales revisados:
+- La función solo utiliza los primeros 6/7 valores del encabezado.
+- No se modifica el contenido de FeedbackLikes ni su estructura.
+- No se altera el esquema de 6 columnas ni el heredado de 7 columnas.
+- No se modifica la proyección física de Cortes, el ledger AportesVehiculo, el feed CATALOG ni las cachés.
+- No se encontraron pruebas automatizadas dentro del árbol del repositorio para esta función; la verificación deberá realizarse mediante comprobación sintáctica y prueba aislada con mocks de ambos esquemas.
+
+Fuera del alcance:
+- Optimización del snapshot canónico completo de CATALOG.
+- Índices/paginación de referencias de Cortes y AportesVehiculo.
+- Migración o retiro de la ruta suplementaria heredada.
+- Pruebas reales de concurrencia Drive/Sheets y sesiones múltiples.
+Estos puntos permanecen en Tareas.txt y en PLAN_DESARROLLO_APORTES_CATALOGO.md.
+
+Límite de evidencia:
+Esta auditoría es estática sobre el código de la rama. No se ejecutaron Apps Script desplegados, Spreadsheet real, Drive real ni datos productivos.
