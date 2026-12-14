@@ -135,3 +135,10 @@ ENTRADA 017 — T-019 (2026-12-14)
 - Se mantiene flush(), TextFinder exacto y requisito de una sola coincidencia.
 - Simulación aislada PASS en cinco escenarios. Sin pruebas reales de Sheets/Apps Script ni medición productiva. No desplegado.
 - Commit de código: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
+
+
+ENTRADA 018 — T-020 / A-018 (2026-12-14)
+- Auditoría estática inicial de HTML/add_cortes.html, JS/Frontend/api-config.js, JS/Frontend/ui.js, JS/Frontend/auth.js, JS/Services/write.js, JS/Services/admin.js y JS/Services/catalog.js.
+- Hallazgos registrados en Auditoría.txt: (1) el botón «+» vuelve a solicitar getCatalogData(forceRefresh:true) tras la publicación del delta, aunque la respuesta puede incluir catalogVehicleProjection; (2) updateVehicleField ya devuelve materialización física/eventId confirmados y el frontend realiza otro getVehicleProjection; (3) updateVehicleField/uploadAdminImage publican reset wildcard en vez de delta dirigido; (4) Stage 3 convierte dos imágenes secuencialmente; (5) las cargas Drive backend son secuenciales y no deben paralelizarse sin protocolo staged; (6) el snapshot CATALOG dirigido todavía lee contexto global Cortes/AportesVehiculo; (7) los helpers envían archivo original Base64 sin compresión previa observada.
+- Instrumentación existente: duración y bytes por acción en navegador y telemetría POST backend; falta desglose completo por etapa y medición productiva.
+- Estado: documentación actualizada; sin cambios de código, pruebas reales ni despliegue.
