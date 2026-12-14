@@ -2,7 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- [ ] T-006 — Verificar sincronización entre sesiones y reemplazo de imagen con URL/fileId constante en entorno de pruebas.
+- [ ] T-006 — Decisión pendiente: mantener reemplazo con fileId nuevo o implementar reemplazo in-place con versionado de contenido. El flujo actual no soporta fileId constante.
 ## Pendientes
 - [ ] T-004 — Determinar compatibilidad y uso de la ruta suplementaria heredada sin contributionOpIds antes de migrarla o retirarla.
 - [ ] T-005 — Diseñar y ejecutar pruebas aisladas de concurrencia y recuperación de cargas de imágenes.
