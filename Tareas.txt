@@ -2,7 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-- (Sin tareas en curso.)
+- [ ] T-003 — Reducir búsquedas repetidas de ImageUploadEvents durante la reconciliación, preservando orden, eventos completos y concurrencia.
 ## Pendientes
 - [ ] T-003 — Optimizar lecturas repetidas e índices de referencias en Cortes, AportesVehiculo e ImageUploadEvents.
 - [ ] T-004 — Determinar compatibilidad y uso de la ruta suplementaria heredada sin contributionOpIds antes de migrarla o retirarla.
