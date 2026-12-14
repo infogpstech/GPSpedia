@@ -9500,7 +9500,7 @@ function reconcileImageUploadEventsForAdmin_(referenceMap, legacyTokens, legacyF
                 }
                 if (!file) {
                     const extension = getExtensionFromMimeType(expected.mimeType);
-                    file = findExistingImageUpload(folder, "__GPSpediaUpload_" + token + extension, expected, token);
+                    file = findExistingImageUpload(folder, "__GPSpediaUpload_" + token + extension, expected, token, false);
                 }
                 let fileState = "valid";
                 if (!file) fileState = "missing";
@@ -9766,7 +9766,7 @@ function verifyImageUploadFile_(file, folder, expected) {
     return true;
 }
 
-function findExistingImageUpload(folder, temporaryFilename, expected, token) {
+function findExistingImageUpload(folder, temporaryFilename, expected, token, verifyBeforeReturn) {
     const matches = [];
     const byName = folder.getFilesByName(temporaryFilename);
     while (byName.hasNext()) matches.push(byName.next());
@@ -9785,7 +9785,9 @@ function findExistingImageUpload(folder, temporaryFilename, expected, token) {
     if (!unique.size) return null;
 
     const file = Array.from(unique.values())[0];
-    verifyImageUploadFile_(file, folder, expected);
+    // Los flujos que ya verifican el archivo inmediatamente después pueden evitar
+    // duplicar getBlob(); por defecto se mantiene la verificación para otros consumidores.
+    if (verifyBeforeReturn !== false) verifyImageUploadFile_(file, folder, expected);
     return file;
 }
 
@@ -10162,7 +10164,7 @@ function handleReconcilePendingImageUploads(payload, logMessage) {
             }
             if (!file) {
                 const extension = getExtensionFromMimeType(mimeType);
-                file = findExistingImageUpload(folder, "__GPSpediaUpload_" + token + extension, expected, token);
+                file = findExistingImageUpload(folder, "__GPSpediaUpload_" + token + extension, expected, token, false);
                 if (file) fileId = file.getId();
             }
 
