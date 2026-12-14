@@ -9767,18 +9767,25 @@ function verifyImageUploadFile_(file, folder, expected) {
 }
 
 function findExistingImageUpload(folder, temporaryFilename, expected, token, verifyBeforeReturn) {
-    const matches = [];
+    // Los archivos hallados por nombre también aparecerán en el recorrido completo.
+    // Guardarlos por ID permite omitir una segunda lectura de su descripción.
+    const unique = new Map();
     const byName = folder.getFilesByName(temporaryFilename);
-    while (byName.hasNext()) matches.push(byName.next());
+    while (byName.hasNext()) {
+        const file = byName.next();
+        unique.set(file.getId(), file);
+    }
+
+    // Se conserva el recorrido completo para recuperar archivos renombrados por token.
     const files = folder.getFiles();
     while (files.hasNext()) {
         const file = files.next();
+        const fileId = file.getId();
+        if (unique.has(fileId)) continue;
         const metadata = parseImageUploadDescription_(file.getDescription());
-        if (metadata && metadata.token === token) matches.push(file);
+        if (metadata && metadata.token === token) unique.set(fileId, file);
     }
 
-    const unique = new Map();
-    matches.forEach(file => unique.set(file.getId(), file));
     if (unique.size > 1) {
         throw new Error("Se encontraron varios archivos para la misma operación de imagen; no se creó ni reutilizó ninguno.");
     }
@@ -9790,7 +9797,6 @@ function findExistingImageUpload(folder, temporaryFilename, expected, token, ver
     if (verifyBeforeReturn !== false) verifyImageUploadFile_(file, folder, expected);
     return file;
 }
-
 function getImageUploadReferences_(fileId) {
     const sheet = getSpreadsheet().getSheetByName(SHEET_NAMES.CORTES);
     if (!sheet || sheet.getLastRow() < 2) return [];
