@@ -33,9 +33,9 @@ Reducir lecturas y trabajo repetido en el recorrido de aportes e imágenes, cons
 - [ ] Evaluar otros encabezados/lecturas solo después de auditar sus consumidores y contratos.
 
 ### Fase 2 — Snapshot canónico CATALOG
-- [ ] Auditar completa y separadamente la construcción de snapshots para Cortes, tutoriales, logos y datos auxiliares.
-- [ ] Diseñar una resolución de delta por registro que preserve la proyección de contribuciones y el snapshot físico del modal.
-- [ ] Evitar reconstrucción global por cada delta solo si puede demostrarse equivalencia de contrato.
+- [x] Auditar la resolución actual de deltas y la construcción de snapshots de Cortes; tutoriales, logos y Relay quedan identificados como trabajo separado.
+- [x] Diseñar una resolución dirigida para Cortes que conserve el proyector completo, el contexto global ID/VIN y el snapshot físico del modal.
+- [ ] Implementar y demostrar equivalencia del snapshot dirigido antes de retirar la reconstrucción global para Cortes.
 - [ ] Mantener reset cuando el cursor/historial/snapshot no sea recuperable.
 - [ ] Agregar pruebas aisladas de upsert, delete, reset, contribuciones y actualización de snapshot físico.
 - [ ] No introducir caché granular sin invalidación confiable en todas las rutas de escritura.
