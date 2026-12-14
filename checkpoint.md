@@ -422,3 +422,12 @@
 - Se sustituyeron lecturas individuales por fila por lecturas agrupadas de bloques contiguos de filas coincidentes. Se conserva la lectura inicial de tokens, la coincidencia exacta, el orden, los índices reales y el ancho de columnas del journal.
 - Simulación aislada PASS en cuatro escenarios: contiguos, intercalados, varios bloques y sin coincidencias. Revisión estática PASS.
 - No hay pruebas reales de Apps Script/Sheets ni medición productiva. No desplegado.
+
+
+## Cierre T-018 — Lectura acotada del mapa de referencias ADMIN (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivo: JS/Services/admin.js, getImageUploadReferenceMap_().
+- Commit de código: f5ae3f33fe7f239418232be46d307ba2a99a6747.
+- Cortes limita la lectura al ancho máximo requerido por los ocho campos de imagen, sin transferir columnas extra. Los aportes conserva el recorrido histórico completo y reutiliza el Set de campos fijos fuera del bucle.
+- Se mantienen los campos, extracción de ID, índices y reglas de referencias; no se añade caché/paginación.
+- Simulación aislada de equivalencia PASS en cuatro escenarios; revisión estática PASS. Sin pruebas reales de Sheets/Apps Script ni medición productiva. No desplegado.
