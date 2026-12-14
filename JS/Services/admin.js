@@ -9373,16 +9373,19 @@ function appendImageUploadEventForAdmin_(sheet, event) {
     return row[0];
 }
 
-function reconcileImageUploadEventsForAdmin_(referenceMap, legacyTokens, legacyFileIds, confirm) {
+function reconcileImageUploadEventsForAdmin_(referenceMap, legacyTokens, legacyFileIds, confirm, startRow, limit) {
     const sheet = getImageUploadEventsSheetForAdmin_();
-    if (!sheet) return { items: [], counts: {}, fileIds: [], processed: 0 };
-    const rows = readImageUploadEventsForAdmin_(sheet);
+    if (!sheet) return { items: [], counts: {}, fileIds: [], processed: 0, nextStartRow: null };
+    const lastRow = Number(sheet.getLastRow() || 0);
+    const firstRow = Number.isInteger(Number(startRow)) && Number(startRow) >= 2 ? Number(startRow) : 2;
+    const pageLimit = Number.isInteger(Number(limit)) ? Math.max(1, Math.min(100, Number(limit))) : 50;
+    const count = lastRow < 2 || firstRow > lastRow ? 0 : Math.min(pageLimit, lastRow - firstRow + 1);
+    const pageTokens = count ? sheet.getRange(firstRow, 2, count, 1).getDisplayValues().flat() : [];
     const grouped = new Map();
-    rows.forEach(entry => {
-        const token = String(entry.values[1] || "").trim();
-        if (!token) return;
-        if (!grouped.has(token)) grouped.set(token, []);
-        grouped.get(token).push(entry);
+    pageTokens.forEach(value => {
+        const token = String(value || "").trim();
+        if (!token || grouped.has(token)) return;
+        grouped.set(token, findImageUploadEventsByColumnValueForAdmin_(sheet, 2, token));
     });
     const items = [], fileIds = [];
     const counts = { linked: 0, pending_unreferenced: 0, orphan_candidate: 0, file_missing: 0, requires_review: 0, errors: 0 };
@@ -9482,7 +9485,8 @@ function reconcileImageUploadEventsForAdmin_(referenceMap, legacyTokens, legacyF
         counts[item.state] = (counts[item.state] || 0) + 1;
         items.push(item);
     });
-    return { items, counts, fileIds, processed: items.length };
+    const nextStartRow = count && firstRow + count <= lastRow ? firstRow + count : null;
+    return { items, counts, fileIds, processed: items.length, startRow: firstRow, nextStartRow };
 }
 
 const IMAGE_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
@@ -10128,19 +10132,21 @@ function handleReconcilePendingImageUploads(payload, logMessage) {
         items.push(item);
     });
 
-    const journalResult = reconcileImageUploadEventsForAdmin_(referenceMap, legacyTokens, ledgerFileIds, confirm);
+    const journalResult = reconcileImageUploadEventsForAdmin_(referenceMap, legacyTokens, ledgerFileIds, confirm, startRow, limit);
     journalResult.items.forEach(item => items.push(item));
     Object.keys(journalResult.counts).forEach(key => { counts[key] = (counts[key] || 0) + journalResult.counts[key]; });
 
     items.forEach(item => { if (item.fileId) ledgerFileIds.add(item.fileId); });
     const untrackedReferences = Array.from(allReferenceIds).filter(fileId => !ledgerFileIds.has(fileId));
-    const nextStartRow = count && startRow + count <= lastRow ? startRow + count : null;
+    const legacyNextStartRow = count && startRow + count <= lastRow ? startRow + count : null;
+    const nextStartRow = legacyNextStartRow !== null ? legacyNextStartRow : journalResult.nextStartRow;
     if (logMessage) logMessage("Reconciliación de cargas",
         (confirm ? "Aplicados" : "Simulados") + " " + items.length + " registros; no se eliminó ningún archivo.");
     return {
         status: "success", dryRun: !confirm, processed: items.length,
         legacyProcessed: records.length, journalProcessed: journalResult.processed,
-        startRow, nextStartRow, truncated: nextStartRow !== null,
+        startRow, nextStartRow, journalStartRow: journalResult.startRow || startRow,
+        journalNextStartRow: journalResult.nextStartRow, truncated: nextStartRow !== null,
         counts, untrackedReferenceCount: untrackedReferences.length,
         untrackedReferenceFileIds: untrackedReferences.slice(0, 50),
         items: items.slice(0, 100),
