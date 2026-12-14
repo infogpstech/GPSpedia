@@ -240,3 +240,19 @@ Commits: 0c2334c3558e917ca14c4a07c519c954cd19bd33; b92a9b723afc19101ed4efabe30ef
 
 ## Resultado
 Revisión estática: sin observaciones adicionales identificadas dentro del alcance. Validación dinámica pendiente. No autoriza despliegue.
+
+
+T-011 — Revisión estática de reutilización de Blob en verificación de imágenes (2026-12-14)
+
+Resultado: PASS (revisión estática del cambio).
+
+Archivo revisado: JS/Services/write.js, función verifyImageUploadFile_().
+
+- Antes: dos llamadas file.getBlob() sobre el mismo archivo durante una verificación.
+- Después: una llamada; el objeto Blob se conserva en variable local y se reutiliza para bytes y token.
+- La función buildImageUploadToken() sigue recibiendo el mismo Blob y el mismo conjunto de parámetros; su cálculo no cambia.
+- Permanecen las validaciones de MIME, bytes no vacíos, tamaño, SHA-256, carpeta padre, token y metadatos de Drive.
+- No se cambian eventos, estados, reservas, leases, referencias ni comportamiento de recuperación.
+- No se ejecutaron pruebas Apps Script/Drive reales, harness dinámico ni medición de latencia productiva. No se desplegó.
+
+Commit revisado: 6c4877543734af2ae3163ecc261a0a30f70aad76.
