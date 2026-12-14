@@ -474,3 +474,14 @@
 - **Pendiente de validación externa:** navegador/dispositivo real, Apps Script/Sheets/Drive, concurrencia entre sesiones y medición productiva. No se desplegó.
 - **Commits:** implementación `c2e84ca5d34aa2657690a9184ed574c29f52a5f5`; compatibilidad del consumidor de vídeo `0ea962c98a9a320a43e26dbf6920d7600d1f87b2`; ajuste final `870ee3084c003bff5f3114abf13da16b09ddd3d7`.
 - **Siguiente tarea exacta:** T-021 — optimizar el ciclo de carga/reemplazo de imágenes. T-022 continúa en curso para los demás recorridos de formularios `add_cortes.html`. T-020 sigue en curso para completar la medición segmentada y el análisis de recuperación/concurrencia.
+
+
+## T-021.1 — Reutilización de Blob en verificación de imágenes ADMIN (2026-12-14)
+- **Tarea realizada:** se corrigió una lectura remota duplicada en `JS/Services/admin.js`, función `verifyImageUploadFile_()`.
+- Antes: `file.getBlob()` se invocaba una vez para obtener bytes/hash y otra vez para generar el token.
+- Ahora: se obtiene un Blob una sola vez y se reutiliza para ambas operaciones.
+- Se mantienen las verificaciones de MIME, tamaño, hash, carpeta, token, metadatos y papelera. Nueve referencias al helper fueron localizadas en ADMIN.
+- **Pruebas:** revisión estática PASS; simulación aislada PASS con una llamada getBlob() en el caso válido y comprobación de fallos MIME/tamaño/hash/carpeta/papelera.
+- **Pendiente:** Drive/Sheets reales, medición productiva y revisión del resto de las rutas de carga/reemplazo. No desplegado.
+- **Commit:** `b5a8af6a08f8e21c97d2bc69707054322874d335`.
+- **Siguiente paso dentro de T-021:** continuar la revisión de cargas ADMIN/WRITE para localizar otras lecturas remotas repetidas que puedan eliminarse sin omitir controles de integridad ni recuperación.

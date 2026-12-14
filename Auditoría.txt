@@ -655,3 +655,13 @@ ADENDA DE IMPLEMENTACIÓN — A-018.1 / T-022.1 (2026-12-14)
 - Se adaptó `syncApprovedVehicleVideoDetail_()` al nuevo contrato; conserva la condición de reabrir el modal solo si el detalle de ese vehículo ya estaba visible.
 - Simulación aislada: siete escenarios PASS. No equivale a pruebas reales del navegador, Apps Script, Sheets, Drive o sesiones concurrentes. No hay medición productiva y no se desplegó.
 - La auditoría T-020 permanece abierta para mediciones segmentadas y rutas de recuperación/concurrencia.
+
+
+HALLAZGO A-019 — ADMIN vuelve a obtener el Blob de Drive dentro de una misma verificación.
+- Recorrido: JS/Services/admin.js, verifyImageUploadFile_(), utilizado por nueve rutas/consumidores localizados en ADMIN.
+- Antes del cambio, el helper ejecutaba `file.getBlob().getBytes()` para validar tamaño/hash y después volvía a ejecutar `file.getBlob()` para construir el token de operación. Ambas llamadas obtienen el contenido remoto del mismo archivo.
+- Riesgo/impacto: lectura de Drive repetida por verificación, con costo adicional en operaciones de carga, recuperación y reconciliación.
+- Cambio aplicado en T-021.1: conservar el primer Blob en una variable y reutilizarlo para bytes/hash y token.
+- Integridad: se mantienen sin cambios las verificaciones de MIME, tamaño, SHA/hash, carpeta, token, metadatos y papelera.
+- Validación: diff estático PASS; simulación aislada PASS con una sola llamada getBlob() y rechazo conservado para MIME, tamaño, hash, carpeta y archivo en papelera.
+- No hay validación real de Drive/Sheets ni medición productiva. No desplegado.

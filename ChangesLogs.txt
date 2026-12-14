@@ -162,3 +162,15 @@ ENTRADA 020 — Implementación T-022.1: refresco incremental del botón «+» (
 - No se ejecutaron pruebas en navegador, Apps Script/Sheets/Drive reales, concurrencia entre sesiones ni medición productiva. No desplegado.
 - Commits: `c2e84ca5d34aa2657690a9184ed574c29f52a5f5`, `0ea962c98a9a320a43e26dbf6920d7600d1f87b2`, `870ee3084c003bff5f3114abf13da16b09ddd3d7`.
 - Siguiente tarea: T-021, optimizar el ciclo de carga/reemplazo de imágenes; T-022 permanece en curso para los demás recorridos de formularios.
+
+
+ENTRADA 021 — T-021.1: reutilización del Blob en verificación ADMIN (2026-12-14)
+- Archivo: JS/Services/admin.js; función verifyImageUploadFile_().
+- Hallazgo A-019: el helper obtenía el contenido de Drive dos veces mediante `file.getBlob()`: una vez para bytes/hash y otra para construir el token.
+- Cambio: almacenar el Blob en una variable local y reutilizarlo en ambas operaciones. Se elimina una segunda obtención remota del Blob por cada verificación ejecutada por este helper.
+- Se conservan las comprobaciones de archivo en papelera, MIME, tamaño, hash, carpeta esperada, token de operación y metadatos.
+- Nueve apariciones/consumidores de `verifyImageUploadFile_()` fueron localizados en ADMIN; el ahorro depende de cuántas rutas ejecuten el helper durante una operación.
+- Revisión estática del diff PASS. Simulación aislada PASS: verificación correcta con una sola llamada getBlob(), y fallos de MIME, tamaño, hash, carpeta y papelera siguen rechazándose.
+- No se probaron Drive/Sheets reales ni se midió latencia productiva. No desplegado.
+- Commit: `b5a8af6a08f8e21c97d2bc69707054322874d335`.
+- T-021 continúa en curso.

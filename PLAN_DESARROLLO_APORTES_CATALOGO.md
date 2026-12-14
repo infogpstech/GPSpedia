@@ -73,6 +73,8 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - [ ] Evitar consultas repetidas a Drive/Sheets cuando la misma operación ya dispone de un resultado validado y vigente.
 - [ ] Separar la confirmación de la escritura del trabajo visual posterior, sin informar éxito antes de que la persistencia requerida esté confirmada.
 - [ ] Mantener verificación integral de cada archivo, recuperación de cargas interrumpidas, detección de duplicados y manejo de conflictos.
+- [x] T-021.1: reutilizar el mismo Blob dentro de `JS/Services/admin.js` `verifyImageUploadFile_()` para calcular hash y token; evitar una segunda llamada remota `file.getBlob()` sin retirar verificaciones.
+- Estado T-021.1: implementado y revisado estáticamente; simulación aislada PASS. Queda pendiente continuar la auditoría del resto del ciclo de imágenes, medición productiva y validación real de Drive/Sheets.
 
 ### Fase 3 — Formularios add_cortes.html y botón «+» del modal (T-022)
 - [ ] Auditar los formularios y sus rutas normal, error, reintento y recuperación offline.
