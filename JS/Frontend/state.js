@@ -71,6 +71,11 @@ export function waitForCatalogReadiness(timeoutMs = 15000) {
 }
 
 let listeners = [];
+let catalogDataRevision = 0;
+
+export function getCatalogDataRevision() {
+    return catalogDataRevision;
+}
 
 export function subscribe(listener) {
     listeners.push(listener);
@@ -80,6 +85,10 @@ export function subscribe(listener) {
 }
 
 export function setState(newState) {
+    const catalogDataChanged = newState &&
+        Object.prototype.hasOwnProperty.call(newState, "catalogData") &&
+        newState.catalogData !== state.catalogData;
     state = { ...state, ...newState };
+    if (catalogDataChanged) catalogDataRevision += 1;
     listeners.forEach(listener => listener(state));
 }
