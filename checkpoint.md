@@ -283,3 +283,13 @@
 - WRITE: relecturas alrededor de Drive/anexos y confirmaciones de eventId permanecen por concurrencia.
 - Code Review estático aprobado. No se ejecutó ADMIN/Sheets/Drive reales ni se desplegó.
 - T-003 cerrada. Próxima tarea: T-004, auditar la ruta suplementaria heredada sin contributionOpIds.
+
+
+## Cierre de T-004 — Ruta heredada sin contributionOpIds (2026-12-14)
+- Auditoría A-005 registrada en Auditoría.txt.
+- Cliente activo HTML/add_cortes.html genera opId y contributionOpIds; cola offline JS/Frontend/offline.js los exige; API configura addSupplementaryInfo en WRITE.
+- WRITE acepta temporalmente solicitudes sin contributionOpIds, registra un Logger específico y ejecuta escritura física directa en Cortes sin eventos opening/feed en AportesVehiculo. Esta ruta no tiene idempotencia equivalente: un reintento de cable podría ocupar otro slot y duplicar contenido.
+- Existe una UI histórica en Olds/GPSpedia 2.2 sin contributionOpIds; no demuestra uso desplegado. No se dispone de logs de producción ni inventario de clientes.
+- Decisión: conservar la ruta temporalmente; no retirar ni relajar la validación offline de snapshots antiguos. Retirada condicionada a telemetría real, ventana sin uso y versión mínima de cliente.
+- Sin cambios de código. No se consultaron deployments ni logs reales.
+- T-004 cerrada. Próxima tarea: T-005, pruebas aisladas de concurrencia y recuperación de cargas de imágenes.
