@@ -17,6 +17,8 @@ Fecha: 2026-12-14
 - T-012: completada. El formulario prepara en paralelo las imágenes del vehículo y del corte con Promise.all(), manteniendo caché, validaciones y recuperación de imágenes guardadas/restauradas. Revisión estática PASS; medición en navegador pendiente. Commit: 52034d177a3659787fa1fde98282c8fb54292035.
 
 - T-013: completada. WRITE reutiliza la misma carpeta de Drive para las dos imágenes de una operación de aporte de corte, evitando resolver dos veces la misma ruta. Las verificaciones y la identidad de cada imagen se mantienen. Revisión estática PASS; medición productiva pendiente. Commit: 5099254a1f929452672c385ed90e4aea4d4b4287.
+
+- T-014: completada. La confirmación del UUID de un evento nuevo en ImageUploadEvents busca únicamente las filas agregadas durante la operación, manteniendo flush(), unicidad y fallo cerrado. Revisión estática PASS; pruebas concurrentes reales pendientes. Commit: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
 - T-010: CATALOG devuelve la proyección física en publicaciones nuevas de Cortes; api-config.js la propaga y add_cortes.html la reutiliza para evitar un GET adicional. Revisión estática registrada. Pruebas dinámicas y validación productiva pendientes. Commits: 0c2334c3558e917ca14c4a07c519c954cd19bd33, b92a9b723afc19101ed4efabe30ef473e007666d y 6ee9764878092b7ff49bbcd3affe6b3dbdefa029.
 - T-008: sondeo CATALOG reducido de 5 s a 3 s y backoff máximo de 30 s a 15 s. Parser V8 y Code Review estático PASS. Medición productiva pendiente.
 - T-007: Logger JSON por POST en WRITE, FEEDBACK, ADMIN y CATALOG con correlación por intento y operación lógica, sin payload ni PII. Validación real de Cloud Logs pendiente.
