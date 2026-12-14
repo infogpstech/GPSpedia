@@ -136,3 +136,40 @@ ADENDA A-003 — Resultado de implementación y pruebas aisladas
 - Parser JavaScript V8 del archivo completo: PASS. Comparación con el respaldo: únicamente constructor dirigido de tutoriales y sustitución del fallback global en resolveCanonicalCatalogChange_().
 - Respaldo temporal exacto: blob 53adf72ed99b502118f2c92805ceb9129dfa8a7a; se retirará después de Code Review.
 - Límite: mocks aislados, sin Apps Script, Spreadsheet, Drive ni servicios desplegados.
+
+
+ENTRADA 004 — Lecturas repetidas e índices en Cortes, AportesVehiculo e ImageUploadEvents
+Estado: auditoría estática inicial completada; se identifica una optimización acotada para implementar.
+Archivos: JS/Services/write.js, JS/Services/admin.js y JS/Services/catalog.js.
+
+Hallazgos por sistema:
+1. ImageUploadEvents / ADMIN:
+- reconcileImageUploadEventsForAdmin_() lee los tokens de la página y, por cada token único (hasta 100), llama findImageUploadEventsByColumnValueForAdmin_(). Cada llamada vuelve a recorrer la columna completa de tokens mediante TextFinder y después lee las filas coincidentes una por una.
+- El coste de búsqueda es O(U*N), con U tokens únicos de la página y N filas del journal. Se puede reducir a una lectura de la columna token y un agrupamiento en memoria, manteniendo lecturas completas por fila solo para los eventos de los tokens solicitados.
+- La agrupación debe preservar coincidencia exacta y sensible a mayúsculas, el orden físico de las filas y todos los eventos del token. No se debe filtrar por estado ni elegir solo el último evento.
+- La función corre sin un bloqueo global que cubra toda la reconciliación. Se capturará un límite de filas para la lectura única; no se reutilizarán datos después de append ni se alterarán las confirmaciones de escritura.
+
+2. ImageUploadEvents / WRITE:
+- readImageUploadEventsByToken_() y findImageUploadEventsByOperationKey_() usan TextFinder y leen las filas coincidentes. En uploadImageToDriveWithShortLedgerLocks_() se consultan varias veces antes y después de operaciones de Drive y de anexar transiciones.
+- Esas relecturas son comprobaciones de estado concurrente; no es seguro cachearlas entre transiciones.
+- appendImageUploadEvent_() busca el eventId recién anexado en toda la columna para confirmar unicidad. No se reemplazará por una lectura de la última fila, porque puede haber anexos concurrentes.
+
+3. AportesVehiculo:
+- readVehicleContributionLedgerRows_() carga el ledger completo. Los consumidores de asignación de slots, conflictos globales de opId/VIN y materialización requieren el orden físico y registros de otros vehículos; filtrar por vehicleId podría cambiar el resultado.
+- Las rutas de materialización ya admiten rowsSnapshot y reutilizan una lectura completa dentro de la operación. Las lecturas repetidas posteriores a append son necesarias para validar el estado persistido.
+- findVehicleContributionEventsByOpId_() usa TextFinder para una búsqueda puntual por opId; no se identificó una mejora segura sin introducir un índice con invalidación en todas las rutas de escritura.
+
+4. Cortes:
+- readSupplementaryVehicleSnapshot_() lee la columna ID completa para detectar IDs duplicados y luego la fila completa del vehículo; se repite en etapas antes/después del lock o de escrituras para evitar reutilizar snapshots obsoletos.
+- buildWriteImageUploadReferenceMap_() y getImageUploadReferenceMap_() recorren referencias de imágenes en Cortes y AportesVehiculo una vez por lote/reconciliación. Sus mapas en memoria ya se reutilizan dentro del lote mediante referenceCache; no se cachearán entre solicitudes.
+- Los constructores de CATALOG requieren contexto global de VIN/ledger y ya quedaron auditados en A-002/A-003.
+
+5. Funciones sin consumidores encontrados en el análisis estático:
+- readImageUploadEventsForAdmin_() y getImageUploadReferences_() aparecen como definiciones sin llamadas internas. Se documentan como posibles restos, pero no se eliminarán en este incremento sin confirmar consumidores externos o pruebas de cobertura.
+
+Cambio acotado aprobado para T-003:
+- Añadir agrupamiento de eventos por los tokens de la página dentro de reconcileImageUploadEventsForAdmin_(): una lectura de la columna token hasta el límite de filas capturado y lecturas de filas completas solo para coincidencias.
+- Mantener findImageUploadEventsByColumnValueForAdmin_() para búsquedas puntuales por token/opKey fuera de la reconciliación.
+- No modificar Cortes, AportesVehiculo, los esquemas de ImageUploadEvents, las rutas WRITE, los estados, el feed ni los índices persistentes.
+
+Límite: auditoría estática de código versionado. No se ejecutaron Sheets/Drive reales ni se inspeccionaron volúmenes productivos. La mejora se comprobará con mocks comparando el agrupamiento nuevo con TextFinder por cada token.
