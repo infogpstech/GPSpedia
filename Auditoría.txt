@@ -735,3 +735,12 @@ ADENDA DE IMPLEMENTACIÓN — HALLAZGO A-023 / T-021.2 (2026-12-14)
 - Simulación aislada de rutas: PASS; una verificación por archivo en cada vía. No es una prueba real de Apps Script/Drive.
 - No se ejecutaron Drive/Sheets reales, concurrencia ni medición productiva. No desplegado.
 - Commits: WRITE `50259b739abde16cde530fdcea263f5ac4bbaecc`; ADMIN `4ce20823edef7f6f4b82d8c622f8eca1210e29fc`.
+
+
+HALLAZGO A-024 — Lectura individual por fila al buscar eventos ADMIN coincidentes.
+- Recorrido: JS/Services/admin.js, findImageUploadEventsByColumnValueForAdmin_(), utilizado por readImageUploadEventsByTokenForAdmin_() y findImageUploadEventsByOperationKeyForAdmin_().
+- El helper ejecuta TextFinder exacto sobre la columna solicitada, pero después obtiene cada fila coincidente mediante una llamada independiente getRange(row, 1, 1, headers).getValues().
+- Cuando un token u operationKey acumula eventos en filas contiguas, las lecturas individuales pueden agruparse en una sola lectura rectangular por bloque contiguo. La coincidencia exacta, el orden ascendente y los índices de fila deben conservarse.
+- Alcance propuesto T-021.3: conservar TextFinder(matchCase=true, matchEntireCell=true), ordenar los índices encontrados, agrupar únicamente filas contiguas y leer cada bloque una vez; filtrar las filas intermedias no coincidentes. No leer el journal completo, no limitar el historial y no cambiar la proyección.
+- Riesgo: bajo si el conjunto de filas devueltas coincide exactamente con TextFinder y se preserva el orden original. Los bloques no deben incluir registros intermedios en el resultado.
+- Estado: hallazgo registrado antes de implementación. No se ha modificado código para T-021.3.
