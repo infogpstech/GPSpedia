@@ -2463,7 +2463,10 @@ function verifyImageUploadFile_(file, folder, expected) {
     if (actualMime !== String(expected.mimeType || "").trim().toLowerCase()) {
         throw new Error("El archivo Drive recuperado no coincide con el MIME esperado.");
     }
-    const bytes = file.getBlob().getBytes();
+    // Reutiliza el mismo Blob para validar tamaño/hash y token; getBlob() implica
+    // una lectura remota del contenido de Drive y no debe repetirse en esta verificación.
+    const blob = file.getBlob();
+    const bytes = blob.getBytes();
     if (!bytes || !bytes.length || Number(file.getSize()) !== Number(expected.sizeBytes)) {
         throw new Error("El tamaño del archivo Drive recuperado no coincide con el payload.");
     }
@@ -2480,7 +2483,7 @@ function verifyImageUploadFile_(file, folder, expected) {
     }
     if (!inExpectedFolder) throw new Error("El archivo Drive recuperado no pertenece a la carpeta esperada.");
 
-    const expectedToken = buildImageUploadToken(expected.operationKey, file.getBlob(), folder, expected.mimeType);
+    const expectedToken = buildImageUploadToken(expected.operationKey, blob, folder, expected.mimeType);
     if (expectedToken !== String(expected.token || "")) {
         throw new Error("El token de operación no coincide con el contenido, la carpeta y el MIME recuperados.");
     }
