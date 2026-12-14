@@ -87,4 +87,4 @@ Fecha: 2026-12-14
 
 - T-024.1 — A-034 RESUELTA: la generación y el cursor se revalidan tras persistencia; cualquier divergencia invalida la alineación en memoria.
 
-- T-024.2: PENDIENTE. Propagar el delta validado a otras pestañas mediante BroadcastChannel con cursor anterior/nuevo y secuencia de revisiones. Aplicar directamente solo si la pestaña receptora demuestra que su estado/cursor coincide; de lo contrario conservar recuperación por snapshot completo. Evitar la lectura y comparación completa de IndexedDB en el caso incremental sin debilitar compatibilidad con pestañas antiguas.
+- T-024.2: EN CURSO. Auditoría A-035 detectó que BroadcastChannel solo transmite señal/cursor y la pestaña receptora vuelve a leer y comparar el snapshot completo. Implementar payload de deltas proyectados, cambios físicos de Cortes y secuencia completa de revisiones; aplicar solo con cursor/generación alineados y validación contigua. Mantener fallback completo, compatibilidad con mensajes antiguos y refresh PyS independiente. Límite inicial 750 000 caracteres. Pendiente implementación, simulaciones y Code Review.
