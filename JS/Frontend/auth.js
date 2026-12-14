@@ -655,11 +655,47 @@ export async function loadInitialData(forceRefresh = false, options = {}) {
                     return true;
                 } else {
                     pysDeltaChanges = delta.changes.filter(change => change && change.collection === "pys");
-                    const applied = offline.applyCatalogChangesToSnapshot(cachedCatalog, delta.changes);
+
+                    // Los cambios de Cortes actualizan dos vistas distintas:
+                    // cortes (catálogo) y cortesPhysical (ficha/modal). El feed
+                    // entrega ambos snapshots para mantenerlas sincronizadas sin
+                    // descargar nuevamente todas las colecciones.
+                    const physicalChanges = [];
+                    let deltaSnapshotsComplete = true;
+                    const normalizedChanges = delta.changes.map(change => {
+                        if (!change || change.collection !== "cortes") return change;
+                        if (change.operation === "delete") {
+                            physicalChanges.push({ operation: "delete", recordId: String(change.recordId || "").trim() });
+                            return change;
+                        }
+                        const sourceSnapshot = change.snapshot;
+                        const physicalSnapshot = sourceSnapshot && sourceSnapshot.__physicalSnapshot;
+                        const recordId = String(change.recordId || "").trim();
+                        if (!physicalSnapshot || typeof physicalSnapshot !== "object" ||
+                            String(physicalSnapshot.id || "").trim() !== recordId) {
+                            deltaSnapshotsComplete = false;
+                            return change;
+                        }
+                        const projectedSnapshot = Object.assign({}, sourceSnapshot);
+                        delete projectedSnapshot.__physicalSnapshot;
+                        physicalChanges.push({ operation: "upsert", recordId, snapshot: physicalSnapshot });
+                        return Object.assign({}, change, { snapshot: projectedSnapshot });
+                    });
+                    const applied = deltaSnapshotsComplete
+                        ? offline.applyCatalogChangesToSnapshot(cachedCatalog, normalizedChanges)
+                        : { resetRequired: true, snapshot: null };
                     if (applied.resetRequired) {
                         requiresFullSnapshot = true;
                         cursorToPersist = delta.currentRevision;
                     } else {
+                        const physicalById = new Map((Array.isArray(applied.snapshot.cortesPhysical)
+                            ? applied.snapshot.cortesPhysical : []).map(record => [String(record && record.id || "").trim(), record]));
+                        physicalChanges.forEach(change => {
+                            if (!change.recordId) return;
+                            if (change.operation === "delete") physicalById.delete(change.recordId);
+                            else physicalById.set(change.recordId, change.snapshot);
+                        });
+                        applied.snapshot.cortesPhysical = Array.from(physicalById.values());
                         snapshotToApply = normalizeCatalogData(applied.snapshot);
                         cursorToPersist = delta.cursor;
                     }
