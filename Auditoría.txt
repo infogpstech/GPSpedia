@@ -510,3 +510,18 @@ Integridad: las cargas recuperadas siguen pasando por verifyImageUploadFile_() a
 Efecto esperado: para cada archivo recuperado por findExistingImageUpload() en los flujos revisados, se elimina una ejecución duplicada de verifyImageUploadFile_(), incluyendo una lectura getBlob() y los cálculos asociados. No se omite ninguna verificación obligatoria ni se afirma una reducción medida de latencia.
 
 Revisión estática: PASS. Se comprobaron los seis puntos de llamada: todos solicitan omitir la validación interna y todos conservan una validación explícita posterior. Ambas definiciones mantienen verificación predeterminada cuando no se proporciona false. No se ejecutaron servicios reales de Apps Script/Drive ni medición productiva. No se desplegó.
+
+
+ENTRADA 018 — T-017: agrupar lecturas contiguas de eventos durante reconciliación ADMIN (2026-12-14)
+
+Alcance: JS/Services/admin.js, groupImageUploadEventsByTokensForAdmin_().
+
+Hallazgo: la función ya leía en bloque la columna de tokens del journal para identificar eventos de la página solicitada, pero después realizaba una llamada getRange().getValues() independiente por cada fila coincidente para recuperar el registro completo. Con muchos eventos históricos por token, esto generaba numerosas llamadas de lectura a Sheets.
+
+Cambio aplicado: se conservó la lectura de la columna de tokens y la selección exacta de tokens solicitados. Las filas coincidentes se ordenan por número de fila y se agrupan en bloques contiguos. Cada bloque se recupera mediante una sola llamada getRange().getValues(); las filas se asignan de nuevo al token correspondiente y se conservan los índices originales.
+
+Integridad: no se cambia la comparación exacta de tokens almacenados, no se recortan ni normalizan los valores de la columna durante la búsqueda, no se incluyen filas que no coincidan con tokens solicitados y se conserva el orden ascendente de los eventos dentro de cada token. El rango de lectura sigue limitado a las columnas del esquema IMAGE_UPLOAD_EVENTS_HEADERS_. La proyección, clasificación, comprobación de duplicados y lógica confirm/dry-run permanecen sin cambios.
+
+Efecto esperado: una llamada de lectura por bloque contiguo de filas coincidentes, en lugar de una llamada por cada fila. Si los eventos coincidentes están intercalados, el número de bloques puede acercarse al número de filas; no se afirma una reducción garantizada en todos los historiales. La lectura inicial de la columna de tokens sigue siendo una lectura completa del journal.
+
+Pruebas aisladas de agrupación: PASS en cuatro escenarios: coincidencias contiguas entre varios tokens, filas intercaladas, múltiples bloques separados y ausencia de coincidencias. No se ejecutaron Apps Script/Sheets reales ni medición de latencia productiva. No se desplegó.
