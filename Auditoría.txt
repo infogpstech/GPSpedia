@@ -383,3 +383,28 @@ Decisión:
 - La reducción esperada es una solicitud HTTP menos a CATALOG por aporte suplementario normal o recuperado. No se afirma una duración exacta sin medición.
 
 Límites de validación: se revisó el diff y las funciones implicadas en el código versionado. No se ejecutaron Apps Script, Sheets, Drive ni usuarios reales; no se midió latencia productiva ni se desplegó.
+
+
+ENTRADA 011 — Reutilización de proyección física devuelta por publicación CATALOG
+Estado: auditoría estática completada; optimización propuesta para el flujo normal de registro de cortes.
+
+Archivos y rutas auditadas:
+- JS/Services/catalog.js: buildCatalogCortesSnapshot_() construye el snapshot canónico del vehículo y añade __physicalSnapshot mediante mapCatalogVehicleRowForPhysicalModal_(). El helper es el mismo utilizado por readCatalogVehicleProjection_(), que actualmente alimenta la consulta posterior del frontend.
+- Feed CATALOG: appendEvent_() persiste el snapshot canónico en CatalogChangeEvents y devuelve confirmación de revisión, pero descarta __physicalSnapshot en la respuesta de publicación. publishChange() devuelve también confirmación sin proyección.
+- JS/Frontend/api-config.js: publishCatalogChangeAfterMutation_() espera la publicación CATALOG y luego devuelve únicamente el resultado original de WRITE, descartando cualquier dato de la publicación.
+- HTML/add_cortes.html: después de addOrUpdateCut, handleStage2Submit() llama refreshSelectedVehicleMatch(), que ejecuta una solicitud adicional getVehicleProjection para obtener la ficha física. La misma función se utiliza en recuperación; en esos caminos no siempre existe una publicación nueva desde la que reutilizar la proyección.
+
+Hallazgos y dependencias:
+- __physicalSnapshot ya forma parte del snapshot canónico almacenado para eventos nuevos de Cortes; no es necesario reconstruirlo ni añadir una lectura de Sheets.
+- mapCatalogVehicleRowForPhysicalModal_() normaliza el ID y adapta Video; readCatalogVehicleProjection_() utiliza el mismo mapper y asigna el ID normalizado. Por tanto, la proyección física del snapshot nuevo coincide con el contrato de getVehicleProjection para el registro publicado.
+- Una publicación duplicada puede referirse a un evento anterior y potencialmente obsoleto si hubo mutaciones posteriores. No se reutilizará proyección en respuestas duplicate; se conservará la consulta actual como fallback.
+- Si el evento nuevo no es de Cortes, no incluye __physicalSnapshot o el ID no coincide, el frontend conservará getVehicleProjection.
+- El dato se añadirá solo a la respuesta de publishCatalogChange; no se modifica el esquema persistido del feed, los snapshots, los deltas ni getCatalogChanges.
+- La respuesta contiene únicamente la proyección física ya disponible para el modal, no el snapshot agregado completo ni datos adicionales de otras colecciones.
+
+Cambio acotado propuesto:
+- En CATALOG, incluir vehicleProjection en la respuesta de una publicación nueva de Cortes, extraída de snapshot.__physicalSnapshot. No incluirla en duplicados.
+- En api-config.js, adjuntar la proyección validada al resultado de WRITE como catalogVehicleProjection.
+- En add_cortes.html, permitir que refreshSelectedVehicleMatch() utilice esa proyección cuando su ID coincide; conservar la lectura getVehicleProjection para recuperación, duplicados, fallos y respuestas sin proyección.
+
+Límites: revisión estática de funciones y callsites. La igualdad de los mappers se fundamenta en el uso compartido de mapCatalogVehicleRowForPhysicalModal_(); no se ejecutaron pruebas dinámicas ni Apps Script/Sheets reales. No se ha modificado código.
