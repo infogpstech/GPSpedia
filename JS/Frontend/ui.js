@@ -529,7 +529,32 @@ function normalizeAdminFieldProjectionValueClient_(value) {
     if(text.startsWith("[")&&text.endsWith("]"))try{const parsed=JSON.parse(text);if(Array.isArray(parsed))return JSON.stringify(parsed.map(item=>String(item==null?"":item).trim().toUpperCase()).filter(Boolean).sort());}catch(error){}
     return text;
 }
-async function verifyAdminVehicleFieldUpdateProjectionFrontend_(vehicleId,fieldName,proposedValue,eventId){
+function hasVerifiedAdminFieldMaterializationFrontend_(fieldName,proposedValue,eventId,adminResult){
+    const imageFields=new Set(["imagenVehiculo","imgCorte1","imgCorte2","imgCorte3","imgApertura",
+        "imgCableAlimen","imgCableAlimen2","imgCableAlimen3"]);
+    const cleanEventId=String(eventId||"").trim();
+    if(fieldName==="vin"||imageFields.has(String(fieldName||""))||!cleanEventId||
+        !adminResult||adminResult.materializedInCortes!==true||
+        adminResult.projectionVerification!=="verified_backend"||
+        adminResult.superseded===true||adminResult.candidateReviewPending===true||
+        String(adminResult.eventId||"").trim()!==cleanEventId||
+        String(adminResult.currentSourceEventId||"").trim()!==cleanEventId||
+        !Object.prototype.hasOwnProperty.call(adminResult,"currentValue")||
+        adminResult.currentValue===undefined){
+        return false;
+    }
+    return normalizeAdminFieldProjectionValueClient_(adminResult.currentValue)===
+        normalizeAdminFieldProjectionValueClient_(proposedValue);
+}
+async function verifyAdminVehicleFieldUpdateProjectionFrontend_(vehicleId,fieldName,proposedValue,eventId,adminResult){
+    // ADMIN ya confirmó por lectura posterior que el mismo eventId quedó materializado
+    // en Cortes. Solo se reutiliza esa respuesta cuando valor y versión coinciden.
+    if(hasVerifiedAdminFieldMaterializationFrontend_(fieldName,proposedValue,eventId,adminResult)){
+        return {candidateReviewPending:false,projectionVerification:"verified_backend",
+            currentValue:adminResult.currentValue,currentSourceEventId:String(adminResult.currentSourceEventId),
+            materializedInCortes:true,eventId:String(adminResult.eventId),
+            message:"El valor y su versión quedaron confirmados por ADMIN en la hoja Cortes."};
+    }
     const response=await routeAction("getVehicleProjection",{vehicleId:String(vehicleId||"").trim(),...getDeveloperSessionPayload()}),vehicle=response&&response.vehicle;
     if(!response||response.status!=="success"||!vehicle||String(vehicle.id||"").trim()!==String(vehicleId||"").trim()){
         throw new Error("Cortes no devolvió la fila física vigente del vehículo.");
@@ -573,7 +598,7 @@ async function saveFieldSilently(vehicleId, fieldName, value, expectedCurrentVal
         if (!result || result.status !== "success") {
             throw new Error(result && result.message || "El servicio no confirmó la versión del campo.");
         }
-        const projectionResult=await verifyAdminVehicleFieldUpdateProjectionFrontend_(cleanVehicleId,fieldName,value,result.eventId);
+        const projectionResult=await verifyAdminVehicleFieldUpdateProjectionFrontend_(cleanVehicleId,fieldName,value,result.eventId,result);
         Object.assign(result,projectionResult);
         if (result.projectionVerification === "not_applied" || result.projectionVerification === "unavailable") {
             throw new Error(result.message || "No se pudo confirmar la actualización en CATALOG.");
