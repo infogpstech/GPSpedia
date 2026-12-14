@@ -375,3 +375,12 @@
 - La lectura Base64 de imagenVehiculo e imgCorte1 ahora se inicia en paralelo y se espera con Promise.all().
 - Se conserva la lógica de tipo «No recomendado», state.savedFiles, state.restoredFiles, caché por File y validaciones existentes.
 - Revisión estática PASS. Prueba en navegador/dispositivo y medición real pendientes. No se desplegó.
+
+
+## Cierre T-013 — Reutilización de carpeta en cargas dobles (2026-12-14)
+- Rama: GPSpedia2.6_work.
+- Archivo: JS/Services/write.js, handleAppendExistingVehicleCut_().
+- Commit: 5099254a1f929452672c385ed90e4aea4d4b4287.
+- La carpeta obtenida desde folderInfo se reutiliza para la imagen del corte y la del vehículo en la misma operación.
+- Cada imagen conserva su identidad y verificaciones independientes.
+- Revisión estática PASS. Pruebas reales de Drive/Sheets y medición productiva pendientes. No se desplegó.
