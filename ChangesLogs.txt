@@ -26,3 +26,11 @@ Líneas añadidas/modificadas: 599–649 y 651–679.
 Funciones: buildCatalogTutorialSnapshot_() y resolveCanonicalCatalogChange_().
 Cambio: los deltas de tutoriales construyen únicamente el registro solicitado mediante la fila física y los ledgers completos TutorialEditEvents y TutorialRenameEvents. Se mantienen las proyecciones de edición/renombrado, identidad/referenceId y deduplicación first-write-wins. Se evita reconstruir Cortes, FeedbackLikes, AportesVehiculo, LogosMarca y Relay al publicar el delta.
 No se modificaron las rutas de escritura de FEEDBACK ni los esquemas de las hojas. Commit: be4004e23e32a23d57a9411c83dee51579e2dbe2.
+
+
+ENTRADA 004
+Estado: implementado y revisado estáticamente; validación real de ADMIN/Sheets/Drive pendiente.
+Archivo: JS/Services/admin.js
+Líneas añadidas/modificadas: helper groupImageUploadEventsByTokensForAdmin_() desde la línea 9377 y agrupamiento en reconcileImageUploadEventsForAdmin_().
+Cambio: una lectura de la columna token por lote reemplaza búsquedas TextFinder repetidas por cada token único; conserva coincidencia exacta, orden físico y todos los eventos por token. Las filas completas coincidentes se siguen leyendo individualmente.
+No se modificaron los esquemas ni los ledgers. Commit: 81598cc855d6988a3d497f66e2db7b368469ed79.
