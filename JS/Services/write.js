@@ -1360,6 +1360,17 @@ function getWriteRecoveryImageRepairNeeds_(vehicleData, cutData, rowObj, slotInd
     };
 }
 
+function logWriteStageTiming_(stage, startedAt) {
+    try {
+        Logger.log("GPSpediaWriteStageTiming " + JSON.stringify({
+            event: "GPSpediaWriteStageTiming",
+            service: "WRITE",
+            stage: String(stage || "unknown"),
+            durationMs: Math.max(0, Date.now() - Number(startedAt || Date.now()))
+        }));
+    } catch (error) {}
+}
+
 function handleAddOrUpdateCutLockedUnsafe_(payload, lock, lockState, collaboratorName, idempotencyEntriesSnapshot, existingVehicleSnapshot, preallocatedVehicleId, rowMutationState) {
     payload = payload && typeof payload === 'object' ? payload : {};
     const { vehicleData, cutData, vehicleId } = payload;
@@ -1679,16 +1690,22 @@ function handleAddOrUpdateCutLockedUnsafe_(payload, lock, lockState, collaborato
         // Drive se procesa fuera del ScriptLock; el ID y el opId ya quedaron reservados.
         const preparedImages = runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => {
             const folderInfo = Object.assign({}, vehicleData, { anoDesde: anoDesde, anoHasta: anoHasta });
+            let stageStartedAt = Date.now();
             const folder = findOrCreateVehicleFolder(folderInfo);
+            logWriteStageTiming_("new_vehicle.folder_lookup", stageStartedAt);
             let vehicleImage = '';
             let cutImage = '';
             if (vehicleData.imagenVehiculo) {
+                stageStartedAt = Date.now();
                 const filename = buildCanonicalImageBaseName(folderInfo, "imagenVehiculo");
                 vehicleImage = uploadImageToDrive(vehicleData.imagenVehiculo, filename, folder, buildImageUploadOperationKey(opId, newId, "imagenVehiculo"), { shortLedgerLock: true });
+                logWriteStageTiming_("new_vehicle.image_vehicle_upload", stageStartedAt);
             }
             if (cutData.imgCorte1) {
+                stageStartedAt = Date.now();
                 const filename = buildCanonicalImageBaseName(folderInfo, "imgCorte1");
                 cutImage = uploadImageToDrive(cutData.imgCorte1, filename, folder, buildImageUploadOperationKey(opId, newId, "imgCorte1"), { shortLedgerLock: true });
+                logWriteStageTiming_("new_vehicle.image_cut_upload", stageStartedAt);
             }
             return { vehicleImage: vehicleImage, cutImage: cutImage };
         });
@@ -1724,14 +1741,24 @@ function handleAddOrUpdateCutLockedUnsafe_(payload, lock, lockState, collaborato
             '',
             ...buildCutSlotCoreValues_(cutData, corteImageUrl)
         ];
+        let materializationStartedAt = Date.now();
         sheet.getRange(rowIndex, COLS_CORTES.categoria, 1, rowCoreValues.length).setValues([rowCoreValues]);
         sheet.getRange(rowIndex, COLS_CORTES.colaboradorCorte1).setValue(colaboradorName);
         sheet.getRange(rowIndex, COLS_CORTES.timestamp).setValue(formattedDate);
         sheet.getRange(rowIndex, COLS_CORTES.activaTestigo1).setValue(cutData.activaTestigo1 === true);
         SpreadsheetApp.flush();
+        logWriteStageTiming_("new_vehicle.sheet_materialization", materializationStartedAt);
         const imageReferenceCache = {};
-        runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(vehiculoImageUrl, { shortLedgerLock: true, referenceCache: imageReferenceCache }));
-        runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(corteImageUrl, { shortLedgerLock: true, referenceCache: imageReferenceCache }));
+        if (vehiculoImageUrl) {
+            const linkingStartedAt = Date.now();
+            runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(vehiculoImageUrl, { shortLedgerLock: true, referenceCache: imageReferenceCache }));
+            logWriteStageTiming_("new_vehicle.image_vehicle_link", linkingStartedAt);
+        }
+        if (corteImageUrl) {
+            const linkingStartedAt = Date.now();
+            runWriteDriveWorkOutsideScriptLock_(lock, lockState, opId, () => markImageUploadLinked(corteImageUrl, { shortLedgerLock: true, referenceCache: imageReferenceCache }));
+            logWriteStageTiming_("new_vehicle.image_cut_link", linkingStartedAt);
+        }
         if (opId) recordOpId(opId, newId, 1, formattedDate, "completed", operationHash, idempotencyEntriesSnapshot);
     }
 
