@@ -1310,3 +1310,10 @@ Límite: la prueba valida el guard de generación y la coordinación entre la fu
 CODE REVIEW T-025.6c — A-044 (2026-12-15)
 Hallazgo en el nuevo archivo tests/catalog-ui-sync-regression.mjs (blob 90175fde8ac18608d5c6456242cfc131a5276f35): Node.js detectó error sintáctico en la propiedad updateCardInPlace del harness; la expresión async arrow usada como operando de || requiere paréntesis. El workflow 49451015652 falló al cargar este archivo antes de ejecutar sus cuatro casos. Las 47 pruebas de los otros archivos sí finalizaron PASS.
 Respaldo exacto previo a corrección: Git blob 90175fde8ac18608d5c6456242cfc131a5276f35. La observación afecta solo al harness nuevo; no afecta ui.js ni la lógica de producción. Se reinicia el ciclo de revisión del archivo de prueba, se corregirá únicamente la expresión y la asignación auxiliar del helper deferred, y se repetirá la suite completa. No se modificará código productivo.
+
+
+T-025.6d — AUDITORÍA PREVIA DE RUTAS ALTERNATIVAS Y CURSOR-ONLY (2026-12-15)
+Archivo de pruebas: tests/catalog-cross-tab-regression.mjs, blob 816027559ababa01a9745ae7bb5e4dd98351e881, 208 líneas. Respaldo exacto: Git blob 816027559ababa01a9745ae7bb5e4dd98351e881. Fuente productiva auth.js permanece sin modificaciones.
+Cobertura ya añadida y CI 47/47 PASS (cross-tab) más 4 pruebas UI separadas: idempotencia de delta, fallos de invalidación/sync, cambios de sesión/generación durante awaits, revisión/IDs/physicalChanges malformados, storage JSON inválido; función real performSilentSync con control de generación concurrente (CI acumulado 51/51 PASS).
+Brechas residuales dentro del protocolo mock: mensaje cursor-only con previousCursor desfasado; snapshot fallback incompleto; error al construir BroadcastChannel y activación de storage fallback; refresh PyS tras delta aceptado. Se ampliará solo el archivo de pruebas con estos casos deterministas. No se modificarán auth.js, ui.js, offline.js ni configuración CI.
+Límite: las pruebas siguen siendo Node/VM con mocks; no validan eventos nativos, dos pestañas reales, persistencia nativa ni servicios Google.
