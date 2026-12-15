@@ -69,7 +69,7 @@ function candidateEvent() {
 }
 const modal = { userId: 'admin-1', fullName: 'Admin' };
 
- test('ADMIN field update: append verifica el eventId en el intervalo nuevo, incluso con filas intercaladas', () => {
+test('ADMIN field update: append verifica el eventId en el intervalo nuevo, incluso con filas intercaladas', () => {
     const h = createHarness([existingEvent()]); h.sheet.appendMode = 'interleave';
     const result = h.api.appendAdminVehicleFieldUpdateLocked_('V1','modelo','Civic','Old','EV-SOURCE-12345678',modal);
     assert.equal(result.status, 'success'); assert.equal(result.duplicate, false);
