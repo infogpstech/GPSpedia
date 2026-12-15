@@ -899,8 +899,11 @@ export async function checkAllServicesHealth(options = {}) {
         ? settings.slowThresholdMs : SERVICE_HEALTH_SLOW_THRESHOLD_MS;
     const staleAfterMs = Number.isFinite(settings.staleAfterMs) && settings.staleAfterMs >= 0
         ? settings.staleAfterMs : SERVICE_HEALTH_STALE_AFTER_MS;
-    const fetchImpl = typeof settings.fetchImpl === "function" ? settings.fetchImpl : null;
-    const jsonpImpl = typeof settings.jsonpImpl === "function" ? settings.jsonpImpl : requestAppsScriptJsonp_;
+    const fetchImpl = typeof settings.fetchImpl === "function" ? settings.fetchImpl :
+        typeof settings.jsonpImpl === "function" ? null :
+        typeof fetch === "function" ? fetch.bind(globalThis) : null;
+    // JSONP queda disponible solo si un consumidor lo solicita expresamente.
+    // El flujo normal usa GET simple para evitar scripts remotos y preflight CORS.
     const now = typeof settings.now === "function" ? settings.now : Date.now;
     const lastKnown = settings.lastKnown instanceof Map ? settings.lastKnown : serviceHealthLastKnown;
     const results = {};
@@ -975,6 +978,7 @@ export async function checkAllServicesHealth(options = {}) {
                     ? await fetchImpl(serviceEndpoint + "?debug=true", {
                         method: "GET",
                         redirect: "follow",
+                        cache: "no-store",
                         signal: controller.signal
                     })
                     : {
@@ -1181,7 +1185,7 @@ export async function getCatalogChanges(cursor = 0, limit = 50, sessionPayload =
             const feedbackEndpoint = await getConfiguredServiceEndpoint_("CATALOG");
             response = await runCatalogRequestWithRetry(async signal => {
                 const current = await fetch(feedbackEndpoint + query, {
-                    method: "GET", redirect: "follow", cache: "no-store", headers: { "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache" }, signal
+                    method: "GET", redirect: "follow", cache: "no-store", signal
                 });
                 const status = Number(current && current.status);
                 if (!current || !Number.isInteger(status) || status < 100 || status > 599) {
