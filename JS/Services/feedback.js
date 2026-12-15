@@ -2867,9 +2867,9 @@ function enforceFeedbackRateLimit_(scope, limit, windowSeconds) {
 function handleSendContactForm(payload) {
     const name = String(payload && payload.name || "").trim();
     const email = String(payload && payload.email || "").trim();
-    const message = String(payload && payload.message || "").trim();
-    if (!name || !email || !message) throw new Error("Faltan datos para enviar el formulario de contacto.");
-    if (name.length > 100 || email.length > 254 || message.length > 3000) throw new Error("El formulario de contacto supera la longitud permitida.");
+    const message = normalizeFeedbackRichText_(String(payload && payload.message || ""), "El mensaje", 3000);
+    if (!name || !email) throw new Error("Faltan datos para enviar el formulario de contacto.");
+    if (name.length > 100 || email.length > 254) throw new Error("El formulario de contacto supera la longitud permitida.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("La dirección de correo no tiene un formato válido.");
     enforceFeedbackRateLimit_("public_contact", 10, 3600);
     const sheet = getSafeSheet(SHEET_NAMES.CONTACTANOS);
@@ -2913,6 +2913,16 @@ function normalizeFeedbackText_(value, label, maxLength) {
     if (!normalized) throw new Error(label + " no puede estar vacío.");
     if (normalized.length > maxLength) throw new Error(label + " supera el límite de " + maxLength + " caracteres.");
     return normalized;
+}
+function normalizeFeedbackRichText_(value, label, maxLength) {
+    if (typeof value !== "string") throw new Error(label + " debe enviarse como texto.");
+    const normalized = value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
+    const safeValue = sanitizePysRichText_(normalized);
+    const visible = richTextVisibleText_(safeValue);
+    if (!visible) throw new Error(label + " no puede estar vacío.");
+    if (visible.length > maxLength) throw new Error(label + " supera el límite de " + maxLength + " caracteres visibles.");
+    if (safeValue.length > maxLength * 12 + 2000) throw new Error("El formato de " + label + " supera el tamaño permitido.");
+    return safeValue;
 }
 
 const INBOX_VIDEO_TITLE_MAX_LENGTH=160,INBOX_VIDEO_DESCRIPTION_MAX_LENGTH=5000,INBOX_VIDEO_USER_MAX_LENGTH=100,INBOX_VIDEO_REFERENCE_MAX_LENGTH=120;
@@ -3719,7 +3729,7 @@ function handleSuggestCutChange(payload) {
         throw new Error("Identificador de operación de sugerencia inválido.");
     }
     const normalizedProposedValues = normalizeSuggestionProposedValues(proposedValues);
-    const normalizedDetails = normalizeFeedbackText_(details, "La justificación de la sugerencia", FEEDBACK_REPORT_TEXT_MAX_LENGTH);
+    const normalizedDetails = normalizeFeedbackRichText_(details, "La justificación de la sugerencia", FEEDBACK_REPORT_TEXT_MAX_LENGTH);
     const reportContext = validateCutSuggestionReportContext_(reportId, normalizedVehicleId, normalizedCorteIndex);
     assertMeaningfulSuggestionChanges_(normalizedProposedValues, reportContext.currentValues);
     const normalizedImage = normalizeSuggestionImageAttachment_(imageAttachment, imgBase64);
@@ -4220,22 +4230,39 @@ function sanitizePysRichText_(value) {
  if(value===null||value===undefined)return "";
  const input=String(value).replace(/\r\n?/g,"\n"),allowed=new Set(["b","strong","span","br","p","div","i","em","u","s","strike","ol","ul","li","a","img","small","mark","font"]),voids=new Set(["br","img"]);
  const dropped=new Set(["script","style","iframe","object","embed","svg","math","template","form","textarea","select","option","button","input","meta","link","base","video","audio","source","canvas","applet","noscript"]),voidDropped=new Set(["input","meta","link","base","source","embed"]);
- const markers=new Set(["hyphen","arrow","check","bullet"]),fonts=new Set(["Arial, sans-serif","'Segoe UI', Roboto, sans-serif","'Courier New', monospace","Georgia, serif"]),sizes=new Set(["0.85em","1em","1.2em","1.5em"]),colors=new Set(["red","blue","green","black","white","orange","yellow","gray","grey","purple","teal","navy"]);
+ const markers=new Set(["hyphen","arrow","check","bullet"]),fonts=new Set(["Arial, sans-serif","'Segoe UI', Roboto, sans-serif","'Courier New', monospace","Georgia, serif","'Times New Roman', Times, serif","Verdana, Geneva, sans-serif","Tahoma, Geneva, sans-serif","'Trebuchet MS', sans-serif","'Palatino Linotype', 'Book Antiqua', Palatino, serif","Garamond, serif","Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif"]),sizes=new Set(["0.85em","1em","1.2em","1.5em"]),colors=new Set(["red","blue","green","black","white","orange","yellow","gray","grey","purple","teal","navy"]);
  const textSafe=s=>String(s).replace(/&(?!(?:#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos|nbsp);)/gi,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>"),attrSafe=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
  const urlSafe=(v,img)=>{const u=String(v||"").trim();if(!u||/\s|[\u0000-\u001f\u007f]/.test(u))return "";if(/^https?:\/\/[^"'<>]+$/i.test(u))return u;if(!img&&/^(?:mailto|tel):[^"'<>]+$/i.test(u))return u;return "";};
- const styleSafe=s=>{const out=[],color=v=>/^#[0-9a-f]{3,8}$/i.test(v)||/^rgba?\([0-9.,%\s]+\)$/i.test(v)||colors.has(v.toLowerCase());String(s||"").split(";").forEach(d=>{const i=d.indexOf(":");if(i<0)return;const p=d.slice(0,i).trim().toLowerCase(),v=d.slice(i+1).trim();if(!v||/(?:url\s*\(|expression|javascript:|@import|behavior|binding)/i.test(v))return;if(p==="color"&&color(v))out.push("color:"+v);else if(p==="font-size"&&sizes.has(v))out.push("font-size:"+v);else if(p==="font-family"&&fonts.has(v))out.push("font-family:"+v);else if(p==="float"&&/^(left|right|none)$/i.test(v))out.push("float:"+v);else if(["height","width","margin-left"].includes(p)&&/^(auto|\d{1,3}px|\d{1,3}%|\d{1,2}(?:\.\d+)?em)$/i.test(v))out.push(p+":"+v);else if(p==="text-align"&&/^(left|right|center|justify)$/i.test(v))out.push("text-align:"+v);});return out.join(";");};
- const attrs=(tag,raw)=>{const out=[],re=/([^\s=\/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+)))?/g;let m,blank=false;while((m=re.exec(raw||""))!==null){const n=String(m[1]||"").toLowerCase(),v=m[2]!==undefined?m[2]:m[3]!==undefined?m[3]:m[4]!==undefined?m[4]:"";if(!n||n.startsWith("on")||["srcdoc","formaction","xlink:href","srcset","xmlns"].includes(n))continue;if(n==="style"){const s=styleSafe(v);if(s)out.push('style="'+attrSafe(s)+'"');continue;}if(tag==="a"&&n==="href"){const u=urlSafe(v,false);if(u)out.push('href="'+attrSafe(u)+'"');continue;}if(tag==="a"&&n==="target"&&v==="_blank"){blank=true;out.push('target="_blank"');continue;}if(tag==="a"&&n==="title"){out.push('title="'+attrSafe(v)+'"');continue;}if(tag==="img"&&n==="src"){const u=urlSafe(v,true);if(u)out.push('src="'+attrSafe(u)+'"');continue;}if(tag==="img"&&n==="alt"){out.push('alt="'+attrSafe(v)+'"');continue;}if(tag==="img"&&["width","height"].includes(n)&&/^\d{1,4}$/.test(v)){out.push(n+'="'+v+'"');continue;}if(tag==="ul"&&n==="data-gp-marker"&&markers.has(v)){out.push('data-gp-marker="'+v+'"');continue;}if(tag==="ol"&&n==="start"&&/^\d{1,4}$/.test(v)){out.push('start="'+v+'"');continue;}if(tag==="font"&&n==="color"&&(/^#[0-9a-f]{3,8}$/i.test(v)||colors.has(v.toLowerCase()))){out.push('color="'+attrSafe(v)+'"');continue;}if(tag==="font"&&n==="face"&&fonts.has(v)){out.push('face="'+attrSafe(v)+'"');continue;}if(tag==="font"&&n==="size"&&/^[1-7]$/.test(v))out.push('size="'+v+'"');}if(tag==="a"&&blank)out.push('rel="noopener noreferrer"');return out.length?" "+out.join(" "):"";};
+ const styleSafe=s=>{const out=[],color=v=>/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)||/^rgba?\([0-9.,%\s]+\)$/i.test(v)||colors.has(v.toLowerCase());String(s||"").split(";").forEach(d=>{const i=d.indexOf(":");if(i<0)return;const p=d.slice(0,i).trim().toLowerCase(),v=d.slice(i+1).trim();if(!v||/(?:url\s*\(|expression|javascript:|@import|behavior|binding)/i.test(v))return;if(p==="color"&&color(v))out.push("color:"+v);else if(p==="font-size"&&sizes.has(v))out.push("font-size:"+v);else if(p==="font-family"&&fonts.has(v))out.push("font-family:"+v);else if(p==="float"&&/^(left|right|none)$/i.test(v))out.push("float:"+v);else if(["height","width","margin-left"].includes(p)&&/^(auto|\d{1,3}px|\d{1,3}%|\d{1,2}(?:\.\d+)?em)$/i.test(v))out.push(p+":"+v);else if(p==="text-align"&&/^(left|right|center|justify)$/i.test(v))out.push("text-align:"+v);});return out.join(";");};
+ const attrs=(tag,raw)=>{const out=[],re=/([^\s=\/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+)))?/g;let m,blank=false;while((m=re.exec(raw||""))!==null){const n=String(m[1]||"").toLowerCase(),v=m[2]!==undefined?m[2]:m[3]!==undefined?m[3]:m[4]!==undefined?m[4]:"";if(!n||n.startsWith("on")||["srcdoc","formaction","xlink:href","srcset","xmlns"].includes(n))continue;if(n==="style"){const s=styleSafe(v);if(s)out.push('style="'+attrSafe(s)+'"');continue;}if(tag==="a"&&n==="href"){const u=urlSafe(v,false);if(u)out.push('href="'+attrSafe(u)+'"');continue;}if(tag==="a"&&n==="target"&&v==="_blank"){blank=true;out.push('target="_blank"');continue;}if(tag==="a"&&n==="title"){out.push('title="'+attrSafe(v)+'"');continue;}if(tag==="img"&&n==="src"){const u=urlSafe(v,true);if(u)out.push('src="'+attrSafe(u)+'"');continue;}if(tag==="img"&&n==="alt"){out.push('alt="'+attrSafe(v)+'"');continue;}if(tag==="img"&&["width","height"].includes(n)&&/^\d{1,4}$/.test(v)){out.push(n+'="'+v+'"');continue;}if(tag==="ul"&&n==="data-gp-marker"&&markers.has(v)){out.push('data-gp-marker="'+v+'"');continue;}if(tag==="ol"&&n==="start"&&/^\d{1,4}$/.test(v)){out.push('start="'+v+'"');continue;}if(tag==="font"&&n==="color"&&(/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)||colors.has(v.toLowerCase()))){out.push('color="'+attrSafe(v)+'"');continue;}if(tag==="font"&&n==="face"&&fonts.has(v)){out.push('face="'+attrSafe(v)+'"');continue;}if(tag==="font"&&n==="size"&&/^[1-7]$/.test(v))out.push('size="'+v+'"');}if(tag==="a"&&blank)out.push('rel="noopener noreferrer"');return out.length?" "+out.join(" "):"";};
  let out="",cursor=0;const stack=[],suppressed=[],tokenRe=/<!--[\s\S]*?-->|<![^>]*>|<\/?[a-z][^>]*>|</gi;let m;
  while((m=tokenRe.exec(input))!==null){if(!suppressed.length)out+=textSafe(input.slice(cursor,m.index));const token=m[0];cursor=tokenRe.lastIndex;if(token.startsWith("<!--")||/^<!/i.test(token))continue;if(token==="<"){if(!suppressed.length)out+="&lt;";continue;}const t=token.match(/^<\s*(\/?)\s*([a-z][a-z0-9-]*)\b([\s\S]*?)>$/i);if(!t){if(!suppressed.length)out+=textSafe(token);continue;}const close=t[1]==="/",tag=t[2].toLowerCase();if(suppressed.length){if(close){const i=suppressed.lastIndexOf(tag);if(i>=0)suppressed.length=i;}else if(dropped.has(tag)&&!voidDropped.has(tag))suppressed.push(tag);continue;}if(dropped.has(tag)){if(!close&&!voidDropped.has(tag))suppressed.push(tag);continue;}if(close){if(!allowed.has(tag)||voids.has(tag))continue;const i=stack.lastIndexOf(tag);if(i<0)continue;for(let j=stack.length-1;j>=i;j--)out+="</"+stack[j]+">";stack.length=i;continue;}if(!allowed.has(tag))continue;out+="<"+tag+attrs(tag,t[3])+">";if(!voids.has(tag))stack.push(tag);}
  if(!suppressed.length)out+=textSafe(input.slice(cursor));for(let i=stack.length-1;i>=0;i--)out+="</"+stack[i]+">";return out;
 }
 
+function richTextVisibleText_(value) {
+    let text = String(value == null ? "" : value)
+        .replace(/<br\s*\/?\s*>/gi, "")
+        .replace(/<img\b[^>]*>/gi, "")
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
+        .replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (_, hex, dec) => {
+            const code = parseInt(hex || dec, hex ? 16 : 10);
+            try { return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : " "; }
+            catch (_) { return " "; }
+        })
+        .replace(/&(amp|lt|gt|quot|apos);/gi, entity => ({
+            "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'"
+        }[entity.toLowerCase()] || entity));
+    return text.trim();
+}
 function normalizePysField_(value,label,maxLength,required,richText){
     if(typeof value!=="string")throw new Error(label+" debe ser texto.");
     const normalized=value.replace(/\u00a0/g," ").replace(/[ \t\f\v]+/g," ").trim();
-    if(normalized.length>maxLength)throw new Error(label+" no puede superar "+maxLength+" caracteres.");
     const safeValue=richText?sanitizePysRichText_(normalized):normalized;
-    const visible=richText?safeValue.replace(/<br\s*\/?>/gi," ").replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;|&#xA0;/gi," ").replace(/&#(?:x([0-9a-f]+)|(\d+));/gi,(_,hex,dec)=>String.fromCharCode(parseInt(hex||dec,hex?16:10))).trim():safeValue;
+    const visible=richText?richTextVisibleText_(safeValue):safeValue;
+    if(visible.length>maxLength)throw new Error(label+" no puede superar "+maxLength+" caracteres visibles.");
+    if(richText&&safeValue.length>maxLength*12+2000)throw new Error("El formato de "+label+" supera el tamaño permitido.");
     if(required&&!visible)throw new Error(label+" es obligatorio y no puede estar vacío.");
     return safeValue;
 }
@@ -4711,11 +4738,14 @@ function normalizeTutorialTitle_(value) {
     return normalized.trim().replace(new RegExp(String.fromCharCode(92) + "s+", "g"), " ").toLowerCase();
 }
 
-function normalizeTutorialField_(value, label, maxLength, required) {
+function normalizeTutorialField_(value, label, maxLength, required, richText) {
     const text = String(value === null || value === undefined ? "" : value).trim();
-    if (required && !text) throw new Error(label + " es obligatorio.");
-    if (text.length > maxLength) throw new Error(label + " no puede exceder " + maxLength + " caracteres.");
-    return text;
+    const normalized = richText ? sanitizePysRichText_(text) : text;
+    const measured = richText ? richTextVisibleText_(normalized) : normalized;
+    if (required && !measured) throw new Error(label + " es obligatorio.");
+    if (measured.length > maxLength) throw new Error(label + " no puede exceder " + maxLength + " caracteres visibles.");
+    if (richText && normalized.length > maxLength * 12 + 2000) throw new Error("El formato de " + label + " supera el tamaño permitido.");
+    return normalized;
 }
 
 function normalizeTutorialCatalogImageId_(value) {
@@ -5233,7 +5263,7 @@ function handleAddTutorial(payload) {
     const comoIdentificarlo = normalizeTutorialField_(source.comoIdentificarlo, "Cómo identificarlo", 700, false);
     const dondeEncontrarlo = normalizeTutorialField_(source.dondeEncontrarlo, "Dónde encontrarlo", 700, false);
     const detalles = normalizeTutorialField_(source.detalles !== undefined ? source.detalles : source.descripcion,
-        "Los detalles", 700, false);
+        "Los detalles", 700, false, true);
     const collaborator = normalizeTutorialField_(source.userName, "El colaborador verificado", 120, true);
     const operationId = String(source.operationId || "").trim().toLowerCase();
     if (!/^[a-z0-9_-]{20,80}$/.test(operationId)) throw new Error("Identificador de operación de tutorial inválido.");
@@ -6457,7 +6487,7 @@ function handleUpdateTutorialItem(payload) {
     if (source.dondeEncontrarlo !== undefined) updates.dondeEncontrarlo = normalizeTutorialField_(source.dondeEncontrarlo, "Dónde encontrarlo", 700, false);
     if (source.detalles !== undefined || source.descripcion !== undefined) {
         updates.detalles = normalizeTutorialField_(source.detalles !== undefined ? source.detalles : source.descripcion,
-            "Los detalles", 700, false);
+            "Los detalles", 700, false, true);
     }
     if (!Object.keys(updates).length) throw new Error("No se recibieron campos editables del tutorial.");
 
