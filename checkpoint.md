@@ -693,3 +693,12 @@
 - Verificación: parser V8 PASS; simulación aislada PASS para cero operaciones, tres operaciones y fallo de journal en la segunda. La primera operación termina y la tercera permanece sin procesar.
 - Comparación contra respaldo: cambio limitado al bloque de consultas de la función auditada. No se ejecutaron pruebas nativas de navegador ni Apps Script. No desplegado.
 - Commit de auditoría/plan: 1ae3ed4ccc2d2368fc2ccccd6c0dee649205241b. Commit de implementación y registros: 19e6bccabffa27b4f7e5d20a36ff67eda104a2f8.
+
+
+## T-023.8 — lectura física dirigida durante descarte (A-041)
+- Auditoría A-041 y plan registrados antes de editar. Respaldo exacto de JS/Frontend/ui.js: blob SHA be002190eeac45abd9500ae179cdcbf3fe082223.
+- Implementación: la lectura inicial de exitModalEditMode(false) ahora solicita getVehicleProjection() para el vehículo; valida status, vehicle e ID exacto antes de calcular los campos a restaurar.
+- La lectura final getCatalogData() se mantiene para verificar la restauración y sincronizar el catálogo global.
+- Verificación: parser V8 PASS; comparación aislada de campos editables contra la fila física PASS; respuesta ausente/ID no coincidente no permite iniciar restauración. Diff limitado a la primera consulta.
+- No se ejecutaron pruebas reales de CATALOG/Sheets ni navegador. No desplegado.
+- Commit de auditoría/plan: 5949ffa7f7c3dacf5fddedb29e96d791ff0a563b. Commit de implementación y registros: pendiente.

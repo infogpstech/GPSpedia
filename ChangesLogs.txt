@@ -331,3 +331,9 @@ ENTRADA 034 — Pruebas locales de T-024.3 y correcciones de recuperación (2026
 - Se consolidó la lectura getVehicleProjection en una sola consulta por vehículo para el conjunto de operaciones pendientes.
 - Las consultas getAdminImageUploadStatus se inician en paralelo por opId y capturan sus errores individualmente; los resultados se procesan en el orden original.
 - Las cargas/reintentos, actualizaciones de baseline y limpiezas locales permanecen secuenciales. Si un journal falla, se detiene el procesamiento en esa operación y no se procesan las posteriores.
+
+
+038. T-023.8 — JS/Frontend/ui.js (exitModalEditMode(), rama !saveChanges, aprox. líneas 936–944).
+- La consulta inicial getCatalogData() fue sustituida por getVehicleProjection() dirigido al ID del vehículo.
+- La respuesta se acepta solo con status success, vehicle presente e ID coincidente; de lo contrario, no se inicia la restauración.
+- Se conserva la lectura final getCatalogData() posterior a las escrituras para verificar los campos restaurados y actualizar el catálogo global.

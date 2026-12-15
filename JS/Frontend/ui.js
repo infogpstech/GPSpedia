@@ -932,13 +932,16 @@ export async function exitModalEditMode(saveChanges, vehicleId, skipReopen = fal
             if (!isCurrentUiSessionContext_(editSession)) throw new Error("EDIT_SESSION_CHANGED");
 
             const backupSnapshot = JSON.parse(JSON.stringify(originalItemBackup));
-            const currentResponse = await routeAction("getCatalogData");
+            const currentResponse = await routeAction("getVehicleProjection", {
+                vehicleId: cleanVehicleId.trim(), ...getDeveloperSessionPayload()
+            });
             if (!isCurrentUiSessionContext_(editSession)) throw new Error("EDIT_SESSION_CHANGED");
-            if (!currentResponse || !currentResponse.data || !Array.isArray(currentResponse.data.cortes)) {
-                throw new Error("No se pudo leer el catálogo para identificar los campos pendientes de restauración.");
+            const currentEditItem = currentResponse && currentResponse.status === "success" &&
+                currentResponse.vehicle && String(currentResponse.vehicle.id || "").trim() === cleanVehicleId.trim()
+                ? currentResponse.vehicle : null;
+            if (!currentEditItem) {
+                throw new Error("No se pudo recuperar la fila física vigente de Cortes; no se inició la restauración.");
             }
-            const currentEditItem = currentResponse.data.cortes.find(item => String(item.id) === cleanVehicleId) || null;
-            if (!currentEditItem) throw new Error("El vehículo ya no aparece en el catálogo; no se inició la restauración.");
             const fieldsToRestore = getEditBackupFieldsToRestore(
                 backupSnapshot, currentEditItem, ADMIN_MODAL_EDIT_FIELDS
             );

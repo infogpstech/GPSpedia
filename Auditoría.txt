@@ -1014,3 +1014,12 @@ HALLAZGO A-041 — El descarte de cambios descarga el catálogo completo para co
 - Beneficio: una descarga de catálogo completo se reemplaza por una lectura de una fila; no se cambia el número de pasos de restauración, la whitelist, el orden de escrituras, los compare-and-set ni la verificación final.
 - Respaldo exacto previo a editar: JS/Frontend/ui.js SHA/blob be002190eeac45abd9500ae179cdcbf3fe082223.
 - No se modificó código durante esta auditoría. Próximo: implementar el GET dirigido y validar que una ficha física ausente/inválida detiene el descarte sin modificar campos.
+
+
+CIERRE DE A-041 — T-023.8
+- La lectura inicial del descarte se cambió de getCatalogData() a getVehicleProjection(vehicleId), que devuelve la fila física de Cortes, misma fuente de activeItem/originalItemBackup.
+- Se valida status success, existencia de vehicle y coincidencia exacta del ID antes de calcular fieldsToRestore; si la proyección falta o no coincide, la restauración no comienza.
+- La segunda lectura getCatalogData() posterior a las restauraciones se conserva para verificar los campos y sincronizar el catálogo global.
+- Respaldo exacto comparado: JS/Frontend/ui.js be002190eeac45abd9500ae179cdcbf3fe082223. Diff funcional limitado a la primera consulta y su validación.
+- Verificación: parser V8 PASS; simulación aislada de getEditBackupFieldsToRestore() con fila física PASS; el control de proyección ausente/ID incorrecto detiene el flujo. No se ejecutó CATALOG/Sheets real ni navegador.
+- Estado: A-041 RESUELTA a nivel de código y revisión estática. No desplegado.

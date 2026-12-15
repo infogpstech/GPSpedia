@@ -341,3 +341,6 @@ Un reset, generación incompleta, manifiesto inválido o divergencia conserva re
 **Aceptación:** el descarte hace una consulta dirigida en vez de un snapshot completo para la comparación inicial; ID incorrecto/ausente detiene la restauración; campos restaurados y verificación final conservan comportamiento; diff limitado a la primera lectura y validación.
 **Respaldo:** ui.js SHA be002190eeac45abd9500ae179cdcbf3fe082223.
 **Estado:** auditoría y respaldo completados; implementación pendiente.
+
+
+**Resultado T-023.8 / A-041:** completado en JS/Frontend/ui.js. La primera lectura del descarte utiliza getVehicleProjection() para obtener la fila física de Cortes, en lugar de descargar el catálogo completo solo para comparar los campos editables. Se valida el ID antes de iniciar la restauración. La lectura completa final se conserva para verificar los campos y sincronizar el catálogo global. Parser V8 y simulación aislada de comparación física PASS. Validación real de CATALOG/Sheets y navegador reservada para despliegue. Respaldo comparado: be002190eeac45abd9500ae179cdcbf3fe082223. No desplegado.
