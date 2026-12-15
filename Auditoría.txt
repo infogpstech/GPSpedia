@@ -1458,3 +1458,35 @@ Plan:
 7. Actualizar ChangesLogs, Tareas, CodeReview y checkpoint. No desplegar Apps Script.
 
 Límite de evidencia: la auditoría se realizó sobre los archivos y funciones indicados en la rama; no se ha ejecutado navegador real ni servicios Google. Las referencias técnicas de configuración se contrastarán con la API Selection/Range y contenteditable documentada por MDN; no se afirmará una validación en runtime que no se haya realizado.
+
+
+ADENDA A-051/A-053 — Implementación T-028 y verificación (2026-12-15)
+
+Respaldo previo: rama backup/GPSpedia2.6_work-T028-rich-text-20261215, creada antes de modificar los archivos funcionales.
+
+Archivos actualizados:
+- JS/Frontend/rich-text.js: helper único de selección de color y aplicación al evento change; constructor compartido createRichTextEditor(); función getRichTextTextLength() basada en textContent; normalización común de colores.
+- JS/Frontend/ui.js: el editor Inbox reutiliza el constructor compartido; tutoriales y sugerencias cuentan texto visible; se retiraron dos manejadores inline de avisos VIN y se usa addEventListener.
+- JS/Frontend/add-cortes.js (nuevo) y HTML/add_cortes.html: la lógica de la página se externalizó; los controles de vista previa, lightbox, imágenes, sugerencias y VIN usan addEventListener; se retiraron scripts y atributos de evento inline.
+- style.css y button-system.css: se retiraron las reglas de editores enriquecidos. rich-text.css centraliza los estilos compartidos y se carga desde index.html y HTML/add_cortes.html.
+- JS/Services/write.js, admin.js, feedback.js e InboxConversations.js: sanitización coherente de HTML enriquecido, conservación de color/fuentes/entidades seguras y validación por caracteres visibles. ADMIN ahora incluye ubicacionCorte1/2/3 entre sus campos enriquecidos. Inbox sanitiza el cuerpo y conserva imágenes seguras.
+- tests/rich-text-color-regression.mjs (nuevo) y tests/add-cortes-supplementary-regression.mjs (actualizado para el módulo externo).
+
+Resultados:
+- El selector de color conserva el rango antes de abrirse y aplica una sola vez al evento change; se evita aplicar repetidamente sobre una selección ya colapsada.
+- Las listas de fuentes del servidor se alinearon con las opciones del editor; se conserva &nbsp; en los sanitizadores.
+- Los límites se calculan sobre el texto visible y no sobre el tamaño de las etiquetas HTML. Se mantiene un límite separado y amplio para impedir marcado excesivo sin rechazar formatos normales.
+- No se eliminaron botones ni funciones de formato existentes.
+- GitHub Actions: run 49632902565, job 152858751937, commit 411e81aa3e3cba0380daf75222e7307d161aa1a5; success, 89/89 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
+- GitHub Pages: run 49632899877, mismo commit; success.
+- No se ejecutó navegador real Android/desktop ni se probó escritura real en Apps Script/Sheets/Drive. Los cambios de WRITE, ADMIN, FEEDBACK e Inbox no se desplegaron a Apps Script.
+
+Referencias técnicas:
+- MDN contenteditable: https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/contenteditable
+- MDN Selection: https://developer.mozilla.org/en-US/docs/Web/API/Selection
+- MDN Range: https://developer.mozilla.org/en-US/docs/Web/API/Range
+- MDN input type=color: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/color
+- MDN execCommand (API obsoleta): https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand
+La sesión no dispuso de herramienta de navegación web para consultar esas páginas en vivo; se registran como referencias oficiales para revisión. Se mantuvieron las operaciones existentes de formato compatibles y se usó Selection/Range para la selección/aplicación del color.
+
+Dictamen: implementación y suite Node/mock aprobadas. La persistencia real de colores queda pendiente de desplegar los servicios Apps Script por el procedimiento autorizado y probar los campos en navegador Android y escritorio.
