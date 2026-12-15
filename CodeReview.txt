@@ -518,3 +518,12 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - Se revisó que las pruebas llamen únicamente indexCatalogItemsById(), isCompleteCatalogSnapshot(), areCatalogCollectionsEqual(), compareCatalogSnapshots() y applyCatalogChangesToSnapshot(). No se llama initDB(), performOp(), persistCatalogGenerationInStore_() ni APIs de almacenamiento.
 - Seis pruebas locales PASS en fixture aislado; suite acumulada 22/22 PASS. El fixture contiene los bloques de funciones objetivo copiados desde el código inspeccionado; la carga del módulo completo no se ejecutó en esta sesión.
 - Safety & Side Effects: PASS para el alcance del archivo de pruebas. El resultado no certifica IndexedDB/CacheStorage ni sincronización entre pestañas.
+
+
+## Code Review — T-025.4 (2026-12-15)
+- Archivo nuevo: tests/write-image-journal-regression.mjs, 155 líneas; Node.js nativo, sin dependencias de terceros.
+- Extracción acotada: bloque ImageUploadEvents desde IMAGE_UPLOAD_EVENTS_SHEET_NAME_ hasta IMAGE_UPLOAD_MAX_BYTES y bloque lease desde acquireWriteImageUploadOperationLease_ hasta uploadImageToDriveWithShortLedgerLocks_. Los marcadores se validan antes de ejecutar.
+- Mocks limitados a SpreadsheetApp.flush, Utilities, PropertiesService, LockService, Logger y una hoja en memoria. No hay llamadas de red ni servicios externos.
+- Cinco pruebas PASS en fixture: intervalo nuevo con append concurrente, evento inválido sin escritura, lecturas por bloques contiguos, estados linked/requires_review y lease con liberación exclusiva por owner.
+- Suite combinada: 27 tests, 27 PASS, 0 FAIL (Node v22.16.0). La ejecución de esta sesión usó fixture; el extractor de producción no se ejecutó contra el archivo completo de 248 KB desde checkout.
+- Safety & Side Effects: PASS para el harness. No modifica write.js, Drive, Sheets ni PropertiesService reales. No valida concurrencia real Apps Script ni latencia.

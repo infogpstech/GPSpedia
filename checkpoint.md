@@ -809,3 +809,11 @@
 - No se modificó código productivo. No se ejecutaron navegador real, IndexedDB/CacheStorage nativos, Apps Script, Sheets, Drive, dos pestañas/dispositivos ni medición productiva.
 - T-025.1 y T-025.2 completadas en alcance local; T-025.3 con pruebas añadidas y validación parcial. T-025 y T-020 siguen en curso.
 - Siguiente paso: ejecutar la suite en un checkout completo de GPSpedia2.6_work para validar la carga real de offline.js; después auditar y preparar pruebas mock de WRITE/ADMIN reutilizando los escenarios de idempotencia/recuperación de A-006. Las pruebas de integración real y la medición de T-020 requieren entorno autorizado. No desplegar.
+
+
+## T-025.4 — harness de journal/lease WRITE (2026-12-15)
+- Nuevo archivo: tests/write-image-journal-regression.mjs (155 líneas). Extrae bloques delimitados del servicio WRITE y ejecuta funciones reales en vm con mocks locales.
+- Cinco escenarios: append confirmado en rango nuevo con intercalación concurrente, validación de evento, agrupación de búsquedas contiguas, proyección linked/requires_review y lease exclusiva/liberable solo por propietario.
+- Resultado local de fixture: 5/5 PASS. Suite combinada local: 27/27 PASS (Node v22.16.0).
+- Límite: no se ejecutó el extractor contra el write.js completo de 248 KB desde un checkout local. La suite comprometida está preparada para extraer los bloques directamente del archivo al ejecutarse desde el repositorio; esa validación queda pendiente. No se modificó write.js ni se usaron servicios Google reales.
+- Siguiente paso: ejecutar ambos archivos de prueba desde checkout completo para verificar los extractores contra los módulos reales; después ampliar la matriz ADMIN y validar integración/navegador cuando exista entorno autorizado. T-020 y la medición productiva siguen pendientes.

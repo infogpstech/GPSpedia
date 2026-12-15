@@ -363,3 +363,9 @@ ENTRADA T-025.3 — 2026-12-15
 Archivo: tests/local-regression.mjs (nueva ampliación de seis pruebas de catálogo offline).
 Cobertura añadida: validación de snapshots e IDs, comparación completa de colecciones, aplicación de upsert/delete por ID, preservación de referencias no afectadas, PyS, reset y colecciones desconocidas, rechazo de revisión/ID/upsert inválido y reset seguro para IDs duplicados/incompletos.
 Resultado local: suite 22/22 PASS en Node v22.16.0. Las seis pruebas se ejecutaron en entorno aislado sobre los bloques objetivo extraídos de offline.js; el harness del repositorio está preparado para cargar el módulo completo y sustituir solo sus dos imports por stubs inertes. La carga del módulo completo y las pruebas de IndexedDB/CacheStorage nativos siguen pendientes. No se modificó JS/Frontend/offline.js.
+
+
+ENTRADA T-025.4 — 2026-12-15
+Archivo nuevo: tests/write-image-journal-regression.mjs (155 líneas).
+Harness Node.js nativo que extrae los bloques auditados de ImageUploadEvents y lease desde JS/Services/write.js y los ejecuta en vm con mocks de Sheets/Utilities/PropertiesService/LockService.
+Cinco casos locales PASS: append con intercalación concurrente y rango nuevo, validación de evento, agrupación de búsquedas por bloques, proyección linked/requires_review y exclusividad de lease. Suite combinada: 27/27 PASS (Node v22.16.0). La ejecución local usó fixture de bloques; queda pendiente ejecutar el extractor contra el archivo completo en checkout. No se modificó write.js ni se probaron servicios Google reales.

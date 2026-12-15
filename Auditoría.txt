@@ -1205,3 +1205,11 @@ Garantías que deben cubrirse:
 10. verifyImageUploadFile_ obtiene un único Blob por verificación y mantiene MIME, tamaño, hash, carpeta, token y metadatos.
 
 Límites: los mocks prueban las funciones reales del código y simulan el contrato de servicios; no equivalen a dos ejecuciones Apps Script concurrentes, cuotas, permisos ni latencia real de Drive/Sheets. La ejecución no debe modificar ni importar cambios a JS/Services/write.js.
+
+
+RESULTADO T-025.4 — HARNESS DE JOURNAL/LEASE WRITE (2026-12-15)
+- Archivo nuevo: tests/write-image-journal-regression.mjs. El harness extrae del checkout los bloques WRITE auditados mediante marcadores de inicio/fin y los ejecuta en vm con mocks locales; si cambian los marcadores, falla antes de probar.
+- Cinco pruebas locales PASS en Node v22.16.0 sobre fixture aislado de journal/lease: append y confirmación dentro del intervalo nuevo con fila concurrente, rechazo de evento inválido, búsqueda exacta agrupada por bloques contiguos, proyección linked/requires_review y exclusividad/liberación de lease por propietario.
+- El harness comprometido carga los bloques directamente de JS/Services/write.js cuando se ejecuta en un checkout completo. En esta sesión no se dispuso de una copia local completa del archivo de 248 KB; por eso la ejecución de 5/5 PASS se hizo con fixture local de los bloques auditados, no contra el archivo completo extraído automáticamente. La ejecución del loader sobre el archivo real queda pendiente.
+- Suite local combinada: 27/27 PASS (22 pruebas de CATALOG/telemetría/cola/delta + 5 de journal/lease), Node v22.16.0. La evidencia mantiene el alcance/limitación indicado para los fixtures.
+- No se modificó JS/Services/write.js ni se conectaron servicios Google. No equivale a concurrencia Apps Script real ni mide latencia productiva.

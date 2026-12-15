@@ -407,3 +407,7 @@ Se añadieron seis pruebas a tests/local-regression.mjs para la cola real de JS/
 
 ### T-025.3 — cobertura local de deltas offline (2026-12-15)
 Se añadieron seis pruebas para validar snapshots/IDs, diff de colecciones, aplicación de upsert/delete, preservación de colecciones no afectadas, tratamiento de PyS, reset y entradas inválidas. La suite aislada alcanzó 22/22 PASS en Node v22.16.0. Los casos se ejecutaron contra los bloques objetivo extraídos de offline.js; queda pendiente validar el loader con el módulo completo en checkout y ejecutar APIs nativas de navegador. No se modificó la zona segura de persistencia.
+
+
+### T-025.4 — pruebas locales de journal/lease WRITE (2026-12-15)
+Se añadió tests/write-image-journal-regression.mjs con cinco casos para append/rango nuevo, validación de evento, agrupación de búsquedas, proyección de estados y lease. Suite combinada local 27/27 PASS en Node v22.16.0. El test loader extrae los bloques del servicio real en checkout; la ejecución local de esta sesión utilizó fixture y queda pendiente validar el extractor contra el write.js completo. No se modificó producción ni se usaron servicios Google reales.
