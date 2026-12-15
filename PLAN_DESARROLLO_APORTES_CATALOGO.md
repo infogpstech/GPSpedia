@@ -87,12 +87,12 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - Estado T-022.2: implementación y simulación aislada PASS; pruebas de navegador/dispositivo pendientes.
 
 ### Fase 4 — Edición in-modal del rol Desarrollador (T-023)
-- [ ] Auditar el flujo de edición de campos e imágenes, confirmación ADMIN, materialización en Cortes y publicación CATALOG.
-- [ ] Reutilizar la respuesta ADMIN y la proyección física/materializada cuando incluyan el valor y la versión/evento que acaba de confirmarse.
+- [x] Auditar el flujo de edición de campos e imágenes, confirmación ADMIN, materialización en Cortes y publicación CATALOG.
+- [x] Reutilizar la respuesta ADMIN y la proyección física/materializada cuando incluyan el valor y la versión/evento que acaba de confirmarse.
 - [x] T-023.1: para campos ordinarios, reutilizar la respuesta ADMIN únicamente si `materializedInCortes=true`, `projectionVerification=verified_backend`, `eventId=currentSourceEventId`, `currentValue` existe y coincide con el valor solicitado. VIN e imágenes conservan GET dirigido.
 - Estado T-023.1: implementación, revisión estática y simulación aislada PASS; validación real de ADMIN/Sheets pendiente.
-- [ ] Eliminar GET posteriores que repitan una confirmación ya autoritativa; mantener fallback dirigido cuando la respuesta no pueda demostrar el estado físico.
-- [ ] Paralelizar únicamente preparación de archivos y lecturas independientes; serializar las escrituras que compiten por el mismo vehículo/campo.
+- [x] Eliminar GET posteriores que repitan una confirmación ya autoritativa; mantener fallback dirigido cuando la respuesta no pueda demostrar el estado físico.
+- [x] Paralelizar únicamente preparación de archivos y lecturas independientes; serializar las escrituras que compiten por el mismo vehículo/campo.
 - [x] T-023.2: en la reconciliación previa al descarte de cambios, consultar en paralelo el journal ADMIN/Drive (`getAdminImageUploadStatus`) y la fila física CATALOG/Cortes (`getVehicleProjection`). Son lecturas independientes; la validación de ID, estado del journal, integridad del archivo, sesión y reintento permanece sin cambios.
 - Estado T-023.2: implementado y revisado estáticamente; simulación aislada PASS. No se paralizaron escrituras ni decisiones de reconciliación. Pruebas reales Apps Script/Drive/Sheets pendientes.
 - [x] T-023.3: habilitar reutilización de la respuesta ADMIN para VIN solo cuando la materialización física está confirmada, eventId/currentSourceEventId coinciden y el valor normalizado coincide exactamente. El validador especializado de VIN en backend permanece intacto; entradas no equivalentes mantienen GET dirigido.

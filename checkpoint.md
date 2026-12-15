@@ -702,3 +702,11 @@
 - Verificación: parser V8 PASS; comparación aislada de campos editables contra la fila física PASS; respuesta ausente/ID no coincidente no permite iniciar restauración. Diff limitado a la primera consulta.
 - No se ejecutaron pruebas reales de CATALOG/Sheets ni navegador. No desplegado.
 - Commit de auditoría/plan: 5949ffa7f7c3dacf5fddedb29e96d791ff0a563b. Commit de implementación y registros: 070c385ae032006b5dc644b26e1c154433f434e8.
+
+
+## Cierre T-023 — edición in-modal del rol Desarrollador
+- Subtareas T-023.1 a T-023.8 completadas a nivel de código. La fase 4 del plan quedó marcada como completada.
+- Se corrigió la limpieza de reemplazos cancelados (A-039), se consolidaron las lecturas de journal/proyección para múltiples imágenes pendientes (A-040) y se sustituyó la lectura inicial de catálogo completo del descarte por getVehicleProjection dirigido (A-041).
+- Las escrituras, actualizaciones de baseline y limpiezas continúan secuenciales; solo se agrupan lecturas independientes. La lectura final completa del descarte se conserva para verificar restauración y sincronizar el catálogo global.
+- No se ejecutaron pruebas nativas de navegador, Apps Script/Sheets ni Drive. Se realizarán durante despliegue, como indicó el usuario. No desplegado.
+- Último commit funcional T-023.8: 070c385ae032006b5dc644b26e1c154433f434e8. Commit de actualización de checkpoint T-023.8: ab53a110c969db863129ff0c1ea901a50aca4ffc.
