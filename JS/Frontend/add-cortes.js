@@ -784,7 +784,7 @@ bindAddCutDomActions_();
                                 <i class="fas fa-check-circle"></i>
                                 <span>Corte ${i}: ${type}</span>
                             </div>
-                            ${imgUrl ? `<img src="${getImageUrl(imgUrl, 400)}" class="cut-item-img" alt="Imagen del corte ${i}" loading="lazy" decoding="async" data-lightbox-src="${escapeHtmlAttribute_(getImageUrl(imgUrl, 1000))}">` : ''}
+                            ${imgUrl ? `<img src="${escapeHtmlAttribute_(getImageUrl(imgUrl, 400))}" class="cut-item-img" alt="Imagen del corte ${i}" loading="lazy" decoding="async" data-lightbox-src="${escapeHtmlAttribute_(getImageUrl(imgUrl, 1000))}">` : ''}
                         </div>`;
                 }
             }
@@ -864,7 +864,7 @@ bindAddCutDomActions_();
 
                 card.innerHTML = `
                     <div class="match-card-header">
-                        <img src="${vehicleImg}" class="match-card-img" alt="Imagen del vehículo ${match.marca} ${match.modelo}" loading="lazy" decoding="async" >
+                        <img src="${escapeHtmlAttribute_(vehicleImg)}" class="match-card-img" alt="Imagen del vehículo ${escapeHtmlAttribute_(match.marca)} ${escapeHtmlAttribute_(match.modelo)}" loading="lazy" decoding="async" >
                         <div class="match-card-info">
                             <h4>${match.marca} ${match.modelo} (${yearRange})</h4>
                             <p><strong>Encendido:</strong> ${match.tipoEncendido}</p>
