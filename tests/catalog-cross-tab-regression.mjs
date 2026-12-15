@@ -35,6 +35,8 @@ function harness(useChannel=true){
  const state={currentUser:{ID:'user-1'},catalogData:snapshot(),generation:5};
  const channels=[],storage=new Map(),listeners={},counts={sync:0,invalidations:0,marks:0,pys:0,pysCursor:null};
  let active=true,fallback=null;
+ let invalidate=async()=>{counts.invalidations++;};
+ let sync=async value=>{counts.sync++;state.catalogData=value;state.generation++;return true;};
  const offline={
   isCompleteCatalogSnapshot:v=>!!v&&['cortes','tutoriales','relay','logos'].every(k=>Array.isArray(v[k])),
   applyCatalogChangesToSnapshot(prev,changes){
@@ -53,8 +55,8 @@ function harness(useChannel=true){
   catalogSyncChannel_:null,catalogSyncChannelAttached_:false,CATALOG_SYNC_SIGNAL_KEY:'gpsepedia_catalog_sync_signal',offline,
   getState:()=>state,isCurrentSession:()=>active,getCatalogDataRevision:()=>state.generation,
   normalizeCatalogData:v=>v,
-  performSilentSync:async v=>{counts.sync++;state.catalogData=v;state.generation++;return true;},
-  invalidateChangedCatalogImageThumbnails_:async()=>{counts.invalidations++;},
+  performSilentSync:(...args)=>sync(...args),
+  invalidateChangedCatalogImageThumbnails_:(...args)=>invalidate(...args),
   markCatalogSync_:()=>{counts.marks++;},
   loadPysData:()=>{counts.pys++;return Promise.resolve({});},
   setPysDataCursor:v=>{counts.pysCursor=v;return true;},
@@ -64,7 +66,8 @@ function harness(useChannel=true){
  };
  if(useChannel)ctx.BroadcastChannel=channelClass(channels);
  vm.runInNewContext(code,ctx,{filename:'catalog-cross-tab-audited-blocks.js'});
- return {api:ctx,state,channels,storage,listeners,counts,setActive:v=>active=v,setFallback:v=>fallback=v};
+ return {api:ctx,state,channels,storage,listeners,counts,setActive:v=>active=v,setFallback:v=>fallback=v,
+  setGeneration:v=>{state.generation=v;},setInvalidate:fn=>{invalidate=fn;},setSync:fn=>{sync=fn;}};
 }
 
 test('CATALOG sync: aplica delta válido y avanza cursor solo después de confirmar',async()=>{
@@ -122,4 +125,83 @@ test('CATALOG sync: fallback storage instala listener y distribuye cursor',async
  })});
  await Promise.resolve();
  assert.equal(h.api.catalogMemoryCursor_,11);
+});
+
+
+function deferred(){
+ let resolve,reject;
+ const promise=new Promise((res,rej)=>{resolve=res;reject=rej;});
+ return {promise,resolve,reject};
+}
+
+test('CATALOG sync: el mismo delta confirmado es idempotente y no repite escrituras',async()=>{
+ const h=harness(),incoming=message();
+ assert.equal(await h.api.applyCatalogBroadcastDelta_(incoming,h.state.currentUser),true);
+ assert.equal(await h.api.applyCatalogBroadcastDelta_(incoming,h.state.currentUser),true);
+ assert.equal(h.counts.sync,1);assert.equal(h.counts.invalidations,1);assert.equal(h.counts.marks,1);
+ assert.equal(h.api.catalogMemoryCursor_,11);
+});
+
+test('CATALOG sync: una invalidación fallida no confirma ni avanza el cursor',async()=>{
+ const h=harness();
+ h.setInvalidate(async()=>{h.counts.invalidations++;throw new Error('cache unavailable');});
+ assert.equal(await h.api.applyCatalogBroadcastDelta_(message(),h.state.currentUser),false);
+ assert.equal(h.counts.invalidations,1);assert.equal(h.counts.sync,0);assert.equal(h.counts.marks,0);
+ assert.equal(h.api.catalogMemoryCursor_,10);assert.equal(h.api.catalogMemoryGeneration_,5);
+});
+
+test('CATALOG sync: un cambio de sesión durante la invalidación cancela el delta',async()=>{
+ const h=harness(),gate=deferred(),started=deferred();
+ h.setInvalidate(async()=>{h.counts.invalidations++;started.resolve();await gate.promise;});
+ const pending=h.api.applyCatalogBroadcastDelta_(message(),h.state.currentUser);
+ await started.promise;h.setActive(false);gate.resolve();
+ assert.equal(await pending,false);
+ assert.equal(h.counts.sync,0);assert.equal(h.api.catalogMemoryCursor_,10);assert.equal(h.api.catalogMemoryGeneration_,5);
+});
+
+test('CATALOG sync: una generación modificada durante la invalidación cancela el delta',async()=>{
+ const h=harness(),gate=deferred(),started=deferred();
+ h.setInvalidate(async()=>{h.counts.invalidations++;started.resolve();await gate.promise;});
+ const pending=h.api.applyCatalogBroadcastDelta_(message(),h.state.currentUser);
+ await started.promise;h.setGeneration(6);gate.resolve();
+ assert.equal(await pending,false);
+ assert.equal(h.counts.sync,0);assert.equal(h.api.catalogMemoryCursor_,10);assert.equal(h.api.catalogMemoryGeneration_,5);
+});
+
+test('CATALOG sync: un performSilentSync no confirmado conserva cursor y generación',async()=>{
+ const h=harness();
+ h.setSync(async()=>{h.counts.sync++;return false;});
+ assert.equal(await h.api.applyCatalogBroadcastDelta_(message(),h.state.currentUser),false);
+ assert.equal(h.counts.sync,1);assert.equal(h.counts.marks,0);
+ assert.equal(h.api.catalogMemoryCursor_,10);assert.equal(h.api.catalogMemoryGeneration_,5);
+});
+
+test('CATALOG sync: un cambio de sesión durante performSilentSync impide confirmar',async()=>{
+ const h=harness(),gate=deferred(),started=deferred();
+ h.setSync(async value=>{h.counts.sync++;started.resolve();await gate.promise;h.state.catalogData=value;h.state.generation++;return true;});
+ const pending=h.api.applyCatalogBroadcastDelta_(message(),h.state.currentUser);
+ await started.promise;h.setActive(false);gate.resolve();
+ assert.equal(await pending,false);
+ assert.equal(h.api.catalogMemoryCursor_,10);assert.equal(h.counts.marks,0);
+});
+
+test('CATALOG sync: rechaza revisiones duplicadas, IDs vacíos y operaciones físicas duplicadas',async()=>{
+ const h=harness();
+ assert.equal(await h.api.applyCatalogBroadcastDelta_(message({revisions:[11,11]}),h.state.currentUser),false);
+ assert.equal(await h.api.applyCatalogBroadcastDelta_(message({catalogChanges:[{revision:11,collection:'cortes',operation:'upsert',recordId:' ',snapshot:{id:' '}}]}),h.state.currentUser),false);
+ assert.equal(await h.api.applyCatalogBroadcastDelta_(message({physicalChanges:[
+  {revision:11,operation:'upsert',recordId:'c1',snapshot:{id:'c1'}},
+  {revision:11,operation:'upsert',recordId:'c1',snapshot:{id:'c1'}}
+ ]}),h.state.currentUser),false);
+ assert.equal(h.counts.sync,0);assert.equal(h.api.catalogMemoryCursor_,10);
+});
+
+test('CATALOG sync: storage ignora claves ajenas y JSON malformado sin propagar errores',async()=>{
+ const h=harness(false);
+ h.api.ensureCatalogSyncChannel_();
+ const listener=h.listeners.storage;
+ listener({key:'unrelated',newValue:JSON.stringify({type:'catalog-updated',source:'tab-B',userId:'user-1',catalogChanged:false,previousCursor:10,cursor:11})});
+ listener({key:'gpsepedia_catalog_sync_signal',newValue:'{invalid-json'});
+ await Promise.resolve();
+ assert.equal(h.api.catalogMemoryCursor_,10);assert.equal(h.counts.sync,0);
 });
