@@ -904,6 +904,7 @@ export async function checkAllServicesHealth(options = {}) {
         typeof fetch === "function" ? fetch.bind(globalThis) : null;
     // JSONP queda disponible solo si un consumidor lo solicita expresamente.
     // El flujo normal usa GET simple para evitar scripts remotos y preflight CORS.
+    const jsonpImpl = typeof settings.jsonpImpl === "function" ? settings.jsonpImpl : null;
     const now = typeof settings.now === "function" ? settings.now : Date.now;
     const lastKnown = settings.lastKnown instanceof Map ? settings.lastKnown : serviceHealthLastKnown;
     const results = {};
