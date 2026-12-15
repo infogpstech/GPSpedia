@@ -596,3 +596,18 @@
 - **Pruebas:** simulaciones aisladas PASS para coalescencia, altas/modificaciones/bajas, colecciones desconocidas, PyS-only, cursor/generación y carreras de persistencia. Balance estático de delimitadores/cadenas PASS. No hay suite de pruebas, scripts ni GitHub Actions en la rama. Apps Script/Sheets, navegador/dispositivo y concurrencia real pendientes. No desplegado.
 - **Commits:** implementación y salvaguardas registradas en ChangesLogs.txt y CodeReview.txt; commit documental de cierre `5e3419e82725b5cc41ca6423aacc0966b396d27d`, auditoría `d778347e4a1024ec8308f0cf4c9c88f93e324e22`, tareas `c72b9a5f363f9526460791cb96e88626ad6aaf46`.
 - **Siguiente tarea:** T-024.2 — propagar deltas a otras pestañas mediante BroadcastChannel con validación de cursor anterior/nuevo; fallback completo cuando no haya alineación demostrable.
+
+
+## Cierre T-024.2 — propagación incremental entre pestañas (2026-12-14)
+- Rama verificada: GPSpedia2.6_work; HEAD al cierre de esta revisión: a4356f6e09523492e5c37311417756f650b937eb (Validate duplicate cross-tab payload before accepting and recheck cursor after UI apply).
+- Implementación: JS/Frontend/auth.js. BroadcastChannel transmite catalogChanges, physicalChanges, revisions, previousCursor, cursor y deltaVersion=1. El receptor aplica el delta antes del fallback IndexedDB solo cuando la secuencia es contigua y cursor/generación/sesión coinciden.
+- Seguridad/fallback: proyecciones físicas validadas por revisión e ID; payload máximo 750 000 caracteres; mensajes grandes, antiguos, incompletos o desalineados usan la recuperación completa. PyS-only continúa independiente. Invalidaciones físicas coalescen el último cambio por Corte.
+- Code Review: PASS estático; commits revisados desde 7ae13b8 hasta a4356f6. La validación del payload precede al retorno idempotente; el cursor se revalida tras el await de la aplicación visual.
+- Pruebas: simulación aislada 9/9 PASS. No hay workflows ni suite de pruebas en la rama; no se ejecutaron node --check, navegador, BroadcastChannel, IndexedDB real ni concurrencia entre pestañas. No desplegado.
+- Documentación: A-035 cerrada; ChangesLogs, CodeReview y Tareas actualizados.
+- Siguiente tarea: T-024.3 — persistencia incremental. La auditoría inicial detectó que JS/Frontend/offline.js marca IndexedDB como ZONA SEGURA y que el snapshot se guarda bajo current junto con el cursor syncCursor en una transacción. CacheStorage conserva una copia completa. La modificación requiere autorización expresa y diseño de migración antes de tocar esa zona.
+
+## Continuidad normativa
+- En la raíz de esta rama no existe NORMAS_DESAROLLO.md; el procedimiento obligatorio disponible es Proceso de desarollo.md, consultado para esta iteración.
+- contexto_personal.md y .github/workflows/ no existen en la rama.
+- El estado del repositorio no debe confundirse con GPSpedia2.2.5_work; esta iteración continuó la línea de trabajo activa GPSpedia2.6_work.
