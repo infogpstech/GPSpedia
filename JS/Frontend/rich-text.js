@@ -19,6 +19,18 @@ const SAFE_FONTS = new Map([
 const SAFE_FONT_VALUES = new Set(SAFE_FONTS.values());
 const SAFE_SIZES = new Set(["0.85em", "1em", "1.2em", "1.5em"]);
 const SAFE_NAMED_COLORS = new Set(["red", "blue", "green", "black", "white", "orange", "yellow", "gray", "grey", "purple", "teal", "navy"]);
+function normalizeRichTextColor_(value) {
+    const color = String(value == null ? "" : value).trim();
+    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) return color.toLowerCase();
+    if (/^(?:rgb|rgba)\([0-9.,%\s]+\)$/i.test(color)) return color;
+    if (SAFE_NAMED_COLORS.has(color.toLowerCase())) return color.toLowerCase();
+    return "";
+}
+function bindRichTextColorPicker_(picker, targetId) {
+    const remember = () => rememberRichTextSelection_(targetId);
+    ["pointerdown", "mousedown", "focus"].forEach(type => picker.addEventListener(type, remember));
+    picker.addEventListener("change", event => applyRichTextColor(targetId, event.currentTarget.value));
+}
 const richEditorSelectionRanges_ = new WeakMap();
 let richSelectionChangeBound_ = false;
 let richActiveEditorRef_ = null;
@@ -385,6 +397,99 @@ export function syncRichTextEditorFromSource(sourceOrId) {
     source.value = sanitizeHtmlContent(editor.innerHTML.replace(RICH_TEXT_CARET_SENTINEL_, ""), mode);
     return true;
 }
+export function getRichTextTextLength(value) {
+    const parsed = new DOMParser().parseFromString(String(value == null ? "" : value), "text/html");
+    return String(parsed.body && parsed.body.textContent || "").length;
+}
+
+export function createRichTextEditor(sourceId, editorId, initialHtml, options = {}) {
+    const mode = normalizeEditorMode_(options.mode) || "advanced";
+    const requestedLength = Number(options.maxLength);
+    const maxLength = Number.isFinite(requestedLength) && requestedLength > 0 ? requestedLength : 5000;
+    const label = String(options.label || "Mensaje");
+    const source = document.createElement("textarea");
+    source.id = String(sourceId);
+    source.className = String(options.sourceClass || "rich-text-source");
+    source.maxLength = maxLength;
+    source.value = sanitizeHtmlContent(stripRichTextDemoPlaceholder(initialHtml || ""), mode);
+    source.hidden = true;
+    source.tabIndex = -1;
+    source.setAttribute("aria-hidden", "true");
+    source.dataset.richEditorMode = mode;
+
+    const editor = document.createElement("div");
+    editor.id = String(editorId);
+    editor.className = String(options.editorClass || "rich-text-visual-editor");
+    editor.dataset.richSourceId = String(sourceId);
+    editor.dataset.richEditorMode = mode;
+    editor.dataset.maxLength = String(maxLength);
+    editor.setAttribute("contenteditable", "true");
+    editor.setAttribute("role", "textbox");
+    editor.setAttribute("aria-multiline", "true");
+    editor.setAttribute("aria-label", label);
+    editor.setAttribute("spellcheck", "true");
+    editor.tabIndex = 0;
+    if (options.required === true) {
+        editor.dataset.richRequired = "true";
+        editor.setAttribute("aria-required", "true");
+    }
+    editor.dataset.placeholder = String(options.placeholder || label);
+    editor.innerHTML = source.value;
+
+    const sync = () => {
+        cleanRichTextTypingSentinel_(editor);
+        truncateRichEditor_(editor, maxLength);
+        source.value = sanitizeHtmlContent(editor.innerHTML, mode);
+        source.dispatchEvent(new Event("input", { bubbles: true }));
+        editor.removeAttribute("aria-invalid");
+    };
+    bindRichTextEditorSelection_(editor);
+    editor.addEventListener("compositionstart", () => richEditorComposing_.add(editor));
+    editor.addEventListener("compositionend", () => {
+        richEditorComposing_.delete(editor);
+        sync();
+    });
+    editor.addEventListener("input", () => {
+        if (!richEditorComposing_.has(editor)) sync();
+    });
+    editor.addEventListener("blur", () => {
+        source.dispatchEvent(new Event("blur"));
+        source.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    editor.addEventListener("paste", event => {
+        event.preventDefault();
+        const clipboard = event.clipboardData;
+        const html = clipboard && clipboard.getData("text/html");
+        const plainText = String(clipboard && clipboard.getData("text/plain") || "");
+        const safeHtml = html ? sanitizeHtmlContent(html, mode) : "";
+        const escapeHtml = value => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        const insertion = safeHtml || plainText.split(/\r\n?|\n/).map(escapeHtml).join("<br>");
+        let inserted = false;
+        try {
+            inserted = typeof document.execCommand === "function" && document.execCommand("insertHTML", false, insertion) === true;
+        } catch (_) { inserted = false; }
+        if (!inserted) {
+            const selection = window.getSelection?.();
+            if (selection && selection.rangeCount && editor.contains(selection.anchorNode)) {
+                const range = selection.getRangeAt(0);
+                range.deleteContents();
+                const fragment = range.createContextualFragment(insertion);
+                const last = fragment.lastChild;
+                range.insertNode(fragment);
+                if (last) {
+                    range.setStartAfter(last);
+                    range.collapse(true);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                }
+            }
+        }
+        sync();
+    });
+    editor.addEventListener("drop", event => event.preventDefault());
+    return { editor, source };
+}
+
 export function mountRichTextEditors(root = document) {
     if (!root || typeof root.querySelectorAll !== "function") return 0;
     const toolbars = Array.from(root.querySelectorAll(".rich-editor-toolbar[data-rich-target-id]"));
@@ -555,7 +660,8 @@ export function applyRichTextFormat(targetId, format, extraValue = null, options
 export function applyRichTextColor(targetId, color) {
     const target = resolveRichTextTarget_(targetId);
     if (!target) return false;
-    const safeColor = /^#[0-9a-f]{3,8}$/i.test(String(color || "")) ? color : "#000000";
+    const safeColor = normalizeRichTextColor_(color);
+    if (!safeColor) return false;
     if (isRichContentEditable_(target)) return applyRichTextInlineFormat_(target, "color", safeColor);
     const start = target.selectionStart, end = target.selectionEnd, selected = target.value.substring(start, end);
     if (!selected) return false;
@@ -704,11 +810,7 @@ function createCompactRichTextToolbar_(targetId, forceAdvanced) {
         rememberRichTextSelection_(targetId);
         if (event.target.closest("button, [role='menuitem']")) event.preventDefault();
     }, true);
-    colorPicker.addEventListener("pointerdown", () => rememberRichTextSelection_(targetId));
-    colorPicker.addEventListener("change", event => {
-        applyRichTextColor(targetId, event.target.value);
-        
-    });
+    bindRichTextColorPicker_(colorPicker, targetId);
     colorGroup.append(colorButton, colorPicker); toolbar.appendChild(colorGroup);
     addDropdown("fa-text-height", "Tamaño de texto", [
         { label:"Pequeño", action:()=>applyRichTextFormat(targetId,"size","0.85em",{forceAdvanced}) },
@@ -776,7 +878,7 @@ export function createRichTextToolbar(targetId, options = {}) {
     colorPicker.className = "rich-toolbar-color-input"; colorPicker.title = "Color de texto";
     colorPicker.setAttribute("aria-label", "Color de texto");
     const colorButton = makeButton("fa-palette", "Color de texto", () => colorPicker.click());
-    colorPicker.addEventListener("input", event => applyRichTextColor(targetId, event.target.value));
+    bindRichTextColorPicker_(colorPicker, targetId);
     colorGroup.append(colorButton, colorPicker); toolbar.appendChild(colorGroup);
     if (isFull) {
         const sizeSelect = document.createElement("select");
@@ -881,7 +983,7 @@ export function refreshRichTextToolbars(root = document) {
 
 function sanitizeSafeStyle(styleText, mode = getRichTextMode()) {
     const safe = [];
-    const allowedColors = value => /^#[0-9a-f]{3,8}$/i.test(value) || /^(rgb|rgba)\([0-9.,%\s]+\)$/i.test(value) || SAFE_NAMED_COLORS.has(value.toLowerCase());
+    const allowedColors = value => Boolean(normalizeRichTextColor_(value));
     String(styleText || "").split(";").forEach(declaration => {
         const separator = declaration.indexOf(":");
         if (separator < 0) return;
