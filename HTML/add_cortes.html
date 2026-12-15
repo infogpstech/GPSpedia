@@ -1440,6 +1440,7 @@
             const btn = e.target.querySelector('button[type="submit"]');
             toggleLoading(true); btn.classList.add('btn-loading');
             let pendingOp = null, snapshotSaved = false, serverConfirmed = false, confirmedResult = null;
+            const stage2Timing = { startedAt: Date.now(), imagePreparationMs: 0, checkOperationMs: 0, writeRequestMs: 0 };
             try {
                 const vinInput = document.getElementById('vinInput');
                 if (vinInput && vinInput.value.trim()) {
@@ -1505,7 +1506,9 @@
                         : Promise.resolve(state.savedFiles.imgCorte1
                             ? state.savedFiles.imgCorte1
                             : state.restoredFiles.imgCorte1 || null);
+                const imagePreparationStartedAt = Date.now();
                 const [base64Veh, base64Corte] = await Promise.all([vehicleImageRead, cutImageRead]);
+                stage2Timing.imagePreparationMs = Date.now() - imagePreparationStartedAt;
 
                 if (vehicleImageFile || (!state.savedFiles.imagenVehiculo && state.restoredFiles.imagenVehiculo)) {
                     state.savedFiles.imagenVehiculo = base64Veh;
@@ -1547,11 +1550,13 @@
                 if (!saved || saved.saved !== true) throw new Error(saved && saved.code || 'PENDING_SNAPSHOT_NOT_VERIFIED');
                 snapshotSaved = true;
                 const activeSession = getCurrentSessionForOwner(pendingOp.ownerId);
+                const checkStartedAt = Date.now();
                 const checkRes = state.opIdRequiresServerCheck === false
                     ? { status: 'success', exists: false, pending: false }
                     : await routeAction('checkOperation', {
                         opId, operationHash, userId: activeSession.userId, sessionToken: activeSession.sessionToken
                     }, serviceOverride);
+                stage2Timing.checkOperationMs = Date.now() - checkStartedAt;
                 getCurrentSessionForOwner(pendingOp.ownerId);
                 if (!checkRes || checkRes.status !== 'success') throw new Error('INVALID_CHECK_OPERATION_RESPONSE');
                 if (checkRes.exists === true) {
@@ -1579,9 +1584,11 @@
                 }
                 if (checkRes.pending === true && checkRes.operationHash !== operationHash) throw new Error('PENDING_OPERATION_MISMATCH');
                 const submitSession = getCurrentSessionForOwner(pendingOp.ownerId);
+                const writeStartedAt = Date.now();
                 const result = await routeAction('addOrUpdateCut', {
                     ...requestData, userId: submitSession.userId, sessionToken: submitSession.sessionToken, opId, operationHash
                 }, serviceOverride);
+                stage2Timing.writeRequestMs = Date.now() - writeStartedAt;
                 getCurrentSessionForOwner(pendingOp.ownerId);
                 if (!result || result.status !== 'success' || result.operationHash !== operationHash || !isValidCutVehicleId(result.vehicleId)) {
                     throw new Error('INCOMPLETE_OR_UNVERIFIABLE_SAVE_RESPONSE');
@@ -1632,6 +1639,13 @@
                 }
                 showConciseAlert_("No se pudo agregar el corte, intenta más tarde");
             } finally {
+                stage2Timing.totalMs = Date.now() - stage2Timing.startedAt;
+                console.info('[add-cortes] stage2 timing (ms)', {
+                    total: stage2Timing.totalMs,
+                    imagePreparation: stage2Timing.imagePreparationMs,
+                    checkOperation: stage2Timing.checkOperationMs,
+                    writeRequest: stage2Timing.writeRequestMs
+                });
                 isSubmittingStage2 = false;
                 if (btn) btn.classList.remove('btn-loading');
                 void resumePendingOperationRecovery();
