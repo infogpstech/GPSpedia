@@ -416,6 +416,7 @@ export function createRichTextEditor(sourceId, editorId, initialHtml, options = 
     source.tabIndex = -1;
     source.setAttribute("aria-hidden", "true");
     source.dataset.richEditorMode = mode;
+    source.dataset.richVisualMounted = "true";
 
     const editor = document.createElement("div");
     editor.id = String(editorId);
@@ -462,26 +463,20 @@ export function createRichTextEditor(sourceId, editorId, initialHtml, options = 
         const html = clipboard && clipboard.getData("text/html");
         const plainText = String(clipboard && clipboard.getData("text/plain") || "");
         const safeHtml = html ? sanitizeHtmlContent(html, mode) : "";
-        const escapeHtml = value => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-        const insertion = safeHtml || plainText.split(/\r\n?|\n/).map(escapeHtml).join("<br>");
+        const command = safeHtml ? "insertHTML" : "insertText";
+        const value = safeHtml || plainText;
         let inserted = false;
-        try {
-            inserted = typeof document.execCommand === "function" && document.execCommand("insertHTML", false, insertion) === true;
-        } catch (_) { inserted = false; }
+        try { inserted = typeof document.execCommand === "function" && document.execCommand(command, false, value) === true; }
+        catch (_) { inserted = false; }
         if (!inserted) {
             const selection = window.getSelection?.();
             if (selection && selection.rangeCount && editor.contains(selection.anchorNode)) {
                 const range = selection.getRangeAt(0);
                 range.deleteContents();
-                const fragment = range.createContextualFragment(insertion);
+                const fragment = safeHtml ? range.createContextualFragment(safeHtml) : document.createTextNode(value);
                 const last = fragment.lastChild;
                 range.insertNode(fragment);
-                if (last) {
-                    range.setStartAfter(last);
-                    range.collapse(true);
-                    selection.removeAllRanges();
-                    selection.addRange(range);
-                }
+                if (last) { range.setStartAfter(last); range.collapse(true); selection.removeAllRanges(); selection.addRange(range); }
             }
         }
         sync();
@@ -1068,7 +1063,7 @@ export function sanitizeHtmlContent(htmlStr, modeOverride = null) {
                 }
                 if (tag === "OL" && name === "start" && /^\d{1,4}$/.test(value)) keep = true;
                 if (tag === "FONT" && ["color", "face", "size"].includes(name)) {
-                    if (name === "color" && (/^#[0-9a-f]{3,8}$/i.test(value) || SAFE_NAMED_COLORS.has(value.toLowerCase()))) keep = true;
+                    if (name === "color" && (/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) || SAFE_NAMED_COLORS.has(value.toLowerCase()))) keep = true;
                     if (name === "face" && SAFE_FONT_VALUES.has(value)) keep = true;
                     if (name === "size" && /^[1-7]$/.test(value)) keep = true;
                 }
