@@ -481,7 +481,6 @@ export function createRichTextEditor(sourceId, editorId, initialHtml, options = 
         }
         sync();
     });
-    editor.addEventListener("drop", event => event.preventDefault());
     return { editor, source };
 }
 
