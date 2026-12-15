@@ -1081,3 +1081,10 @@ ACTUALIZACIÓN DE VALIDACIÓN — GP-IMG-722 (2026-12-15)
 - Parser V8 del archivo completo JS/Services/admin.js (1.021.337 caracteres): PASS en el commit b6f3603bdf1376fadfff472473314e3d6065d6cc.
 - Con parser, seis simulaciones aisladas, diff exacto y Code Review estático aprobados, GP-IMG-722 queda completada a nivel de código y revisión estática.
 - Permanecen pendientes únicamente las validaciones que requieren runtime externo: Apps Script/Sheets/Drive, concurrencia entre proyectos y medición productiva. No desplegado.
+
+
+PREPARACIÓN DE T-025 — INVENTARIO DE PRUEBAS (2026-12-15)
+- Se inspeccionó el árbol completo de GPSpedia2.6_work en el commit 1f6158283ce41cc916eb1ff3509cdbab81fe56ff.
+- No se encontraron package.json, directorios test/tests/spec/specs ni workflows de GitHub Actions/CI. No hay una suite automatizada del proyecto identificada en esta rama.
+- La ausencia de infraestructura de pruebas no se considera bloqueo para la revisión estática ni para simulaciones aisladas; sí limita la ejecución repetible de pruebas de integración y navegador hasta preparar un entorno específico.
+- T-025 debe separar resultados locales de pruebas que requieren Apps Script, Sheets, Drive, varias sesiones y medición productiva. No desplegado.

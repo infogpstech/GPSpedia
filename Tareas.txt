@@ -2,13 +2,14 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-14
 
 ## En curso
-(Sin implementación activa.)
+- T-020: completar instrumentación/medición segmentada y línea base reproducible en entorno desplegado.
+- T-025: preparar y ejecutar pruebas comparativas de latencia/solicitudes, regresión, concurrencia, reintentos y sincronización entre sesiones.
 
 ## Bloqueadas / decisión pendiente
 - (Ninguna.)
 
 ## Pendientes
-- (No hay tareas pendientes independientes registradas en el plan actual.)
+- Validaciones de runtime para GP-IMG-722 y las fases T-021 a T-024: Apps Script, Sheets, Drive, concurrencia real y medición productiva. Requieren entorno desplegado; no desplegar sin autorización.
 
 ## Completadas
 
@@ -53,7 +54,7 @@ Fecha: 2026-12-14
 
 - T-022.1: COMPLETADA a nivel de código y revisión estática. `JS/Frontend/ui.js` reutiliza la fila física `catalogVehicleProjection` para actualizar únicamente `cortesPhysical`; el catálogo general `cortes` y las demás colecciones permanecen intactos para el delta del feed. Se eliminó el GET completo `getCatalogData(forceRefresh:true)` de este refresco. Proyección ausente/inválida o publicación pendiente usa `getVehicleProjection` dirigido. Simulación aislada PASS en siete escenarios. Navegador real, concurrencia, Apps Script/Sheets y medición productiva pendientes. No desplegado. Commits: `c2e84ca5d34aa2657690a9184ed574c29f52a5f5`, `0ea962c98a9a320a43e26dbf6920d7600d1f87b2`, `870ee3084c003bff5f3114abf13da16b09ddd3d7`.
 
-- Siguiente implementación según el orden del plan: T-021, optimización del ciclo de carga/reemplazo de imágenes. T-020 permanece en curso para completar medición segmentada y análisis de recuperación/concurrencia.
+- Siguiente fase según el orden del plan: T-025, validación comparativa y de regresión de los cuatro recorridos. T-020 permanece en curso para completar la instrumentación/medición segmentada y la línea base productiva. T-021 a T-024 ya están completadas a nivel de código.
 
 - T-021.1: COMPLETADA a nivel de código y revisión estática. En `JS/Services/admin.js`, `verifyImageUploadFile_()` ahora obtiene `file.getBlob()` una sola vez y reutiliza el Blob para leer bytes, calcular SHA/hash y generar el token. Se conservan MIME, tamaño, hash, carpeta, token, metadatos y estado de papelera. Simulación aislada PASS. Pruebas reales Drive/Sheets y medición productiva pendientes. No desplegado. Commit: `b5a8af6a08f8e21c97d2bc69707054322874d335`.
 

@@ -391,3 +391,7 @@ Simulación aislada 6/6 PASS; diff exacto limitado a dos bloques de confirmació
 
 ### GP-IMG-722 — cierre de validación estática (2026-12-15)
 Parser V8 del archivo completo PASS; seis simulaciones aisladas PASS; diff exacto y Code Review estático PASS. Tarea completada a nivel de código y revisión estática. Permanecen pendientes las pruebas de runtime real de Apps Script/Sheets/Drive, concurrencia entre proyectos y medición productiva. No desplegado.
+
+
+### T-025 — preparación de validación (2026-12-15)
+Inspección del árbol completo de la rama: no se encontraron package.json, directorios test/tests/spec/specs ni workflows de CI. No se identificó suite automatizada existente. La fase T-025 debe registrar por separado simulaciones locales, pruebas de navegador y validaciones de Apps Script/Sheets/Drive, concurrencia entre sesiones y medición productiva. No desplegar sin autorización.
