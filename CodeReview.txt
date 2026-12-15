@@ -442,3 +442,15 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - No existe .github/workflows en la rama y el commit no tiene ejecuciones de workflow asociadas. No se ejecutó node --check; no se probaron IndexedDB, BroadcastChannel, CacheStorage ni concurrencia real.
 - Resultado: PASS de revisión estática, con validaciones externas pendientes. No desplegado.
 - Siguiente punto detectado: T-024.3, persistencia incremental. JS/Frontend/offline.js marca la persistencia IndexedDB como ZONA SEGURA; requiere autorización expresa antes de modificar su contrato de almacenamiento.
+
+
+## Code Review — T-023.5 / A-037 (2026-12-14)
+- Archivo revisado: JS/Frontend/ui.js; función applyAdminFieldToLocalCatalog_().
+- El cambio conserva la transformación inmutable por ID y el objeto original de registros no afectados. El mismo transformador actualiza cortes y cortesPhysical; setState() se invoca una sola vez con ambas proyecciones.
+- contributionSources[fieldName].eventId solo se sustituye cuando eventId es no vacío, conservando el metadato anterior cuando no hay origen nuevo.
+- Si cortesPhysical no existe como arreglo, no se crea ni se modifica; la compatibilidad anterior se mantiene.
+- La llamada existente a offline.saveCatalog() y su manejo asíncrono de error permanecen sin cambios. No se alteró el almacenamiento IndexedDB ni su contrato.
+- Comparación con respaldo: un único bloque funcional modificado; no se detectaron cambios ajenos.
+- Simulación aislada del helper: registro objetivo actualizado en ambas colecciones, registros ajenos preservados, eventId propagado y eventId vacío no sobrescribe la fuente previa: PASS.
+- Validaciones externas pendientes: navegador real, actualización entre sesiones, Apps Script/Sheets y medición productiva. No hay suite/CI identificada en la rama. No desplegado.
+- Resultado: PASS de revisión estática y simulación aislada.

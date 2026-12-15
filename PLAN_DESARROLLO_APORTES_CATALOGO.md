@@ -99,7 +99,8 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - Estado T-023.3: revisión estática y simulación aislada PASS; pruebas reales de ADMIN/Sheets pendientes.
 - [x] T-023.4: al confirmar un reemplazo de imagen, propagar el mismo `currentSourceEventId/eventId` junto con la URL en `catalogData.cortes`, `cortesPhysical`, `originalItemBackup` y `editedItemBuffer`. Si no existe un eventId autoritativo (p. ej. reconciliación de cancelación), conservar el anterior.
 - Estado T-023.4: implementación, diff estático y simulación aislada PASS; IndexedDB/navegador real pendientes.
-- [ ] Aplicar en el modal el campo confirmado y el delta del catálogo sin cerrar/reabrir la ficha ni reconstruir todas las colecciones.
+- [x] T-023.5: aplicar el campo confirmado a `catalogData.cortes` y `catalogData.cortesPhysical` en una sola actualización de estado, conservando `contributionSources.eventId`; la ficha permanece abierta y no se reconstruyen las colecciones.
+- Estado T-023.5: revisión estática y simulación aislada PASS; navegador real y sincronización entre sesiones pendientes. No desplegado.
 
 ### Fase 5 — Propagación incremental y caché del catálogo (T-024)
 - [ ] Auditar cómo cada uno de los cuatro flujos publica un cambio y cómo las sesiones lo reciben y aplican.

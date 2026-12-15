@@ -283,3 +283,12 @@ ENTRADA 031 — T-024.2: propagación incremental de CATALOG entre pestañas (20
 - Los mensajes PyS-only mantienen su ruta independiente. La invalidación de miniaturas coalesce el último cambio físico por Corte.
 - Commits de implementación: 7ae13b83d2b8e34a58797fef54385ec7d07cb625, a170cd91c3491ae4801d5b23c00a11310bc92823, fe1559585f35b42d568c0ab63c47539ecbb5aef1, cec585ec75c5dd4d2524303fc0840e8a6ce66732, 115523de7adad681d7c213ed7161650d2d05f4d5, b6045162a425c7c9926970c675d3c874eb94daca y a4356f6e09523492e5c37311417756f650b937eb.
 - Validación: revisión estática y simulación aislada de invariantes PASS. No se ejecutó Node.js, navegador, IndexedDB real ni concurrencia entre pestañas. No desplegado.
+
+
+ENTRADA 032 — T-023.5: sincronización local del campo ADMIN confirmado (2026-12-14)
+- Archivo: JS/Frontend/ui.js, helper applyAdminFieldToLocalCatalog_().
+- Después de la confirmación del backend, el helper actualiza la colección general cortes y, cuando está disponible, la proyección física cortesPhysical en el mismo objeto catalogData y una sola llamada setState().
+- Se conserva la actualización inmutable por ID, los registros no afectados, contributionSources y eventId. Si cortesPhysical no está disponible, la ruta anterior continúa funcionando sin crear una colección artificial.
+- No se modificaron flujos de backend, IndexedDB, CacheStorage, BroadcastChannel ni el contrato de persistencia.
+- Comparación contra respaldo: el único cambio funcional en ui.js es la inclusión de cortesPhysical en la actualización local.
+- No se ejecutaron pruebas de navegador, Apps Script/Sheets, IndexedDB real ni concurrencia entre sesiones. No desplegado.

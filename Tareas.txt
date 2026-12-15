@@ -91,3 +91,6 @@ Fecha: 2026-12-14
 
 
 - T-024.3: PENDIENTE DE AUTORIZACIÓN EXPRESA (A-036). La persistencia IndexedDB y su modelo de almacenamiento están declarados ZONA SEGURA en offline.js. El snapshot se guarda completo bajo current junto con syncCursor; CacheStorage conserva otra copia JSON completa y también se actualiza en la ruta de persistencia. El cambio debe cubrir ambos mecanismos, migración heredada, atomicidad snapshot-cursor y recuperación. No modificar sin autorización expresa.
+
+
+- T-023.5: completada a nivel de código y revisión estática. La confirmación ADMIN actualiza `cortes` y `cortesPhysical` en una sola actualización de estado local, preservando IDs, registros no afectados y eventId. Simulación aislada PASS. Navegador real y sincronización entre sesiones pendientes. No desplegado.

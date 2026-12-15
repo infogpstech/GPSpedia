@@ -663,7 +663,13 @@ function applyAdminFieldToLocalCatalog_(vehicleId, fieldName, value, eventId) {
             return updated;
         });
     };
-    const updatedCatalog = { ...catalog, cortes: updateCollection(catalog.cortes) };
+    const updatedCatalog = {
+        ...catalog,
+        cortes: updateCollection(catalog.cortes)
+    };
+    if (Array.isArray(catalog.cortesPhysical)) {
+        updatedCatalog.cortesPhysical = updateCollection(catalog.cortesPhysical);
+    }
     setState({ catalogData: updatedCatalog });
     Promise.resolve(offline.saveCatalog(updatedCatalog)).catch(error =>
         console.warn("No se pudo persistir localmente el campo confirmado:", error && error.name || "StorageError"));

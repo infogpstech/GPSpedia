@@ -620,3 +620,14 @@
 - Una persistencia incremental real debe modificar los dos mecanismos o definir una política explícita para que el fallback siga siendo recuperable. Debe conservar lectura heredada, migración atómica, snapshot/cursor consistentes y recuperación ante interrupciones.
 - La cabecera de offline.js declara IndexedDB como ZONA SEGURA y exige autorización expresa. No se modificó código ni datos de almacenamiento.
 - A-036 registrada en Auditoría.txt. T-024.3 permanece pendiente de autorización para intervenir esta zona.
+
+
+## Cierre T-023.5 — aplicar campo ADMIN confirmado a ambas proyecciones (2026-12-14)
+- Rama: GPSpedia2.6_work. Tarea A-037 registrada en Auditoría.txt.
+- Implementación: JS/Frontend/ui.js, applyAdminFieldToLocalCatalog_() ahora aplica el campo confirmado tanto a catalogData.cortes como a catalogData.cortesPhysical, cuando esta última existe, y publica ambas en una sola llamada setState().
+- Se conserva actualización inmutable por ID, referencias de registros no afectados y contributionSources.eventId. No se crea cortesPhysical cuando no existe.
+- La ficha de edición permanece abierta; no se invoca mostrarDetalleModal(), no se solicita snapshot completo ni se reconstruyen colecciones.
+- Respaldo exacto del archivo original generado antes de editar; comparación final limitada al bloque previsto.
+- Code Review: PASS estático. Simulación aislada PASS para actualización doble, preservación de registros ajenos y eventId vacío.
+- No se ejecutaron pruebas reales de navegador, Apps Script/Sheets, sincronización cross-tab ni concurrencia. No desplegado.
+- Siguiente tarea: continuar T-024.3 (persistencia incremental) con auditoría y diseño de migración de IndexedDB/CacheStorage; cualquier cambio de contrato deberá seguir el procedimiento de Zona Segura.
