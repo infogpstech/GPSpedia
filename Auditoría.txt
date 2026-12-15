@@ -1257,3 +1257,19 @@ SEGUNDA EJECUCIÓN CI — 2026-12-15
 - Run: 49447671450; job completado con success.
 - Resultado: 33 tests, 33 pass, 0 fail, 0 skipped; Node v22; 87.725 ms.
 - Revalidó los extractores contra las fuentes completas tras el commit de documentación. No hubo cambios en código productivo ni despliegue.
+
+
+T-025.6 — AUDITORÍA PREVIA DE SINCRONIZACIÓN ENTRE PESTAÑAS (2026-12-15)
+Archivo examinado: JS/Frontend/auth.js, blob 1d8a59224806825e0c76dfa1831cf403eda449c4 (77688 caracteres). No se modificará. La señal entre pestañas está implementada aquí, no en offline.js: BroadcastChannel "gpsepedia-catalog-sync" con fallback al evento storage/localStorage.
+
+Funciones objetivo extraídas por marcadores:
+- applyCatalogBroadcastDelta_(message,user): valida versión del delta, secuencia continua de revisiones, colecciones admitidas, consistencia entre cambios de Cortes y physicalChanges, usuario/sesión, cursor y generación locales; aplica deltas sobre snapshot completo, invalida miniaturas cuando cambia Cortes, sincroniza y avanza cursor/generación solo tras confirmación.
+- handleCatalogSyncMessage_(message): ignora mensajes propios y de otro usuario/sesión; actualiza cursor para mensajes sin cambio de catálogo; intenta delta; si falla, consulta offline.getCatalogSyncState() y hace reconciliación completa del snapshot válido.
+- ensureCatalogSyncChannel_(): instala BroadcastChannel una sola vez; si no está disponible o falla, usa window storage listener.
+- broadcastCatalogSync_(): serializa userId/source/cursor/revisions; transmite delta cuando es coherente y elimina payload de delta si supera 750.000 caracteres o falla la serialización.
+
+Mocks requeridos: state/catalog generation, sesión activa, offline snapshot/delta, performSilentSync, invalidación de miniaturas, PyS, BroadcastChannel, window storage listener y localStorage. No se invocará DOM real ni APIs de navegador reales.
+
+Casos a cubrir: delta válido y avance de cursor; revisión/cursor desfasados; revisiones discontinuas; mismatch físico/Cortes; aislamiento de usuario y fuente propia; fallback a snapshot cuando delta no se puede aplicar; cursor-only + refresh PyS; BroadcastChannel; fallback storage; delta demasiado grande sin arrays.
+
+Límites: mocks Node verifican el protocolo y las condiciones de aceptación, pero no demuestran que dos pestañas reales compartan IndexedDB, que storage events se entreguen en navegadores concretos ni que el navegador recupere tras suspensión/cierre. Requiere prueba real de dos pestañas/dispositivos para T-025.6. No se modificará auth.js/offline.js ni se desplegará.
