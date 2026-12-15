@@ -164,3 +164,28 @@ test('CATALOG CacheStorage: serializa escrituras concurrentes y conserva la últ
  const state=await h.api.getCatalogFallbackCache();
  assert.equal(state.cursor,51);assert.equal(state.snapshot.cortes[0].categoria,'Pickup');
 });
+
+
+test('CATALOG IDB: recupera snapshot legacy si el manifiesto apunta a una generación incompleta',async()=>{
+ const h=harness(),store=h.stores.get('catalog');
+ store.set('current',catalog('Legacy'));store.set('syncCursor',12);
+ store.set('catalog:v2:manifest',{
+  version:2,generation:'generation-broken',
+  collections:{cortes:'missing',tutoriales:'missing',relay:'missing',logos:'missing'},
+  cortesPhysical:null,extrasGeneration:'missing-extras',cursor:90
+ });
+ const state=await h.api.getCatalogSyncState();
+ assert.equal(state.cursor,12);
+ assert.equal(state.snapshot.cortes[0].categoria,'Legacy');
+});
+
+test('CATALOG CacheStorage: recupera snapshot legacy cuando el manifiesto v2 no es válido',async()=>{
+ const h=harness(),legacy=catalog('Legacy');
+ await h.cache.put('https://gps.test/__gpsepedia_local__/catalog-v2-manifest.json',
+  new Response(JSON.stringify({version:1,invalid:true})));
+ await h.cache.put('https://gps.test/__gpsepedia_local__/catalog-snapshot.json',
+  new Response(JSON.stringify({snapshot:legacy,cursor:77,savedAt:123})));
+ const state=await h.api.getCatalogFallbackCache();
+ assert.equal(state.cursor,77);assert.equal(state.savedAt,123);
+ assert.equal(state.manifest,null);assert.equal(state.snapshot.cortes[0].categoria,'Legacy');
+});
