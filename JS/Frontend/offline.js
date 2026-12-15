@@ -1089,81 +1089,238 @@ export function compareCatalogSnapshots(previous, next) {
     return { cortes, collections, hasChanges };
 }
 
-/**
- * getCatalogData entrega una instantánea completa, no un delta. Cada escritura
- * sustituye el snapshot anterior para que los registros retirados no sobrevivan.
- */
+const CATALOG_GENERATION_MANIFEST_KEY = 'catalog:v2:manifest';
+const CATALOG_GENERATION_PREFIX = 'catalog:v2:data:';
+const CATALOG_GENERATION_COLLECTIONS = ['cortes', 'tutoriales', 'relay', 'logos', 'cortesPhysical'];
+
+function getCatalogGenerationKey_(generation, collection) {
+    return CATALOG_GENERATION_PREFIX + generation + ':' + collection;
+}
+
+function createCatalogGenerationId_() {
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+}
+
+function getCatalogSnapshotExtras_(snapshot) {
+    const extras = {};
+    Object.keys(snapshot || {}).forEach(key => {
+        if (!CATALOG_SNAPSHOT_COLLECTIONS.includes(key) && key !== 'cortesPhysical') extras[key] = snapshot[key];
+    });
+    return extras;
+}
+
+function isValidCatalogGenerationManifest_(manifest) {
+    return !!manifest && manifest.version === 2 &&
+        typeof manifest.generation === 'string' && manifest.generation.length > 0 &&
+        manifest.collections && typeof manifest.collections === 'object' &&
+        CATALOG_SNAPSHOT_COLLECTIONS.every(key => typeof manifest.collections[key] === 'string' && manifest.collections[key].length > 0) &&
+        (manifest.collections.cortesPhysical === null || typeof manifest.collections.cortesPhysical === 'string') &&
+        typeof manifest.extrasGeneration === 'string' && manifest.extrasGeneration.length > 0;
+}
+
+function readCatalogGenerationFromStore_(store, manifest, done, fail) {
+    if (!isValidCatalogGenerationManifest_(manifest)) { done(null); return; }
+    const snapshot = {};
+    let pending = CATALOG_SNAPSHOT_COLLECTIONS.length + 1;
+    let failed = false;
+    const finish = () => {
+        if (failed || --pending !== 0) return;
+        if (manifest.collections.cortesPhysical) {
+            const physicalRequest = store.get(getCatalogGenerationKey_(manifest.collections.cortesPhysical, 'cortesPhysical'));
+            physicalRequest.onsuccess = () => {
+                if (physicalRequest.result !== undefined) snapshot.cortesPhysical = physicalRequest.result;
+                const extrasRequest = store.get(getCatalogGenerationKey_(manifest.extrasGeneration, 'extras'));
+                extrasRequest.onsuccess = () => {
+                    if (extrasRequest.result && typeof extrasRequest.result === 'object') Object.assign(snapshot, extrasRequest.result);
+                    done(isCompleteCatalogSnapshot(snapshot) ? snapshot : null);
+                };
+                extrasRequest.onerror = () => { failed = true; fail(extrasRequest.error); };
+            };
+            physicalRequest.onerror = () => { failed = true; fail(physicalRequest.error); };
+        } else {
+            const extrasRequest = store.get(getCatalogGenerationKey_(manifest.extrasGeneration, 'extras'));
+            extrasRequest.onsuccess = () => {
+                if (extrasRequest.result && typeof extrasRequest.result === 'object') Object.assign(snapshot, extrasRequest.result);
+                done(isCompleteCatalogSnapshot(snapshot) ? snapshot : null);
+            };
+            extrasRequest.onerror = () => { failed = true; fail(extrasRequest.error); };
+        }
+    };
+    CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => {
+        const request = store.get(getCatalogGenerationKey_(manifest.collections[collection], collection));
+        request.onsuccess = () => { snapshot[collection] = request.result; finish(); };
+        request.onerror = () => { failed = true; fail(request.error); };
+    });
+    // cortesPhysical is optional for legacy snapshots; it is read separately below.
+    pending = CATALOG_SNAPSHOT_COLLECTIONS.length;
+    // The collection callbacks above decrement pending; extras/physical are queued after them.
+    const originalDone = done;
+    done = originalDone;
+}
+
+function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback) {
+    const manifestRequest = store.get(CATALOG_GENERATION_MANIFEST_KEY);
+    const legacyRequest = store.get('current');
+    let currentManifest = null, legacySnapshot = null, completed = 0;
+    const proceed = () => {
+        if (++completed !== 2) return;
+        const previousSnapshot = legacySnapshot && isCompleteCatalogSnapshot(legacySnapshot) ? legacySnapshot : null;
+        const nextGeneration = createCatalogGenerationId_();
+        const collections = {};
+        const changed = [];
+        const baseCollections = CATALOG_SNAPSHOT_COLLECTIONS.slice();
+        const hasPhysical = Array.isArray(newData.cortesPhysical);
+        baseCollections.forEach(collection => {
+            const oldGeneration = isValidCatalogGenerationManifest_(currentManifest) ? currentManifest.collections[collection] : null;
+            const oldValue = previousSnapshot && previousSnapshot[collection];
+            const newValue = newData[collection];
+            const canReuse = !!oldGeneration && !previousSnapshot && currentManifest;
+            if (canReuse) collections[collection] = oldGeneration;
+            else if (oldValue && areCatalogCollectionsEqual(oldValue, newValue)) {
+                // Legacy data is migrated into the first generation; it cannot be referenced as a generation.
+                collections[collection] = nextGeneration;
+                changed.push(collection);
+            } else {
+                collections[collection] = nextGeneration;
+                changed.push(collection);
+            }
+        });
+        if (isValidCatalogGenerationManifest_(currentManifest)) {
+            CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => {
+                const oldGeneration = currentManifest.collections[collection];
+                if (oldGeneration) collections[collection] = oldGeneration;
+            });
+        }
+        const extrasGeneration = nextGeneration;
+        const physicalGeneration = hasPhysical ? nextGeneration : null;
+        const manifest = {
+            version: 2,
+            generation: nextGeneration,
+            collections,
+            cortesPhysical: physicalGeneration,
+            extrasGeneration,
+            cursor: Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null,
+            savedAt: Date.now()
+        };
+        // A new generation stores only changed collections; a legacy snapshot is migrated once.
+        CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => {
+            const oldGeneration = currentManifest && currentManifest.collections && currentManifest.collections[collection];
+            const needsWrite = !isValidCatalogGenerationManifest_(currentManifest) || !oldGeneration ||
+                !areCatalogCollectionsEqual(newData[collection], legacySnapshot && legacySnapshot[collection]);
+            if (needsWrite) store.put(newData[collection], getCatalogGenerationKey_(nextGeneration, collection));
+        });
+        if (hasPhysical) store.put(newData.cortesPhysical, getCatalogGenerationKey_(nextGeneration, 'cortesPhysical'));
+        store.put(getCatalogSnapshotExtras_(newData), getCatalogGenerationKey_(nextGeneration, 'extras'));
+        store.put(manifest, CATALOG_GENERATION_MANIFEST_KEY);
+        store.put(manifest.cursor, CATALOG_SYNC_CURSOR_KEY);
+        resultCallback({ saved: true, cursor: manifest.cursor, generation: nextGeneration });
+    };
+    manifestRequest.onsuccess = () => { currentManifest = manifestRequest.result || null; proceed(); };
+    legacyRequest.onsuccess = () => { legacySnapshot = legacyRequest.result || null; proceed(); };
+    manifestRequest.onerror = () => { throw manifestRequest.error || new Error('No se pudo leer el manifiesto del catálogo.'); };
+    legacyRequest.onerror = () => { throw legacyRequest.error || new Error('No se pudo leer el snapshot heredado.'); };
+}
+
+/** Guarda snapshot y cursor en una transacción; solo escribe colecciones modificadas. */
 export async function saveCatalog(newData) {
-    if (!isCompleteCatalogSnapshot(newData)) {
-        throw new Error('No se guardó el catálogo: la respuesta no es una instantánea completa o contiene IDs de Corte inválidos.');
-    }
-    try {
-        const result = await performCatalogSyncTransaction('readwrite', store => {
-            store.put(newData, 'current');
-            // Un snapshot sin revisión del feed invalida cualquier cursor anterior.
-            store.put(null, CATALOG_SYNC_CURSOR_KEY);
-            return newData;
-        }, { silent: true });
-        if (result === null || result === undefined) return { saved: false, storage: 'indexeddb' };
-        newData.cortes.slice(-15).forEach(item => cacheItemImages(item).catch(() => {}));
-        return result;
-    } catch (error) {
-        console.warn('Error guardando la instantánea completa del catálogo:', error);
-        throw error;
-    }
+    if (!isCompleteCatalogSnapshot(newData)) throw new Error('No se guardó el catálogo: la respuesta no es una instantánea completa o contiene IDs de Corte inválidos.');
+    const result = await performCatalogSyncTransaction('readwrite', (store) => {
+        let saved = null;
+        persistCatalogGenerationInStore_(store, newData, null, value => { saved = value; });
+        return { get saved() { return saved; } };
+    }, { silent: true });
+    if (!result) return { saved: false, storage: 'indexeddb' };
+    newData.cortes.slice(-15).forEach(item => cacheItemImages(item).catch(() => {}));
+    return newData;
 }
 
 export async function getCatalog() {
-    return performOp('catalog', 'readonly', (store) => store.get('current'), { silent: true });
+    const state = await getCatalogSyncState();
+    return state && state.snapshot ? state.snapshot : null;
 }
 
 const CATALOG_FALLBACK_CACHE_NAME = 'gpsepedia-catalog-fallback-v1';
 const CATALOG_FALLBACK_CACHE_PATH = '/__gpsepedia_local__/catalog-snapshot.json';
-function getCatalogFallbackCacheUrl_() {
+const CATALOG_FALLBACK_MANIFEST_PATH = '/__gpsepedia_local__/catalog-v2-manifest.json';
+function getCatalogFallbackCacheUrl_(path = CATALOG_FALLBACK_CACHE_PATH) {
     const origin = typeof location !== 'undefined' && location.origin ? location.origin : '';
-    return origin ? origin + CATALOG_FALLBACK_CACHE_PATH : CATALOG_FALLBACK_CACHE_PATH;
+    return origin ? origin + path : path;
+}
+function getCatalogFallbackGenerationPath_(generation, collection) {
+    return '/__gpsepedia_local__/catalog-v2/' + encodeURIComponent(generation) + '/' + collection + '.json';
 }
 
-/**
- * Copia independiente del snapshot público del catálogo. Permite arrancar
- * desde CacheStorage si IndexedDB está bloqueado/no disponible en el navegador.
- * No contiene sesión, historial, datos administrativos ni tokens.
- */
 export async function getCatalogFallbackCache() {
     if (typeof caches === 'undefined' || typeof Response === 'undefined') return null;
     try {
         const cache = await caches.open(CATALOG_FALLBACK_CACHE_NAME);
-        const response = await cache.match(getCatalogFallbackCacheUrl_());
-        if (!response) return null;
-        const stored = await response.json();
-        if (!stored || !isCompleteCatalogSnapshot(stored.snapshot)) return null;
-        return {
-            snapshot: stored.snapshot,
-            cursor: Number.isSafeInteger(stored.cursor) && stored.cursor >= 0 ? stored.cursor : null,
-            savedAt: Number.isFinite(stored.savedAt) ? stored.savedAt : 0
-        };
-    } catch (error) {
-        return null;
-    }
+        const manifestResponse = await cache.match(getCatalogFallbackCacheUrl_(CATALOG_FALLBACK_MANIFEST_PATH));
+        if (manifestResponse) {
+            const manifest = await manifestResponse.json();
+            if (isValidCatalogGenerationManifest_(manifest)) {
+                const snapshot = {};
+                const collections = CATALOG_SNAPSHOT_COLLECTIONS.concat(manifest.cortesPhysical ? ['cortesPhysical'] : []);
+                const responses = await Promise.all(collections.map(async collection => {
+                    const generation = collection === 'cortesPhysical' ? manifest.cortesPhysical : manifest.collections[collection];
+                    const response = await cache.match(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(generation, collection)));
+                    return response ? response.json() : null;
+                }));
+                if (responses.every(value => value !== null)) {
+                    CATALOG_SNAPSHOT_COLLECTIONS.forEach((key, index) => { snapshot[key] = responses[index]; });
+                    if (manifest.cortesPhysical) snapshot.cortesPhysical = responses[responses.length - 1];
+                    const extrasResponse = await cache.match(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(manifest.extrasGeneration, 'extras')));
+                    if (extrasResponse) Object.assign(snapshot, await extrasResponse.json());
+                    if (isCompleteCatalogSnapshot(snapshot)) return { snapshot, cursor: manifest.cursor, savedAt: manifest.savedAt || 0 };
+                }
+            }
+        }
+        const legacyResponse = await cache.match(getCatalogFallbackCacheUrl_(CATALOG_FALLBACK_CACHE_PATH));
+        if (!legacyResponse) return null;
+        const legacy = await legacyResponse.json();
+        if (!legacy || !isCompleteCatalogSnapshot(legacy.snapshot)) return null;
+        return { snapshot: legacy.snapshot, cursor: Number.isSafeInteger(legacy.cursor) && legacy.cursor >= 0 ? legacy.cursor : null, savedAt: Number.isFinite(legacy.savedAt) ? legacy.savedAt : 0 };
+    } catch (error) { return null; }
 }
 
-/** Guarda solo la instantánea pública completa; el fallo de esta caché es opcional. */
+/** Escribe entradas inmutables por generación y publica el manifiesto al final. */
+let catalogFallbackWriteQueue_ = Promise.resolve();
 export async function saveCatalogFallbackCache(snapshot, cursor = null) {
-    if (typeof caches === 'undefined' || typeof Response === 'undefined') return false;
-    if (!isCompleteCatalogSnapshot(snapshot)) return false;
-    try {
-        const cache = await caches.open(CATALOG_FALLBACK_CACHE_NAME);
-        await cache.put(getCatalogFallbackCacheUrl_(), new Response(JSON.stringify({
-            snapshot,
-            cursor: Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null,
-            savedAt: Date.now()
-        }), { headers: { 'Content-Type': 'application/json' } }));
-        return true;
-    } catch (error) {
-        return false;
-    }
+    if (typeof caches === 'undefined' || typeof Response === 'undefined' || !isCompleteCatalogSnapshot(snapshot)) return false;
+    const write = async () => {
+        try {
+            const cache = await caches.open(CATALOG_FALLBACK_CACHE_NAME);
+            const current = await getCatalogFallbackCache();
+            const generation = createCatalogGenerationId_();
+            const collections = {};
+            const tasks = [];
+            for (const collection of CATALOG_SNAPSHOT_COLLECTIONS) {
+                const unchanged = current && areCatalogCollectionsEqual(current.snapshot[collection], snapshot[collection]);
+                if (unchanged && current.manifest && current.manifest.collections && current.manifest.collections[collection]) {
+                    collections[collection] = current.manifest.collections[collection];
+                } else {
+                    collections[collection] = generation;
+                    tasks.push(cache.put(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(generation, collection)),
+                        new Response(JSON.stringify(snapshot[collection]), { headers: { 'Content-Type': 'application/json' } })));
+                }
+            }
+            const hasPhysical = Array.isArray(snapshot.cortesPhysical);
+            const extrasGeneration = generation;
+            if (hasPhysical) tasks.push(cache.put(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(generation, 'cortesPhysical')),
+                new Response(JSON.stringify(snapshot.cortesPhysical), { headers: { 'Content-Type': 'application/json' } })));
+            tasks.push(cache.put(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(extrasGeneration, 'extras')),
+                new Response(JSON.stringify(getCatalogSnapshotExtras_(snapshot)), { headers: { 'Content-Type': 'application/json' } })));
+            await Promise.all(tasks);
+            const manifest = { version: 2, generation, collections, cortesPhysical: hasPhysical ? generation : null,
+                extrasGeneration, cursor: Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null, savedAt: Date.now() };
+            await cache.put(getCatalogFallbackCacheUrl_(CATALOG_FALLBACK_MANIFEST_PATH),
+                new Response(JSON.stringify(manifest), { headers: { 'Content-Type': 'application/json' } }));
+            return true;
+        } catch (error) { return false; }
+    };
+    const pending = catalogFallbackWriteQueue_.then(write, write);
+    catalogFallbackWriteQueue_ = pending.then(() => undefined, () => undefined);
+    return pending;
 }
-
 
 const CATALOG_SYNC_CURSOR_KEY = 'syncCursor';
 
@@ -1175,76 +1332,99 @@ function performCatalogSyncTransaction(mode, callback, options = {}) {
     }).then(database => {
         if (!database) return null;
         return new Promise((resolve, reject) => {
-        let transaction;
-        let result;
-        let failure = null;
-        try {
-            transaction = database.transaction(['catalog'], mode);
-            const store = transaction.objectStore('catalog');
-            transaction.oncomplete = () => resolve(result);
-            transaction.onerror = () => reject(transaction.error || failure || new Error('La transacción del catálogo falló.'));
-            transaction.onabort = () => reject(transaction.error || failure || new Error('La transacción del catálogo fue cancelada.'));
-            result = callback(store, transaction);
-        } catch (error) {
-            failure = error;
-            try { if (transaction) transaction.abort(); } catch (abortError) {}
-            reject(error);
-        }
+            let transaction, result, failure = null;
+            try {
+                transaction = database.transaction(['catalog'], mode);
+                const store = transaction.objectStore('catalog');
+                transaction.oncomplete = () => resolve(result);
+                transaction.onerror = () => reject(transaction.error || failure || new Error('La transacción del catálogo falló.'));
+                transaction.onabort = () => reject(transaction.error || failure || new Error('La transacción del catálogo fue cancelada.'));
+                result = callback(store, transaction);
+            } catch (error) {
+                failure = error;
+                try { if (transaction) transaction.abort(); } catch (abortError) {}
+                reject(error);
+            }
         });
     });
 }
 
-/** Lee snapshot y cursor desde la misma transacción para evitar pares incoherentes. */
+/** Lee manifiesto, colecciones y cursor dentro de una única transacción. */
 export async function getCatalogSyncState() {
-    const state = await performCatalogSyncTransaction('readonly', (store, transaction) => {
-        let snapshot, cursor, completed = 0;
+    const state = await performCatalogSyncTransaction('readonly', (store) => {
         const result = { snapshot: null, cursor: null };
-        const finish = () => {
-            completed++;
-            if (completed === 2) {
-                result.snapshot = snapshot === undefined ? null : snapshot;
-                result.cursor = Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null;
+        const manifestRequest = store.get(CATALOG_GENERATION_MANIFEST_KEY);
+        manifestRequest.onsuccess = () => {
+            const manifest = manifestRequest.result;
+            if (!isValidCatalogGenerationManifest_(manifest)) {
+                const legacyRequest = store.get('current');
+                const cursorRequest = store.get(CATALOG_SYNC_CURSOR_KEY);
+                legacyRequest.onsuccess = () => { result.snapshot = isCompleteCatalogSnapshot(legacyRequest.result) ? legacyRequest.result : null; };
+                cursorRequest.onsuccess = () => { result.cursor = Number.isSafeInteger(cursorRequest.result) && cursorRequest.result >= 0 ? cursorRequest.result : null; };
+                return;
             }
-        };
-        const snapshotRequest = store.get('current');
-        const cursorRequest = store.get(CATALOG_SYNC_CURSOR_KEY);
-        snapshotRequest.onsuccess = () => { snapshot = snapshotRequest.result; finish(); };
-        cursorRequest.onsuccess = () => { cursor = cursorRequest.result; finish(); };
-        snapshotRequest.onerror = () => {
-            failure = snapshotRequest.error || new Error('No se pudo leer el snapshot local.');
-            try { transaction.abort(); } catch (abortError) {}
-        };
-        cursorRequest.onerror = () => {
-            failure = cursorRequest.error || new Error('No se pudo leer el cursor local.');
-            try { transaction.abort(); } catch (abortError) {}
+            const snapshot = {};
+            let pending = CATALOG_SNAPSHOT_COLLECTIONS.length + 1;
+            let invalid = false;
+            const finish = () => {
+                if (--pending !== 0 || invalid) return;
+                const physicalGeneration = manifest.cortesPhysical;
+                const finishWithPhysical = () => {
+                    const extrasRequest = store.get(getCatalogGenerationKey_(manifest.extrasGeneration, 'extras'));
+                    extrasRequest.onsuccess = () => {
+                        if (extrasRequest.result && typeof extrasRequest.result === 'object') Object.assign(snapshot, extrasRequest.result);
+                        result.snapshot = isCompleteCatalogSnapshot(snapshot) ? snapshot : null;
+                        result.cursor = Number.isSafeInteger(manifest.cursor) && manifest.cursor >= 0 ? manifest.cursor : null;
+                    };
+                    extrasRequest.onerror = () => { invalid = true; };
+                };
+                if (physicalGeneration) {
+                    const physicalRequest = store.get(getCatalogGenerationKey_(physicalGeneration, 'cortesPhysical'));
+                    physicalRequest.onsuccess = () => { if (Array.isArray(physicalRequest.result)) snapshot.cortesPhysical = physicalRequest.result; finishWithPhysical(); };
+                    physicalRequest.onerror = () => { invalid = true; };
+                } else finishWithPhysical();
+            };
+            CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => {
+                const request = store.get(getCatalogGenerationKey_(manifest.collections[collection], collection));
+                request.onsuccess = () => { if (Array.isArray(request.result)) snapshot[collection] = request.result; else invalid = true; finish(); };
+                request.onerror = () => { invalid = true; };
+            });
         };
         return result;
     }, { silent: true });
     return state || { snapshot: null, cursor: null };
 }
 
-/** Persiste snapshot y cursor en una única transacción; el cursor nunca adelanta al snapshot. */
+/** Persiste snapshot y cursor en una única transacción; solo colecciones modificadas. */
 export async function saveCatalogWithCursor(newData, cursor) {
-    if (!isCompleteCatalogSnapshot(newData)) {
-        throw new Error('No se guardó el catálogo: la respuesta no es una instantánea completa.');
-    }
+    if (!isCompleteCatalogSnapshot(newData)) throw new Error('No se guardó el catálogo: la respuesta no es una instantánea completa.');
     if (!Number.isSafeInteger(cursor) || cursor < 0) throw new TypeError('El cursor del catálogo no es válido.');
     const result = await performCatalogSyncTransaction('readwrite', store => {
-        store.put(newData, 'current');
-        store.put(cursor, CATALOG_SYNC_CURSOR_KEY);
-        return { saved: true, cursor };
+        let saved = null;
+        persistCatalogGenerationInStore_(store, newData, cursor, value => { saved = value; });
+        return { get saved() { return saved; } };
     }, { silent: true });
     if (!result) return { saved: false, storage: 'indexeddb', cursor };
     newData.cortes.slice(-15).forEach(item => cacheItemImages(item).catch(() => {}));
     return result;
 }
 
-/** Actualiza solo el cursor cuando una página vacía confirma que no hay cambios. */
+/** Actualiza cursor y manifiesto sin reescribir colecciones. */
 export async function saveCatalogCursor(cursor) {
     if (!Number.isSafeInteger(cursor) || cursor < 0) throw new TypeError('El cursor del catálogo no es válido.');
     const result = await performCatalogSyncTransaction('readwrite', store => {
-        store.put(cursor, CATALOG_SYNC_CURSOR_KEY);
-        return { saved: true, cursor };
+        const request = store.get(CATALOG_GENERATION_MANIFEST_KEY);
+        const saved = { value: null };
+        request.onsuccess = () => {
+            const manifest = request.result;
+            if (isValidCatalogGenerationManifest_(manifest)) {
+                const updated = { ...manifest, cursor, savedAt: Date.now() };
+                store.put(updated, CATALOG_GENERATION_MANIFEST_KEY);
+            }
+            store.put(cursor, CATALOG_SYNC_CURSOR_KEY);
+            saved.value = { saved: true, cursor };
+        };
+        return { get saved() { return saved.value; } };
     }, { silent: true });
     return result || { saved: false, storage: 'indexeddb', cursor };
 }
