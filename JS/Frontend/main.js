@@ -133,6 +133,7 @@ async function initializeApp() {
     const passwordRecoveryRequestForm = document.getElementById('password-recovery-request-form');
     const passwordRecoveryVerifyForm = document.getElementById('password-recovery-verify-form');
     const passwordRecoveryResetForm = document.getElementById('password-recovery-reset-form');
+    const passwordRecoveryUsername = document.getElementById('password-recovery-username');
     const passwordRecoveryStatus = document.getElementById('password-recovery-status');
     const passwordRecoveryBack = document.getElementById('password-recovery-back');
     const loginForm = document.getElementById('login-form');
@@ -209,6 +210,7 @@ async function initializeApp() {
                 const result = await auth.verifyPasswordRecoveryCode(identifier, code);
                 passwordRecoveryResetToken = String(result.resetToken || '');
                 if (!passwordRecoveryResetToken) throw new Error('No se recibió un permiso temporal válido para actualizar la contraseña.');
+                if (passwordRecoveryUsername) passwordRecoveryUsername.value = identifier;
                 passwordRecoveryVerifyForm.hidden = true;
                 passwordRecoveryResetForm.hidden = false;
                 setPasswordRecoveryStatus('Código verificado. Ahora ingresa y confirma tu nueva contraseña.', 'success');
