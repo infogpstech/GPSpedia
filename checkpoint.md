@@ -1,3 +1,33 @@
+# Checkpoint — T-028 editores enriquecidos y persistencia de colores (2026-12-15)
+
+## Estado de implementación
+- Rama: GPSpedia2.6_work.
+- HEAD de código validado: 411e81aa3e3cba0380daf75222e7307d161aa1a5.
+- Respaldo previo: backup/GPSpedia2.6_work-T028-rich-text-20261215.
+- Selección de color: las barras compacta y completa guardan el rango antes del selector y aplican el color una sola vez en change.
+- Editor común: Inbox reutiliza createRichTextEditor() de rich-text.js; getRichTextTextLength() cuenta texto visible para validaciones.
+- Persistencia: WRITE, ADMIN, FEEDBACK e Inbox sanitizan los campos enriquecidos, conservan colores/fuentes/entidades seguras y miden longitud visible. ADMIN trata ubicacionCorte1/2/3 como campos enriquecidos.
+- CSS: los estilos de editores se centralizaron en rich-text.css; style.css y button-system.css ya no contienen las reglas de editores. index.html y add_cortes.html cargan la hoja compartida.
+- JavaScript: la lógica de add_cortes se movió a JS/Frontend/add-cortes.js; se retiraron los scripts y atributos de evento inline. No se eliminaron funciones ni controles del editor.
+- Pruebas: GitHub Actions run 49632902565, job 152858751937, commit 411e81aa3e3cba0380daf75222e7307d161aa1a5; success, 89/89 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
+- GitHub Pages: run 49632899877, mismo commit, success.
+- No se desplegó Apps Script. Los cambios de WRITE, ADMIN, FEEDBACK e Inbox siguen pendientes de publicación autorizada.
+
+## Validación pendiente
+1. Publicar los servicios Apps Script por el procedimiento autorizado; no publicar desde esta sesión.
+2. Probar en Android y escritorio: seleccionar texto, aplicar color, cambiar fuente/tamaño, listas, enlaces e imágenes; guardar, cerrar y volver a abrir cada editor.
+3. Confirmar que la presentación coincide antes y después de guardar en los campos de cortes, apertura/alimentación/nota, tutoriales, PyS, sugerencias, contacto e Inbox.
+4. Revisar consola y Network para descartar errores de carga de rich-text.css/add-cortes.js y errores de sanitización.
+5. Si algún campo pierde color, identificar primero el servicio y payload concreto antes de cambiar allowlists.
+
+## Referencias y límites
+- MDN contenteditable, Selection, Range, input type=color y execCommand están listados en Auditoría.txt.
+- No se dispuso de navegador web en esta sesión para búsqueda en vivo ni se ejecutó navegador real.
+- document.execCommand permanece para comandos de formato heredados; la aplicación de color usa el rango guardado y el evento change.
+- La suite Node/mock no acredita escritura real en Apps Script, Sheets o Drive.
+
+---
+
 # Checkpoint — T-027 alta de vehículo y finalización opcional (2026-12-15)
 
 ## Estado
