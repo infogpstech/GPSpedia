@@ -1152,3 +1152,24 @@ RESULTADO T-025.2 — PRUEBAS DE COLA DE COMPRESIÓN (2026-12-15)
 - Node v22.16.0: 16 pruebas totales, 16 PASS, 0 FAIL. Se verificó límite concurrente, drenado al liberar, prioridad descendente, FIFO, promoción de tareas en cola, rechazo de promoción sobre tarea activa, override futuro, cancelación del override, recuperación tras rechazo y métricas/normalización.
 - La cola coordina una sola instancia JavaScript; no coordina pestañas o dispositivos. No se midió compresión real ni memoria del navegador.
 - No se modificó JS/Frontend/thumbnailCompressionQueue.js ni otros módulos productivos.
+
+
+T-025.3 — AUDITORÍA PREVIA DE DELTAS DEL CATÁLOGO OFFLINE (2026-12-15)
+Archivo examinado: JS/Frontend/offline.js, blob original 755ac271b20e3848335e81d5764c2df932b9b759 (123.378 caracteres). No se modificará: el módulo contiene una ZONA SEGURA de IndexedDB/persistencia y esta subtarea se limita a probar funciones puras ya exportadas.
+
+Alcance exacto:
+- CATALOG_SNAPSHOT_COLLECTIONS.
+- indexCatalogItemsById(), isCompleteCatalogSnapshot(), stableCatalogValue(), areCatalogCollectionsEqual(), compareCatalogSnapshots().
+- indexCatalogCollectionById_() y applyCatalogChangesToSnapshot().
+
+Dependencias y comportamiento:
+- Las funciones objetivo operan sobre arreglos, objetos, Map, Set y primitivas ECMAScript; no necesitan red ni acceso a IndexedDB para ejecutarse.
+- applyCatalogChangesToSnapshot() valida snapshot completo, revisión positiva y segura, colección admitida, ID estable y coincidencia del ID del upsert; aplica upsert/delete por colección, conserva colecciones no afectadas, ignora cambios de pys y solicita reset para tipos/reset desconocidos.
+- Los cambios de Cortes recalculan categoryCounts/sortedCategories. IDs duplicados o incompletos en colecciones indexadas provocan reset seguro o rechazo según la etapa.
+- compareCatalogSnapshots() distingue Cortes agregados/modificados/eliminados y cambios en tutoriales/relay/logos; la igualdad compara contenido y orden, no solo longitud.
+
+Riesgo y aislamiento de prueba:
+- El módulo completo importa thumbnailCompressionQueue.js y adminImageUploadIsolation.js. El harness eliminará solo las declaraciones import del texto cargado y declarará stubs inertes para dependencias no invocadas; las funciones puras bajo prueba permanecerán byte por byte desde offline.js.
+- No se invocarán initDB(), performOp(), IndexedDB, CacheStorage, localStorage, compresión ni helpers de escritura. No se modifica ni ejecuta el flujo de persistencia.
+- El loader depende de que las importaciones de offline.js sigan siendo declaraciones ESM de una línea; si cambia el formato, la suite deberá fallar de forma visible y actualizarse tras auditoría.
+- No se probará sincronización entre pestañas reales, Service Worker, transacciones nativas ni carrera entre lecturas y purga. Estos casos requieren navegador real.
