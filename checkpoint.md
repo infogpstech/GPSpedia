@@ -1,3 +1,35 @@
+# Checkpoint actual — GPSpedia 2.6_work (2026-12-15)
+
+## Estado verificado
+- Repositorio: infogpstech/GPSpedia.
+- Rama activa: GPSpedia2.6_work.
+- HEAD de código/pruebas validado: 1d514c276f6e1baa57de316a910acdea42ac6859.
+- Workflow: .github/workflows/regression-tests.yml.
+- Última ejecución: GitHub Actions run 49452411377, job 152228889574, success.
+- Resultado: 70 pruebas, 70 PASS, 0 FAIL, 0 skipped; Node v22.23.5; 339.079 ms.
+- No se modificó código productivo, no se desplegó y no se modificó la rama protegida/base.
+
+## Pruebas completadas en alcance Node/mock
+- tests/local-regression.mjs: 22 pruebas de solicitudes, telemetría, invalidación, miniaturas y deltas offline.
+- tests/catalog-cross-tab-regression.mjs: 18 pruebas de delta/cursor, idempotencia, secuencias, sesiones, fallos asíncronos, BroadcastChannel/storage, fallback y PyS.
+- tests/catalog-ui-sync-regression.mjs: 4 pruebas sobre performSilentSync() real extraído de ui.js, incluida carrera de dos deltas con la misma generación.
+- tests/catalog-persistence-regression.mjs: 8 pruebas sobre bloques reales de offline.js con IndexedDB/CacheStorage simulados: round-trip, cursor, generaciones, purga, manifiesto, fallos parciales y recuperación legacy.
+- tests/write-image-journal-regression.mjs + tests/write-image-recovery-regression.mjs: 12 pruebas de journal/lease/Drive: append, contrato, búsqueda por bloques, proyección, exclusividad, verificación de un Blob, recuperación temporal, idempotencia, conflicto, file_missing y linked repetido.
+- tests/admin-postappend-regression.mjs: 6 pruebas de append, concurrencia intercalada, idempotencia y resolución ADMIN.
+- Suite acumulada: 70/70 PASS.
+
+## Estado de tareas
+- T-025.1 a T-025.6a/6c/6d/6e/6f: completadas en alcance Node/mock.
+- T-025.6b: pendiente de navegador real con dos pestañas, eventos BroadcastChannel/storage nativos, IndexedDB/CacheStorage reales, suspensión/reapertura y cambios de sesión.
+- T-025.7: pendiente de integración real Apps Script/Sheets/Drive: concurrencia WRITE/ADMIN, permisos/cuotas, integridad, recuperación y materialización.
+- T-020: pendiente de instrumentación/medición segmentada y baseline p50/p95 en entorno desplegado.
+- La suite no acredita comportamiento real de navegador ni servicios Google; los mocks solo validan la lógica extraída y contratos simulados.
+
+## Siguiente paso operativo
+No quedan más pruebas Node/mock necesarias para la matriz actualmente disponible. El siguiente paso corresponde al despliegue de prueba autorizado en staging aislado, con spreadsheet y carpeta Drive dedicados y dos contextos de navegador. Ejecutar T-025.6b, T-025.7 y después T-020. No usar datos productivos, no desplegar automáticamente desde esta rama y no modificar GPSpedia2.2.5.
+
+---
+
 # Checkpoint — GPSpedia 2.2.5
 
 ## Estado de continuidad
