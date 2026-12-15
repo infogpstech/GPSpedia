@@ -710,3 +710,12 @@
 - Las escrituras, actualizaciones de baseline y limpiezas continúan secuenciales; solo se agrupan lecturas independientes. La lectura final completa del descarte se conserva para verificar restauración y sincronizar el catálogo global.
 - No se ejecutaron pruebas nativas de navegador, Apps Script/Sheets ni Drive. Se realizarán durante despliegue, como indicó el usuario. No desplegado.
 - Último commit funcional T-023.8: 070c385ae032006b5dc644b26e1c154433f434e8. Commit de actualización de checkpoint T-023.8: ab53a110c969db863129ff0c1ea901a50aca4ffc.
+
+
+## Cierre T-024 — propagación incremental y persistencia local CATALOG
+- Subtareas T-024.1, T-024.2, T-024.3 y T-024.3.1 completadas a nivel de código y revisión estática. La fase 5 del plan quedó marcada como completada.
+- Los deltas se aplican a los elementos/colecciones afectados; la propagación entre pestañas valida cursor, secuencia, revisión monotónica, sesión y generación. Los resets, secuencias perdidas y divergencias conservan recuperación por snapshot completo.
+- IndexedDB persiste por generaciones y purga huérfanas en la transacción que publica manifiesto/cursor. CacheStorage escribe por generación y conserva entradas históricas deliberadamente porque no hay protocolo cross-tab que permita demostrar que no existen lecturas en curso.
+- La invalidación de miniaturas se conserva para cambios de fileId/URL nuevos. No se implementa reemplazo in-place con fileId constante.
+- No se ejecutaron pruebas nativas de navegador, IndexedDB, CacheStorage, BroadcastChannel, Apps Script/Sheets ni mediciones productivas. Quedan para despliegue. No desplegado.
+- Commits funcionales principales: T-024.1 (cadena A-030–A-034), T-024.2 (A-035), T-024.3 (cadena de implementación y correcciones hasta d8596273313df5f3d3c961cba2e67e4745548f3c) y T-024.3.1 (c7b9b72380456179d94ed0f233e190de19727b38). Último registro de checkpoint T-024.3.1: d56e26b16c37c8999e97eb3809988f616b6046cd.

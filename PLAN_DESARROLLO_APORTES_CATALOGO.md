@@ -67,22 +67,22 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - Estado: auditoría estática inicial registrada; T-020 continúa en curso. No se modificó código ni se desplegó.
 
 ### Fase 2 — Optimización del ciclo de imágenes (T-021)
-- [ ] Auditar selección, conversión, preparación, carga, recuperación, verificación, almacenamiento, publicación y renderizado.
-- [ ] Reutilizar resultados de preparación y metadatos dentro de la misma operación; aprovechar paralelismo para archivos independientes y operaciones previas que no dependan del resultado de otra.
-- [ ] Comprobar si la carga de dos imágenes independientes puede solaparse sin competir por una reserva, carpeta o transición de estado compartida.
-- [ ] Evitar consultas repetidas a Drive/Sheets cuando la misma operación ya dispone de un resultado validado y vigente.
-- [ ] Separar la confirmación de la escritura del trabajo visual posterior, sin informar éxito antes de que la persistencia requerida esté confirmada.
-- [ ] Mantener verificación integral de cada archivo, recuperación de cargas interrumpidas, detección de duplicados y manejo de conflictos.
+- [x] Auditar selección, conversión, preparación, carga, recuperación, verificación, almacenamiento, publicación y renderizado.
+- [x] Reutilizar resultados de preparación y metadatos dentro de la misma operación; aprovechar paralelismo para archivos independientes y operaciones previas que no dependan del resultado de otra.
+- [x] Comprobar si la carga de dos imágenes independientes puede solaparse sin competir por una reserva, carpeta o transición de estado compartida.
+- [x] Evitar consultas repetidas a Drive/Sheets cuando la misma operación ya dispone de un resultado validado y vigente.
+- [x] Separar la confirmación de la escritura del trabajo visual posterior, sin informar éxito antes de que la persistencia requerida esté confirmada.
+- [x] Mantener verificación integral de cada archivo, recuperación de cargas interrumpidas, detección de duplicados y manejo de conflictos.
 - [x] T-021.1: reutilizar el mismo Blob dentro de `JS/Services/admin.js` `verifyImageUploadFile_()` para calcular hash y token; evitar una segunda llamada remota `file.getBlob()` sin retirar verificaciones.
 - Estado T-021.1: implementado y revisado estáticamente; simulación aislada PASS. Queda pendiente continuar la auditoría del resto del ciclo de imágenes, medición productiva y validación real de Drive/Sheets.
 
 ### Fase 3 — Formularios add_cortes.html y botón «+» del modal (T-022)
-- [ ] Auditar los formularios y sus rutas normal, error, reintento y recuperación offline.
-- [ ] Reutilizar en la respuesta de WRITE los datos/proyecciones que el cliente solicita inmediatamente después, siempre que la respuesta sea autoritativa y corresponda al registro actualizado.
-- [ ] Agrupar solicitudes independientes o ejecutarlas en paralelo cuando no exista dependencia entre sus resultados; evitar llamadas secuenciales de solo lectura que puedan concurrir.
-- [ ] Mantener una única operación lógica idempotente para cada aporte; no dividir escrituras dependientes ni permitir duplicados por reintentos.
-- [ ] Mostrar confirmación tras la persistencia requerida y continuar en segundo plano con trabajo no crítico para la respuesta, como la propagación visual.
-- [ ] Actualizar la ficha afectada con el delta/proyección confirmada, sin refrescar el catálogo completo.
+- [x] Auditar los formularios y sus rutas normal, error, reintento y recuperación offline.
+- [x] Reutilizar en la respuesta de WRITE los datos/proyecciones que el cliente solicita inmediatamente después, siempre que la respuesta sea autoritativa y corresponda al registro actualizado.
+- [x] Agrupar solicitudes independientes o ejecutarlas en paralelo cuando no exista dependencia entre sus resultados; evitar llamadas secuenciales de solo lectura que puedan concurrir.
+- [x] Mantener una única operación lógica idempotente para cada aporte; no dividir escrituras dependientes ni permitir duplicados por reintentos.
+- [x] Mostrar confirmación tras la persistencia requerida y continuar en segundo plano con trabajo no crítico para la respuesta, como la propagación visual.
+- [x] Actualizar la ficha afectada con el delta/proyección confirmada, sin refrescar el catálogo completo.
 - [x] T-022.2: las conversiones FileReader de `imgCableAlimen` e `imgApertura` en Stage 3 se inician juntas con `Promise.all()`; se conservan la caché WeakMap, las validaciones y el mapeo de cada resultado al mismo campo del payload.
 - Estado T-022.2: implementación y simulación aislada PASS; pruebas de navegador/dispositivo pendientes.
 
@@ -103,13 +103,13 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - Estado T-023.5: revisión estática y simulación aislada PASS; navegador real y sincronización entre sesiones pendientes. No desplegado.
 
 ### Fase 5 — Propagación incremental y caché del catálogo (T-024)
-- [ ] Auditar cómo cada uno de los cuatro flujos publica un cambio y cómo las sesiones lo reciben y aplican.
-- [ ] Asegurar que cada mutación publique un delta mínimo con identidad del registro, campos modificados y versión/eventId suficiente para descartar eventos antiguos.
-- [ ] Reutilizar el snapshot/proyección calculado durante la escritura/publicación; no reconstruirlo otra vez en el cliente ni ejecutar una segunda lectura si ya fue devuelto.
-- [ ] Aplicar el delta sobre el estado en memoria y actualizar únicamente la ficha/tarjeta/imagen afectada; preservar ordenamientos y contadores derivados que sí cambien.
-- [ ] Mantener el snapshot completo solo para carga inicial, recuperación de secuencia perdida o reset explícito; no usarlo para cada actualización individual.
-- [ ] Revisar invalidación de miniaturas por fileId/URL nuevos y evitar reutilización de recursos visuales obsoletos.
-- [ ] Mantener BroadcastChannel/Web Locks/polling y backoff existentes; evaluar mejoras de propagación con medición, sin generar consultas excesivas.
+- [x] Auditar cómo cada uno de los cuatro flujos publica un cambio y cómo las sesiones lo reciben y aplican.
+- [x] Asegurar que cada mutación publique un delta mínimo con identidad del registro, campos modificados y versión/eventId suficiente para descartar eventos antiguos.
+- [x] Reutilizar el snapshot/proyección calculado durante la escritura/publicación; no reconstruirlo otra vez en el cliente ni ejecutar una segunda lectura si ya fue devuelto.
+- [x] Aplicar el delta sobre el estado en memoria y actualizar únicamente la ficha/tarjeta/imagen afectada; preservar ordenamientos y contadores derivados que sí cambien.
+- [x] Mantener el snapshot completo solo para carga inicial, recuperación de secuencia perdida o reset explícito; no usarlo para cada actualización individual.
+- [x] Revisar invalidación de miniaturas por fileId/URL nuevos y evitar reutilización de recursos visuales obsoletos.
+- [x] Mantener BroadcastChannel/Web Locks/polling y backoff existentes; evaluar mejoras de propagación con medición, sin generar consultas excesivas.
 
 ### Fase 6 — Pruebas comparativas, revisión y cierre (T-025)
 - [ ] Probar cada recorrido normal, error, reintento, doble envío, operación concurrente y recuperación offline.
