@@ -683,4 +683,4 @@
 - Implementación: se retiró esa asignación inválida. Se conserva adminModalFieldVersions sin inventar un evento nuevo; una cancelación no materializa una nueva versión de campo.
 - Verificación: parser V8 PASS; simulación aislada PASS para eliminación directa y fallback tras resultado false, preservando el eventId esperado. Comparación contra respaldo: cambio limitado al helper auditado.
 - No se ejecutaron pruebas nativas de navegador/IndexedDB; quedan para despliegue. No desplegado.
-- Commit de auditoría/plan: 612c391065c415616fc8616ad6772db7139deb1e. Commit de implementación y registros: pendiente.
+- Commit de auditoría/plan: 612c391065c415616fc8616ad6772db7139deb1e. Commit de implementación y registros: 7a65ec17256d47ffa7c7e38fe3aab3992cbe1bf8.
