@@ -1068,3 +1068,10 @@ CIERRE DE IMPLEMENTACIÓN — GP-IMG-722 (2026-12-15)
 - Las lecturas completas previas para idempotencia, candidato y resoluciones anteriores permanecen intactas. También permanece intacta la lectura completa independiente usada por materializeAdminVehicleFieldUpdateInCortes_() para detectar eventos aceptados posteriores.
 - El intervalo incluye todas las filas añadidas en la ventana; la búsqueda se realiza por eventId y cualquier ausencia falla cerrada.
 - Verificaciones aisladas, comparación exacta y Code Review pendientes de ejecutar en este ciclo. Apps Script, Sheets, Drive, concurrencia entre proyectos y medición productiva requieren entorno desplegado. No desplegado.
+
+
+EVIDENCIA DE VERIFICACIÓN — GP-IMG-722 (2026-12-15)
+- Simulación aislada del cálculo/lectura del intervalo: PASS en seis escenarios: append único, varias filas con evento propio primero, varias filas con evento propio al final, evento ausente, intervalo vacío y límites invertidos.
+- Comparación GitHub del commit de implementación contra el padre: JS/Services/admin.js contiene únicamente dos bloques funcionales modificados (11 adiciones, 4 eliminaciones); los demás archivos son registros de la tarea. No se observaron cambios ajenos.
+- Code Review estático: PASS. El bloqueo, las lecturas completas de idempotencia/resolución y la lectura independiente de materialización permanecen. No se identificaron efectos colaterales en el diff.
+- No se pudo ejecutar parser/node --check del archivo completo ni pruebas con Apps Script, Sheets, Drive o concurrencia entre proyectos en este entorno. No desplegado.

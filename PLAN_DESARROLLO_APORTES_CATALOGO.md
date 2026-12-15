@@ -383,3 +383,7 @@ Parser del archivo, simulaciones aisladas, diff exacto y Code Review. Las prueba
 
 ### GP-IMG-722 — estado de implementación (2026-12-15)
 Implementación aplicada en JS/Services/admin.js: ambas confirmaciones posteriores al append consultan el intervalo incorporado desde el último número de fila previo hasta el límite posterior a flush. La búsqueda del evento se mantiene por eventId y falla cerrada ante intervalo vacío/inválido o evento no encontrado. Se conservan las lecturas completas previas necesarias para idempotencia, detección de resoluciones y protección contra eventos posteriores en la materialización. Pendientes: simulaciones aisladas, parser, diff exacto y Code Review; validaciones reales de Apps Script/Sheets/Drive y medición productiva no ejecutadas. No desplegado.
+
+
+### GP-IMG-722 — resultado de revisión (2026-12-15)
+Simulación aislada 6/6 PASS; diff exacto limitado a dos bloques de confirmación post-append (11 adiciones, 4 eliminaciones); Code Review estático PASS. Se mantienen pendientes parser del archivo completo y pruebas reales de Apps Script/Sheets/Drive, concurrencia entre proyectos y medición productiva. No desplegado.

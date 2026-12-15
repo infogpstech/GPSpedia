@@ -478,3 +478,13 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - Defectos encontrados y corregidos durante pruebas: recuperación heredada de CacheStorage cuando falta la entrada extras; regeneración de extras cuando su entrada versionada no existe; recuperación IndexedDB a current cuando la generación no se puede reconstruir.
 - Construcción: no hay package.json, lockfile ni configuración de bundler/build en raíz; index.html carga main.js como ES module nativo. No existe comando de compilación del proyecto. Se verificó sintaxis de entrypoint y módulos relacionados.
 - Pendiente: pruebas en Chromium/Firefox real con IndexedDB y CacheStorage nativos, recarga offline, bloqueo de IDB por otra pestaña, concurrencia entre pestañas, datos corruptos en disco y medición de bytes/tiempo. No desplegado.
+
+
+## Code Review — GP-IMG-722 (2026-12-15)
+- Archivo revisado: JS/Services/admin.js; respaldo exacto: fae0166933614e1be46b053f8d8b24b66b7cb4b8.
+- Alcance: exclusivamente las confirmaciones post-append de appendAdminVehicleFieldUpdateLocked_() y handleResolveVehicleContributionCandidate_(), junto con la captura de límites previa al append y el helper withReplacedImagesSchemaLock_().
+- Safety & Side Effects: PASS estático. Se conserva el bloqueo de script existente, las validaciones de esquema, las lecturas completas previas para idempotencia/resoluciones y la lectura independiente de materializeAdminVehicleFieldUpdateInCortes_() que detecta eventos aceptados posteriores. No se cambia el orden de append/flush/materialización ni ningún contrato.
+- Rango: PASS estático. Se obtiene lastAfter después de flush; el intervalo comienza en lastBefore + 1 y contiene todas las filas nuevas. La búsqueda por eventId no presupone que el evento propio sea la única fila añadida. Los límites vacíos/inválidos fallan cerrados y un eventId ausente conserva el error de verificación.
+- Simulación aislada de seis escenarios PASS: append único; múltiples filas con evento propio primero; múltiples filas con evento propio al final; evento ausente; intervalo vacío; límites invertidos.
+- Comparación GitHub contra el blob original: solo dos bloques de código en JS/Services/admin.js (11 adiciones y 4 eliminaciones); el resto de cambios corresponde a registros de continuidad. No se detectaron cambios funcionales fuera del alcance.
+- Resultado: PASS de revisión estática y simulación aislada. No se ejecutó parser/node --check del archivo completo ni Apps Script, Sheets, Drive o concurrencia real entre proyectos. No desplegado.

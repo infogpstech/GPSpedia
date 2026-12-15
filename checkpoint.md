@@ -749,3 +749,12 @@
 - Respaldo de comparación del archivo: blob original fae0166933614e1be46b053f8d8b24b66b7cb4b8.
 - Siguiente paso exacto: ejecutar pruebas aisladas de los rangos (una fila, varias filas por anexos concurrentes, evento ausente, rango vacío/límites inválidos), validar sintaxis, comparar el diff contra el respaldo y realizar Code Review. Corregir cualquier observación reiniciando el procedimiento desde auditoría. Después actualizar los registros y crear commit final.
 - No se ejecutaron Apps Script, Sheets ni Drive reales. No desplegado.
+
+
+## Verificación y revisión — GP-IMG-722 (2026-12-15)
+- Simulaciones aisladas: 6/6 PASS (append único, varias filas/evento propio primero, varias filas/evento propio al final, evento ausente, intervalo vacío y límites invertidos).
+- Diff contra el blob original: únicamente dos bloques funcionales en JS/Services/admin.js; 11 adiciones y 4 eliminaciones. Sin cambios funcionales ajenos.
+- Code Review estático: PASS; no se detectaron regresiones en bloqueo, idempotencia, resolución ni protección contra eventos posteriores.
+- Pendiente: ejecutar parser/node --check del archivo completo cuando haya entorno local disponible. Apps Script, Sheets, Drive, concurrencia entre proyectos y medición de latencia siguen pendientes de entorno desplegado.
+- Estado: implementación y revisión estática completadas; tarea no se declara validada en runtime ni desplegada.
+- Siguiente paso: validar sintaxis del archivo completo; después continuar con la siguiente tarea pendiente registrada.
