@@ -2,6 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-15
 
 ## En curso
+- T-026: correcciones frontend de errores de consola implementadas y suite CI 74/74 PASS. Pendiente recargar el sitio publicado y confirmar en navegador que el feed CATALOG responde y desaparecen las advertencias.
 - T-025: suite Node/mock completada y verificada en GitHub Actions: 70/70 PASS. Queda la fase de integración real T-025.6b/T-025.7.
 - T-020: instrumentación/medición segmentada y línea base reproducible p50/p95 en entorno desplegado.
 
