@@ -775,3 +775,12 @@
 - Siguiente fase registrada: T-025 (pruebas comparativas de latencia/solicitudes, regresión, concurrencia, reintentos y sincronización entre sesiones). T-020 conserva pendiente la medición segmentada y línea base productiva.
 - Inspección del árbol completo del repositorio: no se encontró package.json, directorio tests/specs ni workflow de CI. No existe una suite automatizada del proyecto identificada en esta rama.
 - No se realizó despliegue. Las validaciones reales de Apps Script/Sheets/Drive y la medición productiva siguen pendientes de entorno desplegado y autorización.
+
+
+## T-025.1 — harness local creado y ejecutado (2026-12-15)
+- Rama: GPSpedia2.6_work. Commit de auditoría previa: f603a223db7bb6c11cd11ac15c61f836bb0201e3.
+- Nuevo archivo permanente: tests/local-regression.mjs (135 líneas), basado únicamente en node:test/assert y módulos fuente ESM cargados directamente desde JS/Frontend.
+- Fuentes ejecutadas verificadas byte por byte por Git blob SHA: catalogRequest.js 262cd512f43ec65bb1eb4dbcfb6261caa63ede82; serviceTelemetry.js f4d9b697110f7260cba47abd6c51f1483b3d7208; sessionCacheInvalidation.js 759a923413675f47c0bf580ec63b144352698b01.
+- Resultado Node v22.16.0: 10/10 PASS, 0 FAIL. Cobertura: éxito/reintento/no-reintento/límite/timeout/abort; métricas lógicas vs intentos HTTP; privacidad y retención acotada; claves de invalidación, seis servicios paralelos y fallo parcial.
+- No se modificaron módulos de producción ni configuraciones de build. No se ejecutaron navegador, Service Worker, IndexedDB/CacheStorage nativos, Apps Script, Sheets, Drive, múltiples pestañas reales ni pruebas de red/latencia.
+- Siguiente paso: revisar el harness y su diff; añadirlo al repositorio y dejarlo listo para ejecución repetible. Después extender T-025 a pruebas de regresión de flujos WRITE/ADMIN/CATALOG y sincronización de catálogo; mantener T-020 para medición segmentada real. No desplegar.

@@ -1115,3 +1115,11 @@ LÍMITES DE ESTA SUBTAREA
 - Este harness cubre lógica de reintentos, telemetría local e invalidación coordinada; no simula Apps Script/Sheets/Drive reales, dos pestañas de navegador, Service Worker, IndexedDB nativo, escritura concurrente ni tiempos de red reales.
 - No se cambia API, lógica de negocio, persistencia, caché, esquema ni configuración productiva.
 - No se encontró infraestructura de tests/CI existente en el árbol de esta rama. La prueba se implementará como un archivo .mjs autocontenido usando módulos nativos de Node y cargando los módulos fuente reales desde sus rutas relativas.
+
+
+RESULTADO T-025.1 — HARNESS LOCAL (2026-12-15)
+- Se creó tests/local-regression.mjs (135 líneas) con Node.js nativo (node:test, assert, fs y módulos ESM cargados desde el código fuente real). No requiere dependencias de terceros ni modifica la configuración de producción.
+- Los tres módulos de prueba locales se contrastaron por Git blob SHA contra los blobs de la rama: catalogRequest.js 262cd512f43ec65bb1eb4dbcfb6261caa63ede82; serviceTelemetry.js f4d9b697110f7260cba47abd6c51f1483b3d7208; sessionCacheInvalidation.js 759a923413675f47c0bf580ec63b144352698b01. Las copias ejecutadas coinciden byte por byte con las fuentes auditadas.
+- Ejecución local Node v22.16.0: 10 pruebas, 10 PASS, 0 FAIL. Se cubren éxito inicial, reintento 503, no reintento 400, límite máximo de intentos, timeout con abort del transporte, cancelación externa, separación de métricas lógicas/HTTP, privacidad de eventos, límite 200 muestras, expiración de buckets, invalidación sin claves, deduplicación/normalización de claves, separación CATALOG/shared, paralelismo de seis servicios y fallo parcial.
+- No se midió latencia de red ni se ejecutaron servicios externos. No prueba dos pestañas reales, IndexedDB/CacheStorage nativos, Service Worker, Sheets, Drive, Apps Script ni sincronización real entre dispositivos.
+- El harness queda como herramienta permanente de regresión local. T-025 continúa en curso; T-020 y validaciones productivas permanecen pendientes.

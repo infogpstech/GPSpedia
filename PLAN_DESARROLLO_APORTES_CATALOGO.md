@@ -395,3 +395,7 @@ Parser V8 del archivo completo PASS; seis simulaciones aisladas PASS; diff exact
 
 ### T-025 — preparación de validación (2026-12-15)
 Inspección del árbol completo de la rama: no se encontraron package.json, directorios test/tests/spec/specs ni workflows de CI. No se identificó suite automatizada existente. La fase T-025 debe registrar por separado simulaciones locales, pruebas de navegador y validaciones de Apps Script/Sheets/Drive, concurrencia entre sesiones y medición productiva. No desplegar sin autorización.
+
+
+### T-025.1 — suite local de reintentos, telemetría e invalidación (2026-12-15)
+Se añadió tests/local-regression.mjs (135 líneas), usando Node.js nativo y cargando los módulos reales catalogRequest.js, serviceTelemetry.js y sessionCacheInvalidation.js desde rutas relativas. Diez pruebas locales PASS (Node v22.16.0): reintentos, errores 4xx/5xx, timeout/abort, límites de intentos, separación de operaciones lógicas/intentos HTTP, privacidad y retención de telemetría, normalización de claves, invalidación paralela y fallo parcial. No usa servicios externos ni modifica producción. T-025 sigue en curso; faltan pruebas reales de navegador, almacenamiento, servicios Google, concurrencia entre pestañas y medición productiva.

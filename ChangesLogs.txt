@@ -345,3 +345,9 @@ Archivo: JS/Services/admin.js (respaldo exacto: fae0166933614e1be46b053f8d8b24b6
 Funciones: appendAdminVehicleFieldUpdateLocked_() y handleResolveVehicleContributionCandidate_().
 Cambio: las verificaciones posteriores al append consultan únicamente el intervalo de filas incorporadas desde el límite previo hasta el nuevo límite, y localizan el eventId propio. Los intervalos vacíos o inválidos producen error. Se conservan las comprobaciones de integridad existentes y las lecturas completas previas necesarias para idempotencia, detección de candidatos/resoluciones y materialización segura.
 Verificación aislada de seis escenarios del intervalo PASS. Comparación GitHub contra el blob original: dos bloques funcionales modificados, sin cambios ajenos. Parser V8 del archivo completo PASS. Validación real de Apps Script/Sheets/Drive, concurrencia entre proyectos y medición productiva pendientes. No se desplegó.
+
+
+ENTRADA T-025.1 — 2026-12-15
+Archivo nuevo: tests/local-regression.mjs (líneas 1–135).
+Se incorporó una suite local Node.js nativa, sin dependencias de terceros ni cambios a módulos de producción. Carga los módulos fuente reales de JS/Frontend/catalogRequest.js, serviceTelemetry.js y sessionCacheInvalidation.js y verifica reintentos/timeouts/abort, agregación y privacidad de telemetría, normalización de claves, invalidación paralela y resultados parciales.
+Ejecución: Node v22.16.0; 10 pruebas ejecutadas, 10 PASS, 0 FAIL. Esta ejecución es local y simulada; no representa pruebas de navegador ni de Apps Script/Sheets/Drive. T-025 sigue en curso.
