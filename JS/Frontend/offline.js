@@ -1114,7 +1114,7 @@ function isValidCatalogGenerationManifest_(manifest) {
         typeof manifest.generation === 'string' && manifest.generation.length > 0 &&
         manifest.collections && typeof manifest.collections === 'object' &&
         CATALOG_SNAPSHOT_COLLECTIONS.every(key => typeof manifest.collections[key] === 'string' && manifest.collections[key].length > 0) &&
-        (manifest.collections.cortesPhysical === null || typeof manifest.collections.cortesPhysical === 'string') &&
+        (manifest.cortesPhysical === null || typeof manifest.cortesPhysical === 'string') &&
         typeof manifest.extrasGeneration === 'string' && manifest.extrasGeneration.length > 0;
 }
 
@@ -1160,67 +1160,78 @@ function readCatalogGenerationFromStore_(store, manifest, done, fail) {
 
 function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback) {
     const manifestRequest = store.get(CATALOG_GENERATION_MANIFEST_KEY);
-    const legacyRequest = store.get('current');
-    let currentManifest = null, legacySnapshot = null, completed = 0;
-    const proceed = () => {
-        if (++completed !== 2) return;
-        const previousSnapshot = legacySnapshot && isCompleteCatalogSnapshot(legacySnapshot) ? legacySnapshot : null;
-        const nextGeneration = createCatalogGenerationId_();
-        const collections = {};
-        const changed = [];
-        const baseCollections = CATALOG_SNAPSHOT_COLLECTIONS.slice();
-        const hasPhysical = Array.isArray(newData.cortesPhysical);
-        baseCollections.forEach(collection => {
-            const oldGeneration = isValidCatalogGenerationManifest_(currentManifest) ? currentManifest.collections[collection] : null;
-            const oldValue = previousSnapshot && previousSnapshot[collection];
-            const newValue = newData[collection];
-            const canReuse = !!oldGeneration && !previousSnapshot && currentManifest;
-            if (canReuse) collections[collection] = oldGeneration;
-            else if (oldValue && areCatalogCollectionsEqual(oldValue, newValue)) {
-                // Legacy data is migrated into the first generation; it cannot be referenced as a generation.
-                collections[collection] = nextGeneration;
-                changed.push(collection);
-            } else {
-                collections[collection] = nextGeneration;
-                changed.push(collection);
+    manifestRequest.onsuccess = () => {
+        const currentManifest = manifestRequest.result;
+        const previous = {};
+        let pending = CATALOG_SNAPSHOT_COLLECTIONS.length + 1;
+        const legacyRequest = !isValidCatalogGenerationManifest_(currentManifest) ? store.get('current') : null;
+        const finish = () => {
+            if (--pending !== 0) return;
+            const legacy = legacyRequest && legacyRequest.result;
+            const oldSnapshot = isCompleteCatalogSnapshot(legacy) ? legacy : previous;
+            const generation = createCatalogGenerationId_();
+            const collections = {};
+            CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => {
+                const oldGeneration = isValidCatalogGenerationManifest_(currentManifest) ? currentManifest.collections[collection] : null;
+                if (oldGeneration && areCatalogCollectionsEqual(oldSnapshot[collection], newData[collection])) {
+                    collections[collection] = oldGeneration;
+                } else {
+                    collections[collection] = generation;
+                    store.put(newData[collection], getCatalogGenerationKey_(generation, collection));
+                }
+            });
+            const hasPhysical = Array.isArray(newData.cortesPhysical);
+            let physicalGeneration = null;
+            if (hasPhysical) {
+                if (currentManifest && currentManifest.cortesPhysical && areCatalogCollectionsEqual(oldSnapshot.cortesPhysical, newData.cortesPhysical)) {
+                    physicalGeneration = currentManifest.cortesPhysical;
+                } else {
+                    physicalGeneration = generation;
+                    store.put(newData.cortesPhysical, getCatalogGenerationKey_(generation, 'cortesPhysical'));
+                }
             }
-        });
+            const extras = getCatalogSnapshotExtras_(newData);
+            const oldExtras = oldSnapshot.__extras || getCatalogSnapshotExtras_(oldSnapshot);
+            const extrasGeneration = currentManifest && currentManifest.extrasGeneration &&
+                stableCatalogValue(extras) === stableCatalogValue(oldExtras)
+                ? currentManifest.extrasGeneration : generation;
+            if (extrasGeneration === generation) store.put(extras, getCatalogGenerationKey_(generation, 'extras'));
+            const manifest = { version: 2, generation, collections, cortesPhysical: physicalGeneration,
+                extrasGeneration, cursor: Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null, savedAt: Date.now() };
+            store.put(manifest, CATALOG_GENERATION_MANIFEST_KEY);
+            store.put(manifest.cursor, CATALOG_SYNC_CURSOR_KEY);
+            resultCallback({ saved: true, cursor: manifest.cursor, generation });
+        };
         if (isValidCatalogGenerationManifest_(currentManifest)) {
             CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => {
-                const oldGeneration = currentManifest.collections[collection];
-                if (oldGeneration) collections[collection] = oldGeneration;
+                const request = store.get(getCatalogGenerationKey_(currentManifest.collections[collection], collection));
+                request.onsuccess = () => { previous[collection] = request.result; finish(); };
+                request.onerror = () => { try { request.transaction.abort(); } catch (error) {} };
             });
+            if (currentManifest.cortesPhysical) {
+                const physicalRequest = store.get(getCatalogGenerationKey_(currentManifest.cortesPhysical, 'cortesPhysical'));
+                physicalRequest.onsuccess = () => { previous.cortesPhysical = physicalRequest.result; };
+                physicalRequest.onerror = () => { try { physicalRequest.transaction.abort(); } catch (error) {} };
+            }
+            const extrasRequest = store.get(getCatalogGenerationKey_(currentManifest.extrasGeneration, 'extras'));
+            extrasRequest.onsuccess = () => { previous.__extras = extrasRequest.result || {}; };
+            extrasRequest.onerror = () => { try { extrasRequest.transaction.abort(); } catch (error) {} };
+        } else {
+            CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => { previous[collection] = undefined; });
+            // Legacy read is part of the same transaction and migration is one-time.
+            legacyRequest.onsuccess = () => {
+                if (isCompleteCatalogSnapshot(legacyRequest.result)) Object.assign(previous, legacyRequest.result);
+                CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => { if (previous[collection] === undefined) previous[collection] = []; });
+                // Compare against legacy data, then write all required generation entries.
+                const oldPhysical = previous.cortesPhysical;
+                previous.cortesPhysical = oldPhysical;
+                finish();
+            };
+            legacyRequest.onerror = () => { try { legacyRequest.transaction.abort(); } catch (error) {} };
         }
-        const extrasGeneration = nextGeneration;
-        const physicalGeneration = hasPhysical ? nextGeneration : null;
-        const manifest = {
-            version: 2,
-            generation: nextGeneration,
-            collections,
-            cortesPhysical: physicalGeneration,
-            extrasGeneration,
-            cursor: Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null,
-            savedAt: Date.now()
-        };
-        // A new generation stores only changed collections; a legacy snapshot is migrated once.
-        CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => {
-            const oldGeneration = currentManifest && currentManifest.collections && currentManifest.collections[collection];
-            const needsWrite = !isValidCatalogGenerationManifest_(currentManifest) || !oldGeneration ||
-                !areCatalogCollectionsEqual(newData[collection], legacySnapshot && legacySnapshot[collection]);
-            if (needsWrite) store.put(newData[collection], getCatalogGenerationKey_(nextGeneration, collection));
-        });
-        if (hasPhysical) store.put(newData.cortesPhysical, getCatalogGenerationKey_(nextGeneration, 'cortesPhysical'));
-        store.put(getCatalogSnapshotExtras_(newData), getCatalogGenerationKey_(nextGeneration, 'extras'));
-        store.put(manifest, CATALOG_GENERATION_MANIFEST_KEY);
-        store.put(manifest.cursor, CATALOG_SYNC_CURSOR_KEY);
-        resultCallback({ saved: true, cursor: manifest.cursor, generation: nextGeneration });
     };
-    manifestRequest.onsuccess = () => { currentManifest = manifestRequest.result || null; proceed(); };
-    legacyRequest.onsuccess = () => { legacySnapshot = legacyRequest.result || null; proceed(); };
-    manifestRequest.onerror = () => { throw manifestRequest.error || new Error('No se pudo leer el manifiesto del catálogo.'); };
-    legacyRequest.onerror = () => { throw legacyRequest.error || new Error('No se pudo leer el snapshot heredado.'); };
+    manifestRequest.onerror = () => { try { manifestRequest.transaction.abort(); } catch (error) {} };
 }
-
 /** Guarda snapshot y cursor en una transacción; solo escribe colecciones modificadas. */
 export async function saveCatalog(newData) {
     if (!isCompleteCatalogSnapshot(newData)) throw new Error('No se guardó el catálogo: la respuesta no es una instantánea completa o contiene IDs de Corte inválidos.');
@@ -1270,7 +1281,7 @@ export async function getCatalogFallbackCache() {
                     if (manifest.cortesPhysical) snapshot.cortesPhysical = responses[responses.length - 1];
                     const extrasResponse = await cache.match(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(manifest.extrasGeneration, 'extras')));
                     if (extrasResponse) Object.assign(snapshot, await extrasResponse.json());
-                    if (isCompleteCatalogSnapshot(snapshot)) return { snapshot, cursor: manifest.cursor, savedAt: manifest.savedAt || 0 };
+                    if (isCompleteCatalogSnapshot(snapshot)) return { snapshot, cursor: manifest.cursor, savedAt: manifest.savedAt || 0, manifest };
                 }
             }
         }
@@ -1278,7 +1289,7 @@ export async function getCatalogFallbackCache() {
         if (!legacyResponse) return null;
         const legacy = await legacyResponse.json();
         if (!legacy || !isCompleteCatalogSnapshot(legacy.snapshot)) return null;
-        return { snapshot: legacy.snapshot, cursor: Number.isSafeInteger(legacy.cursor) && legacy.cursor >= 0 ? legacy.cursor : null, savedAt: Number.isFinite(legacy.savedAt) ? legacy.savedAt : 0 };
+        return { snapshot: legacy.snapshot, cursor: Number.isSafeInteger(legacy.cursor) && legacy.cursor >= 0 ? legacy.cursor : null, savedAt: Number.isFinite(legacy.savedAt) ? legacy.savedAt : 0, manifest: null };
     } catch (error) { return null; }
 }
 
