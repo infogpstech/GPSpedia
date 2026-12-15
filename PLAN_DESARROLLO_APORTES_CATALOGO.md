@@ -426,3 +426,47 @@ Revalidación de CI: run 49447671450 sobre d9dbc05a439f75b7eaaaf9e7f2d8105edbc7a
 
 ### T-025.6a — protocolo de sincronización entre pestañas
 Se añadieron seis pruebas sobre funciones reales extraídas de auth.js. CI run 49449046372: suite acumulada 39/39 PASS, 0 FAIL, Node v22, 150.887 ms. Cubre BroadcastChannel, fallback storage, cursor, revisiones, aislamiento de sesión, PyS y recuperación por snapshot. No sustituye pruebas reales de navegador; T-025.6b queda pendiente.
+
+
+## T-025.6b / T-025.7 — matriz de integración y rendimiento pendiente
+
+### Entorno requerido
+- Despliegue de pruebas aislado de Apps Script con el código de GPSpedia2.6_work; no usar el despliegue productivo.
+- Spreadsheet de pruebas con las pestañas y encabezados de Cortes y AportesVehiculo; carpeta de Drive exclusiva para imágenes de prueba.
+- Dos contextos de navegador independientes para el mismo usuario y, en otra ejecución, usuarios distintos. Acceso a DevTools/Network y Cloud Logs.
+- Cuentas con permisos mínimos necesarios; identificadores de prueba y limpieza separados de los datos reales.
+- Inventario de repositorio en commit 04a71e8e8d4657b6cb8477a33a6f1b5dc44cab39: no existen appsscript.json, .clasp.json/clasp.json, package.json, Playwright/Cypress ni configuración de integración. No se encontró configuración de entorno de pruebas en el árbol.
+
+### Matriz de navegador — T-025.6b
+1. Mismo usuario, dos pestañas: publicar cambio de Cortes en A; B debe aplicar el delta y actualizar catálogo/proyección física sin borrar caché ni descargar el catálogo completo.
+2. Forzar ausencia de BroadcastChannel: verificar propagación por evento storage/localStorage.
+3. Suspender/reabrir B tras varios cambios: comprobar recuperación por snapshot cuando el cursor no coincide.
+4. Cambiar usuario/sesión en B: no aceptar mensajes del usuario anterior ni mutar el catálogo de la nueva sesión.
+5. Persistencia: recargar online/offline y comprobar snapshot/cursor IndexedDB; provocar snapshot incompleto o generación divergente y confirmar fallback seguro.
+6. Reemplazo de imagen: comprobar invalidación por fileId/URL, referencias físicas y ausencia de miniatura obsoleta; no exigir invalidación global.
+
+### Matriz Apps Script / Sheets / Drive — T-025.7
+1. WRITE: dos solicitudes simultáneas con el mismo opId y contenido; confirmar una sola operación lógica, lease exclusiva, journal append-only y un archivo físico.
+2. WRITE: mismo opId con contenido distinto; debe rechazar conflicto sin sobrescribir el archivo existente.
+3. Recuperación: inyectar fallo después de reservar, después de crear archivo y antes de enlazar referencias; repetir con el mismo opId y comprobar reconciliación sin duplicados.
+4. Integridad: archivo eliminado/movido, fileId duplicado, MIME/hash/tamaño/folderId no coincidentes; debe conservar fallo cerrado o requires_review según el contrato.
+5. ADMIN: dos actualizaciones simultáneas con el mismo expectedSourceEventId; no debe materializar una versión obsoleta sobre una más reciente.
+6. ADMIN resolución: repetir requestId y enviar dos resoluciones concurrentes; debe conservar append-only e idempotencia, sin doble aceptación.
+7. Confirmación de Sheets: verificar encabezados, rango post-append, lectura completa previa de idempotencia y materialización final en Cortes.
+8. Permisos/cuotas: denegación de Drive/Sheets, timeout y fallo transitorio; comprobar mensajes, registros sin PII y recuperación.
+
+### Medición T-020
+- Ejecutar recorridos equivalentes en baseline y rama optimizada, en condiciones frías y cálidas.
+- Registrar por operación: llamadas HTTP por endpoint, ejecuciones Apps Script, lecturas/escrituras Sheets, operaciones Drive, tamaño de payload, duración total y etapas; reportar p50/p95 y errores/reintentos.
+- Separar caché hit/miss, delta/full snapshot, una imagen/dos imágenes y operación normal/recuperación.
+- Comparar funcionalidad y datos antes de comparar latencia. No aceptar reducción de tiempo si produce duplicados, pérdida de eventos, estado obsoleto o menor integridad.
+- Los umbrales de mejora se fijarán a partir de la línea base medida; no se inventarán porcentajes ni tiempos.
+
+### Criterios de aceptación
+- Cero eventos aceptados perdidos, cero archivos duplicados para la misma operación idempotente y cero sobrescrituras de versiones más recientes.
+- La pestaña receptora converge sin borrar caché; si no puede aplicar el delta, recupera snapshot completo.
+- Los permisos y la separación por usuario se conservan; los errores recuperables no dejan leases o reservas permanentes.
+- Las llamadas/lecturas redundantes y la latencia se comparan contra baseline con p50/p95 y conteos por servicio.
+- Limpiar solo los datos creados en el entorno aislado; nunca modificar ni limpiar datos productivos.
+
+No ejecutar estas pruebas hasta disponer de entorno de staging y credenciales autorizadas. No desplegar a producción.

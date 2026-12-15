@@ -390,3 +390,7 @@ ENTRADA T-025.6a — 2026-12-15
 Archivo: tests/catalog-cross-tab-regression.mjs (126 líneas, seis casos) para el protocolo de sincronización entre pestañas de auth.js.
 Cobertura: delta y cursor, secuencia de revisiones, coherencia physicalChanges/Cortes, aislamiento de sesión/usuario, fallback a snapshot, cursor-only/PyS, BroadcastChannel, límite de 750 KB y fallback storage.
 GitHub Actions run 49449046372: 39/39 PASS, 0 FAIL, Node v22, 150.887 ms. Ejecutado sobre auth.js completo. No se probaron navegadores reales ni almacenamiento nativo.
+
+
+T-025.6b/T-025.7 — MATRIZ DE INTEGRACIÓN (2026-12-15)
+Se añadió al plan la matriz de pruebas de dos pestañas/navegador, IndexedDB/CacheStorage, BroadcastChannel/storage, sesiones/usuarios, WRITE/Drive/Sheets, ADMIN/concurrencia, recuperación, permisos/cuotas y rendimiento p50/p95 contra baseline. Inspección del árbol: no existe configuración de staging, clasp, package ni Playwright/Cypress. No se desplegó.

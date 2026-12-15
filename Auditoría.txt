@@ -1281,3 +1281,10 @@ RESULTADO T-025.6a — SINCRONIZACIÓN ENTRE PESTAÑAS (2026-12-15)
 - Casos: delta válido y avance de cursor tras confirmación; cursor/revisiones discontinuos; correspondencia de cambios físicos; aislamiento de source/user/session; fallback a snapshot completo; mensaje sin cambios con refresh PyS; BroadcastChannel; payload >750.000 caracteres; fallback storage.
 - Hubo una ejecución intermedia fallida (run 49448723802) en el commit 6c9b4919a2fc2e5885383cd9b638d502478e9ade por corrupción del archivo de prueba durante la transferencia base64. El archivo se reemplazó íntegramente en el commit 01d4e49131b0fa8e6742def045e2622f753cd84e; el run posterior validó 39/39 contra auth.js completo. El archivo defectuoso no quedó en HEAD.
 - Esta prueba verifica el protocolo con mocks y código real extraído, no dos navegadores reales. Pendiente: dos pestañas/dispositivos con IndexedDB/CacheStorage nativos, eventos storage reales, suspensión/reapertura y carreras de sesión.
+
+
+INVENTARIO PARA INTEGRACIÓN REAL T-025.6b/T-025.7 (2026-12-15)
+- Árbol inspeccionado: commit 04a71e8e8d4657b6cb8477a33a6f1b5dc44cab39; 150 entradas, sin appsscript.json, .clasp.json/clasp.json, package.json, Playwright, Cypress ni directorios/configuración de integración.
+- No hay un entorno de staging identificable ni un runner de navegador/Apps Script configurado en la rama. Esto no bloquea las pruebas Node ya completadas; sí impide afirmar validación real de navegador/Sheets/Drive.
+- Se añadió matriz de integración para dos pestañas, IndexedDB/CacheStorage, BroadcastChannel/storage, WRITE/Drive/Sheets, ADMIN/concurrencia, recuperación, permisos/cuotas y rendimiento. Requiere spreadsheet y carpeta de Drive exclusivos, despliegue Apps Script de pruebas y dos contextos de navegador.
+- No se tocaron datos productivos, configuración de despliegue ni ramas protegidas.

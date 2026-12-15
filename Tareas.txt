@@ -3,7 +3,7 @@ Fecha: 2026-12-14
 
 ## En curso
 - T-020: completar instrumentación/medición segmentada y línea base reproducible en entorno desplegado.
-- T-025: preparar y ejecutar pruebas comparativas de latencia/solicitudes, regresión, concurrencia, reintentos y sincronización entre sesiones.
+- T-025: suite Node/mock completada y CI 39/39 PASS; integración real de navegador/Apps Script/Sheets/Drive y medición T-020 pendientes.
 
 ## Bloqueadas / decisión pendiente
 - (Ninguna.)
@@ -120,6 +120,8 @@ Fecha: 2026-12-14
 
 - T-025.5: COMPLETADA EN ALCANCE NODE. Seis pruebas de append/idempotencia/resolución ADMIN; CI ejecutó el extractor contra admin.js completo y aprobó la suite.
 
-- T-025.6: PENDIENTE. Preparar/ejecutar integración real en navegador y Apps Script: IndexedDB/CacheStorage, sincronización entre pestañas, concurrencia real Sheets/Drive, permisos/cuotas y recuperación tras interrupciones. Requiere entorno de pruebas autorizado; no desplegar automáticamente. T-025 permanece EN CURSO hasta completar estas verificaciones.
+- T-025.6: EN CURSO. T-025.6a (protocolo Node/mock sobre auth.js completo) completada y CI 39/39 PASS. T-025.6b (navegador real, dos pestañas, IndexedDB/CacheStorage, storage/BroadcastChannel, suspensión y cambio de sesión) pendiente de staging.
 
 - T-025.6a: COMPLETADA EN ALCANCE NODE/MOCK. Seis pruebas de sincronización entre pestañas sobre funciones extraídas del auth.js completo; CI run 49449046372 aprobó la suite acumulada 39/39. Pendiente T-025.6b: dos pestañas/dispositivos reales, IndexedDB/CacheStorage, eventos storage, suspensión/reapertura y concurrencia de sesión. T-025 permanece EN CURSO.
+
+- T-025.7: PENDIENTE. Integración real Apps Script/Sheets/Drive: concurrencia WRITE/ADMIN, idempotencia, recuperación de fallos, permisos/cuotas, integridad de archivos y materialización. Requiere despliegue aislado de pruebas y datos dedicados; no usar producción.

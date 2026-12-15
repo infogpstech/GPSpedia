@@ -851,3 +851,12 @@
 - Se validaron delta/cursor, secuencia de revisiones, physicalChanges, aislamiento por usuario/sesión, fallback snapshot, cursor-only/PyS, BroadcastChannel y storage fallback, así como límite de payload.
 - El fallo intermedio del run 49448723802 fue causado por transferencia base64 incompleta del test; el archivo se reemplazó y la siguiente ejecución sobre el código completo pasó. El HEAD actual no contiene el archivo defectuoso.
 - T-025.1–T-025.6a completadas en alcance Node/mock. Siguiente: T-025.6b, integración de navegador real en dos pestañas/dispositivos con IndexedDB/CacheStorage y eventos reales; después Apps Script/Sheets/Drive concurrentes y medición T-020. No desplegar.
+
+
+## Matriz de integración T-025.6b/T-025.7 — 2026-12-15
+- HEAD previo a esta actualización: 04a71e8e8d4657b6cb8477a33a6f1b5dc44cab39.
+- Suite Node/mock CI: run 49449046372, 39/39 PASS. No hay validación de navegador real ni de Apps Script/Sheets/Drive.
+- Inspección del árbol: no hay appsscript.json, .clasp.json/clasp.json, package.json, Playwright/Cypress ni configuración de integración. No se identificó un staging configurado.
+- Se añadió matriz detallada al plan: entorno requerido, pruebas en dos pestañas, fallback storage, sesión/usuario, IndexedDB, miniaturas, WRITE concurrente/recovery, ADMIN compare-and-set/resolución, permisos/cuotas y medición p50/p95 contra baseline.
+- T-025.6b y T-025.7 requieren spreadsheet y carpeta Drive exclusivos, deployment de Apps Script de pruebas y dos contextos de navegador. No desplegar ni modificar datos productivos.
+- T-020 sigue pendiente de instrumentación/medición segmentada y línea base real. Siguiente paso al disponer del entorno: ejecutar T-025.6b y T-025.7, luego medir T-020.

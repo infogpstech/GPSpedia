@@ -556,3 +556,10 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - CI run 49449046372: 39/39 PASS, 0 FAIL, 0 skipped, Node v22, 150.887 ms. El loader ejecutó código extraído del auth.js completo.
 - Un run intermedio falló por archivo corrupto durante transferencia base64; se sustituyó el archivo y el run posterior pasó. El archivo actual es válido y está cubierto por CI.
 - Safety: PASS en el alcance mock. No certifica eventos de navegador reales, IndexedDB/CacheStorage, dos pestañas físicas ni concurrencia entre dispositivos.
+
+
+## Revisión de la matriz de integración T-025.6b/T-025.7 (2026-12-15)
+- Cambio documental solamente; no modifica JS de producción ni configuración de despliegue.
+- La matriz separa pruebas de navegador real, Apps Script/Sheets/Drive y medición productiva; no presenta los mocks como validación de runtime.
+- Criterios centrados en integridad: cero eventos perdidos/archivos duplicados/sobrescrituras, convergencia cross-tab, aislamiento de usuario, recuperación y comparación p50/p95 basada en línea base observada.
+- Requiere entorno aislado y credenciales autorizadas; no desplegar a producción.
