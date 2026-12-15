@@ -618,10 +618,10 @@ Respaldos de referencia: HTML/add_cortes.html 50335a09a1a8757affadef7e55b95cc20f
 ## Pruebas
 - tests/add-cortes-supplementary-regression.mjs: seis casos para editores vacíos/visibles, imagen, salida temprana sin POST, preservación del rechazo backend, limpieza selectiva y métricas.
 - Primera ejecución CI en commit eb6573a7070871905f3863bcca5731cf71b88961: 74/75 PASS; la prueba nueva detectó regex con barras invertidas duplicadas. Se corrigió el patrón fuente antes de continuar.
-- CI final: GitHub Actions run 49632902565, job 152858751937, commit 411e81aa3e3cba0380daf75222e7307d161aa1a5; success, 89/89 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
+- CI final acumulado: GitHub Actions run 49633711238, job 152861507367, commit 10bd98f23d3eaa40da9c52aa57e5973f55b82c82; success, 90/90 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
 - No se ejecutó navegador real ni Apps Script/Sheets/Drive reales. No se desplegó Apps Script.
 
-## Dictamen provisional
+## Dictamen
 - Corrección del flujo opcional: revisión estática y suite Node/mock aprobadas; prueba real de navegador pendiente.
 - Optimización de latencia: instrumentación implementada; reducción efectiva pendiente de medir y corregir el tramo dominante en Apps Script/Drive/Sheets.
 
