@@ -1416,3 +1416,45 @@ RESULTADO DE IMPLEMENTACIÓN — A-048/A-049 (2026-12-15)
 - Pruebas nuevas: tests/add-cortes-supplementary-regression.mjs (6 escenarios). Primera ejecución CI detectó regex frontend sobreescapadas; se corrigieron y la validación final queda vinculada al commit posterior.
 - Respaldo/compare: HTML/add_cortes.html blob previo 50335a09a1a8757affadef7e55b95cc20f4ba6ef; JS/Services/write.js blob previo c21e285269bb5d0ff2ffc948849ccd53d5ee6cbc. Los cambios de código se limitan a detección/cierre de paso 3, métricas de etapa 2 y pruebas asociadas.
 - Límite: no se ha ejecutado alta real ni medido Drive/Sheets. La corrección del paso 3 está cubierta por pruebas de contrato; la reducción de los 110 segundos no se declara resuelta hasta obtener métricas de una operación desplegada y optimizar el segmento dominante. No se desplegó Apps Script.
+
+
+ENTRADA 005 — Auditoría integral de editores enriquecidos y persistencia de colores (2026-12-15)
+Rama: GPSpedia2.6_work. HEAD auditado: ee9c548fa9c235ff71bd030afb34a6b507da2054. No se había modificado código al registrar estos hallazgos.
+
+Respaldo exacto: rama de snapshot backup/GPSpedia2.6_work-T028-rich-text-20261215 creada desde ee9c548fa9c235ff71bd030afb34a6b507da2054. Blobs auditados: rich-text.js e3a8250ca2ef70e436c046a2aa43a1df443086c2; ui.js 6ddb1f9f070b76290dd47bba18e965dcbc25ec3e; write.js e4e94c15fd8dc3f90bedd99dd79059c42848e8d1; admin.js ebd6036cf880b7c207de7b35b717642c8d409827; feedback.js 46de12a3193639febb3fb6658843b5c187ccb25a; InboxConversations.js 6eddd6342cb82d96e065f56038eaae0c8d0e1507; add_cortes.html 466f4c04c8290ba62da07933d0017c2db5b3dcfb; style.css d402a4b6599efb9662f8438c01ca0c5aaa865c89; button-system.css 07cb80fb06d14e46da2114550d68fd12c52e0aa6; index.html a8e500b5245fc75b0648e1bf5ffabef187c7a37a.
+
+Hallazgo A-050 — selección de color inconsistente:
+- JS/Frontend/rich-text.js: la barra completa aplica color con el evento input, mientras la compacta usa change. La barra completa puede ejecutar varias aplicaciones durante una sola selección nativa; la primera aplicación colapsa el rango y los eventos siguientes actúan sobre el cursor, no sobre la selección original. El selector completo tampoco conserva el rango de forma uniforme al abrirse.
+- El filtro de cliente y los filtros de WRITE/ADMIN/FEEDBACK aceptan color en span style, pero su lógica está duplicada. El almacenamiento no debe depender de un formato CSS distinto entre editor y servicio.
+
+Hallazgo A-051 — longitud calculada sobre HTML en vez de texto visible:
+- WRITE valida ubicacionCorte1 y los campos suplementarios con longitud de la cadena HTML antes de sanitizar.
+- ADMIN valida longitudes antes de sanitizar y su conjunto richFields omite ubicacionCorte1/2/3, aunque la interfaz les monta editores enriquecidos.
+- FEEDBACK cuenta la cadena HTML en normalizePysField_(), normalizeTutorialField_() y la justificación de sugerencias. El alta/edición de tutoriales también compara detallesInput.value.length en ui.js.
+- InboxConversations.js valida body.length directamente y guarda el HTML recibido sin pasar por el sanitizador de texto enriquecido.
+- El marcado de color y formato aumenta el tamaño HTML sin aumentar el texto escrito; por tanto puede provocar rechazos por límite y rutas con sanitización desigual.
+
+Hallazgo A-052 — rutas de guardado no uniformes:
+- FEEDBACK recibe mensaje del formulario de contacto como HTML sin sanitización específica de texto enriquecido; la sugerencia de cambio usa normalización de texto genérica; los detalles de tutorial se limitan a trim/longitud sin sanitización backend.
+- PyS ya sanitiza formato y color, pero calcula el límite antes de la sanitización.
+- Inbox usa un editor avanzado separado en ui.js, con sync/paste duplicados fuera del módulo compartido rich-text.js.
+- Los editores de corte, apertura, alimentación, nota, tutorial, PyS, sugerencia, contacto e Inbox deben mantener el mismo ciclo: conservar selección, aplicar formato, sincronizar textarea, sanitizar en servidor y medir caracteres visibles.
+
+Hallazgo A-053 — estilos y JavaScript del formulario independiente:
+- Los estilos de rich text están repartidos entre style.css, button-system.css y un bloque local de add_cortes.html. La página add_cortes contiene además lógica de editor compartida, scripts inline y atributos de evento inline; deben separarse los estilos del editor en una sola hoja compartida y mantener la lógica en módulos JS externos.
+
+Riesgos y límites:
+- Cambiar límites a texto visible debe mantener los mismos límites funcionales, no ampliarlos; las etiquetas/atributos permitidos seguirán restringidos por sanitización.
+- Los servicios WRITE, ADMIN, FEEDBACK e Inbox requieren despliegue backend independiente para que los cambios surtan efecto en Apps Script. No desplegar en esta tarea.
+- La verificación estática no sustituye pruebas reales en navegador Android/desktop ni en Apps Script/Sheets.
+
+Plan:
+1. Unificar la selección de color en los dos tipos de barra: guardar el rango antes de abrir el selector y aplicar una sola vez al evento change.
+2. Centralizar la creación/sincronización del editor Inbox en rich-text.js y exportar el conteo de texto visible para validaciones de interfaz.
+3. Aplicar sanitización y conteo de texto visible en WRITE, ADMIN, FEEDBACK e Inbox, sin eliminar formatos ni herramientas existentes.
+4. Corregir validaciones de tutoriales/sugerencias en frontend para medir texto visible.
+5. Consolidar los estilos de editores en una hoja compartida y externalizar el JavaScript de add_cortes, retirando manejadores inline sin alterar acciones.
+6. Añadir pruebas de regresión para colores, selección, sanitización, límites visibles y ausencia de JS inline; comparar cada archivo contra el respaldo.
+7. Actualizar ChangesLogs, Tareas, CodeReview y checkpoint. No desplegar Apps Script.
+
+Límite de evidencia: la auditoría se realizó sobre los archivos y funciones indicados en la rama; no se ha ejecutado navegador real ni servicios Google. Las referencias técnicas de configuración se contrastarán con la API Selection/Range y contenteditable documentada por MDN; no se afirmará una validación en runtime que no se haya realizado.
