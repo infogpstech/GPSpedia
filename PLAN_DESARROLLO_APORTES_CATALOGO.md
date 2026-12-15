@@ -379,3 +379,7 @@ No cambiar el algoritmo de materialización, la lectura global de referencias, l
 
 ### Evidencia pendiente
 Parser del archivo, simulaciones aisladas, diff exacto y Code Review. Las pruebas reales de Apps Script, Sheets, Drive, concurrencia entre proyectos y medición de latencia se reservan para el entorno desplegado. No desplegar.
+
+
+### GP-IMG-722 — estado de implementación (2026-12-15)
+Implementación aplicada en JS/Services/admin.js: ambas confirmaciones posteriores al append consultan el intervalo incorporado desde el último número de fila previo hasta el límite posterior a flush. La búsqueda del evento se mantiene por eventId y falla cerrada ante intervalo vacío/inválido o evento no encontrado. Se conservan las lecturas completas previas necesarias para idempotencia, detección de resoluciones y protección contra eventos posteriores en la materialización. Pendientes: simulaciones aisladas, parser, diff exacto y Code Review; validaciones reales de Apps Script/Sheets/Drive y medición productiva no ejecutadas. No desplegado.

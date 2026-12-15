@@ -337,3 +337,11 @@ ENTRADA 034 — Pruebas locales de T-024.3 y correcciones de recuperación (2026
 - La consulta inicial getCatalogData() fue sustituida por getVehicleProjection() dirigido al ID del vehículo.
 - La respuesta se acepta solo con status success, vehicle presente e ID coincidente; de lo contrario, no se inicia la restauración.
 - Se conserva la lectura final getCatalogData() posterior a las escrituras para verificar los campos restaurados y actualizar el catálogo global.
+
+
+ENTRADA 014 — GP-IMG-722 (2026-12-15)
+Estado: implementación aplicada; verificaciones y Code Review pendientes.
+Archivo: JS/Services/admin.js (respaldo exacto: fae0166933614e1be46b053f8d8b24b66b7cb4b8).
+Funciones: appendAdminVehicleFieldUpdateLocked_() y handleResolveVehicleContributionCandidate_().
+Cambio: las verificaciones posteriores al append consultan únicamente el intervalo de filas incorporadas desde el límite previo hasta el nuevo límite, y localizan el eventId propio. Los intervalos vacíos o inválidos producen error. Se conservan las comprobaciones de integridad existentes y las lecturas completas previas necesarias para idempotencia, detección de candidatos/resoluciones y materialización segura.
+No se modificaron contratos, esquema, estados, permisos, escrituras, materialización ni publicación del catálogo. No se desplegó.

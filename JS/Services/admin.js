@@ -7856,7 +7856,10 @@ function appendAdminVehicleFieldUpdateLocked_(vehicleId,fieldName,valueToStore,e
         actorId,actorName,createdAt,"accepted",sourceEventId]);
     SpreadsheetApp.flush();
     const lastAfter=ledgerSheet.getLastRow();
-    const persistedRows=lastAfter>1?ledgerSheet.getRange(2,1,lastAfter-1,ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length).getValues():[];
+    const appendedCount=lastAfter-lastRow;
+    if(!Number.isInteger(appendedCount)||appendedCount<1)
+        throw new Error("No se pudo verificar la actualización versionada: el intervalo anexado está vacío o no es válido.");
+    const persistedRows=ledgerSheet.getRange(lastRow+1,1,appendedCount,ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length).getValues();
     const persisted=persistedRows.find(row=>String(row[0]||"")===eventId);
     if(!persisted||String(persisted[1]||"")!==opId||String(persisted[2]||"")!==cleanVehicleId||
         String(persisted[4]||"")!=="vehicle_update"||String(persisted[10]||"").trim()!==sourceEventId)
@@ -11829,10 +11832,12 @@ function handleResolveVehicleContributionCandidate_(payload, developerContext, l
  const spreadsheet=getSpreadsheet();
  const result = withReplacedImagesSchemaLock_(function(){
   const sheet=spreadsheet.getSheetByName(ADMIN_VEHICLE_CONTRIBUTIONS_SHEET_NAME_);
-  if(!sheet||sheet.getLastRow()<2||sheet.getLastColumn()<ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length)throw new Error("El ledger AportesVehiculo no está disponible o no tiene el esquema requerido.");
+  if(!sheet)throw new Error("El ledger AportesVehiculo no está disponible o no tiene el esquema requerido.");
+  const lastBefore=sheet.getLastRow();
+  if(lastBefore<2||sheet.getLastColumn()<ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length)throw new Error("El ledger AportesVehiculo no está disponible o no tiene el esquema requerido.");
   const headers=sheet.getRange(1,1,1,ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length).getDisplayValues()[0].map(v=>String(v||"").trim());
   if(ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.some((h,i)=>headers[i]!==h))throw new Error("El esquema AportesVehiculo no coincide; no se escribió ningún evento.");
-  const rows=sheet.getRange(2,1,sheet.getLastRow()-1,ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length).getValues();
+  const rows=sheet.getRange(2,1,lastBefore-1,ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length).getValues();
   const target=rows.find(row=>String(row[0]||"").trim()===targetEventId);
   if(!target)throw new Error("El candidato ya no existe; actualiza la lista antes de resolverlo.");
   const vehicleId=String(target[2]||"").trim(),kind=String(target[4]||"").trim().toLowerCase(),targetStatus=String(target[9]||"").trim().toLowerCase();
@@ -11874,7 +11879,9 @@ function handleResolveVehicleContributionCandidate_(payload, developerContext, l
   const eventId="EV-"+Utilities.getUuid(),createdAt=new Date().toISOString();
   sheet.appendRow([eventId,opId,vehicleId,operationHash,kind,JSON.stringify(nextPayload),actorId,actorName,createdAt,nextStatus,sourceEventId]);
   SpreadsheetApp.flush();
-  const rowsAfter=sheet.getRange(2,1,sheet.getLastRow()-1,ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length).getValues();
+  const lastAfter=sheet.getLastRow(),appendedCount=lastAfter-lastBefore;
+  if(!Number.isInteger(appendedCount)||appendedCount<1)throw new Error("No se pudo verificar la resolución append-only: el intervalo anexado está vacío o no es válido.");
+  const rowsAfter=sheet.getRange(lastBefore+1,1,appendedCount,ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.length).getValues();
   const persisted=rowsAfter.find(row=>String(row[0]||"")===eventId);
   if(!persisted||String(persisted[1]||"")!==opId||String(persisted[10]||"")!==sourceEventId||String(persisted[9]||"")!==nextStatus)
    throw new Error("No se pudo verificar la resolución append-only después de escribirla.");

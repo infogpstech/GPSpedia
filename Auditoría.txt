@@ -1059,3 +1059,12 @@ Se captura el último número de fila antes de anexar; después de flush se obti
 **Fuera de alcance:** cambios en el esquema, índices persistentes, caché entre solicitudes, paralelización de escrituras, reducción del mapa global de referencias, cambios de estado, permisos, idempotencia, recuperación o publicación del catálogo.
 
 **Evidencia:** auditoría estática sobre la rama y blobs indicados. No se ejecutaron Apps Script, Spreadsheet, Drive ni servicios desplegados. La implementación requerirá simulación de anexos concurrentes, evento ausente, rango vacío y coincidencia íntegra; revisión exacta del diff y parser JavaScript. No desplegado.
+
+
+CIERRE DE IMPLEMENTACIÓN — GP-IMG-722 (2026-12-15)
+- Archivo: JS/Services/admin.js; blob original exacto usado como respaldo de comparación: fae0166933614e1be46b053f8d8b24b66b7cb4b8.
+- appendAdminVehicleFieldUpdateLocked_(): la confirmación posterior al append captura el intervalo desde lastRow + 1 hasta lastAfter y busca el eventId propio. Si el intervalo está vacío o es inválido, falla cerrada. Se mantienen las verificaciones existentes de eventId, opId, vehicleId, kind y sourceEventId.
+- handleResolveVehicleContributionCandidate_(): captura lastBefore antes de leer el ledger y anexar; la confirmación consulta únicamente las filas añadidas hasta lastAfter y mantiene las verificaciones existentes de eventId, opId, sourceEventId y estado.
+- Las lecturas completas previas para idempotencia, candidato y resoluciones anteriores permanecen intactas. También permanece intacta la lectura completa independiente usada por materializeAdminVehicleFieldUpdateInCortes_() para detectar eventos aceptados posteriores.
+- El intervalo incluye todas las filas añadidas en la ventana; la búsqueda se realiza por eventId y cualquier ausencia falla cerrada.
+- Verificaciones aisladas, comparación exacta y Code Review pendientes de ejecutar en este ciclo. Apps Script, Sheets, Drive, concurrencia entre proyectos y medición productiva requieren entorno desplegado. No desplegado.

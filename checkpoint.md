@@ -738,3 +738,14 @@
 - Se mantienen completas las lecturas globales necesarias para idempotencia, conflictos, eventos posteriores y referencias físicas.
 - No se modificó código ni se ejecutaron escrituras productivas en esta fase.
 - Siguiente paso: respaldar por blob el archivo original `JS/Services/admin.js` (`fae0166933614e1be46b053f8d8b24b66b7cb4b8`), implementar ambos cambios acotados, simular concurrencia y verificar el diff.
+
+
+## Continuidad verificada — 2026-12-15
+- Rama de trabajo real: GPSpedia2.6_work.
+- HEAD anterior a GP-IMG-722: 9ef5d6a52892e71c5a36c2b6ade333da7b49526a.
+- Rama protegida GPSpedia2.2.5 sin modificaciones.
+- GP-IMG-722: implementación aplicada en JS/Services/admin.js. Las confirmaciones post-append de los dos escritores ADMIN consultan únicamente el intervalo nuevo y fallan cerradas si no encuentran el evento esperado.
+- Se conservaron las lecturas completas previas de idempotencia/resoluciones y la lectura completa independiente para detectar eventos aceptados posteriores antes de materializar Cortes.
+- Respaldo de comparación del archivo: blob original fae0166933614e1be46b053f8d8b24b66b7cb4b8.
+- Siguiente paso exacto: ejecutar pruebas aisladas de los rangos (una fila, varias filas por anexos concurrentes, evento ausente, rango vacío/límites inválidos), validar sintaxis, comparar el diff contra el respaldo y realizar Code Review. Corregir cualquier observación reiniciando el procedimiento desde auditoría. Después actualizar los registros y crear commit final.
+- No se ejecutaron Apps Script, Sheets ni Drive reales. No desplegado.
