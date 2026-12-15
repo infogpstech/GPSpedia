@@ -357,3 +357,9 @@ ENTRADA T-025.2 — 2026-12-15
 Archivo: tests/local-regression.mjs (ampliación de líneas 136–220; archivo completo 220 líneas).
 Se añadieron seis pruebas sobre JS/Frontend/thumbnailCompressionQueue.js: límite de concurrencia y drenado, prioridad/FIFO, promoción de pendientes, rechazo de promoción activa, override futuro/cancelación, recuperación tras error y métricas.
 La fuente de la cola se verificó contra el blob original ff4ee0cbfd14f589278adcb1e23ebc8fc8f52ad4. Resultado acumulado: Node v22.16.0, 16 pruebas, 16 PASS, 0 FAIL. Sin cambios en código productivo; no se midió compresión real ni coordinación entre pestañas.
+
+
+ENTRADA T-025.3 — 2026-12-15
+Archivo: tests/local-regression.mjs (nueva ampliación de seis pruebas de catálogo offline).
+Cobertura añadida: validación de snapshots e IDs, comparación completa de colecciones, aplicación de upsert/delete por ID, preservación de referencias no afectadas, PyS, reset y colecciones desconocidas, rechazo de revisión/ID/upsert inválido y reset seguro para IDs duplicados/incompletos.
+Resultado local: suite 22/22 PASS en Node v22.16.0. Las seis pruebas se ejecutaron en entorno aislado sobre los bloques objetivo extraídos de offline.js; el harness del repositorio está preparado para cargar el módulo completo y sustituir solo sus dos imports por stubs inertes. La carga del módulo completo y las pruebas de IndexedDB/CacheStorage nativos siguen pendientes. No se modificó JS/Frontend/offline.js.

@@ -1173,3 +1173,10 @@ Riesgo y aislamiento de prueba:
 - No se invocarán initDB(), performOp(), IndexedDB, CacheStorage, localStorage, compresión ni helpers de escritura. No se modifica ni ejecuta el flujo de persistencia.
 - El loader depende de que las importaciones de offline.js sigan siendo declaraciones ESM de una línea; si cambia el formato, la suite deberá fallar de forma visible y actualizarse tras auditoría.
 - No se probará sincronización entre pestañas reales, Service Worker, transacciones nativas ni carrera entre lecturas y purga. Estos casos requieren navegador real.
+
+
+RESULTADO LOCAL T-025.3 — DELTAS DEL CATÁLOGO (2026-12-15)
+- Se añadieron seis casos que cubren validación de snapshots/IDs, comparación de altas/modificaciones/eliminaciones, aplicación de upsert/delete, conservación de colecciones no afectadas, tratamiento de PyS, reset/tipo desconocido, revisiones/IDs/upserts inválidos y fallback seguro ante IDs duplicados o incompletos.
+- La prueba carga JS/Frontend/offline.js desde la ruta del repositorio, retira únicamente sus dos declaraciones import y define stubs inertes para dependencias no invocadas. No llama initDB(), IndexedDB, CacheStorage ni helpers de escritura.
+- Ejecución local 22/22 PASS con Node v22.16.0. Para esta ejecución aislada, el entorno local usó un fixture de prueba con los bloques objetivo extraídos del módulo; no se ejecutó el archivo completo de 123 KB desde un checkout local. Por ello la importación del módulo completo y las APIs nativas quedan pendientes de ejecución en checkout/navegador.
+- No se modifica offline.js ni su zona segura. T-025 continúa en curso.

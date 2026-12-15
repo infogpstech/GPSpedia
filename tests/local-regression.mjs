@@ -218,3 +218,113 @@ test('cola de miniaturas: normaliza límites y rechaza tareas inválidas', async
     await assert.rejects(limiter.run(null), TypeError);
     assert.deepEqual(limiter.getStats(), { limit: 1, active: 0, queued: 0 });
 });
+
+async function loadOfflineCatalogModule() {
+    const source = await readFile(resolve(root, 'JS/Frontend/offline.js'), 'utf8');
+    const imports = source.match(/^import\s.+;\s*$/gm) || [];
+    assert.equal(imports.length, 2, 'Las importaciones de offline.js cambiaron; revisar loader y dependencias antes de continuar.');
+    const withoutImports = source.replace(/^import\s.+;\s*$/gm, '');
+    const stubs = `
+const thumbnailCompressionQueue = { run: task => Promise.resolve().then(task) };
+const getAdminImageUploadPendingKey = () => '';
+const getLegacyAdminImageUploadPendingKey = () => '';
+const getQuarantinedAdminImageUploadPendingKey = () => '';
+const createAdminImageUploadPendingSnapshot = () => null;
+const isAdminImageUploadPendingOwnedBy = () => false;
+`;
+    const encoded = Buffer.from(stubs + withoutImports, 'utf8').toString('base64');
+    return import(`data:text/javascript;base64,${encoded}`);
+}
+const offlineCatalog = await loadOfflineCatalogModule();
+function catalogSnapshot() {
+    return {
+        cortes: [{ id: 'c1', categoria: 'Sedan', year: 2020 }, { id: 'c2', categoria: 'SUV', year: 2021 }],
+        tutoriales: [{ ID: 't1', title: 'Base' }],
+        relay: [{ ID: 'r1', title: 'Relay base' }],
+        logos: [{ id: 'l1', title: 'Logo base' }],
+        cortesPhysical: [{ id: 'c1', physical: true }],
+        extraCollection: [{ id: 'extra-1' }]
+    };
+}
+
+test('catálogo offline: valida snapshots completos e IDs estables únicos', () => {
+    const valid = catalogSnapshot();
+    assert.equal(offlineCatalog.isCompleteCatalogSnapshot(valid), true);
+    assert.equal(offlineCatalog.isCompleteCatalogSnapshot({ ...valid, logos: undefined }), false);
+    assert.equal(offlineCatalog.isCompleteCatalogSnapshot({ ...valid, cortes: [{ id: 'c1' }, { id: 'c1' }] }), false);
+    assert.throws(() => offlineCatalog.indexCatalogItemsById([{ id: ' ' }]), /sin ID estable/);
+    assert.throws(() => offlineCatalog.indexCatalogItemsById([{ id: 'c1' }, { id: 'c1' }]), /duplicado/);
+});
+
+test('catálogo offline: compara altas, cambios, eliminaciones y colecciones completas', () => {
+    const previous = catalogSnapshot();
+    const next = catalogSnapshot();
+    next.cortes = [{ id: 'c1', categoria: 'Pickup', year: 2022 }, { id: 'c3', categoria: 'SUV', year: 2024 }];
+    next.tutoriales = [{ ID: 't1', title: 'Base' }, { ID: 't2', title: 'Nuevo' }];
+    next.relay = [];
+    const diff = offlineCatalog.compareCatalogSnapshots(previous, next);
+    assert.deepEqual(diff.cortes.added.map(x => x.id), ['c3']);
+    assert.deepEqual(diff.cortes.modified.map(x => x.id), ['c1']);
+    assert.deepEqual(diff.cortes.removed.map(x => x.id), ['c2']);
+    assert.deepEqual(diff.collections, { tutoriales: true, relay: true, logos: false });
+    assert.equal(diff.hasChanges, true);
+    assert.equal(offlineCatalog.areCatalogCollectionsEqual([{ b: 2, a: 1 }], [{ a: 1, b: 2 }]), true);
+    assert.equal(offlineCatalog.areCatalogCollectionsEqual([{ a: 1 }, { a: 2 }], [{ a: 2 }, { a: 1 }]), false);
+});
+
+test('catálogo offline: aplica upsert/delete por ID y conserva colecciones no afectadas', () => {
+    const previous = catalogSnapshot();
+    const result = offlineCatalog.applyCatalogChangesToSnapshot(previous, [
+        { revision: 1, collection: 'cortes', operation: 'upsert', recordId: 'c1', snapshot: { id: 'c1', categoria: 'Pickup', year: 2022 } },
+        { revision: 2, collection: 'cortes', operation: 'delete', recordId: 'c2' },
+        { revision: 3, collection: 'cortes', operation: 'upsert', recordId: 'c3', snapshot: { id: 'c3', categoria: 'SUV', year: 2024 } },
+        { revision: 4, collection: 'tutoriales', operation: 'upsert', recordId: 't2', snapshot: { ID: 't2', title: 'Nuevo' } },
+        { revision: 5, collection: 'relay', operation: 'delete', recordId: 'r1' },
+        { revision: 6, collection: 'pys', operation: 'upsert', recordId: 'p1', snapshot: { ID: 'p1' } }
+    ]);
+    assert.equal(result.resetRequired, false);
+    assert.deepEqual(result.snapshot.cortes.map(x => x.id), ['c1', 'c3']);
+    assert.equal(result.snapshot.cortes[0].categoria, 'Pickup');
+    assert.deepEqual(result.snapshot.tutoriales.map(x => x.ID), ['t1', 't2']);
+    assert.deepEqual(result.snapshot.relay, []);
+    assert.deepEqual(result.snapshot.logos, previous.logos);
+    assert.equal(result.snapshot.cortesPhysical, previous.cortesPhysical);
+    assert.equal(result.snapshot.extraCollection, previous.extraCollection);
+    assert.deepEqual(result.snapshot.categoryCounts, { Pickup: 1, SUV: 1 });
+    assert.deepEqual(result.snapshot.sortedCategories, ['Pickup', 'SUV']);
+    assert.equal(previous.cortes.length, 2, 'el snapshot anterior no debe mutarse');
+});
+
+test('catálogo offline: pys no reconstruye colecciones y reset/tipo desconocido solicitan snapshot completo', () => {
+    const previous = catalogSnapshot();
+    const pysOnly = offlineCatalog.applyCatalogChangesToSnapshot(previous, [
+        { revision: 1, collection: 'pys', operation: 'upsert', recordId: 'p1', snapshot: { ID: 'p1' } }
+    ]);
+    assert.equal(pysOnly.resetRequired, false);
+    assert.equal(pysOnly.snapshot.cortes, previous.cortes);
+    assert.equal(pysOnly.snapshot.tutoriales, previous.tutoriales);
+    const reset = offlineCatalog.applyCatalogChangesToSnapshot(previous, [
+        { revision: 2, collection: 'cortes', operation: 'reset', recordId: 'all' }
+    ]);
+    assert.deepEqual(reset, { resetRequired: true, snapshot: null });
+    const unknown = offlineCatalog.applyCatalogChangesToSnapshot(previous, [
+        { revision: 3, collection: 'unknown', operation: 'upsert', recordId: 'x', snapshot: { id: 'x' } }
+    ]);
+    assert.deepEqual(unknown, { resetRequired: true, snapshot: null });
+});
+
+test('catálogo offline: rechaza revisiones, IDs y upserts inconsistentes', () => {
+    const previous = catalogSnapshot();
+    assert.throws(() => offlineCatalog.applyCatalogChangesToSnapshot(previous, [{ revision: 0, collection: 'cortes', operation: 'delete', recordId: 'c1' }]), /revisión inválida/);
+    assert.throws(() => offlineCatalog.applyCatalogChangesToSnapshot(previous, [{ revision: 1, collection: 'cortes', operation: 'delete', recordId: ' ' }]), /ID vacío/);
+    assert.throws(() => offlineCatalog.applyCatalogChangesToSnapshot(previous, [{ revision: 1, collection: 'cortes', operation: 'upsert', recordId: 'c1', snapshot: { id: 'different' } }]), /upsert inválido/);
+    assert.throws(() => offlineCatalog.applyCatalogChangesToSnapshot(previous, [{ revision: 1, collection: 'cortes', operation: 'merge', recordId: 'c1' }]), /upsert inválido/);
+});
+
+test('catálogo offline: IDs incompletos o duplicados en colecciones del feed activan reset seguro', () => {
+    const duplicate = catalogSnapshot(); duplicate.tutoriales = [{ ID: 't1' }, { ID: 't1' }];
+    const missing = catalogSnapshot(); missing.relay = [{ title: 'no id' }];
+    const changes = [{ revision: 1, collection: 'tutoriales', operation: 'delete', recordId: 't1' }];
+    assert.deepEqual(offlineCatalog.applyCatalogChangesToSnapshot(duplicate, changes), { resetRequired: true, snapshot: null });
+    assert.deepEqual(offlineCatalog.applyCatalogChangesToSnapshot(missing, [{ revision: 1, collection: 'relay', operation: 'delete', recordId: 'r1' }]), { resetRequired: true, snapshot: null });
+});

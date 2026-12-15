@@ -792,3 +792,10 @@
 - Resultado acumulado: Node v22.16.0, 16/16 PASS. Casos: concurrencia máxima, drenado, prioridad/FIFO, promoción de tareas pendientes, no promoción de activas, override futuro/cancelación, recuperación tras error y métricas.
 - No se cambió el módulo de producción. La cola opera dentro de una pestaña/instancia; pruebas locales no demuestran sincronización entre pestañas/dispositivos ni rendimiento real de compresión.
 - Siguiente paso: ampliar pruebas sobre deltas y proyecciones del catálogo offline (sin tocar persistencia IndexedDB protegida), y después preparar cobertura de los recorridos WRITE/ADMIN con mocks. T-020 sigue pendiente de medición real.
+
+
+## T-025.3 — pruebas de deltas offline (2026-12-15)
+- Se añadieron seis pruebas de snapshots, IDs, diff de colecciones, upsert/delete, referencias no afectadas, PyS, reset y validación de datos del feed en tests/local-regression.mjs.
+- Suite aislada: 22/22 PASS (Node v22.16.0). Los casos nuevos ejecutaron los bloques objetivo extraídos de JS/Frontend/offline.js con stubs de importación; no se invocó persistencia.
+- Limitación: no se cargó el archivo completo de 123 KB desde un checkout local en esta sesión. El test loader del repositorio sí apunta al módulo completo y elimina sus dos imports para sustituirlos por stubs; validar ese camino en checkout sigue pendiente.
+- No se modificó offline.js ni IndexedDB/CacheStorage. Siguiente paso: validar el loader sobre el archivo completo desde checkout y continuar con pruebas mock de WRITE/ADMIN. Después, pruebas de navegador/almacenamiento y servicios reales requerirán sus entornos respectivos.

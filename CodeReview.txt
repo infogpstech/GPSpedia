@@ -510,3 +510,11 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - Se verifican máximo de dos trabajos simultáneos, liberación y drenado, prioridad/FIFO, promoción solo de trabajos pendientes, override/cancelación y recuperación del scheduler tras rechazo. Se comprueban métricas y límites inválidos.
 - Suite acumulada: 16 tests, 16 PASS, 0 FAIL (Node v22.16.0).
 - Safety & Side Effects: PASS para el archivo de pruebas. No se modifica persistencia, política de compresión, interfaz ni configuración productiva. Las pruebas no prueban cross-tab ni ejecución real de Canvas/OffscreenCanvas.
+
+
+## Code Review — T-025.3 (2026-12-15)
+- Archivo modificado: tests/local-regression.mjs. No se modificó JS/Frontend/offline.js, IndexedDB, CacheStorage ni lógica de producción.
+- El loader verifica que offline.js conserve dos declaraciones import; las elimina del texto cargado y define stubs inertes para cinco dependencias importadas que no se invocan en las funciones objetivo. El archivo completo solo se evalúa en el entorno del checkout.
+- Se revisó que las pruebas llamen únicamente indexCatalogItemsById(), isCompleteCatalogSnapshot(), areCatalogCollectionsEqual(), compareCatalogSnapshots() y applyCatalogChangesToSnapshot(). No se llama initDB(), performOp(), persistCatalogGenerationInStore_() ni APIs de almacenamiento.
+- Seis pruebas locales PASS en fixture aislado; suite acumulada 22/22 PASS. El fixture contiene los bloques de funciones objetivo copiados desde el código inspeccionado; la carga del módulo completo no se ejecutó en esta sesión.
+- Safety & Side Effects: PASS para el alcance del archivo de pruebas. El resultado no certifica IndexedDB/CacheStorage ni sincronización entre pestañas.

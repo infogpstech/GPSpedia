@@ -403,3 +403,7 @@ Se añadió tests/local-regression.mjs (135 líneas), usando Node.js nativo y ca
 
 ### T-025.2 — regresión local de cola de miniaturas (2026-12-15)
 Se añadieron seis pruebas a tests/local-regression.mjs para la cola real de JS/Frontend/thumbnailCompressionQueue.js. La suite acumulada ejecuta 16 pruebas y obtuvo 16 PASS en Node v22.16.0. Se verifican límite concurrente, drenado, prioridad/FIFO, promociones, cancelación de overrides, recuperación tras error y métricas. No prueba coordinación entre pestañas ni compresión de imágenes real. Sin cambios de producción.
+
+
+### T-025.3 — cobertura local de deltas offline (2026-12-15)
+Se añadieron seis pruebas para validar snapshots/IDs, diff de colecciones, aplicación de upsert/delete, preservación de colecciones no afectadas, tratamiento de PyS, reset y entradas inválidas. La suite aislada alcanzó 22/22 PASS en Node v22.16.0. Los casos se ejecutaron contra los bloques objetivo extraídos de offline.js; queda pendiente validar el loader con el módulo completo en checkout y ejecutar APIs nativas de navegador. No se modificó la zona segura de persistencia.
