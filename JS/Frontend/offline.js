@@ -1118,45 +1118,6 @@ function isValidCatalogGenerationManifest_(manifest) {
         typeof manifest.extrasGeneration === 'string' && manifest.extrasGeneration.length > 0;
 }
 
-function readCatalogGenerationFromStore_(store, manifest, done, fail) {
-    if (!isValidCatalogGenerationManifest_(manifest)) { done(null); return; }
-    const snapshot = {};
-    let pending = CATALOG_SNAPSHOT_COLLECTIONS.length;
-    let failed = false;
-    const finish = () => {
-        if (failed || --pending !== 0) return;
-        if (manifest.collections.cortesPhysical) {
-            const physicalRequest = store.get(getCatalogGenerationKey_(manifest.collections.cortesPhysical, 'cortesPhysical'));
-            physicalRequest.onsuccess = () => {
-                if (physicalRequest.result !== undefined) snapshot.cortesPhysical = physicalRequest.result;
-                const extrasRequest = store.get(getCatalogGenerationKey_(manifest.extrasGeneration, 'extras'));
-                extrasRequest.onsuccess = () => {
-                    if (extrasRequest.result && typeof extrasRequest.result === 'object') Object.assign(snapshot, extrasRequest.result);
-                    done(isCompleteCatalogSnapshot(snapshot) ? snapshot : null);
-                };
-                extrasRequest.onerror = () => { failed = true; fail(extrasRequest.error); };
-            };
-            physicalRequest.onerror = () => { failed = true; fail(physicalRequest.error); };
-        } else {
-            const extrasRequest = store.get(getCatalogGenerationKey_(manifest.extrasGeneration, 'extras'));
-            extrasRequest.onsuccess = () => {
-                if (extrasRequest.result && typeof extrasRequest.result === 'object') Object.assign(snapshot, extrasRequest.result);
-                done(isCompleteCatalogSnapshot(snapshot) ? snapshot : null);
-            };
-            extrasRequest.onerror = () => { failed = true; fail(extrasRequest.error); };
-        }
-    };
-    CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => {
-        const request = store.get(getCatalogGenerationKey_(manifest.collections[collection], collection));
-        request.onsuccess = () => { snapshot[collection] = request.result; finish(); };
-        request.onerror = () => { failed = true; fail(request.error); };
-    });
-    // cortesPhysical is optional for legacy snapshots; it is read separately below.
-    pending = CATALOG_SNAPSHOT_COLLECTIONS.length;
-    // The collection callbacks above decrement pending; extras/physical are queued after them.
-    const originalDone = done;
-    done = originalDone;
-}
 
 function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback) {
     const manifestRequest = store.get(CATALOG_GENERATION_MANIFEST_KEY);
@@ -1368,7 +1329,7 @@ export async function getCatalogSyncState() {
                 return;
             }
             const snapshot = {};
-            let pending = CATALOG_SNAPSHOT_COLLECTIONS.length + 1;
+            let pending = CATALOG_SNAPSHOT_COLLECTIONS.length;
             let invalid = false;
             const finish = () => {
                 if (--pending !== 0 || invalid) return;
