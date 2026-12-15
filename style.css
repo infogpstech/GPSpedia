@@ -8433,3 +8433,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     z-index:9999 !important;
     padding:6px 6px 0 0 !important;
 }
+
+
+/* Acciones de navegación en avisos de VIN duplicado. */
+.vin-duplicate-model-link { padding: 2px 8px; margin-left: 5px; font-size: 0.85em; }
