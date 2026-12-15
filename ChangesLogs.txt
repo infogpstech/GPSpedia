@@ -417,3 +417,14 @@ Rama: GPSpedia2.6_work.
 - tests/browser-console-regression.mjs: cuatro pruebas para solicitud GET sin encabezados de preflight, comprobación de salud sin JSONP, autocomplete username y asociación del identificador.
 - Verificación GitHub Actions: run 49597920659, job 152732873481, commit 6b1a1e40c595ecef8f7ba3b0ba23fb78a4a62370; 74/74 PASS, 0 FAIL, 0 skipped.
 - La validación final CORS en navegador y la confirmación de ausencia de advertencias requieren recargar el sitio publicado. No se desplegó Apps Script ni se modificó backend.
+
+
+ENTRADA T-027 — Flujo de alta y finalización suplementaria opcional (2026-12-15)
+- HTML/add_cortes.html: handleStage3Submit() ahora detecta si apertura, alimentación, nota o imágenes contienen datos reales. Los editores enriquecidos sin texto visible se consideran vacíos; cuando no hay información opcional, finaliza hacia el catálogo sin llamar a addSupplementaryInfo.
+- HTML/add_cortes.html: finishWithoutSupplementaryInfo_() elimina solo snapshots vacíos de tipo addSupplementaryInfo que pertenecen al usuario y vehículo actuales; no toca operaciones principales de corte ni snapshots con contenido.
+- HTML/add_cortes.html: se añaden métricas de duración en milisegundos para lectura/preparación de imágenes, checkOperation, solicitud addOrUpdateCut y duración total del paso 2.
+- JS/Services/write.js: se añade logWriteStageTiming_() y métricas de carpeta, cada carga de imagen, materialización en Cortes y vinculación de imágenes. Los logs no incluyen payload ni datos personales.
+- Se conservan las validaciones backend de solicitudes suplementarias vacías, la idempotencia, el orden de Drive y las verificaciones de integridad. No se modifican endpoints ni contratos de escritura.
+- Pruebas: tests/add-cortes-supplementary-regression.mjs, seis escenarios de contenido vacío/real, salida temprana, limpieza selectiva, validación backend y presencia de métricas.
+- Respaldo HTML: 50335a09a1a8757affadef7e55b95cc20f4ba6ef. Respaldo WRITE: c21e285269bb5d0ff2ffc948849ccd53d5ee6cbc.
+- La optimización efectiva de la latencia queda pendiente de medir los segmentos en Apps Script/Drive/Sheets real; no se declara reducción sin evidencia. No se desplegó Apps Script.
