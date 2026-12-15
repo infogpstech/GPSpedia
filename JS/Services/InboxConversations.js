@@ -82,7 +82,7 @@ function inboxConversationRichText_(value, maxLength, field) {
     const hasImage = /<img\b[^>]*\bsrc=/i.test(safeValue);
     if (!visible && !hasImage) throw new Error(field + " está vacío o no contiene contenido permitido.");
     if (visible.length > maxLength) throw new Error(field + " supera el límite de " + maxLength + " caracteres visibles.");
-    if (safeValue.length > maxLength * 12 + 2000) throw new Error("El formato de " + field + " supera el tamaño permitido.");
+    if (safeValue.length > maxLength * 48 + 4096) throw new Error("El formato de " + field + " supera el tamaño permitido.");
     return safeValue;
 }
 
