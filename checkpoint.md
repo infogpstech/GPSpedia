@@ -692,4 +692,4 @@
 - El procesamiento conserva el orden original y detiene el lote en el primer error. Las escrituras de imagen, actualizaciones del baseline y eliminaciones locales no se paralelizan.
 - Verificación: parser V8 PASS; simulación aislada PASS para cero operaciones, tres operaciones y fallo de journal en la segunda. La primera operación termina y la tercera permanece sin procesar.
 - Comparación contra respaldo: cambio limitado al bloque de consultas de la función auditada. No se ejecutaron pruebas nativas de navegador ni Apps Script. No desplegado.
-- Commit de auditoría/plan: 1ae3ed4ccc2d2368fc2ccccd6c0dee649205241b. Commit de implementación y registros: pendiente.
+- Commit de auditoría/plan: 1ae3ed4ccc2d2368fc2ccccd6c0dee649205241b. Commit de implementación y registros: 19e6bccabffa27b4f7e5d20a36ff67eda104a2f8.
