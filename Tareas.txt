@@ -1,15 +1,18 @@
 REGISTRO DE TAREAS — GPSpedia 2.6_work
-Fecha: 2026-12-14
+Fecha: 2026-12-15
 
 ## En curso
-- T-020: completar instrumentación/medición segmentada y línea base reproducible en entorno desplegado.
-- T-025: suite Node/mock completada y CI 39/39 PASS; integración real de navegador/Apps Script/Sheets/Drive y medición T-020 pendientes.
+- T-025: suite Node/mock completada y verificada en GitHub Actions: 70/70 PASS. Queda la fase de integración real T-025.6b/T-025.7.
+- T-020: instrumentación/medición segmentada y línea base reproducible p50/p95 en entorno desplegado.
 
 ## Bloqueadas / decisión pendiente
-- (Ninguna.)
+- Ninguna implementación de código bloqueada. La validación real depende de disponer de staging autorizado, dos contextos de navegador, spreadsheet y carpeta Drive de prueba.
 
 ## Pendientes
-- Validaciones de runtime para GP-IMG-722 y las fases T-021 a T-024: Apps Script, Sheets, Drive, concurrencia real y medición productiva. Requieren entorno desplegado; no desplegar sin autorización.
+- T-025.6b: dos pestañas reales, BroadcastChannel/storage, IndexedDB/CacheStorage nativos, suspensión/reapertura y cambio de sesión.
+- T-025.7: Apps Script/Sheets/Drive reales; concurrencia WRITE/ADMIN, permisos/cuotas, integridad de archivos y recuperación.
+- T-020: medir tiempos segmentados y comparar p50/p95 con línea base en staging.
+- No desplegar ni escribir en datos productivos sin autorización; la rama GPSpedia2.2.5 permanece sin modificar.
 
 ## Completadas
 
@@ -125,3 +128,14 @@ Fecha: 2026-12-14
 - T-025.6a: COMPLETADA EN ALCANCE NODE/MOCK. Seis pruebas de sincronización entre pestañas sobre funciones extraídas del auth.js completo; CI run 49449046372 aprobó la suite acumulada 39/39. Pendiente T-025.6b: dos pestañas/dispositivos reales, IndexedDB/CacheStorage, eventos storage, suspensión/reapertura y concurrencia de sesión. T-025 permanece EN CURSO.
 
 - T-025.7: PENDIENTE. Integración real Apps Script/Sheets/Drive: concurrencia WRITE/ADMIN, idempotencia, recuperación de fallos, permisos/cuotas, integridad de archivos y materialización. Requiere despliegue aislado de pruebas y datos dedicados; no usar producción.
+
+
+## Cierre de pruebas Node/mock — 2026-12-15
+- CI final: run 49452411377, job 152228889574, commit 1d514c276f6e1baa57de316a910acdea42ac6859; success, 70/70 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
+- T-025.4 ampliada: 12 pruebas WRITE en total; siete nuevas para verificación Drive de un solo Blob, recuperación temporal/token, idempotencia, conflicto de contenido, reserved recuperable, file_missing y linked repetido.
+- T-025.5: seis pruebas ADMIN append/idempotencia/resolución; todas siguen PASS.
+- T-025.6a/6c/6d: 18 pruebas de protocolo entre pestañas y cuatro pruebas adicionales de performSilentSync real extraído de ui.js; concurrencia de deltas, cursor, sesiones, fallos, fallback y PyS.
+- T-025.6e/6f: ocho pruebas de persistencia offline extraídas de offline.js; IndexedDB/CacheStorage simulados, generaciones, manifiesto, purga, cursor y recuperación legacy.
+- tests/local-regression.mjs: 22 pruebas de solicitudes, telemetría, invalidación, miniaturas y deltas offline.
+- No se modificó write.js, admin.js, auth.js, ui.js ni offline.js; solo se añadieron/ampliaron tests y documentación. Los mocks no sustituyen servicios Google ni navegador real.
+- Próximo paso: usuario puede iniciar despliegue de prueba en staging aislado para ejecutar T-025.6b, T-025.7 y T-020. No se ha desplegado desde esta sesión.
