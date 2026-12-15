@@ -24,7 +24,7 @@ import { thumbnailObjectUrls } from './imageObjectUrlCache.js';
 import { createInboxPageCache, mergeInboxMessagePages } from './inboxPageCache.js';
 import { loadPysData, getCachedPysData, getPysDataFreshness, invalidatePysDataCache, applyPysCatalogChanges } from './pys-data.js';
 import { captureModalViewState, restoreModalViewState, shouldRecordModalTransition, pushModalNavigationContext, popModalNavigationContext } from './modalNavigation.js';
-import { createRichTextToolbar, sanitizeHtmlContent, refreshRichTextToolbars, mountRichTextEditors, positionRichTextMenu, stripRichTextDemoPlaceholder, bindRichTextEditorSelection_ } from './rich-text.js';
+import { createRichTextToolbar, createRichTextEditor, getRichTextTextLength, sanitizeHtmlContent, refreshRichTextToolbars, mountRichTextEditors, positionRichTextMenu, stripRichTextDemoPlaceholder, bindRichTextEditorSelection_ } from './rich-text.js';
 import { renderActivityLogs, renderActivityContributions, renderActivityInsights } from './activityDashboard.js';
 import { getDriveStorageCriticalState } from './driveStorageAlerts.js';
 import { getOrCreateTermsDeviceId, getDeviceTermsAcceptance, getDeviceTermsSyncStatus, saveDeviceTermsAcceptance } from './termsDeviceAcceptance.js';
@@ -11415,64 +11415,17 @@ export function renderInboxList(items) {
     });
 }
 
-/* TAREA 1.7: BARRA DE ENRIQUECIMIENTO DE TEXTO COMPLETA PARA EL EDITOR DEL INBOX */
-function syncInboxRichEditor_(editor, source) {
-    const maxLength = Number(source.maxLength) || 5000;
-    if ((editor.textContent || "").length > maxLength) {
-        const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
-        let remaining = maxLength, node = null, cutNode = null, cutOffset = 0;
-        while ((node = walker.nextNode())) {
-            if (remaining >= node.nodeValue.length) remaining -= node.nodeValue.length;
-            else { cutNode = node; cutOffset = remaining; break; }
-        }
-        if (cutNode) {
-            const range = document.createRange();
-            range.setStart(cutNode, cutOffset);
-            range.setEnd(editor, editor.childNodes.length);
-            range.deleteContents();
-        }
-    }
-    source.value = sanitizeHtmlContent(editor.innerHTML, "advanced");
-    source.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
+/* El Inbox usa el constructor compartido para mantener una sola lógica de edición. */
 function createInboxRichEditor_(sourceId, editorId, initialHtml, labelText) {
-    const source = inboxCreateNode_("textarea", "inbox-message-source");
-    source.id = sourceId; source.maxLength = 5000; source.value = sanitizeHtmlContent(stripRichTextDemoPlaceholder(initialHtml || ""), "advanced");
-    source.hidden = true; source.tabIndex = -1; source.setAttribute("aria-hidden", "true");
-    const editor = inboxCreateNode_("div", "inbox-message-input inbox-rich-editor");
-    editor.id = editorId; editor.setAttribute("contenteditable", "true");
-    bindRichTextEditorSelection_(editor);
-    editor.setAttribute("role", "textbox"); editor.setAttribute("aria-multiline", "true");
-    editor.setAttribute("aria-label", labelText || "Mensaje"); editor.setAttribute("aria-required", "true");
-    editor.setAttribute("spellcheck", "true"); editor.dataset.placeholder = labelText || "Escribe un mensaje";
-    editor.innerHTML = source.value;
-    editor.addEventListener("input", () => syncInboxRichEditor_(editor, source));
-    editor.addEventListener("paste", event => {
-        event.preventDefault();
-        const clipboard = event.clipboardData;
-        const html = clipboard && clipboard.getData("text/html");
-        const plain = clipboard && clipboard.getData("text/plain");
-        const safeHtml = html ? sanitizeHtmlContent(html, "advanced") : "";
-        const command = safeHtml ? "insertHTML" : "insertText";
-        const value = safeHtml || String(plain || "");
-        let inserted = false;
-        try { inserted = typeof document.execCommand === "function" && document.execCommand(command, false, value) === true; }
-        catch (_) { inserted = false; }
-        if (!inserted) {
-            const selection = window.getSelection?.();
-            if (selection && selection.rangeCount && editor.contains(selection.anchorNode)) {
-                const range = selection.getRangeAt(0);
-                range.deleteContents();
-                const fragment = safeHtml ? range.createContextualFragment(safeHtml) : document.createTextNode(value);
-                const last = fragment.lastChild;
-                range.insertNode(fragment);
-                if (last) { range.setStartAfter(last); range.collapse(true); selection.removeAllRanges(); selection.addRange(range); }
-            }
-        }
-        syncInboxRichEditor_(editor, source);
+    return createRichTextEditor(sourceId, editorId, initialHtml, {
+        mode: "advanced",
+        maxLength: 5000,
+        sourceClass: "inbox-message-source",
+        editorClass: "inbox-message-input inbox-rich-editor",
+        label: labelText || "Mensaje",
+        placeholder: labelText || "Escribe un mensaje",
+        required: true
     });
-    return { editor, source };
 }
 
 export function createInboxRichTextToolbar(targetId) {
@@ -13293,7 +13246,7 @@ export function mostrarDetalleTutorialModal(item, inEditModeTutorial = false) {
                 const newDonde = encontrarInput.value.trim();
                 const newDetalles = detallesInput.value.trim();
                 if (!newTema) { mostrarNotificacion("El tema no puede estar vacío.", "error"); return; }
-                if (newTema.length > 30 || newComo.length > 700 || newDonde.length > 700 || newDetalles.length > 700) {
+                if (newTema.length > 30 || newComo.length > 700 || newDonde.length > 700 || getRichTextTextLength(newDetalles) > 700) {
                     mostrarNotificacion("Revisa los límites de caracteres de los campos.", "error");
                     return;
                 }
@@ -13926,7 +13879,7 @@ export function openSuggestCutModal(vehicleId, corteNum, currentCutData = {}, re
             }
             const normalizedDetails = content.querySelector("#sug-detalles").value.trim();
             if (!normalizedDetails) throw new Error("Explica y justifica el cambio antes de enviar la sugerencia.");
-            if (normalizedDetails.length > 2000) throw new Error("La justificación no puede superar 2000 caracteres.");
+            if (getRichTextTextLength(normalizedDetails) > 2000) throw new Error("La justificación no puede superar 2000 caracteres.");
             const proposedValues = {
                 tipo: content.querySelector("#sug-tipo").value.trim() || currentCutData.tipo || "",
                 ubicacion: content.querySelector("#sug-ubicacion").value.trim(),
@@ -16582,7 +16535,7 @@ export function openAddTutorialModal() {
         }
 
         if (!createdTutorialId && (!tema || tema.length > 30 || comoIdentificarlo.length > 700 ||
-            dondeEncontrarlo.length > 700 || detalles.length > 700)) {
+            dondeEncontrarlo.length > 700 || getRichTextTextLength(detalles) > 700)) {
             showGlobalError("Revisa el tema y los límites de caracteres de los campos.");
             return;
         }
