@@ -53,7 +53,8 @@ test('comprobación de salud usa fetch GET de forma predeterminada y no carga JS
   fetch:async(url,options)=>{requests.push({url,options});return {
    status:200,ok:true,text:async()=>JSON.stringify({service:'GPSpedia-Catalog',version:'2.4.1',status:'available'})
   };},
-  AbortController,Date,Map,Set,Object,Number,String,Boolean,Math,Promise,JSON,Error
+  AbortController,Date,Map,Set,Object,Number,String,Boolean,Math,Promise,JSON,Error,
+  setTimeout,clearTimeout
  };
  vm.runInNewContext(block+';globalThis.invoke=checkAllServicesHealth;',context);
  const result=await context.invoke({serviceKeys:['CATALOG']});
