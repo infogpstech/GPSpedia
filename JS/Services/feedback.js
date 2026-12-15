@@ -2921,7 +2921,7 @@ function normalizeFeedbackRichText_(value, label, maxLength) {
     const visible = richTextVisibleText_(safeValue);
     if (!visible) throw new Error(label + " no puede estar vacío.");
     if (visible.length > maxLength) throw new Error(label + " supera el límite de " + maxLength + " caracteres visibles.");
-    if (safeValue.length > maxLength * 12 + 2000) throw new Error("El formato de " + label + " supera el tamaño permitido.");
+    if (safeValue.length > maxLength * 48 + 4096) throw new Error("El formato de " + label + " supera el tamaño permitido.");
     return safeValue;
 }
 
