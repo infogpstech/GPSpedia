@@ -1124,7 +1124,7 @@ function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback
     manifestRequest.onsuccess = () => {
         const currentManifest = manifestRequest.result;
         const previous = {};
-        let pending = CATALOG_SNAPSHOT_COLLECTIONS.length;
+        let pending = CATALOG_SNAPSHOT_COLLECTIONS.length + (isValidCatalogGenerationManifest_(currentManifest) ? (currentManifest.cortesPhysical ? 2 : 1) : 0);
         const legacyRequest = !isValidCatalogGenerationManifest_(currentManifest) ? store.get('current') : null;
         const finish = () => {
             if (--pending !== 0) return;
@@ -1169,7 +1169,15 @@ function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback
                 request.onsuccess = () => { previous[collection] = request.result; finish(); };
                 request.onerror = () => { try { request.transaction.abort(); } catch (error) {} };
             });
-                } else {
+            const extrasRequest = store.get(getCatalogGenerationKey_(currentManifest.extrasGeneration, 'extras'));
+            extrasRequest.onsuccess = () => { previous.__extras = extrasRequest.result || {}; finish(); };
+            extrasRequest.onerror = () => { try { extrasRequest.transaction.abort(); } catch (error) {} };
+            if (currentManifest.cortesPhysical) {
+                const physicalRequest = store.get(getCatalogGenerationKey_(currentManifest.cortesPhysical, 'cortesPhysical'));
+                physicalRequest.onsuccess = () => { previous.cortesPhysical = physicalRequest.result; finish(); };
+                physicalRequest.onerror = () => { try { physicalRequest.transaction.abort(); } catch (error) {} };
+            }
+        } else {
             pending = 1;
             CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => { previous[collection] = undefined; });
             // Legacy read is part of the same transaction and migration is one-time.
