@@ -394,3 +394,16 @@ GitHub Actions run 49449046372: 39/39 PASS, 0 FAIL, Node v22, 150.887 ms. Ejecut
 
 T-025.6b/T-025.7 — MATRIZ DE INTEGRACIÓN (2026-12-15)
 Se añadió al plan la matriz de pruebas de dos pestañas/navegador, IndexedDB/CacheStorage, BroadcastChannel/storage, sesiones/usuarios, WRITE/Drive/Sheets, ADMIN/concurrencia, recuperación, permisos/cuotas y rendimiento p50/p95 contra baseline. Inspección del árbol: no existe configuración de staging, clasp, package ni Playwright/Cypress. No se desplegó.
+
+
+T-025 — AMPLIACIÓN FINAL DE PRUEBAS NODE/MOCK (2026-12-15)
+Rama: GPSpedia2.6_work. No se modificó código productivo ni se realizó despliegue.
+Archivos de pruebas añadidos/ampliados:
+- tests/catalog-cross-tab-regression.mjs: 18 escenarios para delta/cursor, idempotencia, discontinuidades, aislamiento, fallos asíncronos, invalidación, storage, BroadcastChannel, fallback snapshot y refresco PyS.
+- tests/catalog-ui-sync-regression.mjs: 4 escenarios extraen performSilentSync() real de ui.js y comprueban confirmación, cancelación por generación obsoleta y dos deltas concurrentes.
+- tests/catalog-persistence-regression.mjs: 8 escenarios extraen persistencia real de offline.js y simulan IndexedDB/CacheStorage: round-trip, cursor, reutilización de generaciones, purga de huérfanas, escrituras concurrentes, manifiesto al final y recuperación legacy/fallo parcial.
+- tests/write-image-recovery-regression.mjs: 7 escenarios extraen funciones reales de write.js y simulan Drive/Sheets: un único getBlob, recuperación por nombre/token, idempotencia operationKey+contenido, conflicto de contenido, reserved recuperable, file_missing y linked repetido.
+- tests/admin-postappend-regression.mjs conserva sus 6 escenarios de append, idempotencia, concurrencia intercalada y resolución.
+- tests/local-regression.mjs conserva 22 escenarios de solicitudes, telemetría, invalidación, miniaturas y deltas offline.
+Resultado final GitHub Actions: run 49452411377, job 152228889574, commit 1d514c276f6e1baa57de316a910acdea42ac6859; success, 70/70 PASS, 0 FAIL, 0 skipped, Node v22.23.5, 339.079 ms.
+La suite usa mocks para almacenamiento y servicios externos. No sustituye navegador real con dos pestañas, IndexedDB/CacheStorage nativos, Apps Script, Sheets, Drive, permisos/cuotas, concurrencia entre proyectos ni medición p50/p95. Estas validaciones requieren staging y despliegue de prueba autorizado. Siguiente paso: preparar y ejecutar T-025.6b/T-025.7 y T-020 en entorno aislado; no desplegar desde esta rama.
