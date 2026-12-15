@@ -1,0 +1,29 @@
+name: GPSpedia regression tests
+
+on:
+  push:
+    branches:
+      - GPSpedia2.6_work
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpspedia-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-regression:
+    name: Node.js isolated regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout work branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run regression tests
+        run: node --test tests/*.mjs
