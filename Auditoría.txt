@@ -1241,3 +1241,12 @@ RESULTADO T-025.5 — PRUEBAS MOCK ADMIN POST-APPEND (2026-12-15)
 - Seis casos PASS en fixture local: actualización con filas intercaladas; idempotencia opId sin nueva fila; intervalo vacío y eventId ausente fallan cerrados; resolución con filas intercaladas; requestId repetido sin nueva resolución; intervalo vacío de resolución falla cerrado.
 - La suite acumulada local alcanza 33/33 PASS (Node v22.16.0). La ejecución de esta sesión utilizó fixture de las funciones auditadas; el archivo comprometido extrae los bloques reales de admin.js al ejecutarse desde un checkout completo. Esa extracción contra el archivo completo de 1 MB sigue pendiente.
 - No se modificó admin.js, AportesVehiculo ni Cortes. No se ejecutaron servicios Apps Script/Sheets reales ni despliegue.
+
+
+CI — VALIDACIÓN DE EXTRACTORES CONTRA FUENTES COMPLETAS (2026-12-15)
+- Workflow: .github/workflows/regression-tests.yml, limitado a pushes de GPSpedia2.6_work y workflow_dispatch; no contiene pasos de despliegue.
+- Run: 49447444570; job: 152212164529; commit probado: 1569cd58f4c1076850aa15424330ceb905e9c1d0.
+- Resultado: success; Node.js v22; 33 tests, 33 pass, 0 fail, 0 skipped; duración total de tests 90.783 ms.
+- El run ejecutó tests/local-regression.mjs, tests/write-image-journal-regression.mjs y tests/admin-postappend-regression.mjs desde el checkout GitHub. Por tanto, el loader de offline.js se ejecutó con el archivo completo; los extractores de WRITE y ADMIN seleccionaron los bloques reales de sus archivos completos. Quedó resuelta la limitación de fixtures de las ejecuciones locales previas.
+- Alcance probado: lógica Node/ECMAScript y mocks de servicios. No equivale a ejecución en Apps Script real ni valida transacciones, cuotas, permisos, latencia real de Sheets/Drive, IndexedDB/CacheStorage del navegador o sincronización entre pestañas/dispositivos.
+- Advertencias del runner: acciones checkout@v4/setup-node@v4 anuncian runtime interno Node 20 en proceso de retirada; GitHub las ejecutó con Node 24. La suite terminó correctamente. No desplegado.

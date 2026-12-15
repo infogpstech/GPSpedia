@@ -375,3 +375,8 @@ ENTRADA T-025.5 — 2026-12-15
 Archivo nuevo: tests/admin-postappend-regression.mjs (130 líneas).
 Pruebas mock de las funciones reales objetivo: appendAdminVehicleFieldUpdateLocked_() y handleResolveVehicleContributionCandidate_(). Casos: append con filas intercaladas, repetición idempotente, intervalo vacío/evento ausente, resolución con append intercalado, requestId repetido e intervalo vacío de resolución.
 Resultado de fixture local: 6/6 PASS; suite acumulada: 33/33 PASS (Node v22.16.0). El test comprometido extrae los bloques desde JS/Services/admin.js en un checkout; esa ejecución sobre el archivo completo aún queda pendiente. Sin cambios de producción ni servicios Google reales.
+
+
+CI T-025 — 2026-12-15
+Se añadió .github/workflows/regression-tests.yml para ejecutar node --test tests/*.mjs solo en pushes de GPSpedia2.6_work o manualmente; no realiza despliegues.
+Ejecución GitHub Actions 49447444570, commit 1569cd58f4c1076850aa15424330ceb905e9c1d0: 33/33 PASS, 0 FAIL, Node.js v22, 90.783 ms. Validó los loaders contra offline.js completo y los bloques reales de write.js/admin.js. No ejecutó servicios Google ni navegador real.

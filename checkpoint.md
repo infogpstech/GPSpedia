@@ -825,3 +825,13 @@
 - Resultado de fixture local: 6/6 PASS. Suite combinada: 33/33 PASS (Node v22.16.0).
 - Límite: la sesión ejecutó fixture local de los bloques auditados; el test comprometido extrae las funciones desde el admin.js completo al correr en checkout, pero esa extracción no se ejecutó aquí. No se modificó producción ni se probaron servicios Google reales.
 - Siguiente paso: ejecutar la suite completa en checkout para validar los extractores contra los archivos reales. Después preparar matriz de pruebas de integración para navegador/Apps Script y medición de T-020, sin despliegue no autorizado.
+
+
+## Validación CI completa — T-025.1 a T-025.5 (2026-12-15)
+- Rama: GPSpedia2.6_work.
+- Commit de código/pruebas/workflow validado: 1569cd58f4c1076850aa15424330ceb905e9c1d0.
+- Workflow .github/workflows/regression-tests.yml; run 49447444570; job 152212164529.
+- Resultado: success; 33 tests, 33 pass, 0 fail, 0 skipped; Node.js v22; 90.783 ms.
+- Se ejecutaron los loaders contra offline.js completo y se extrajeron los bloques auditados desde los archivos completos write.js y admin.js. Los resultados anteriores basados en fixtures quedan sustituidos por esta validación CI.
+- T-025.1 a T-025.5 completadas en alcance de pruebas Node/mock. La suite no ejecuta Apps Script real, servicios Sheets/Drive, navegador/IndexedDB/CacheStorage ni coordinación entre pestañas/dispositivos.
+- Siguiente paso: T-025.6, preparar validación de integración en entorno autorizado y medición segmentada T-020. No desplegar sin autorización.

@@ -536,3 +536,11 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - Seis pruebas PASS en fixture: rango post-append incluye filas intercaladas y encuentra eventId propio; lectura completa previa de idempotencia sigue presente; opId/requestId repetidos no duplican filas; rango vacío y evento ausente fallan cerrados; resolución confirma su intervalo.
 - Suite acumulada local: 33 tests, 33 PASS, 0 FAIL (Node v22.16.0). El extractor sobre admin.js completo queda pendiente de ejecutar desde checkout.
 - Safety & Side Effects: PASS para harness. No se modifica admin.js ni se invocan servicios Google reales.
+
+
+## Revisión CI de T-025.1–T-025.5 (2026-12-15)
+- Workflow: .github/workflows/regression-tests.yml, trigger push restringido a GPSpedia2.6_work y workflow_dispatch; permisos contents: read; sin pasos de publicación/despliegue.
+- Run 49447444570 / job 152212164529 / commit 1569cd58f4c1076850aa15424330ceb905e9c1d0: success, 33/33 PASS, 0 FAIL, Node v22, 90.783 ms.
+- El checkout real permitió ejecutar offline.js completo y extraer desde los archivos completos los bloques auditados de write.js y admin.js. Los resultados ya no dependen de los fixtures usados en el desarrollo local.
+- No se ejecutó Apps Script ni se conectó a Sheets/Drive; no se probó IndexedDB/CacheStorage real, concurrencia entre proyectos, cuotas/permisos ni latencia productiva.
+- El workflow no realiza despliegues. Las advertencias de runtime de acciones v4 no afectaron la ejecución.

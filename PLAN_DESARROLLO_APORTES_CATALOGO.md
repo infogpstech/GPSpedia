@@ -415,3 +415,7 @@ Se añadió tests/write-image-journal-regression.mjs con cinco casos para append
 
 ### T-025.5 — regresión local ADMIN post-append (2026-12-15)
 Se incorporó tests/admin-postappend-regression.mjs con seis escenarios mock de las dos funciones ADMIN optimizadas: verificación del intervalo nuevo con filas intercaladas, idempotencia, resolución, requestId repetido y fallos cerrados. Suite acumulada 33/33 PASS en Node v22.16.0. El resultado local utilizó fixture; la extracción desde admin.js completo queda pendiente de ejecutar en checkout. No se modificó producción.
+
+
+### Cierre de pruebas Node/mock T-025.1–T-025.5 (2026-12-15)
+Se creó workflow de GitHub Actions limitado a GPSpedia2.6_work y ejecución manual. Run 49447444570: 33/33 PASS, 0 FAIL, Node.js v22, 90.783 ms. La ejecución validó los loaders contra offline.js completo y los bloques de WRITE/ADMIN extraídos de sus archivos completos. La cobertura abarca CATALOG/reintentos/telemetría, invalidación, cola de miniaturas, deltas offline, journal/lease WRITE y post-append ADMIN. No cubre servicios Google reales ni APIs nativas del navegador; la siguiente fase es T-025.6 en entorno de integración autorizado, junto con la medición T-020.
