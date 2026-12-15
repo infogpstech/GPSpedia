@@ -649,8 +649,8 @@ Respaldo: backup/GPSpedia2.6_work-T028-rich-text-20261215.
 - No se desplegó Apps Script.
 
 ## Pruebas
-- GitHub Actions run 49632902565, job 152858751937, commit 411e81aa3e3cba0380daf75222e7307d161aa1a5: success; 89/89 PASS, 0 FAIL, 0 skipped; Node v22.23.5.
-- tests/rich-text-color-regression.mjs cubre selección/color, sanitización WRITE/ADMIN/FEEDBACK, fuentes, entidades, conteo visible, ubicaciones ADMIN, Inbox, hoja CSS compartida y ausencia de JS inline en add_cortes.
+- GitHub Actions run 49632902565, job 152858751937, commit 10bd98f23d3eaa40da9c52aa57e5973f55b82c82: success; 90/90 PASS, 0 FAIL, 0 skipped; Node v22.23.5.
+- tests/rich-text-color-regression.mjs cubre selección/color, sanitización WRITE/ADMIN/FEEDBACK, fuentes, entidades, conteo visible, ubicaciones ADMIN, Inbox, hoja CSS compartida y ausencia de JS inline en add_cortes. También ejecuta node --check sobre los ocho módulos JavaScript modificados.
 - tests/add-cortes-supplementary-regression.mjs actualizado para leer el módulo externo; sus seis casos también pasan en la suite.
 - GitHub Pages run 49632899877 para el mismo HEAD: success.
 - No se ejecutó navegador real Android/desktop, Apps Script, Sheets ni Drive; la suite usa extracción de funciones y mocks.
