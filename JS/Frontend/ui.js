@@ -777,15 +777,39 @@ async function resolvePendingAdminImageOperationsBeforeDiscard_(vehicleId) {
     const operations = Array.from(pendingAdminImageUploads.entries())
         .filter(([key, operation]) => key.startsWith(ownerVehicleKey + "::") && String(operation.ownerId || "") === ownerId)
         .map(([, operation]) => operation);
-    for (const operation of operations) {
-        // El journal de carga (ADMIN/Drive) y la fila física (CATALOG/Cortes)
-        // son lecturas independientes: solaparlas reduce la espera sin cambiar
-        // la validación ni el orden de las decisiones/reintentos posteriores.
-        const [statusResponse,projectionResponse]=await Promise.all([
-            routeAction("getAdminImageUploadStatus",{...getDeveloperSessionPayload(),vehicleId:operation.vehicleId,fieldName:operation.fieldName,opId:operation.id}),
-            routeAction("getVehicleProjection",{vehicleId:String(operation.vehicleId||"").trim(),...getDeveloperSessionPayload()})
-        ]);
-        const status=mergeCatalogImageProjection_(operation.vehicleId,operation.fieldName,statusResponse,projectionResponse);
+    if (!operations.length) return;
+    // Todas las operaciones pertenecen al mismo vehículo: compartir una lectura
+    // física y consultar en paralelo los journals independientes de cada opId.
+    const statusResultsPromise = Promise.all(operations.map(async operation => {
+        try {
+            const value = await routeAction("getAdminImageUploadStatus", {
+                ...getDeveloperSessionPayload(), vehicleId: operation.vehicleId,
+                fieldName: operation.fieldName, opId: operation.id
+            });
+            return { fulfilled: true, value };
+        } catch (error) {
+            return { fulfilled: false, error };
+        }
+    }));
+    const [statusResults, projectionResponse] = await Promise.all([
+        statusResultsPromise,
+        routeAction("getVehicleProjection", {
+            vehicleId: cleanVehicleId, ...getDeveloperSessionPayload()
+        })
+    ]);
+    if (!isCurrentUiSessionContext_(editSession)) {
+        throw new Error("La sesión cambió durante la consulta de los reemplazos. Las operaciones locales se conservan para reconciliarlas con la cuenta propietaria.");
+    }
+    for (let index = 0; index < operations.length; index += 1) {
+        const operation = operations[index];
+        const statusResult = statusResults[index];
+        if (!statusResult || statusResult.fulfilled !== true) {
+            throw statusResult && statusResult.error
+                ? statusResult.error
+                : new Error("No se pudo consultar el journal del reemplazo " + operation.id + ".");
+        }
+        const status = mergeCatalogImageProjection_(operation.vehicleId, operation.fieldName,
+            statusResult.value, projectionResponse);
         if (!isCurrentUiSessionContext_(editSession)) {
             throw new Error("La sesión cambió durante la consulta del reemplazo. La operación local se conserva para reconciliarla con la cuenta propietaria.");
         }

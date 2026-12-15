@@ -684,3 +684,12 @@
 - Verificación: parser V8 PASS; simulación aislada PASS para eliminación directa y fallback tras resultado false, preservando el eventId esperado. Comparación contra respaldo: cambio limitado al helper auditado.
 - No se ejecutaron pruebas nativas de navegador/IndexedDB; quedan para despliegue. No desplegado.
 - Commit de auditoría/plan: 612c391065c415616fc8616ad6772db7139deb1e. Commit de implementación y registros: 7a65ec17256d47ffa7c7e38fe3aab3992cbe1bf8.
+
+
+## T-023.7 — reconciliación agrupada de imágenes pendientes (A-040)
+- Auditoría A-040 y plan registrados antes de editar. Respaldo exacto de JS/Frontend/ui.js: blob SHA 32f735acf25a21039a29b527def1042d2468426f.
+- Implementación: resolvePendingAdminImageOperationsBeforeDiscard_() obtiene una sola proyección física por vehículo y consulta en paralelo cada journal de ImageUploadEvents por opId.
+- El procesamiento conserva el orden original y detiene el lote en el primer error. Las escrituras de imagen, actualizaciones del baseline y eliminaciones locales no se paralelizan.
+- Verificación: parser V8 PASS; simulación aislada PASS para cero operaciones, tres operaciones y fallo de journal en la segunda. La primera operación termina y la tercera permanece sin procesar.
+- Comparación contra respaldo: cambio limitado al bloque de consultas de la función auditada. No se ejecutaron pruebas nativas de navegador ni Apps Script. No desplegado.
+- Commit de auditoría/plan: 1ae3ed4ccc2d2368fc2ccccd6c0dee649205241b. Commit de implementación y registros: pendiente.

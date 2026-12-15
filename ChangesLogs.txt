@@ -325,3 +325,9 @@ ENTRADA 034 — Pruebas locales de T-024.3 y correcciones de recuperación (2026
 - Se retiró una asignación a adminModalFieldVersions que utilizaba currentImageUrl y response.eventId sin que existieran en el ámbito de la función.
 - Se añadió una nota para conservar el eventId esperado del modal: la cancelación de una carga no crea un evento de campo y el baseline físico se actualiza antes de limpiar la operación.
 - Se mantienen sin cambios la verificación de sesión, la eliminación local por propietario/opId y la recuperación mediante relectura de IndexedDB.
+
+
+037. T-023.7 — JS/Frontend/ui.js (función resolvePendingAdminImageOperationsBeforeDiscard_(), aprox. líneas 783–817).
+- Se consolidó la lectura getVehicleProjection en una sola consulta por vehículo para el conjunto de operaciones pendientes.
+- Las consultas getAdminImageUploadStatus se inician en paralelo por opId y capturan sus errores individualmente; los resultados se procesan en el orden original.
+- Las cargas/reintentos, actualizaciones de baseline y limpiezas locales permanecen secuenciales. Si un journal falla, se detiene el procesamiento en esa operación y no se procesan las posteriores.

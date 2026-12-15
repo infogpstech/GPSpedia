@@ -328,3 +328,6 @@ Un reset, generación incompleta, manifiesto inválido o divergencia conserva re
 **Aceptación:** cero operaciones = cero llamadas; una operación = una proyección y un estado de journal; N operaciones = una proyección y N estados de journal concurrentes; resultados procesados en orden original; error en una operación posterior no impide completar las anteriores; no se limpian operaciones posteriores al error; escrituras y baselines siguen secuenciales.
 **Respaldo:** ui.js SHA 32f735acf25a21039a29b527def1042d2468426f.
 **Estado:** auditoría y respaldo completados; implementación pendiente.
+
+
+**Resultado T-023.7 / A-040:** completado en JS/Frontend/ui.js. La reconciliación de operaciones de imagen pendientes consulta una sola vez la fila física del vehículo y ejecuta en paralelo las consultas de journal independientes por opId. Los resultados se procesan en el orden original; errores posteriores no impiden completar las operaciones anteriores, y las operaciones posteriores al error permanecen pendientes. Las escrituras, actualizaciones de baseline y limpiezas siguen secuenciales. Simulaciones aisladas PASS para cero, una/múltiples operaciones y fallo intermedio; parser V8 PASS. Validación de navegador/Apps Script real reservada para despliegue. Respaldo comparado: 32f735acf25a21039a29b527def1042d2468426f. No desplegado.
