@@ -8,7 +8,7 @@
 export const API_ENDPOINTS = Object.freeze({
     AUTH: "https://script.google.com/macros/s/AKfycbwdmZCYmfq6ODjpOt_Ebjf_z6MZg5vsl1rD_sTEe45YiYX9WE8LXIa8cO9vSa5jwWruTQ/exec",
     CATALOG: "https://script.google.com/macros/s/AKfycbycbc9tM8RdygdASMQ4otCR9nQVtPX7Np9S2ihaWjdbDBi3s7Ezw4reARboho0X7NET/exec",
-    WRITE: "https://script.google.com/macros/s/AKfycbzDK52J9WXDqOIuOQSgPyxp3AeD1Ah-_Jnie-I6G-rcnb7AhCML59FxNqMU_90gkMQu/exec",
+    WRITE: "https://script.google.com/macros/s/AKfycbxdNYd_aoduoHgTVwQhv0JgqMM3y5UL6vMFW0lBwydSBDROB9CFW_NS7Lyn3I7vm2DF/exec",
     FEEDBACK: "https://script.google.com/macros/s/AKfycbzGCOHMqkGsMu5KQRCmQ-Y0-YB1EEnfebl7Q032PHP0UFAuedHO9DK4InwMn3kkAL48fg/exec",
     UTILITIES: "https://script.google.com/macros/s/AKfycbz4o70pO45BHIFKCWyM3i3JtfVrYPUVzEEsCwdnn4GzFntcypt9R_7ottZ_yXgLUL5V/exec",
     ADMIN: "https://script.google.com/macros/s/AKfycbwhoUgesXuMg_8ram8HrqebJJ2NBHjy0LKqSYBjsBBP4n44iRJ7lo9YXBkb3sQKvsE7Jw/exec"
