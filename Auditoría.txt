@@ -1490,3 +1490,16 @@ Referencias técnicas:
 La sesión no dispuso de herramienta de navegación web para consultar esas páginas en vivo; se registran como referencias oficiales para revisión. Se mantuvieron las operaciones existentes de formato compatibles y se usó Selection/Range para la selección/aplicación del color.
 
 Dictamen: implementación y suite Node/mock aprobadas. La persistencia real de colores queda pendiente de desplegar los servicios Apps Script por el procedimiento autorizado y probar los campos en navegador Android y escritorio.
+
+
+Respaldo de archivos funcionales antes de T-028 (rama backup/GPSpedia2.6_work-T028-rich-text-20261215):
+- JS/Frontend/rich-text.js: e3a8250ca2ef70e436c046a2aa43a1df443086c2
+- JS/Frontend/ui.js: 6ddb1f9f070b76290dd47bba18e965dcbc25ec3e
+- JS/Services/write.js: e4e94c15fd8dc3f90bedd99dd79059c42848e8d1
+- JS/Services/admin.js: ebd6036cf880b7c207de7b35b717642c8d409827
+- JS/Services/feedback.js: 46de12a3193639febb3fb6658843b5c187ccb25a
+- JS/Services/InboxConversations.js: 6eddd6342cb82d96e065f56038eaae0c8d0e1507
+- HTML/add_cortes.html: 466f4c04c8290ba62da07933d0017c2db5b3dcfb
+- style.css: d402a4b6599efb9662f8438c01ca0c5aaa865c89
+- button-system.css: 07cb80fb06d14e46da2114550d68fd12c52e0aa6
+- index.html: a8e500b5245fc75b0648e1bf5ffabef187c7a37a
