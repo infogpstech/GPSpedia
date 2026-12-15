@@ -262,7 +262,9 @@ body textarea {
     line-height: 1.35;
     box-sizing: border-box;
     transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-}/* Igualar controles dentro de formularios y modales,
+}
+
+/* Igualar controles dentro de formularios y modales,
 donde existían reglas locales
    con mayor especificidad que la base global. */
 body .form-group input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
