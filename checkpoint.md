@@ -701,4 +701,4 @@
 - La lectura final getCatalogData() se mantiene para verificar la restauración y sincronizar el catálogo global.
 - Verificación: parser V8 PASS; comparación aislada de campos editables contra la fila física PASS; respuesta ausente/ID no coincidente no permite iniciar restauración. Diff limitado a la primera consulta.
 - No se ejecutaron pruebas reales de CATALOG/Sheets ni navegador. No desplegado.
-- Commit de auditoría/plan: 5949ffa7f7c3dacf5fddedb29e96d791ff0a563b. Commit de implementación y registros: pendiente.
+- Commit de auditoría/plan: 5949ffa7f7c3dacf5fddedb29e96d791ff0a563b. Commit de implementación y registros: 070c385ae032006b5dc644b26e1c154433f434e8.
