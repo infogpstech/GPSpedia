@@ -6,7 +6,9 @@ import { dirname, resolve } from 'node:path';
 import vm from 'node:vm';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const html=await readFile(resolve(root,'HTML/add_cortes.html'),'utf8');
+const pageHtml=await readFile(resolve(root,'HTML/add_cortes.html'),'utf8');
+const addCutScript=await readFile(resolve(root,'JS/Frontend/add-cortes.js'),'utf8');
+const html=pageHtml+'\n'+addCutScript;
 const write=await readFile(resolve(root,'JS/Services/write.js'),'utf8');
 const helperStart=html.indexOf('function hasSupplementaryEditorContent_(');
 const helperEnd=html.indexOf('async function finishWithoutSupplementaryInfo_(',helperStart);
