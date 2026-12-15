@@ -74,6 +74,18 @@ function ensureInboxConversationSheets_() {
 function inboxConversationRows_(sheet, width) {
     return !sheet || sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, width).getValues();
 }
+function inboxConversationRichText_(value, maxLength, field) {
+    if (typeof value !== "string") throw new Error(field + " debe ser texto.");
+    const normalized = value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
+    const safeValue = sanitizePysRichText_(normalized);
+    const visible = richTextVisibleText_(safeValue);
+    const hasImage = /<img\b[^>]*\bsrc=/i.test(safeValue);
+    if (!visible && !hasImage) throw new Error(field + " está vacío o no contiene contenido permitido.");
+    if (visible.length > maxLength) throw new Error(field + " supera el límite de " + maxLength + " caracteres visibles.");
+    if (safeValue.length > maxLength * 12 + 2000) throw new Error("El formato de " + field + " supera el tamaño permitido.");
+    return safeValue;
+}
+
 function inboxConversationText_(value, maxLength, field, allowNewlines) {
     if (typeof value !== "string") throw new Error(field + " debe ser texto.");
     let normalized = value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
@@ -388,7 +400,7 @@ function handleCreateInboxConversation(payload) {
     inboxAssertTextOnlyPayload_(payload);
     inboxAssertSingleRecipient_(payload);
     const subject = inboxConversationText_(payload.subject,150,"El asunto",false);
-    const body = inboxConversationText_(payload.body,5000,"El mensaje",true);
+    const body = inboxConversationRichText_(payload.body,5000,"El mensaje");
     const category = String(payload.category || "general").trim().toLowerCase();
     if (!INBOX_CATEGORIES_.has(category)) throw new Error("La categoría no está permitida.");
     const createKey = inboxConversationKey_(payload.idempotencyKey,"La clave de creación");
@@ -438,7 +450,7 @@ function handleSendInboxMessage(payload) {
     inboxAssertTextOnlyPayload_(payload);
     const conversationId = String(payload.conversationId || "").trim();
     if (!conversationId || conversationId.length > 100) throw new Error("La conversación no es válida.");
-    const body = inboxConversationText_(payload.body,5000,"El mensaje",true), key = inboxConversationKey_(payload.idempotencyKey,"La clave idempotente");
+    const body = inboxConversationRichText_(payload.body,5000,"El mensaje"), key = inboxConversationKey_(payload.idempotencyKey,"La clave idempotente");
     const hash = inboxConversationHash_({conversationId,authorId:actor.id,body});
     return runInboxConversationAction_(() => {
         const sheets = ensureInboxConversationSheets_(), conversations = inboxConversationRows_(sheets.conversations,INBOX_CONVERSATION_HEADERS_.length);
