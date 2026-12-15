@@ -2,7 +2,7 @@ REGISTRO DE TAREAS — GPSpedia 2.6_work
 Fecha: 2026-12-15
 
 ## En curso
-- T-028: auditoría y corrección de editores enriquecidos implementadas en código; color/selección unificados, sanitización y límites visibles en WRITE/ADMIN/FEEDBACK/Inbox, CSS compartido y JS externo. CI 89/89 PASS y GitHub Pages success. Pendiente despliegue autorizado de Apps Script y prueba real de persistencia en Android/escritorio; no se ha desplegado backend.
+- T-028: auditoría y corrección de editores enriquecidos implementadas en código; color/selección unificados, sanitización y límites visibles en WRITE/ADMIN/FEEDBACK/Inbox, CSS compartido y JS externo. CI 90/90 PASS (incluye node --check de los ocho módulos) y GitHub Pages success. Pendiente despliegue autorizado de Apps Script y prueba real de persistencia en Android/escritorio; no se ha desplegado backend.
 - T-027: cierre del paso 3 sin datos opcionales implementado; instrumentación segmentada añadida al alta de vehículo nuevo. CI acumulado 89/89 PASS. Pendiente prueba real del flujo y medición de Drive/Sheets tras despliegue autorizado de WRITE. No se declara resuelta la demora de 1:50 sin identificar su tramo dominante.
 - T-026: correcciones frontend de errores de consola implementadas y suite CI 74/74 PASS. Pendiente recargar el sitio publicado y confirmar en navegador que el feed CATALOG responde y desaparecen las advertencias.
 - T-025: suite Node/mock completada y verificada en GitHub Actions: 70/70 PASS. Queda la fase de integración real T-025.6b/T-025.7.
