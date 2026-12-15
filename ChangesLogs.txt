@@ -428,3 +428,18 @@ ENTRADA T-027 — Flujo de alta y finalización suplementaria opcional (2026-12-
 - Pruebas: tests/add-cortes-supplementary-regression.mjs, seis escenarios de contenido vacío/real, salida temprana, limpieza selectiva, validación backend y presencia de métricas.
 - Respaldo HTML: 50335a09a1a8757affadef7e55b95cc20f4ba6ef. Respaldo WRITE: c21e285269bb5d0ff2ffc948849ccd53d5ee6cbc.
 - La optimización efectiva de la latencia queda pendiente de medir los segmentos en Apps Script/Drive/Sheets real; no se declara reducción sin evidencia. No se desplegó Apps Script.
+
+
+ENTRADA T-028 — Auditoría y corrección integral de editores enriquecidos (2026-12-15)
+Rama: GPSpedia2.6_work.
+- JS/Frontend/rich-text.js: ambos tipos de barra guardan la selección al interactuar con el selector de color y aplican el color una sola vez en change. Se añade getRichTextTextLength() y createRichTextEditor() para compartir conteo y sincronización.
+- JS/Frontend/ui.js: Inbox reutiliza el editor común; tutoriales y sugerencias validan caracteres visibles, no el HTML. Los avisos VIN generados por JavaScript usan nodos y addEventListener.
+- JS/Frontend/add-cortes.js: nuevo módulo externo para la lógica que antes estaba inline en HTML/add_cortes.html. Las acciones de lightbox, vista previa, fallback de imágenes, sugerencias y VIN usan addEventListener.
+- HTML/add_cortes.html: elimina el script inline y los atributos de evento inline; carga rich-text.css y add-cortes.js.
+- style.css y button-system.css: se retiran los estilos específicos de editores enriquecidos. rich-text.css concentra las reglas compartidas y se carga desde index.html y add_cortes.html.
+- WRITE/ADMIN/FEEDBACK/Inbox: se conservan colores y fuentes permitidos, se preserva &nbsp;, se sanitiza el HTML en las rutas de guardado y los límites se calculan sobre texto visible. ADMIN incluye las tres ubicaciones entre sus campos enriquecidos. Inbox valida y sanitiza el cuerpo sin perder imágenes seguras.
+- No se eliminaron controles ni funciones de formato existentes; no se cambiaron los contratos de API ni los esquemas de Sheets.
+- Pruebas: tests/rich-text-color-regression.mjs y tests/add-cortes-supplementary-regression.mjs actualizado para el módulo externo.
+- GitHub Actions run 49632902565 / job 152858751937 / commit 411e81aa3e3cba0380daf75222e7307d161aa1a5: success, 89/89 PASS, 0 FAIL, 0 skipped.
+- GitHub Pages run 49632899877 para el mismo commit: success.
+- No se ejecutó navegador real ni escritura real en Apps Script/Sheets/Drive. No se desplegaron WRITE, ADMIN, FEEDBACK ni Inbox a Apps Script. La persistencia real queda pendiente de despliegue autorizado y prueba Android/desktop.
