@@ -94,3 +94,6 @@ Fecha: 2026-12-14
 
 
 - T-023.5: completada a nivel de código y revisión estática. La confirmación ADMIN actualiza `cortes` y `cortesPhysical` en una sola actualización de estado local, preservando IDs, registros no afectados y eventId. Simulación aislada PASS. Navegador real y sincronización entre sesiones pendientes. No desplegado.
+
+
+- T-024.3.1: EN CURSO (A-038). Purga transaccional de generaciones huérfanas en IndexedDB, limitada a claves versionadas no referenciadas por el manifiesto activo. CacheStorage conserva generaciones históricas porque no hay garantía de lectura cross-tab terminada; no borrar hasta diseñar un protocolo seguro. Auditoría y respaldo exacto completados; implementación pendiente.
