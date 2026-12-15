@@ -90,7 +90,7 @@ Fecha: 2026-12-14
 - T-024.2: COMPLETADA a nivel de código y revisión estática (A-035 RESUELTA). El emisor transmite deltas versionados y proyecciones físicas con secuencia completa; el receptor valida cursores, revisiones, IDs, sesión y generación. Payload limitado a 750 000 caracteres; ante cualquier divergencia conserva fallback completo. PyS-only y mensajes antiguos mantienen compatibilidad. Simulación aislada 9/9 PASS. No se ejecutaron pruebas reales de navegador/IndexedDB/BroadcastChannel ni CI. No desplegado.
 
 
-- T-024.3: EN CURSO (A-036). Autorización expresa recibida. Se implementó el manifiesto de generaciones y la persistencia selectiva por colección en IndexedDB y CacheStorage; revisión estática provisional PASS. Pendientes pruebas reales de migración, interrupción, concurrencia, parser/runtime y limpieza segura de generaciones antiguas. No desplegado.
+- T-024.3: EN CURSO (A-036). Implementación y pruebas locales aisladas completadas; parser V8 y pruebas simuladas de migración, escritura selectiva, cursor, CacheStorage, interrupción y concurrencia PASS. El repositorio no tiene pipeline de build (ES modules nativos). Pendientes pruebas en navegador real, escenarios entre pestañas y limpieza segura de generaciones antiguas. No desplegado.
 
 
 - T-023.5: completada a nivel de código y revisión estática. La confirmación ADMIN actualiza `cortes` y `cortesPhysical` en una sola actualización de estado local, preservando IDs, registros no afectados y eventId. Simulación aislada PASS. Navegador real y sincronización entre sesiones pendientes. No desplegado.

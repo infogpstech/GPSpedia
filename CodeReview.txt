@@ -467,3 +467,14 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - Validaciones pendientes: parser real/node --check, navegador con IndexedDB y CacheStorage, migración de datos reales, interrupción de escritura, dos pestañas concurrentes, almacenamiento/capacidad y medición de bytes/latencia. No hay suite/CI identificada. No desplegado.
 - Observación abierta: las generaciones antiguas quedan conservadas; la limpieza/compactación segura debe añadirse tras validar retención del manifiesto activo y concurrencia. No se ejecuta limpieza destructiva en esta iteración.
 - Resultado provisional: revisión estática PASS con validaciones de runtime pendientes; T-024.3 no se declara cerrada.
+
+
+## Pruebas locales y revisión complementaria — T-024.3 (2026-12-14)
+**Resultado de validaciones locales: PASS en pruebas aisladas / pendiente navegador real.**
+- Gramática del módulo offline.js comprobada con el motor V8 disponible tras retirar import/export (sin alterar el archivo fuente); PASS.
+- Gramática de main.js, thumbnailCompressionQueue.js y adminImageUploadIsolation.js; PASS.
+- IndexedDB simulado: migración current a primera generación, publicación de cursor, escritura selectiva al cambiar solo relay, reutilización de colecciones no modificadas y cortesPhysical, metadatos extras, reparación de extras faltante; PASS.
+- CacheStorage simulado: round-trip, cursor, reuso de generaciones, lectura heredada, concurrencia de dos escrituras serializadas, e interrupción antes de publicar manifiesto conservando la generación anterior; PASS.
+- Defectos encontrados y corregidos durante pruebas: recuperación heredada de CacheStorage cuando falta la entrada extras; regeneración de extras cuando su entrada versionada no existe; recuperación IndexedDB a current cuando la generación no se puede reconstruir.
+- Construcción: no hay package.json, lockfile ni configuración de bundler/build en raíz; index.html carga main.js como ES module nativo. No existe comando de compilación del proyecto. Se verificó sintaxis de entrypoint y módulos relacionados.
+- Pendiente: pruebas en Chromium/Firefox real con IndexedDB y CacheStorage nativos, recarga offline, bloqueo de IDB por otra pestaña, concurrencia entre pestañas, datos corruptos en disco y medición de bytes/tiempo. No desplegado.

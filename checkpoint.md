@@ -652,3 +652,14 @@
 - Revisión estática: delimitadores/cadenas balanceados. Comparación del diff desde el diseño: solo offline.js tiene cambios funcionales.
 - Code Review provisional PASS estático. Pendientes: node --check/parser, navegador/IndexedDB/CacheStorage real, migración, interrupción, concurrencia entre pestañas, medición y limpieza segura de generaciones antiguas. No desplegado.
 - T-024.3 permanece EN CURSO; no declarar cierre hasta completar pruebas y revisar cualquier observación.
+
+
+## Pruebas locales T-024.3 — 2026-12-14
+- HEAD previo al registro de pruebas: e7632d91018d83ee45464fcd91c91bad0d9faf27.
+- Fuente probada: JS/Frontend/offline.js; parser V8 PASS (import/export retirados solo en la cadena de análisis, no en el archivo). También PASS para JS/Frontend/main.js, thumbnailCompressionQueue.js y adminImageUploadIsolation.js.
+- IndexedDB simulado: migración de current, generación inicial, cursor, cambio selectivo de relay, reutilización de colecciones y cortesPhysical no modificados, y reparación de extras faltante: PASS.
+- CacheStorage simulado: round-trip, cursor, reutilización, lectura de snapshot heredado, dos escrituras concurrentes serializadas e interrupción antes de publicar manifiesto conservando snapshot anterior: PASS.
+- Durante las pruebas se corrigió la ruta de recuperación de CacheStorage al faltar extras, la reutilización de extras ausente en IndexedDB y la recuperación de current cuando la generación v2 es ilegible.
+- Construcción: no existe package.json, lockfile ni configuración de bundler; index.html carga JS/Frontend/main.js como módulo ES nativo. No hay comando build. Sintaxis del entrypoint y módulos de dependencia directos comprobada.
+- Límite de las pruebas: store IndexedDB y CacheStorage simulados en V8; no se ejecutó navegador real ni API nativa, service worker, bloqueo por otra pestaña o medición de rendimiento.
+- Siguiente paso: pruebas en navegador real y entre pestañas; después diseñar/validar la limpieza segura de generaciones antiguas. T-024.3 sigue EN CURSO; no desplegado.

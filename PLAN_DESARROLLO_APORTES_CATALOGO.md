@@ -281,7 +281,7 @@ El helper ADMIN verificaba cada nuevo UUID buscando en todo el historial. Se ali
 
 
 ### T-024.3 — Persistencia incremental de IndexedDB y CacheStorage (A-036)
-**Estado:** IMPLEMENTACIÓN PARCIAL; autorización, auditoría y diseño registrados. Revisión estática provisional PASS; pruebas de runtime pendientes.
+**Estado:** IMPLEMENTACIÓN Y PRUEBAS LOCALES AISLADAS COMPLETADAS; pruebas de navegador real pendientes.
 **Objetivo:** evitar serializar y escribir las cuatro colecciones completas en cada delta pequeño, sin perder atomicidad del cursor, compatibilidad offline ni recuperación.
 **Diseño:** mantener DB_VERSION y object store catalog; introducir claves por generación para cortes, tutoriales, relay, logos y cortesPhysical, junto con manifiesto activo. En una transacción IndexedDB, leer generación vigente, comparar colecciones, escribir únicamente las modificadas y publicar manifiesto/cursor juntos. Mantener lectura heredada de current/syncCursor.
 En CacheStorage, almacenar entradas inmutables por generación y publicar el manifiesto al final. Validar que todas las colecciones existan antes de aceptar generación; conservar lectura del JSON heredado. Mantener saveCatalog() como snapshot completo sin cursor, saveCatalogCursor() como actualización exclusiva del cursor y getCatalog()/getCatalogSyncState() como contratos compatibles.
@@ -290,3 +290,5 @@ Un reset, generación incompleta, manifiesto inválido o divergencia conserva re
 **Respaldos exactos:** offline.js 1595785958edb137317c7ccef721553df99ebc1d; auth.js 1d8a59224806825e0c76dfa1831cf403eda449c4.
 **Límite:** no cambiar feed backend, esquema de eventos, BroadcastChannel, polling ni desplegar servicios.
 - **Implementación parcial:** JS/Frontend/offline.js incorpora manifiesto por generación y persistencia selectiva para IndexedDB y CacheStorage. El contrato público consumido por auth.js se conserva. Comparación estática limitada al archivo previsto; delimitadores balanceados. La limpieza de generaciones antiguas y las pruebas reales de navegador/almacenamiento siguen pendientes. No desplegado.
+
+- **Pruebas locales 2026-12-14:** parser V8 PASS para offline.js y módulos directos; IndexedDB/CacheStorage simulados PASS para migración, escritura selectiva, cursor, recuperación de extras, lectura heredada, concurrencia serializada e interrupción antes del manifiesto. Se corrigieron los defectos descubiertos. No existe pipeline de build; index.html usa módulos ES nativos. Pendientes pruebas en navegador real, multi-pestaña y limpieza segura de generaciones.

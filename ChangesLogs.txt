@@ -302,3 +302,13 @@ ENTRADA 033 — T-024.3: persistencia granular del catálogo (2026-12-14)
 - CacheStorage usa entradas inmutables por generación y publica el manifiesto después de escribir sus colecciones; se conserva lectura del archivo JSON heredado.
 - saveCatalogCursor() actualiza el cursor sin reescribir colecciones. Los fallos de generación incompleta no se aceptan como snapshots válidos.
 - No se modificaron auth.js, backend, feed, BroadcastChannel, polling ni DB_VERSION. No se desplegó.
+
+
+ENTRADA 034 — Pruebas locales de T-024.3 y correcciones de recuperación (2026-12-14)
+- Se ejecutó análisis sintáctico del módulo real JS/Frontend/offline.js en el motor V8 disponible, retirando únicamente las declaraciones import/export para validar la gramática del cuerpo del módulo: PASS.
+- Se ejecutó análisis sintáctico de main.js, thumbnailCompressionQueue.js y adminImageUploadIsolation.js: PASS.
+- Prueba aislada de persistencia IndexedDB (store simulado con callbacks asíncronos): migración del snapshot heredado current; publicación de manifiesto/cursor; cambio de una sola colección; reutilización de cortes/tutoriales/logos/cortesPhysical y metadatos sin cambios; reparación de entrada extras ausente: PASS.
+- Prueba aislada CacheStorage (implementación simulada de Cache/Response): escritura/lectura completa, cursor, reutilización de generaciones, lectura del snapshot heredado, dos escrituras concurrentes serializadas y recuperación de la generación previa cuando falla la publicación del manifiesto: PASS.
+- Las pruebas detectaron dos defectos de recuperación y se corrigieron: el lector de CacheStorage salía antes de intentar el snapshot heredado cuando faltaban extras; IndexedDB podía conservar una referencia a extras ausente si su contenido esperado era vacío. También se añadió recuperación desde current cuando la generación versionada no puede reconstruirse.
+- Verificación de construcción: el repositorio no contiene package.json, lockfile ni configuración de bundler/build; index.html carga JS/Frontend/main.js como módulo nativo del navegador. Se verificó la sintaxis del entrypoint y de los módulos directamente relacionados; no existe un comando de build configurado que pueda ejecutarse.
+- Limitación: IndexedDB y CacheStorage fueron simulados dentro de V8; no se ejecutó navegador real, IndexedDB nativo, service worker, prueba de pestañas reales ni medición de rendimiento.
