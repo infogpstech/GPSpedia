@@ -1,3 +1,24 @@
+# Checkpoint — Corrección de errores de consola (2026-12-15)
+
+## Estado
+- Rama: GPSpedia2.6_work.
+- Implementación: CORS de feed CATALOG corregido al retirar encabezados no simples del GET; chequeo de salud migrado de JSONP a fetch GET por defecto; formulario de recuperación ahora incluye username/autocomplete y asocia el identificador verificado.
+- Archivos: JS/Frontend/api-config.js, index.html, JS/Frontend/main.js.
+- Pruebas: tests/browser-console-regression.mjs (4 nuevas).
+- GitHub Actions: run 49597920659, job 152732873481, commit probado 6b1a1e40c595ecef8f7ba3b0ba23fb78a4a62370; 74/74 PASS, 0 FAIL, 0 skipped.
+- CI verde confirma los contratos simulados. No se pudo probar CORS real desde navegador ni acceder a Apps Script por limitación de red del entorno.
+- No se modificó el backend Apps Script ni se hizo despliegue manual.
+
+## Verificación pendiente
+Después de que el frontend de esta rama esté publicado, recargar la aplicación sin caché y confirmar:
+1. GET de catalogFeed sin solicitud OPTIONS ni error CORS.
+2. Feed devuelve JSON y se establece cursor inicial sin RouteActionError.
+3. No aparecen las advertencias document.write de las comprobaciones de salud.
+4. Chrome ya no muestra el aviso de username en password-recovery-reset-form.
+Si CORS persiste sin preflight, revisar permisos/despliegue del web app CATALOG (ejecutar como propietario y acceso adecuado) y la respuesta/redirect real del endpoint; no se puede corregir esa configuración desde este repositorio.
+
+---
+
 # Checkpoint actual — GPSpedia 2.6_work (2026-12-15)
 
 ## Estado verificado
