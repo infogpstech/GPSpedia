@@ -799,3 +799,13 @@
 - Suite aislada: 22/22 PASS (Node v22.16.0). Los casos nuevos ejecutaron los bloques objetivo extraídos de JS/Frontend/offline.js con stubs de importación; no se invocó persistencia.
 - Limitación: no se cargó el archivo completo de 123 KB desde un checkout local en esta sesión. El test loader del repositorio sí apunta al módulo completo y elimina sus dos imports para sustituirlos por stubs; validar ese camino en checkout sigue pendiente.
 - No se modificó offline.js ni IndexedDB/CacheStorage. Siguiente paso: validar el loader sobre el archivo completo desde checkout y continuar con pruebas mock de WRITE/ADMIN. Después, pruebas de navegador/almacenamiento y servicios reales requerirán sus entornos respectivos.
+
+
+## Checkpoint de continuidad — T-025 (2026-12-15)
+- Rama verificada: GPSpedia2.6_work.
+- HEAD verificado antes de este checkpoint: 2ada78a9fef74c0a99772a69ad7a0aec90bb7a29.
+- tests/local-regression.mjs contiene 22 pruebas. Dieciséis se ejecutaron contra módulos fuente cuyo SHA coincide con GitHub; seis pruebas de deltas se ejecutaron en fixture local aislado con bloques objetivo revisados. Resultado de esa ejecución: 22/22 PASS (Node v22.16.0).
+- El archivo de prueba del repositorio carga offline.js completo al ejecutarse desde un checkout y sustituye únicamente sus dos imports por stubs inertes; ese camino de carga del módulo completo no se ejecutó desde esta sesión porque no hay checkout completo local.
+- No se modificó código productivo. No se ejecutaron navegador real, IndexedDB/CacheStorage nativos, Apps Script, Sheets, Drive, dos pestañas/dispositivos ni medición productiva.
+- T-025.1 y T-025.2 completadas en alcance local; T-025.3 con pruebas añadidas y validación parcial. T-025 y T-020 siguen en curso.
+- Siguiente paso: ejecutar la suite en un checkout completo de GPSpedia2.6_work para validar la carga real de offline.js; después auditar y preparar pruebas mock de WRITE/ADMIN reutilizando los escenarios de idempotencia/recuperación de A-006. Las pruebas de integración real y la medición de T-020 requieren entorno autorizado. No desplegar.
