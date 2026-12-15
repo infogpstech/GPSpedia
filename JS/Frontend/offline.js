@@ -1242,11 +1242,13 @@ export async function getCatalogFallbackCache() {
                     CATALOG_SNAPSHOT_COLLECTIONS.forEach((key, index) => { snapshot[key] = responses[index]; });
                     if (manifest.cortesPhysical) snapshot.cortesPhysical = responses[responses.length - 1];
                     const extrasResponse = await cache.match(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(manifest.extrasGeneration, 'extras')));
-                    if (!extrasResponse) return null;
-                    const extras = await extrasResponse.json();
-                    if (!extras || typeof extras !== 'object' || Array.isArray(extras)) return null;
-                    Object.assign(snapshot, extras);
-                    if (isCompleteCatalogSnapshot(snapshot)) return { snapshot, cursor: manifest.cursor, savedAt: manifest.savedAt || 0, manifest };
+                    if (extrasResponse) {
+                        const extras = await extrasResponse.json();
+                        if (extras && typeof extras === 'object' && !Array.isArray(extras)) {
+                            Object.assign(snapshot, extras);
+                            if (isCompleteCatalogSnapshot(snapshot)) return { snapshot, cursor: manifest.cursor, savedAt: manifest.savedAt || 0, manifest };
+                        }
+                    }
                 }
             }
         }
@@ -1372,6 +1374,22 @@ export async function getCatalogSyncState() {
         };
         return result;
     }, { silent: true });
+    if (state && state.snapshot) return state;
+    // Si una generación está incompleta o corrupta, intenta recuperar el último
+    // snapshot heredado antes de pedir una descarga completa al servidor.
+    const legacyState = await performCatalogSyncTransaction('readonly', store => {
+        const legacy = { snapshot: null, cursor: null };
+        const snapshotRequest = store.get('current');
+        const cursorRequest = store.get(CATALOG_SYNC_CURSOR_KEY);
+        snapshotRequest.onsuccess = () => {
+            legacy.snapshot = isCompleteCatalogSnapshot(snapshotRequest.result) ? snapshotRequest.result : null;
+        };
+        cursorRequest.onsuccess = () => {
+            legacy.cursor = Number.isSafeInteger(cursorRequest.result) && cursorRequest.result >= 0 ? cursorRequest.result : null;
+        };
+        return legacy;
+    }, { silent: true });
+    if (legacyState && legacyState.snapshot) return legacyState;
     return state || { snapshot: null, cursor: null };
 }
 
