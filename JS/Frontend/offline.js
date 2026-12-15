@@ -1121,7 +1121,7 @@ function isValidCatalogGenerationManifest_(manifest) {
 function readCatalogGenerationFromStore_(store, manifest, done, fail) {
     if (!isValidCatalogGenerationManifest_(manifest)) { done(null); return; }
     const snapshot = {};
-    let pending = CATALOG_SNAPSHOT_COLLECTIONS.length + 1;
+    let pending = CATALOG_SNAPSHOT_COLLECTIONS.length;
     let failed = false;
     const finish = () => {
         if (failed || --pending !== 0) return;
@@ -1163,7 +1163,7 @@ function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback
     manifestRequest.onsuccess = () => {
         const currentManifest = manifestRequest.result;
         const previous = {};
-        let pending = CATALOG_SNAPSHOT_COLLECTIONS.length + 1;
+        let pending = CATALOG_SNAPSHOT_COLLECTIONS.length;
         const legacyRequest = !isValidCatalogGenerationManifest_(currentManifest) ? store.get('current') : null;
         const finish = () => {
             if (--pending !== 0) return;
@@ -1191,7 +1191,7 @@ function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback
                 }
             }
             const extras = getCatalogSnapshotExtras_(newData);
-            const oldExtras = oldSnapshot.__extras || getCatalogSnapshotExtras_(oldSnapshot);
+            const oldExtras = oldSnapshot.__extras || {};
             const extrasGeneration = currentManifest && currentManifest.extrasGeneration &&
                 stableCatalogValue(extras) === stableCatalogValue(oldExtras)
                 ? currentManifest.extrasGeneration : generation;
@@ -1208,15 +1208,8 @@ function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback
                 request.onsuccess = () => { previous[collection] = request.result; finish(); };
                 request.onerror = () => { try { request.transaction.abort(); } catch (error) {} };
             });
-            if (currentManifest.cortesPhysical) {
-                const physicalRequest = store.get(getCatalogGenerationKey_(currentManifest.cortesPhysical, 'cortesPhysical'));
-                physicalRequest.onsuccess = () => { previous.cortesPhysical = physicalRequest.result; };
-                physicalRequest.onerror = () => { try { physicalRequest.transaction.abort(); } catch (error) {} };
-            }
-            const extrasRequest = store.get(getCatalogGenerationKey_(currentManifest.extrasGeneration, 'extras'));
-            extrasRequest.onsuccess = () => { previous.__extras = extrasRequest.result || {}; };
-            extrasRequest.onerror = () => { try { extrasRequest.transaction.abort(); } catch (error) {} };
-        } else {
+                } else {
+            pending = 1;
             CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => { previous[collection] = undefined; });
             // Legacy read is part of the same transaction and migration is one-time.
             legacyRequest.onsuccess = () => {
@@ -1240,7 +1233,7 @@ export async function saveCatalog(newData) {
         persistCatalogGenerationInStore_(store, newData, null, value => { saved = value; });
         return { get saved() { return saved; } };
     }, { silent: true });
-    if (!result) return { saved: false, storage: 'indexeddb' };
+    if (!result || !result.saved) return { saved: false, storage: 'indexeddb' };
     newData.cortes.slice(-15).forEach(item => cacheItemImages(item).catch(() => {}));
     return newData;
 }
@@ -1415,9 +1408,9 @@ export async function saveCatalogWithCursor(newData, cursor) {
         persistCatalogGenerationInStore_(store, newData, cursor, value => { saved = value; });
         return { get saved() { return saved; } };
     }, { silent: true });
-    if (!result) return { saved: false, storage: 'indexeddb', cursor };
+    if (!result || !result.saved) return { saved: false, storage: 'indexeddb', cursor };
     newData.cortes.slice(-15).forEach(item => cacheItemImages(item).catch(() => {}));
-    return result;
+    return result.saved;
 }
 
 /** Actualiza cursor y manifiesto sin reescribir colecciones. */
@@ -1437,7 +1430,7 @@ export async function saveCatalogCursor(cursor) {
         };
         return { get saved() { return saved.value; } };
     }, { silent: true });
-    return result || { saved: false, storage: 'indexeddb', cursor };
+    return result && result.saved ? result.saved : { saved: false, storage: 'indexeddb', cursor };
 }
 
 /**
