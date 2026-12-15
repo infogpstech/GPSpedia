@@ -1,3 +1,29 @@
+# Checkpoint — T-027 alta de vehículo y finalización opcional (2026-12-15)
+
+## Estado
+- Rama: GPSpedia2.6_work.
+- Corrección: si el usuario deja vacíos apertura, alimentación, nota e imágenes en el paso 3, el frontend termina el flujo sin llamar addSupplementaryInfo.
+- Recuperación: solo se limpia un snapshot addSupplementaryInfo vacío del mismo usuario y vehículo. Las operaciones principales y los snapshots con contenido se conservan.
+- Backend: se mantiene SUPPLEMENTARY_EMPTY_PAYLOAD como validación de solicitudes vacías.
+- Rendimiento: métricas de cliente para preparación de imágenes, checkOperation, WRITE y total; métricas de WRITE para carpeta, cada carga de imagen, materialización en Cortes y linking.
+- No se modificó ni desplegó Apps Script. El backend WRITE requiere publicación independiente para que sus nuevos Logger estén activos.
+- No se declara reducida la demora de 1:50 hasta medir el tramo dominante en el servicio desplegado.
+
+## Archivos y respaldos
+- HTML/add_cortes.html — blob previo 50335a09a1a8757affadef7e55b95cc20f4ba6ef.
+- JS/Services/write.js — blob previo c21e285269bb5d0ff2ffc948849ccd53d5ee6cbc.
+- tests/add-cortes-supplementary-regression.mjs — seis escenarios nuevos.
+- Documentación: Auditoría.txt entrada 004, ChangesLogs.txt T-027, Tareas.txt T-027, CodeReview.txt T-027.
+
+## Validación pendiente
+1. Confirmar CI final de Node en el último HEAD.
+2. Publicar HTML del frontend y probar el alta de vehículo nuevo con paso 3 vacío y con información suplementaria.
+3. Publicar WRITE por el procedimiento autorizado para activar Logger segmentado.
+4. Realizar un alta controlada con las dos imágenes y comparar consola del navegador con Cloud Logs de WRITE.
+5. Optimizar únicamente el tramo que aparezca como dominante, preservando las verificaciones de integridad e idempotencia.
+
+---
+
 # Checkpoint — Corrección de errores de consola (2026-12-15)
 
 ## Estado
