@@ -631,3 +631,5 @@
 - Code Review: PASS estático. Simulación aislada PASS para actualización doble, preservación de registros ajenos y eventId vacío.
 - No se ejecutaron pruebas reales de navegador, Apps Script/Sheets, sincronización cross-tab ni concurrencia. No desplegado.
 - Siguiente tarea: continuar T-024.3 (persistencia incremental) con auditoría y diseño de migración de IndexedDB/CacheStorage; cualquier cambio de contrato deberá seguir el procedimiento de Zona Segura.
+
+- Commit de implementación T-023.5: `16cfbd9a98247628e5139194592f2bd2094afe35`. Auditoría previa A-037: `ade06fa1fc79929c7332752c2e91b7d3d686c6b7`.
