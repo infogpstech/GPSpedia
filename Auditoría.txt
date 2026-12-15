@@ -1180,3 +1180,28 @@ RESULTADO LOCAL T-025.3 — DELTAS DEL CATÁLOGO (2026-12-15)
 - La prueba carga JS/Frontend/offline.js desde la ruta del repositorio, retira únicamente sus dos declaraciones import y define stubs inertes para dependencias no invocadas. No llama initDB(), IndexedDB, CacheStorage ni helpers de escritura.
 - Ejecución local 22/22 PASS con Node v22.16.0. Para esta ejecución aislada, el entorno local usó un fixture de prueba con los bloques objetivo extraídos del módulo; no se ejecutó el archivo completo de 123 KB desde un checkout local. Por ello la importación del módulo completo y las APIs nativas quedan pendientes de ejecución en checkout/navegador.
 - No se modifica offline.js ni su zona segura. T-025 continúa en curso.
+
+
+T-025.4 — AUDITORÍA PREVIA DE PRUEBAS MOCK WRITE (2026-12-15)
+Archivo de producción examinado: JS/Services/write.js, blob original c21e285269bb5d0ff2ffc948849ccd53d5ee6cbc (248.630 caracteres, 4.218 líneas). No se modificará. El harness extraerá únicamente los bloques auditados por marcadores estables y ejecutará las funciones reales dentro de vm con mocks.
+
+Alcance exacto de funciones/constantes:
+- ImageUploadEvents: IMAGE_UPLOAD_EVENTS_HEADERS_, getOrCreateImageUploadEventsSheet_(), appendImageUploadEvent_(), findImageUploadEventsByColumnValue_(), readImageUploadEventsByToken_(), projectImageUploadEvents_(), findImageUploadEventsByOperationKey_(), appendImageUploadEventRequired_().
+- Identidad/verificación: calculateImageUploadContentHash_(), buildImageUploadOperationKey(), buildImageUploadToken(), parseImageUploadDescription_(), buildImageUploadDescription_(), getImageUploadFileId_(), verifyImageUploadFile_(), findExistingImageUpload(), getExtensionFromMimeType().
+- Coordinación y flujo: markImageUploadLinkedWithShortLedgerLock_(), markImageUploadLinked(), acquireWriteImageUploadOperationLease_(), releaseWriteImageUploadOperationLease_(), uploadImageToDriveWithShortLedgerLocks_(), uploadImageToDrive().
+
+Dependencias externas que se simularán: SpreadsheetApp.flush; DriveApp.getFileById/getFolderById; PropertiesService.getScriptProperties; LockService.getScriptLock; Utilities.base64Decode/newBlob/computeDigest/getUuid; Logger.log. getSpreadsheet() y getImageUploadReferences_() se sustituirán en el contexto de prueba por fixtures deterministas. No se conectará a servicios Google ni se enviarán peticiones HTTP.
+
+Garantías que deben cubrirse:
+1. Repetir operationKey + contenido idéntico reutiliza el mismo fileId/URL, sin segundo archivo ni eventos innecesarios.
+2. Reutilizar operationKey con contenido diferente falla por conflicto antes de crear otro archivo.
+3. Una lease activa impide ejecutar una segunda carga con la misma clave; liberar la lease del propietario permite reintentar.
+4. Un evento reserved con archivo temporal ya creado se recupera por nombre/token, se verifica y completa pending sin duplicar archivo.
+5. Dos fileId para el mismo token producen requires_review; no se elige ganador.
+6. Un fileId journalizado ausente en Drive genera file_missing y no crea sustituto.
+7. Repetir linked no anexa una segunda transición linked.
+8. appendImageUploadEvent_ confirma el UUID solo en filas nuevas e incluye anexos concurrentes dentro del intervalo.
+9. findImageUploadEventsByColumnValue_ conserva coincidencia exacta, orden y lectura por bloques contiguos.
+10. verifyImageUploadFile_ obtiene un único Blob por verificación y mantiene MIME, tamaño, hash, carpeta, token y metadatos.
+
+Límites: los mocks prueban las funciones reales del código y simulan el contrato de servicios; no equivalen a dos ejecuciones Apps Script concurrentes, cuotas, permisos ni latencia real de Drive/Sheets. La ejecución no debe modificar ni importar cambios a JS/Services/write.js.
