@@ -618,9 +618,48 @@ Respaldos de referencia: HTML/add_cortes.html 50335a09a1a8757affadef7e55b95cc20f
 ## Pruebas
 - tests/add-cortes-supplementary-regression.mjs: seis casos para editores vacíos/visibles, imagen, salida temprana sin POST, preservación del rechazo backend, limpieza selectiva y métricas.
 - Primera ejecución CI en commit eb6573a7070871905f3863bcca5731cf71b88961: 74/75 PASS; la prueba nueva detectó regex con barras invertidas duplicadas. Se corrigió el patrón fuente antes de continuar.
-- La ejecución final de la suite en el HEAD documentado debe completarse; el resultado se actualizará aquí cuando GitHub Actions termine.
+- CI final: GitHub Actions run 49632902565, job 152858751937, commit 411e81aa3e3cba0380daf75222e7307d161aa1a5; success, 89/89 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
 - No se ejecutó navegador real ni Apps Script/Sheets/Drive reales. No se desplegó Apps Script.
 
 ## Dictamen provisional
-- Corrección del flujo opcional: revisión estática favorable, pendiente CI final y validación de navegador.
-- Optimización de latencia: instrumentación implementada; reducción efectiva pendiente de medir y corregir el tramo dominante.
+- Corrección del flujo opcional: revisión estática y suite Node/mock aprobadas; prueba real de navegador pendiente.
+- Optimización de latencia: instrumentación implementada; reducción efectiva pendiente de medir y corregir el tramo dominante en Apps Script/Drive/Sheets.
+
+
+# CODE REVIEW — T-028 / Editores enriquecidos y persistencia de colores (2026-12-15)
+Rama: GPSpedia2.6_work.
+HEAD validado: 411e81aa3e3cba0380daf75222e7307d161aa1a5.
+Respaldo: backup/GPSpedia2.6_work-T028-rich-text-20261215.
+
+## Alcance revisado
+- JS/Frontend/rich-text.js: selección guardada antes de abrir el selector de color; aplicación única en change; normalización de color compartida. Constructor/sincronización de editor y conteo de texto visible compartidos.
+- JS/Frontend/ui.js: Inbox reutiliza el editor común; validaciones de tutorial/sugerencia cuentan texto visible.
+- JS/Frontend/add-cortes.js y HTML/add_cortes.html: el módulo de la página se externalizó y se retiraron scripts/atributos de evento inline. Las acciones existentes se conservan con addEventListener.
+- style.css y button-system.css: estilos de editor extraídos a rich-text.css; index.html y add_cortes.html cargan la hoja compartida.
+- WRITE, ADMIN, FEEDBACK e Inbox: sanitización homogénea y medición por texto visible; se alinean allowlists de fuentes/colores y se conserva &nbsp;. Las tres ubicaciones ADMIN se tratan como campos enriquecidos.
+- Se mantuvieron las funciones de negrita, cursiva, subrayado, color, fuentes, tamaños, listas, enlaces e imágenes; no se retiraron herramientas ni se modificaron contratos de API o esquemas de Sheets.
+
+## Safety & Side Effects
+- El selector de color aplica el valor confirmado una sola vez, usando el rango guardado antes de que el control nativo reciba el foco. Los eventos input repetidos dejaron de aplicar formato sobre el cursor colapsado.
+- Los servicios sanitizan antes de persistir; los colores y fuentes se limitan a allowlists. Los atributos/eventos HTML no permitidos siguen siendo eliminados.
+- Los límites de usuario se miden sobre texto visible, no sobre etiquetas. Un límite separado de marcado impide payloads desproporcionados sin penalizar el formato normal.
+- Inbox conserva imágenes seguras; su editor usa el mismo constructor y sincronización del módulo común.
+- Los estilos específicos de editores quedan en rich-text.css; no se altera el resto del sistema visual.
+- No se modifican endpoints, contratos, estructuras de Sheets/Drive, datos productivos ni permisos.
+- No se desplegó Apps Script.
+
+## Pruebas
+- GitHub Actions run 49632902565, job 152858751937, commit 411e81aa3e3cba0380daf75222e7307d161aa1a5: success; 89/89 PASS, 0 FAIL, 0 skipped; Node v22.23.5.
+- tests/rich-text-color-regression.mjs cubre selección/color, sanitización WRITE/ADMIN/FEEDBACK, fuentes, entidades, conteo visible, ubicaciones ADMIN, Inbox, hoja CSS compartida y ausencia de JS inline en add_cortes.
+- tests/add-cortes-supplementary-regression.mjs actualizado para leer el módulo externo; sus seis casos también pasan en la suite.
+- GitHub Pages run 49632899877 para el mismo HEAD: success.
+- No se ejecutó navegador real Android/desktop, Apps Script, Sheets ni Drive; la suite usa extracción de funciones y mocks.
+
+## Observaciones y límites
+- document.execCommand permanece para los comandos de formato existentes por compatibilidad; MDN lo marca como obsoleto. La selección/aplicación del color usa Selection/Range y no depende de aplicar color con execCommand.
+- No se pudo hacer búsqueda web en vivo desde esta sesión; se registraron referencias oficiales MDN en Auditoría.txt.
+- La persistencia real requiere desplegar WRITE, ADMIN y FEEDBACK por el procedimiento autorizado y validar al guardar/reabrir cada campo.
+
+## Dictamen
+Code Review estático y CI Node/mock: APROBADOS.
+Pendiente únicamente validación de navegador real y despliegue/prueba autorizados de los servicios Apps Script. La aprobación no autoriza despliegue.
