@@ -971,3 +971,12 @@ HALLAZGO A-039 — La reconciliación de una carga de imagen cancelada referenci
 - Riesgo: alto para la ruta de descarte/reconciliación; una operación cancelada puede quedar atascada localmente por el ReferenceError aunque la cancelación remota y el baseline estén confirmados.
 - Respaldo exacto previo a editar: JS/Frontend/ui.js SHA/blob 0354be48e0efd5265571c10b53e65d08fc322822.
 - No se modificó código durante esta auditoría. Siguiente: eliminar únicamente la referencia fuera de ámbito, probar la rama de cancelación con mocks y comparar el archivo contra el respaldo.
+
+
+CIERRE DE A-039 — T-023.6
+- Se retiró la asignación fuera de ámbito a adminModalFieldVersions dentro de removePendingAdminImageUploadConfirmed_(). La función ya no referencia currentImageUrl ni response.eventId, que no existen en su ámbito.
+- Se conserva la versión previa del modal: la cancelación no crea un nuevo evento de campo. El URL físico ya fue persistido en el baseline por commitAdminImageReplacementBaseline_() antes de invocar la limpieza.
+- No se modificaron la consulta de journal/proyección, el reintento de uploadAdminImage, la verificación de sesión ni la eliminación idempotente por propietario/opId.
+- Respaldo exacto comparado: JS/Frontend/ui.js 0354be48e0efd5265571c10b53e65d08fc322822. Diff funcional limitado a retirar cuatro líneas con referencias inexistentes y documentar la conservación del eventId esperado.
+- Verificación: parser V8 PASS; simulación aislada PASS para eliminación confirmada y fallback de relectura cuando la primera eliminación devuelve false; el eventId esperado permanece intacto. No se ejecutó navegador ni IndexedDB nativo.
+- Estado: A-039 RESUELTA a nivel de código y revisión estática. Pruebas nativas quedan para despliegue. No desplegado.

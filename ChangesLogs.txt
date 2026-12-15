@@ -319,3 +319,9 @@ ENTRADA 034 — Pruebas locales de T-024.3 y correcciones de recuperación (2026
 - La purga conserva las generaciones de cortes, tutoriales, relay, logos, cortesPhysical y extras activas. No elimina current, syncCursor ni claves ajenas.
 - La purga se invoca en la misma transacción readwrite que publica manifiesto y cursor. Ante manifiesto inválido o error de enumeración, se aborta la transacción. saveCatalogCursor() permanece sin limpieza.
 - CacheStorage no se purga: las generaciones históricas se conservan porque la lectura de manifiesto y entradas no es transaccional entre pestañas.
+
+
+036. T-023.6 — JS/Frontend/ui.js (función removePendingAdminImageUploadConfirmed_(), aprox. línea 751).
+- Se retiró una asignación a adminModalFieldVersions que utilizaba currentImageUrl y response.eventId sin que existieran en el ámbito de la función.
+- Se añadió una nota para conservar el eventId esperado del modal: la cancelación de una carga no crea un evento de campo y el baseline físico se actualiza antes de limpiar la operación.
+- Se mantienen sin cambios la verificación de sesión, la eliminación local por propietario/opId y la recuperación mediante relectura de IndexedDB.

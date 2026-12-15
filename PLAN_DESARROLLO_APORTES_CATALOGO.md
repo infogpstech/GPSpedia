@@ -315,3 +315,6 @@ Un reset, generación incompleta, manifiesto inválido o divergencia conserva re
 **Aceptación:** cancelación confirmada actualiza baseline y elimina la operación local; el helper no lanza ReferenceError; conserva adminModalFieldVersions; si la limpieza IDB falla se mantiene el comportamiento actual de relectura/reintento; las demás ramas linked/not_found/requires_review no cambian. Parser V8, simulación aislada y diff contra respaldo.
 **Respaldo:** ui.js SHA 0354be48e0efd5265571c10b53e65d08fc322822.
 **Estado:** auditoría y respaldo completados; implementación pendiente.
+
+
+**Resultado T-023.6 / A-039:** completado en JS/Frontend/ui.js. removePendingAdminImageUploadConfirmed_() ya no intenta usar currentImageUrl ni response.eventId fuera de ámbito, evitando el ReferenceError en la rama de cancelación confirmada. Se conserva adminModalFieldVersions porque la cancelación no crea un evento nuevo; commitAdminImageReplacementBaseline_() ya guardó la URL física antes de la limpieza. La verificación de sesión y el fallback de eliminación IndexedDB permanecen intactos. Parser V8 y simulaciones aisladas de eliminación directa/fallback PASS; validación nativa reservada para despliegue. Respaldo comparado: 0354be48e0efd5265571c10b53e65d08fc322822. No desplegado.

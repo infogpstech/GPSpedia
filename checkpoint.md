@@ -675,3 +675,12 @@
 - Verificación: parser V8 PASS; simulación aislada del helper PASS (seis referencias activas conservadas, huérfana eliminada, claves ajenas conservadas, error de enumeración aborta). Comparación exacta contra respaldo: cambios limitados al helper y su llamada.
 - No se ejecutaron pruebas nativas de navegador/IndexedDB/BroadcastChannel; quedan para despliegue según indicación del usuario. No desplegado.
 - Commit de auditoría/plan: 932e3836b7961712cefb21167380e1a8bab68112. Commit de implementación y registros: c7b9b72380456179d94ed0f233e190de19727b38.
+
+
+## T-023.6 — limpieza de reemplazo de imagen cancelado (A-039)
+- Auditoría A-039 y plan registrados antes de editar. Respaldo exacto de JS/Frontend/ui.js: blob SHA 0354be48e0efd5265571c10b53e65d08fc322822.
+- Hallazgo: removePendingAdminImageUploadConfirmed_() referenciaba currentImageUrl y response.eventId fuera de ámbito. Se invoca desde la rama de cancelación confirmada después de guardar el baseline físico.
+- Implementación: se retiró esa asignación inválida. Se conserva adminModalFieldVersions sin inventar un evento nuevo; una cancelación no materializa una nueva versión de campo.
+- Verificación: parser V8 PASS; simulación aislada PASS para eliminación directa y fallback tras resultado false, preservando el eventId esperado. Comparación contra respaldo: cambio limitado al helper auditado.
+- No se ejecutaron pruebas nativas de navegador/IndexedDB; quedan para despliegue. No desplegado.
+- Commit de auditoría/plan: 612c391065c415616fc8616ad6772db7139deb1e. Commit de implementación y registros: pendiente.

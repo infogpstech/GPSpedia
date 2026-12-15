@@ -749,10 +749,7 @@ function commitAdminImageReplacementBaseline_(vehicleId, fieldName, imageUrl, ex
 }
 
 async function removePendingAdminImageUploadConfirmed_(operation, expectedSession) {
-    adminModalFieldVersions.set(
-        String(operation.vehicleId) + "::" + operation.fieldName,
-        { value: currentImageUrl, eventId: String(response.eventId || operation.expectedSourceEventId || "") }
-    );
+    // Una cancelación no crea una versión nueva; se conserva el eventId esperado del modal.
     const key = getAdminImageUploadPendingKey(operation.ownerId, operation.vehicleId, operation.fieldName);
     if (!expectedSession || !isCurrentUiSessionContext_(expectedSession) ||
         String(operation.ownerId || "") !== String(expectedSession.userId || "")) return false;
