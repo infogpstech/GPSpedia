@@ -224,7 +224,6 @@ a.btn {
     }
 }
 
-
 /* --------------------------------------------------------------------------
    Controles de formulario compartidos
    -------------------------------------------------------------------------- */
@@ -263,9 +262,8 @@ body textarea {
     line-height: 1.35;
     box-sizing: border-box;
     transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-}
-
-/* Igualar controles dentro de formularios y modales, donde existían reglas locales
+}/* Igualar controles dentro de formularios y modales,
+donde existían reglas locales
    con mayor especificidad que la base global. */
 body .form-group input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
 body .form-group select,
@@ -282,8 +280,7 @@ body #contact-form input:not([type="hidden"]):not([type="checkbox"]):not([type="
 body #contact-form textarea,
 body #inbox-modal-content .inbox-search-row input,
 body #inbox-modal-content .inbox-form-control,
-body #inbox-modal-content .inbox-message-input,
-body .validation-input {
+body .validation-input{
     min-height: var(--gp-control-min-height);
     border-color: var(--gp-control-border);
     border-radius: var(--gp-control-radius);
@@ -301,30 +298,17 @@ body .modal form textarea {
     min-height: 84px;
     resize: vertical;
 }
-
-/* Los campos especializados conservan su distribución y tamaño compacto. */
-body .rich-editor-toolbar select {
-    min-height: 32px;
-    padding: 4px 8px;
-    border-radius: 6px;
-}
 body #dev-tools-modal #clear-logs-option-select {
     min-height: 38px;
     height: 38px;
     padding: 7px 10px;
     font-size: 0.84rem;
 }
-body #inbox-modal-content .inbox-message-input {
-    min-height: 70px;
-    max-height: 180px;
-}
 body .replaced-images-toolbar > input,
 body .replaced-images-folder-toolbar select,
 body .replaced-images-folder-toolbar input {
     min-height: 38px;
-}
-
-/* Foco visible y uniforme en todos los controles editables. */
+}/* Foco visible y uniforme en todos los controles editables. */
 body input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):focus-visible,
 body select:focus-visible,
 body textarea:focus-visible,
@@ -339,8 +323,7 @@ body .modal form select:focus-visible,
 body .modal form textarea:focus-visible,
 body #dev-tools-modal .dev-input:focus-visible,
 body #inbox-modal-content .inbox-form-control:focus-visible,
-body #inbox-modal-content .inbox-message-input:focus-visible,
-body .validation-input:focus-visible {
+body .validation-input:focus-visible{
     outline: 2px solid var(--gp-control-focus);
     outline-offset: 2px;
     border-color: var(--gp-control-focus);
