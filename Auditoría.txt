@@ -916,3 +916,26 @@ HALLAZGO A-037 — La confirmación de campos ADMIN no actualiza la proyección 
 - Riesgos a revisar: colecciones ausentes, registro no encontrado, identidad por ID, eventId vacío y referencias de registros no afectados.
 - Criterio de aceptación: después de una confirmación válida, ambas proyecciones en memoria reflejan el mismo valor y eventId; el modal actual permanece abierto sin reconstruir el catálogo completo.
 - Estado: auditoría inicial completada; implementación pendiente.
+
+
+AMPLIACIÓN DE AUDITORÍA A-036 — T-024.3 (2026-12-14)
+- Autorización recibida: el usuario autorizó expresamente modificar la ZONA SEGURA de persistencia IndexedDB y su contrato en GPSpedia2.6_work, siguiendo el procedimiento de desarrollo.
+- Archivos auditados: JS/Frontend/offline.js (1,916 líneas), JS/Frontend/auth.js (flujo de hidratación, persistencia y sincronización) y dependencias de estado en JS/Frontend/state.js.
+- Contrato actual: DB_VERSION=6; el object store catalog usa current para el snapshot completo y syncCursor para el cursor. getCatalogSyncState() lee ambos en una transacción readonly; saveCatalogWithCursor() escribe ambos en una transacción readwrite; saveCatalog() reemplaza current e invalida cursor; saveCatalogCursor() solo cambia cursor; getCatalog() lee current.
+- CacheStorage conserva una segunda copia JSON completa en gpsepedia-catalog-fallback-v1/catalog-snapshot.json.
+- Dependencias en auth.js: carga inicial compite entre IndexedDB y CacheStorage; el fallback offline puede hidratar desde CacheStorage; snapshotToApply se persiste junto al cursor y también se guarda en CacheStorage; PyS-only avanza cursor sin reescribir catálogo; BroadcastChannel consulta getCatalogSyncState() para validar cursor.
+- La búsqueda de referencias confirmó que los consumidores del contrato de catálogo son auth.js; las definiciones están en offline.js.
+- Hallazgo A-036.1: IndexedDB vuelve a serializar/escribir las cuatro colecciones completas cuando un delta modifica una sola colección.
+- Hallazgo A-036.2: CacheStorage vuelve a serializar/escribir un JSON completo y duplica ese costo.
+- Hallazgo A-036.3: instalaciones existentes dependen de current/syncCursor; deben seguir siendo legibles durante y después de la migración.
+- Hallazgo A-036.4: CacheStorage no ofrece transacciones multi-entry; sobrescribir colecciones activas antes de publicar manifiesto puede mezclar generaciones tras una interrupción.
+- Hallazgo A-036.5: el catálogo puede incluir cortesPhysical; cuando cambian Cortes debe persistirse la proyección física correspondiente sin asumir que integra las cuatro colecciones base.
+- Hallazgo A-036.6: saveCatalog() invalida cursor; saveCatalogCursor() debe conservar intactas las colecciones.
+- Diseño: mantener DB_VERSION y object store; usar claves versionadas por generación para cortes, tutoriales, relay, logos y cortesPhysical; publicar manifiesto y cursor en la misma transacción IndexedDB; comparar dentro de la transacción y escribir solo colecciones distintas.
+- Diseño CacheStorage: entradas inmutables por generación y manifiesto publicado al final. Una interrupción previa al manifiesto conserva la generación anterior. Mantener lectura del JSON heredado.
+- Compatibilidad: preferir manifiesto versionado válido; si no existe, leer current/syncCursor heredados. Generación incompleta o inválida no se acepta; se recupera mediante snapshot heredado o flujo remoto completo.
+- Limpieza de generaciones antiguas solo después de confirmar la nueva publicación; es oportunista y no afecta la ruta crítica.
+- PyS-only debe actualizar cursor/manifiesto sin serializar colecciones. Reset, datos inválidos, divergencia o secuencia perdida mantienen fallback completo.
+- Pruebas requeridas: migración heredada, manifiesto ausente/corrupto, interrupción antes/después de publicar, cursor nulo/válido, PyS-only, cada colección, Cortes+cortesPhysical, fallback sin IndexedDB y escrituras concurrentes.
+- Respaldos exactos antes de editar: offline.js SHA 1595785958edb137317c7ccef721553df99ebc1d; auth.js SHA 1d8a59224806825e0c76dfa1831cf403eda449c4. Ambos blobs coinciden con sus SHA originales.
+- No se ha modificado código ni almacenamiento durante esta auditoría.

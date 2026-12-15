@@ -633,3 +633,11 @@
 - Siguiente tarea: continuar T-024.3 (persistencia incremental) con auditoría y diseño de migración de IndexedDB/CacheStorage; cualquier cambio de contrato deberá seguir el procedimiento de Zona Segura.
 
 - Commit de implementación T-023.5: `16cfbd9a98247628e5139194592f2bd2094afe35`. Auditoría previa A-037: `ade06fa1fc79929c7332752c2e91b7d3d686c6b7`.
+
+
+## Autorización y diseño T-024.3 — 2026-12-14
+- El usuario autorizó expresamente la modificación de la ZONA SEGURA de persistencia IndexedDB y su contrato en GPSpedia2.6_work.
+- Auditoría A-036 ampliada: inspección de offline.js, auth.js y state.js; referencias del contrato confirmadas. Se identificaron escrituras completas duplicadas en IndexedDB y CacheStorage, además de requisitos de migración, atomicidad y recuperación.
+- Diseño registrado en Auditoría.txt y PLAN_DESARROLLO_APORTES_CATALOGO.md: claves versionadas por generación, manifiesto activo, escritura selectiva por colección, cursor publicado atómicamente en IndexedDB, manifiesto final en CacheStorage y lectura heredada de current/syncCursor y catalog-snapshot.json.
+- Respaldos exactos previos a editar: offline.js SHA 1595785958edb137317c7ccef721553df99ebc1d; auth.js SHA 1d8a59224806825e0c76dfa1831cf403eda449c4.
+- No se ha modificado código en esta fase de auditoría. Siguiente: implementar T-024.3 exclusivamente en persistencia local y consumidor de fallback, comparar contra respaldos y probar migración/interrupción/concurrencia.
