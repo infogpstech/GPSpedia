@@ -905,3 +905,14 @@ HALLAZGO A-036 — La persistencia local vuelve a serializar y escribir el snaps
 - Diseño a evaluar antes de editar: conservar lectura de snapshots heredados; definir claves versionadas por colección; ensamblar snapshot y cursor desde una misma transacción; escribir solo colecciones afectadas (Cortes implica también cortesPhysical); invalidar/reconstruir fallback CacheStorage con una política coherente; mantener commit atómico de snapshot y cursor y recuperación ante migración interrumpida.
 - Riesgo: alto. Una lectura parcial o cursor adelantado puede ocultar cambios de catálogo, dejar pestañas en estados distintos o inutilizar el arranque offline.
 - Estado: diagnóstico inicial completado. No se modificó offline.js ni se alteró IndexedDB. La Zona Segura requiere autorización expresa antes de implementar.
+
+
+HALLAZGO A-037 — La confirmación de campos ADMIN no actualiza la proyección física consumida por el modal.
+- Archivo principal: JS/Frontend/ui.js, funciones saveFieldSilently() y applyAdminFieldToLocalCatalog_().
+- saveFieldSilently() espera la confirmación del backend, actualiza editedItemBuffer, originalItemBackup y la versión eventId, y llama al helper local.
+- applyAdminFieldToLocalCatalog_() actualiza únicamente catalogData.cortes. mostrarDetalleModal() construye la ficha desde catalogData.cortesPhysical; por tanto, la proyección física puede conservar el valor anterior hasta una sincronización o reapertura posterior.
+- La ruta de imágenes dispone de un helper separado que actualiza ambas colecciones, pero el helper de campos no tiene la misma cobertura.
+- Alcance: completar el helper de campos para actualizar cortes y cortesPhysical en una sola actualización de estado, conservando contributionSources/eventId y registros no afectados. No modificar offline.js ni el contrato IndexedDB.
+- Riesgos a revisar: colecciones ausentes, registro no encontrado, identidad por ID, eventId vacío y referencias de registros no afectados.
+- Criterio de aceptación: después de una confirmación válida, ambas proyecciones en memoria reflejan el mismo valor y eventId; el modal actual permanece abierto sin reconstruir el catálogo completo.
+- Estado: auditoría inicial completada; implementación pendiente.
