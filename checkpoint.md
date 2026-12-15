@@ -9,7 +9,7 @@
 - Persistencia: WRITE, ADMIN, FEEDBACK e Inbox sanitizan los campos enriquecidos, conservan colores/fuentes/entidades seguras y miden longitud visible. ADMIN trata ubicacionCorte1/2/3 como campos enriquecidos.
 - CSS: los estilos de editores se centralizaron en rich-text.css; style.css y button-system.css ya no contienen las reglas de editores. index.html y add_cortes.html cargan la hoja compartida.
 - JavaScript: la lógica de add_cortes se movió a JS/Frontend/add-cortes.js; se retiraron los scripts y atributos de evento inline. No se eliminaron funciones ni controles del editor.
-- Pruebas: GitHub Actions run 49632902565, job 152858751937, commit 411e81aa3e3cba0380daf75222e7307d161aa1a5; success, 89/89 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
+- Pruebas finales: GitHub Actions run 49633711238, job 152861507367, commit 10bd98f23d3eaa40da9c52aa57e5973f55b82c82; success, 90/90 PASS, 0 FAIL, 0 skipped, Node v22.23.5. Incluye node --check para los ocho módulos JavaScript modificados.
 - GitHub Pages: run 49632899877, mismo commit, success.
 - No se desplegó Apps Script. Los cambios de WRITE, ADMIN, FEEDBACK e Inbox siguen pendientes de publicación autorizada.
 
