@@ -593,3 +593,34 @@ Respaldos previos: api-config.js 356d7a70e01857c49ab9a5050f468c03c226e58a; index
 
 ## Resultado
 Code Review estático: APROBADO para los cambios frontend y las pruebas simuladas. No se solicitan reversiones. La aprobación no declara resuelto el CORS en el entorno publicado hasta verificarlo desde el navegador ni autoriza despliegue remoto.
+
+
+# CODE REVIEW — T-027 / Alta de vehículo y cierre opcional (2026-12-15)
+Rama: GPSpedia2.6_work.
+Archivos: HTML/add_cortes.html, JS/Services/write.js, tests/add-cortes-supplementary-regression.mjs.
+Respaldos de referencia: HTML/add_cortes.html 50335a09a1a8757affadef7e55b95cc20f4ba6ef; JS/Services/write.js c21e285269bb5d0ff2ffc948849ccd53d5ee6cbc.
+
+## Safety & Side Effects
+- El paso 3 solo evita la llamada addSupplementaryInfo cuando no hay texto visible, nota, alimentación, apertura ni archivos seleccionados. El flujo con cualquier dato suplementario conserva la conversión de imágenes, snapshot idempotente, IDs de contribución, llamada WRITE, validación de vehículo y confirmación de eventos.
+- Los editores enriquecidos se analizan después de retirar etiquetas HTML, espacios HTML y caracteres zero-width; una etiqueta vacía como <p><br></p> no se trata como contenido.
+- finishWithoutSupplementaryInfo_ solo elimina un snapshot si operationType=addSupplementaryInfo, ownerId y vehicleId coinciden con la sesión/ficha actual y requestData no contiene contenido. No elimina addOrUpdateCut ni snapshots suplementarios con datos.
+- WRITE conserva SUPPLEMENTARY_EMPTY_PAYLOAD para rechazar solicitudes vacías que lleguen desde clientes antiguos o llamadas directas. No se debilita validación del backend.
+- Las métricas de cliente y backend solo registran nombre de etapa y milisegundos; no registran usuario, opId, VIN, payload ni bytes de imágenes.
+- La ruta de Drive mantiene el orden secuencial, leases, validación SHA/MIME/tamaño/carpeta, verificación de metadatos, journal y linking. No se altera idempotencia ni materialización física.
+- No se modificó la estructura de Sheets, el contrato API ni los endpoints.
+
+## Rendimiento y límite de evidencia
+- El código confirma que las dos conversiones FileReader de cliente ya se inician concurrentemente, pero las dos llamadas uploadImageToDrive en Apps Script se ejecutan secuencialmente.
+- Apps Script DriveApp/SpreadsheetApp son APIs síncronas. No se introdujo Promise.all artificial ni se retiraron lecturas/verificaciones para aparentar concurrencia.
+- Se añaden métricas para separar folder_lookup, image_vehicle_upload, image_cut_upload, sheet_materialization, image_vehicle_link e image_cut_link; el navegador registra imagePreparation, checkOperation, writeRequest y total.
+- No hay aún una medición real del servicio desplegado. Por tanto, no se afirma que la demora de 110 s haya sido reducida; primero se debe identificar el segmento dominante con Logger de WRITE y consola del navegador.
+
+## Pruebas
+- tests/add-cortes-supplementary-regression.mjs: seis casos para editores vacíos/visibles, imagen, salida temprana sin POST, preservación del rechazo backend, limpieza selectiva y métricas.
+- Primera ejecución CI en commit eb6573a7070871905f3863bcca5731cf71b88961: 74/75 PASS; la prueba nueva detectó regex con barras invertidas duplicadas. Se corrigió el patrón fuente antes de continuar.
+- La ejecución final de la suite en el HEAD documentado debe completarse; el resultado se actualizará aquí cuando GitHub Actions termine.
+- No se ejecutó navegador real ni Apps Script/Sheets/Drive reales. No se desplegó Apps Script.
+
+## Dictamen provisional
+- Corrección del flujo opcional: revisión estática favorable, pendiente CI final y validación de navegador.
+- Optimización de latencia: instrumentación implementada; reducción efectiva pendiente de medir y corregir el tramo dominante.
