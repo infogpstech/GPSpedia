@@ -1153,7 +1153,7 @@ function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback
             }
             const extras = getCatalogSnapshotExtras_(newData);
             const oldExtras = oldSnapshot.__extras || {};
-            const extrasGeneration = currentManifest && currentManifest.extrasGeneration &&
+            const extrasGeneration = currentManifest && currentManifest.extrasGeneration && oldSnapshot.__extrasPresent === true &&
                 stableCatalogValue(extras) === stableCatalogValue(oldExtras)
                 ? currentManifest.extrasGeneration : generation;
             if (extrasGeneration === generation) store.put(extras, getCatalogGenerationKey_(generation, 'extras'));
@@ -1170,7 +1170,11 @@ function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback
                 request.onerror = () => { try { request.transaction.abort(); } catch (error) {} };
             });
             const extrasRequest = store.get(getCatalogGenerationKey_(currentManifest.extrasGeneration, 'extras'));
-            extrasRequest.onsuccess = () => { previous.__extras = extrasRequest.result || {}; finish(); };
+            extrasRequest.onsuccess = () => {
+                previous.__extrasPresent = !!extrasRequest.result && typeof extrasRequest.result === 'object' && !Array.isArray(extrasRequest.result);
+                previous.__extras = previous.__extrasPresent ? extrasRequest.result : {};
+                finish();
+            };
             extrasRequest.onerror = () => { try { extrasRequest.transaction.abort(); } catch (error) {} };
             if (currentManifest.cortesPhysical) {
                 const physicalRequest = store.get(getCatalogGenerationKey_(currentManifest.cortesPhysical, 'cortesPhysical'));
