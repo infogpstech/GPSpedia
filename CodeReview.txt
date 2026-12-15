@@ -431,3 +431,14 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 ### Trabajo restante
 - T-024.2: el mensaje cross-tab de cambios CATALOG todavía hace que las otras pestañas lean el snapshot completo de IndexedDB y ejecuten comparación completa. Evaluar envío de deltas con `previousCursor` y fallback completo si la secuencia no coincide.
 - T-024.3: `saveCatalogWithCursor()` sigue persistiendo el snapshot completo cuando cambia una colección; estudiar persistencia incremental sin romper recuperación/fallback.
+
+
+## Code Review — T-024.2 / A-035 (2026-12-14)
+- Archivo revisado: JS/Frontend/auth.js; dependencias inspeccionadas: JS/Frontend/offline.js, JS/Frontend/ui.js y JS/Frontend/state.js.
+- Se verificó el emisor versionado, el límite de 750 000 caracteres, el fallback sin payload, la compatibilidad con mensajes antiguos y la ruta PyS independiente.
+- El receptor valida cursor previo/final, secuencia de revisiones contigua, orden estricto de cambios, colección/operación, unicidad de revisión, IDs y asociación exacta de cada cambio de Cortes con su proyección física. La ruta delta exige sesión vigente y alineación cursor/generación; si no se cumple, el flujo existente lee el snapshot local y lo compara.
+- Se revisó el coalescing de invalidaciones físicas por ID y el ajuste final de a4356f6e09523492e5c37311417756f650b937eb: la validación estructural ocurre antes del retorno idempotente de mensajes duplicados y se vuelve a comprobar el cursor tras aplicar el DOM.
+- Simulación aislada de invariantes: 9 escenarios PASS. No constituye ejecución de la función real en navegador.
+- No existe .github/workflows en la rama y el commit no tiene ejecuciones de workflow asociadas. No se ejecutó node --check; no se probaron IndexedDB, BroadcastChannel, CacheStorage ni concurrencia real.
+- Resultado: PASS de revisión estática, con validaciones externas pendientes. No desplegado.
+- Siguiente punto detectado: T-024.3, persistencia incremental. JS/Frontend/offline.js marca la persistencia IndexedDB como ZONA SEGURA; requiere autorización expresa antes de modificar su contrato de almacenamiento.
