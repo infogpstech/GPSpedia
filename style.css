@@ -559,7 +559,6 @@ body.search-active .container {
     padding-top: 70px; /* Compensación del header fijo */
 }
 
-
 /* --- ESTILOS DE LA SELECCIÓN DE SECCIÓN --- */
 .section-selector {
     display: flex;
@@ -589,7 +588,6 @@ body.search-active .container {
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
-
 
 /* Estilos de la Cuadrícula */
 .grid {
@@ -2284,7 +2282,6 @@ body.dark-mode .terms-agreement-logo {
     }
 }
 
-
 /* ==========================================================================
    TAREA 2.6 & TAREA 2.3: ESTILOS UNIFICADOS Y RESPONSIVOS PARA FORMULARIOS
    La base de .info-modal-content está definida una sola vez en el bloque de modales.
@@ -2327,7 +2324,6 @@ body.dark-mode .terms-agreement-logo {
     }
 }
 
-
 .info-modal-content input[type="checkbox"],
 .info-modal-content input[type="radio"] {
     width: 18px !important;
@@ -2350,48 +2346,6 @@ body.dark-mode .terms-agreement-logo {
     align-items: center !important;
     gap: 8px !important;
 }
-
-.info-modal-content .rich-editor-toolbar button {
-    width: auto !important;
-}
-
-
-/* Selector de color cuadrado con cuadrícula de 4 colores */
-.rich-color-picker-box {
-    width: 26px !important;
-    height: 26px !important;
-    min-width: 26px !important;
-    max-width: 26px !important;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-    display: inline-block;
-    vertical-align: middle;
-    box-sizing: border-box;
-}
-
-.rich-color-picker-box div {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-    height: 100%;
-}
-
-.rich-color-picker-box input[type="color"] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100% !important;
-    height: 100% !important;
-    opacity: 0 !important;
-    cursor: pointer;
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-}
-
 
 /* ==========================================================================
    PANEL DE DESARROLLADOR — NAVEGACIÓN POR SECCIONES
@@ -2816,7 +2770,6 @@ body.dark-mode .terms-agreement-logo {
     }
 }
 
-
 /* ==========================================================================
    PANEL DE DESARROLLADOR — ACABADO VISUAL Y NAVEGACIÓN MÓVIL
    ========================================================================== */
@@ -2834,7 +2787,6 @@ body.dark-mode #dev-tools-modal .dev-tools-modal-content {
     border-color: rgba(255, 255, 255, 0.10);
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.24);
 }
-
 
 @keyframes dev-tools-title-expand {
     from { opacity: 0; transform: translateY(-4px) scaleX(.94); letter-spacing: -.045em; }
@@ -2995,52 +2947,9 @@ body.dark-mode #dev-tools-modal .dev-tools-card {
     }
 }
 
-
 /* ==========================================================================
    INVENTARIO E HISTORIAL DE IMÁGENES — VISTAS Y ADMINISTRACIÓN
    ========================================================================== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* ==========================================================================
    PANEL DE DESARROLLADOR — CONSOLA GLOBAL COMPARTIDA
@@ -3115,7 +3024,6 @@ body.dark-mode #dev-tools-modal .dev-tools-card {
     }
 }
 
-
 /* Diagnóstico ampliado: métricas observadas desde el navegador y estado reportado por cada servicio. */
 #dev-tools-modal .dev-services-health-grid { grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:9px; }
 #dev-tools-modal .dev-service-card { display:flex; flex-direction:column; gap:9px; width:100%; min-width:0; padding:11px 12px; border:1px solid var(--border-color,rgba(128,128,128,.25)); border-radius:9px; background:var(--card-background,rgba(128,128,128,.06)); color:var(--text-color); text-align:left; font:inherit; cursor:pointer; }
@@ -3177,7 +3085,6 @@ body.dark-mode #dev-tools-modal .dev-tools-card {
     #dev-tools-modal .dev-service-traffic-panel { padding:9px; }
 }
 
-
 /* Campo compartido para respaldos y restauración del panel de desarrollador */
 #dev-tools-modal .dev-backup-resource-field {
     display: flex;
@@ -3203,7 +3110,6 @@ body.dark-mode #dev-tools-modal .dev-tools-card {
     font-size: 0.8rem;
 }
 
-
 #dev-tools-modal #clear-logs-option-select {
     flex: 0 1 270px;
     width: min(100%, 270px);
@@ -3216,36 +3122,6 @@ body.dark-mode #dev-tools-modal .dev-tools-card {
 @media (max-width: 520px) {
     #dev-tools-modal #clear-logs-option-select { flex: 1 1 100%; width: 100%; }
 }
-
-
-
-/* Listas enriquecidas: cada lista conserva su propio marcador. */
-.rich-editor-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-}
-.rich-editor-toolbar select {
-    max-width: 150px;
-    min-width: 72px;
-}
-ul[data-gp-marker] {
-    list-style: none;
-    padding-left: 1.5em;
-}
-ul[data-gp-marker] > li {
-    position: relative;
-}
-ul[data-gp-marker] > li::before {
-    position: absolute;
-    left: -1.25em;
-}
-ul[data-gp-marker="hyphen"] > li::before { content: "-"; }
-ul[data-gp-marker="arrow"] > li::before { content: "→"; }
-ul[data-gp-marker="check"] > li::before { content: "✓"; }
-ul[data-gp-marker="bullet"] > li::before { content: "•"; }
-
 
 /* Estado persistente de carga y actualización del catálogo (AUG-052) */
 .catalog-status-banner {
@@ -3304,7 +3180,6 @@ ul[data-gp-marker="bullet"] > li::before { content: "•"; }
     .catalog-status-banner button { width: 100%; }
 }
 
-
 /* Controles accesibles del acuerdo legal */
 #terms-agreement-modal .info-close-btn { font-family: inherit; }
 
@@ -3316,7 +3191,6 @@ ul[data-gp-marker="bullet"] > li::before { content: "•"; }
     outline-offset: 3px;
 }
 
-
 /* Accesibilidad del panel de desarrollador */
 #dev-tools-modal .info-close-btn { font-family: inherit; }
 
@@ -3325,7 +3199,6 @@ ul[data-gp-marker="bullet"] > li::before { content: "•"; }
     outline: 2px solid var(--accent-color, #0d6efd);
     outline-offset: 3px;
 }
-
 
 /* AUG-152 — Inbox: panel estable, scroll independiente y temas claro/oscuro. */
 body.inbox-open { overflow: hidden; }
@@ -3381,10 +3254,8 @@ body.inbox-open { overflow: hidden; }
 #inbox-modal-content .inbox-search-form { flex:0 0 auto; display:flex; flex-direction:column; gap:5px; }
 #inbox-modal-content .inbox-search-form label,
 #inbox-modal-content .inbox-new-conversation-form label,
-#inbox-modal-content .inbox-composer label { color:var(--gp-color-text-secondary,var(--text-color,#333)); font-size:.85rem; font-weight:600; }
-#inbox-modal-content .inbox-search-row input,
-#inbox-modal-content .inbox-form-control,
-#inbox-modal-content .inbox-message-input {
+#inbox-modal-content .inbox-composer label { color:var(--gp-color-text-secondary,var(--text-color,#333)); font-size:.85rem; font-weight:600; }#inbox-modal-content .inbox-search-row input,
+#inbox-modal-content .inbox-form-control{
     width:100%; min-width:0; padding:9px 10px; border:1px solid var(--gp-color-border-strong,var(--border-color,#777));
     border-radius:8px; color:var(--gp-color-text,var(--text-color,#222));
     background:var(--gp-color-surface,var(--card-bg,#fff)); font:inherit;
@@ -3473,7 +3344,6 @@ body.inbox-open { overflow: hidden; }
     flex:0 0 auto; display:flex; flex-direction:column; gap:7px; min-height:0; overflow-y:auto; overscroll-behavior:contain;
     padding-top:8px; border-top:1px solid var(--gp-color-border,var(--border-color,#ddd));
 }
-#inbox-modal-content .inbox-message-input { resize:vertical; min-height:70px; max-height:180px; }
 #inbox-modal-content .inbox-form-status,
 #inbox-modal-content .inbox-status,
 #inbox-modal-content .inbox-state-message { margin:4px 0; color:var(--gp-color-text-secondary,var(--text-color,#444)); font-size:.85rem; line-height:1.4; }
@@ -3677,7 +3547,6 @@ body.inbox-open { overflow: hidden; }
     }
 }
 
-
 /* Carga progresiva de imágenes: no mostrar el icono roto mientras se valida la fuente. */
 img.gp-image-loading {
     background: linear-gradient(100deg, rgba(128, 128, 128, 0.08) 20%, rgba(128, 128, 128, 0.18) 38%, rgba(128, 128, 128, 0.08) 56%);
@@ -3699,59 +3568,7 @@ img.gp-image-loaded {
     img.gp-image-loading { animation: none; }
 }
 
-
 /* Biblioteca de imágenes: selección, menú contextual y densidad Drive. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* Ayudas contextuales compactas para formularios técnicos y PYS. */
 
@@ -3773,7 +3590,6 @@ img.gp-image-loaded {
     .audit-reconciliation-row { grid-template-columns: 1fr; }
     .audit-reconciliation-status-label { grid-column: 1; }
 }
-
 
 /* Developer: acciones de respaldo, migración y limpieza con proporciones uniformes. */
 #dev-tools-modal .dev-action-row {
@@ -3800,7 +3616,6 @@ img.gp-image-loaded {
     #dev-tools-modal .dev-action-full { width: 100%; }
 }
 
-
 .audit-reconciliation-approval {
     display: inline-flex;
     align-items: center;
@@ -3811,9 +3626,6 @@ img.gp-image-loaded {
 }
 .audit-reconciliation-approval input { width: 16px; height: 16px; accent-color: var(--accent-color); }
 #btn-audit-drive-apply-reconciliation { margin-top: 12px; }
-
-
-
 
 /* Inbox histórico: navegación móvil de una sola vista y barra contextual de acciones. */
 #inbox-modal-content .inbox-action-toolbar {
@@ -3911,7 +3723,6 @@ img.gp-image-loaded {
     }
 }
 
-
 /* Tarjetas PyS relacionadas: mismo wrapper y alto para problemas y tarjeta de alta. */
 .pys-card-wrapper {
     position: relative;
@@ -3935,7 +3746,6 @@ img.gp-image-loaded {
     height: 120px;
     margin-right: 20px;
 }
-
 
 /* Panel Desarrollador: consola superior y navegación horizontal compacta. */
 #dev-tools-modal .dev-tools-modal-content {
@@ -4073,13 +3883,11 @@ img.gp-image-loaded {
     }
 }
 
-
 /* BETA-020 — cierre uniforme y accesible para todos los modales principales. */
 
 @media (prefers-reduced-motion: reduce) {
     .info-close-btn { transition: none; }
 }
-
 
 /* BETA-022: acciones compactas por defecto; ancho completo solo en contextos
    de formulario o navegación móvil que lo requieren. */
@@ -4104,12 +3912,6 @@ img.gp-image-loaded {
     max-width: 100%;
 }
 
-
-
-
-
-
-
 #inbox-modal-content .inbox-folder-nav button {
     flex: 1 1 0;
     width: auto;
@@ -4121,8 +3923,6 @@ img.gp-image-loaded {
     width: auto;
     max-width: 100%;
 }
-
-
 
 /* BETA-025: los nombres y títulos se muestran completos; el layout se adapta. */
 h1,
@@ -4160,7 +3960,6 @@ button,
 td, th {
     overflow-wrap: anywhere;
 }
-
 
 .activity-dashboard-tabs {
     display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px;
@@ -4220,10 +4019,6 @@ td, th {
     min-height: 76px;
     box-sizing: border-box;
 }
-.detail-edit-note-field .rich-editor-toolbar {
-    max-width: 100%;
-    flex-wrap: wrap;
-}
 .detail-vehicle-image {
     width: auto;
     max-width: 100%;
@@ -4279,7 +4074,6 @@ td, th {
         transition: none;
     }
 }
-
 
 /* BETA-035: títulos compactos y ayudas contextuales del panel Developer. */
 .dev-heading-with-help {
@@ -4511,7 +4305,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 }
 #inbox-modal-content .inbox-folder-nav button { flex:0 1 auto; width:auto; }
 
-
 /* GP-UX-INBOX-03 — las listas de solicitudes/reportes ocupan el panel móvil completo. */
 #inbox-modal-content .inbox-folder-nav .inbox-folder-action {
     flex:0 0 38px;
@@ -4654,18 +4447,14 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #inbox-modal-content .inbox-folder-nav button span { font-size:.58rem; }
 }
 
-
 /* GP-UX-RELAY-HEADER-01 — título a la izquierda y cierre independiente arriba a la derecha. */
 .relay-detail-toolbar { justify-content:flex-start !important; align-items:flex-start !important; flex-wrap:nowrap !important; padding:0 48px 8px 0 !important; margin:0 0 20px !important; }
 .relay-detail-toolbar .relay-detail-title { flex:1 1 auto; min-width:0; margin:0; padding:0; text-align:left; overflow-wrap:anywhere; }
 .relay-detail-toolbar > .info-close-btn { position:absolute !important; top:0 !important; right:0 !important; margin:0 !important; }
 
-
 /* GP-UX-HOME-01 — separación compacta y uniforme entre carruseles del catálogo. */
 #contenido > .home-carousel-section { margin:12px 0 16px; }
 #contenido > .home-carousel-section > h4 { margin:0 0 10px; }
-
-
 
 /* GP-UX-INBOX-DESKTOP-02 — desplazamiento real del compositor y controles compactos. */
 #inbox-modal-content .inbox-new-conversation-form {
@@ -4676,12 +4465,10 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     overflow-y:auto;
     overscroll-behavior:contain;
     scrollbar-gutter:stable;
-}
-#inbox-modal-content .inbox-new-conversation-form > label,
+}#inbox-modal-content .inbox-new-conversation-form > label,
 #inbox-modal-content .inbox-new-conversation-form > input,
 #inbox-modal-content .inbox-new-conversation-form > select,
-#inbox-modal-content .inbox-new-conversation-form > textarea,
-#inbox-modal-content .inbox-new-conversation-form > .rich-editor-toolbar {
+#inbox-modal-content .inbox-new-conversation-form > textarea{
     flex-shrink:0;
 }
 #inbox-modal-content .inbox-compose-actions {
@@ -4702,17 +4489,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     height:auto;
     align-self:start;
 }
-#inbox-modal-content .inbox-rich-text-toolbar {
-    flex:0 0 auto;
-    width:100%;
-    margin:0 0 4px !important;
-    padding:6px;
-    border:1px solid var(--gp-color-border,var(--border-color,#ddd));
-    border-radius:8px;
-    background:var(--gp-color-surface,var(--card-bg,#fff));
-}
-#inbox-modal-content .inbox-rich-text-toolbar button,
-#inbox-modal-content .inbox-rich-text-toolbar select { max-width:100%; }
 @media (max-width:760px) {
     #inbox-modal-content .inbox-new-conversation-form { flex:1 1 0; }
 }
@@ -4772,44 +4548,12 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     .tutorial-detail-toolbar { gap: 6px; padding-right: 46px; }
     .tutorial-detail-title { font-size: 1.6rem; }
     .tutorial-detail-header-actions { gap: 4px; }
-}
-
-
-/* GP-UX-INBOX-DESKTOP-02 — toolbar compacta, desplegables y editor integrado. */
-#inbox-modal-content .inbox-rich-text-toolbar {
+}/* GP-UX-INBOX-DESKTOP-02 — toolbar compacta{
     display:flex; flex-wrap:nowrap; align-items:center; gap:4px; width:100%; min-width:0;
     min-height:38px; margin:0 !important; padding:3px 4px; border:0;
     border-bottom:1px solid var(--gp-color-border,var(--border-color,#ddd));
     border-radius:9px 9px 0 0; background:transparent;
 }
-#inbox-modal-content .inbox-rich-text-toolbar > .rich-toolbar-icon-button,
-#inbox-modal-content .inbox-rich-text-toolbar > .rich-toolbar-color-group,
-#inbox-modal-content .inbox-rich-text-toolbar > .rich-toolbar-dropdown { flex:1 1 0; min-width:0; }
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-icon-button {
-    display:inline-flex; align-items:center; justify-content:center; width:100%; min-width:0;
-    height:32px; min-height:32px; padding:0 3px; border:1px solid transparent; border-radius:6px;
-    color:var(--gp-color-text,var(--text-color,#333)); background:transparent; cursor:pointer;
-}
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-icon-button:hover,
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-dropdown.is-open > .rich-toolbar-icon-button {
-    border-color:var(--gp-color-border,var(--border-color,#ddd)); background:var(--gp-color-button-bg,var(--button-bg,#eee));
-}
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-color-group { position:relative; flex:1 1 0; min-width:0; }
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-color-input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-dropdown { position:relative; }
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-menu {
-    position:absolute; z-index:30; top:calc(100% + 5px); left:0; min-width:150px;
-    max-width:min(230px,80vw); max-height:190px; overflow:auto; padding:6px;
-    border:1px solid var(--gp-color-border,var(--border-color,#bbb)); border-radius:8px;
-    background:var(--gp-color-elevated,var(--modal-bg,#fff)); box-shadow:0 8px 24px rgba(0,0,0,.18);
-}
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-menu[hidden] { display:none !important; }
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-menu-item {
-    display:block; width:100%; min-height:32px; padding:6px 9px; border:0; border-radius:5px;
-    color:var(--gp-color-text,var(--text-color,#333)); background:transparent; text-align:left; white-space:nowrap; cursor:pointer;
-}
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-menu-item:hover { background:var(--gp-color-button-bg,var(--button-bg,#eee)); }
-#inbox-modal-content .inbox-rich-text-toolbar { position:relative; z-index:5; }
 #inbox-modal-content .inbox-composer-options-menu {
     left:0; right:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
     width:min(360px,calc(100vw - 24px)); min-width:0; max-width:calc(100vw - 24px); max-height:220px; box-sizing:border-box;
@@ -4820,19 +4564,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 #inbox-modal-content .inbox-composer-option[hidden] { display:none !important; }
 #inbox-modal-content .inbox-composer-option label { display:block; margin:0; font-size:.78rem; }
 #inbox-modal-content .inbox-composer-option select { width:100%; min-width:0; min-height:34px; padding:6px 8px; }
-#inbox-modal-content .inbox-editor-shell {
-    position:relative; min-width:0; overflow:visible; border:1px solid var(--gp-color-border-strong,var(--border-color,#777));
-    border-radius:10px; background:#f1f3f5;
-}
-#inbox-modal-content .inbox-editor-shell .inbox-message-input {
-    display:block; width:100%; min-width:0; min-height:110px; margin:0; padding:10px;
-    border:0; border-radius:0 0 9px 9px; color:var(--gp-color-text,var(--text-color,#222));
-    background:transparent; box-shadow:none; resize:vertical;
-}
-#inbox-modal-content .inbox-editor-shell .inbox-message-input:focus-visible {
-    outline:2px solid var(--gp-color-focus,#005fcc); outline-offset:-3px;
-}
-body.dark-mode #inbox-modal-content .inbox-editor-shell { background:#2b3036; }
 #inbox-modal-content .inbox-folder-nav #inbox-search-toggle {
     display:inline-flex; align-items:center; justify-content:center; flex:0 0 40px;
     width:40px; min-width:40px; max-width:40px; height:36px; gap:7px; padding:0 8px;
@@ -4852,137 +4583,13 @@ body.dark-mode #inbox-modal-content .inbox-editor-shell { background:#2b3036; }
     max-width:110px; margin-left:1px; opacity:1; transform:translateX(0);
 }
 @media (max-width:420px) {
-    #inbox-modal-content .inbox-rich-text-toolbar { gap:2px; padding-inline:2px; }
-    #inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-icon-button { height:30px; min-height:30px; }
     #inbox-modal-content .inbox-composer-options-menu { gap:5px; }
     #inbox-modal-content .inbox-composer-option select { padding:6px 5px; font-size:.82rem; }
 }
-#inbox-modal-content .inbox-editor-shell .inbox-message-input:focus-visible {
-    outline:2px solid var(--gp-color-focus,#005fcc); outline-offset:-3px;
-}
-
-
-/* GP-UX-INBOX-RICH-EDITOR-01 — controles compactos y edición visual. */
-#inbox-modal-content .inbox-rich-text-toolbar { gap:1px; padding:2px; }
-#inbox-modal-content .inbox-rich-text-toolbar > .rich-toolbar-icon-button,
-#inbox-modal-content .inbox-rich-text-toolbar > .rich-toolbar-dropdown,
-#inbox-modal-content .inbox-rich-text-toolbar > .rich-toolbar-color-group {
-    flex:0 0 27px; width:27px; min-width:27px; max-width:27px;
-}
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-icon-button {
-    width:27px; min-width:27px; max-width:27px; height:29px; min-height:29px; padding:0;
-}
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-menu {
-    left:auto; right:0; width:max-content; min-width:150px;
-    max-width:calc(100vw - 24px); transform-origin:top right;
-}
-#inbox-modal-content .inbox-editor-shell .inbox-rich-editor {
-    display:block; width:100%; min-width:0; min-height:110px; margin:0; padding:10px;
-    overflow-wrap:anywhere; white-space:pre-wrap; color:var(--gp-color-text,var(--text-color,#222));
-    background:transparent; border:0; border-radius:0 0 9px 9px; outline:none;
-    resize:none; cursor:text;
-}
-#inbox-modal-content .inbox-editor-shell .inbox-rich-editor:empty::before {
-    content:attr(data-placeholder); color:var(--gp-color-muted,var(--text-muted,#777)); pointer-events:none;
-}
-#inbox-modal-content .inbox-editor-shell .inbox-message-source[hidden] { display:none !important; }
-#inbox-modal-content .inbox-editor-shell .inbox-rich-editor:focus-visible {
-    outline:2px solid var(--gp-color-focus,#005fcc); outline-offset:-3px;
-}
-#inbox-modal-content .inbox-rich-editor ul[data-gp-marker="hyphen"] { list-style-type:"– "; }
-#inbox-modal-content .inbox-rich-editor ul[data-gp-marker="arrow"] { list-style-type:"→ "; }
-#inbox-modal-content .inbox-rich-editor ul[data-gp-marker="check"] { list-style-type:"✓ "; }
 @media (max-width:420px) {
-    #inbox-modal-content .inbox-rich-text-toolbar { gap:0; padding-inline:1px; }
-    #inbox-modal-content .inbox-rich-text-toolbar > .rich-toolbar-icon-button,
-    #inbox-modal-content .inbox-rich-text-toolbar > .rich-toolbar-dropdown,
-    #inbox-modal-content .inbox-rich-text-toolbar > .rich-toolbar-color-group {
-        flex-basis:25px; width:25px; min-width:25px; max-width:25px;
-    }
-    #inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-icon-button {
-        width:25px; min-width:25px; max-width:25px; height:28px; min-height:28px;
-    }
-}
-
-
-/* GP-UX-RICH-TOOLBARS-01 — presentación común basada en la barra del Inbox. */
-.rich-editor-toolbar-compact {
-    display:flex; flex-wrap:wrap; align-items:center; gap:1px;
-    width:100%; min-width:0; box-sizing:border-box; margin:0 0 4px !important;
-    padding:2px; border:1px solid var(--gp-color-border,var(--border-color,#ddd));
-    border-radius:8px; background:var(--gp-color-surface,var(--card-bg,#fff));
-}
-.rich-editor-toolbar-compact > .rich-toolbar-icon-button,
-.rich-editor-toolbar-compact > .rich-toolbar-dropdown,
-.rich-editor-toolbar-compact > .rich-toolbar-color-group {
-    flex:0 0 27px; width:27px; min-width:27px; max-width:27px;
-}
-.rich-editor-toolbar-compact .rich-toolbar-icon-button {
-    display:inline-flex; align-items:center; justify-content:center;
-    width:27px; min-width:27px; max-width:27px; height:29px; min-height:29px;
-    padding:0; border:1px solid transparent; border-radius:6px;
-    color:var(--gp-color-text,var(--text-color,#333));
-    background:transparent; cursor:pointer;
-}
-.rich-editor-toolbar-compact .rich-toolbar-icon-button:hover,
-.rich-editor-toolbar-compact .rich-toolbar-dropdown.is-open > .rich-toolbar-icon-button {
-    border-color:var(--gp-color-border,var(--border-color,#ddd));
-    background:var(--gp-color-button-bg,var(--button-bg,#eee));
-}
-.rich-editor-toolbar-compact .rich-toolbar-native-select {
-    flex:0 1 auto; width:auto; min-width:58px; max-width:105px; height:29px;
-    padding:2px 4px; border:1px solid var(--gp-color-border,var(--border-color,#ccc));
-    border-radius:6px; color:var(--gp-color-text,var(--text-color,#333));
-    background:var(--gp-color-elevated,var(--modal-bg,#fff)); font-size:.72rem;
-}
-.rich-editor-toolbar-compact .rich-toolbar-marker-select { max-width:90px; }
-.rich-editor-toolbar-compact .rich-toolbar-color-group { position:relative; }
-.rich-editor-toolbar-compact .rich-toolbar-color-input {
-    position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;
-}
-.rich-editor-toolbar-compact .rich-toolbar-dropdown { position:relative; }
-.rich-editor-toolbar-compact .rich-toolbar-menu {
-    position:absolute; z-index:10000; top:calc(100% + 5px); left:0;
-    min-width:150px; max-width:calc(100vw - 24px); max-height:min(220px,calc(100dvh - 16px));
-    overflow:auto; padding:6px; border:1px solid var(--gp-color-border,var(--border-color,#bbb));
-    border-radius:8px; background:var(--gp-color-elevated,var(--modal-bg,#fff));
-    box-shadow:0 8px 24px rgba(0,0,0,.18);
-}
-.rich-editor-toolbar-compact .rich-toolbar-menu[hidden] { display:none !important; }
-.rich-editor-toolbar-compact .rich-toolbar-menu-item {
-    display:block; width:100%; min-height:32px; padding:6px 9px;
-    border:0; border-radius:5px; color:var(--gp-color-text,var(--text-color,#333));
-    background:transparent; text-align:left; white-space:nowrap; cursor:pointer;
-}
-.rich-editor-toolbar-compact .rich-toolbar-menu-item:hover {
-    background:var(--gp-color-button-bg,var(--button-bg,#eee));
 }
 @media (max-width:420px) {
-    .rich-editor-toolbar-compact { gap:1px; padding:2px; }
-    .rich-editor-toolbar-compact > .rich-toolbar-icon-button,
-    .rich-editor-toolbar-compact > .rich-toolbar-dropdown,
-    .rich-editor-toolbar-compact > .rich-toolbar-color-group { flex-basis:27px; width:27px; }
 }
-
-/* Editores visuales asociados a campos enriquecidos de formularios. */
-.rich-text-visual-editor {
-    display:block; width:100%; min-width:0; box-sizing:border-box; padding:8px;
-    border:1px solid var(--border-color, #ccc); border-radius:4px;
-    color:var(--text-color, #222); background:var(--bg-color, #fff);
-    font:inherit; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; cursor:text;
-}
-.rich-text-visual-editor:empty::before { content:attr(data-placeholder); color:var(--text-muted, #777); pointer-events:none; }
-.rich-text-visual-editor:focus-visible { outline:2px solid var(--accent-color, #007bff); outline-offset:1px; }
-.rich-text-visual-editor[aria-invalid="true"] { border-color:#dc3545; box-shadow:0 0 0 1px rgba(220,53,69,.2); }
-textarea.rich-text-source[hidden] { display:none !important; }
-.rich-text-visual-editor ul[data-gp-marker] { list-style:none; padding-left:1.5em; }
-.rich-text-visual-editor ul[data-gp-marker] > li { position:relative; }
-.rich-text-visual-editor ul[data-gp-marker] > li::before { position:absolute; left:-1.25em; }
-.rich-text-visual-editor ul[data-gp-marker="bullet"] > li::before { content:"•"; }
-.rich-text-visual-editor ul[data-gp-marker="hyphen"] > li::before { content:"-"; }
-.rich-text-visual-editor ul[data-gp-marker="arrow"] > li::before { content:"→"; }
-.rich-text-visual-editor ul[data-gp-marker="check"] > li::before { content:"✓"; }
-
 
 /* GP-UX-RICH-FORMS-02 — dirección independiente de los menús de categorías y listas. */
 #inbox-modal-content .inbox-composer-options-menu {
@@ -4990,12 +4597,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     right:0;
     transform-origin:top right;
 }
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-dropdown .rich-toolbar-menu {
-    left:0;
-    right:auto;
-    transform-origin:top left;
-}
-
 
 /* GP-UX-INBOX-COMPOSER-04 — detalle y redacción a ancho completo, menús flotantes y navegación compacta. */
 #inbox-modal-content .inbox-view-tabs {
@@ -5048,31 +4649,12 @@ textarea.rich-text-source[hidden] { display:none !important; }
     padding:5px 9px;
     line-height:1.2;
 }
-#inbox-modal-content .inbox-new-conversation-form .inbox-editor-shell {
-    display:flex;
-    flex:1 1 auto;
-    flex-direction:column;
-    min-height:260px;
-    overflow:visible;
-}
-#inbox-modal-content .inbox-new-conversation-form .inbox-editor-shell .inbox-rich-editor {
-    flex:1 1 auto;
-    min-height:240px;
-    max-height:none;
-    overflow-y:auto;
-}
 #inbox-modal-content .inbox-search-form { gap:3px; }
 #inbox-modal-content .inbox-status {
     min-height:0;
     margin:0;
     line-height:1.2;
     font-size:.76rem;
-}
-#inbox-modal-content .inbox-rich-text-toolbar .rich-toolbar-menu {
-    z-index:10000;
-    position:fixed;
-    max-height:min(220px,calc(100dvh - 16px));
-    overscroll-behavior:contain;
 }
 #inbox-modal-content .inbox-composer-options-menu {
     z-index:10001;
@@ -5149,8 +4731,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
 @media (max-width:760px) {
     #inbox-modal-content .inbox-view-tabs { justify-content:flex-end; margin-top:-2px; }
     #inbox-modal-content .inbox-new-message-action { flex:0 0 auto; width:auto; min-width:0; }
-    #inbox-modal-content .inbox-new-conversation-form .inbox-editor-shell { min-height:220px; }
-    #inbox-modal-content .inbox-new-conversation-form .inbox-editor-shell .inbox-rich-editor { min-height:190px; }
 }
 @media (prefers-reduced-motion:reduce) {
     #inbox-modal-content .inbox-section-nav button { transition:none !important; }
@@ -5161,7 +4741,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
         grid-template-columns:repeat(4,minmax(0,1fr));
     }
 }
-
 
 /* GP-UX-PLATFORM-SCROLLBARS-01 — indicador global translúcido y autoocultable. */
 * {
@@ -5210,28 +4789,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     height:0 !important;
 }
 
-
-/* GP-UX-RICH-EDITOR-SELECTION-02 — conservar la selección sin mostrar el menú contextual del navegador. */
-.rich-text-visual-editor,
-#inbox-modal-content .inbox-rich-editor {
-    -webkit-touch-callout:none;
-    -webkit-user-select:text;
-    user-select:text;
-}
-.rich-editor-toolbar-compact .rich-toolbar-icon-button[aria-label="Copiar texto seleccionado"],
-.rich-editor-toolbar-compact .rich-toolbar-icon-button[aria-label="Pegar texto"] {
-    flex:0 0 27px;
-}
-
-
-/* GP-UX-RICH-EDITOR-FOCUS-03 — controles táctiles sin transferencia innecesaria de foco. */
-.rich-editor-toolbar-compact .rich-toolbar-icon-button,
-.rich-editor-toolbar-compact .rich-toolbar-menu-item {
-    touch-action:manipulation;
-    -webkit-tap-highlight-color:transparent;
-}
-
-
 /* GP-DASH-INSIGHTS-01 — tablero adaptable, jerarquía visual y tablas legibles. */
 #dashboard-modal .info-modal-content { width:min(96vw,1100px); max-width:1100px !important; }
 #dashboard-modal .activity-dashboard-tabs { gap:4px; flex-wrap:wrap; }
@@ -5267,7 +4824,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
  #dashboard-modal .info-modal-content { width:96vw; padding:16px; }
 }
 
-
 /* Flujo de recuperación de contraseña dentro del modal de acceso. */
 #login-modal #password-recovery-panel {
     width: 100%;
@@ -5295,21 +4851,7 @@ textarea.rich-text-source[hidden] { display:none !important; }
     display: none !important;
 }
 
-
 /* Biblioteca: barra compacta de búsqueda, vistas y organización contextual. */
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* GP-DEV-CUT-AUDIT-TOOLBAR-01: acciones compactas y etiquetas expandibles. */
 #audit-drive-workspace .audit-drive-toolbar {
@@ -5415,8 +4957,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     }
 }
 
-
-
 /* GP-UX-MODAL-HEADERS-02 — títulos a la izquierda y cierre reservado a la derecha. */
 .info-modal-content > h1:first-of-type,
 .info-modal-content > h2:first-of-type,
@@ -5424,7 +4964,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     text-align: left;
     padding-right: 48px;
 }
-
 
 /* GP-UX-INBOX-PRIVATE-MULTI-RECIPIENT-01 — selector táctil accesible para destinatarios independientes. */
 #inbox-modal-content .inbox-recipient-field { position:relative; min-width:0; }
@@ -5451,15 +4990,10 @@ textarea.rich-text-source[hidden] { display:none !important; }
 #inbox-modal-content .inbox-recipient-option input { width:16px; height:16px; margin:0; }
 #inbox-modal-content .inbox-recipient-option-name { min-width:0; overflow-wrap:anywhere; }
 #inbox-modal-content .inbox-recipient-option-role { color:var(--gp-color-text-muted,var(--text-muted,#777)); font-size:.76rem; }
-#inbox-modal-content .inbox-new-conversation-form.is-partial-send-locked .inbox-editor-shell .inbox-rich-editor {
-    opacity:.85; cursor:not-allowed;
-}
 
 /* GP-UX-PYS-MODAL-HEADER-01 — PyS comparte jerarquía, color y cierre de tutoriales. */
 .pys-detail-toolbar { margin:0 0 7px; padding-bottom:0; }
 .pys-detail-title-container { display:flex; flex:1 1 auto; align-items:center; min-width:0; }
-
-
 
 #audit-drive-workspace #audit-drive-results-container[hidden] { display: none !important; }
 
@@ -6008,7 +5542,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
         font-size: 0.76rem;
     }}
 
-
 /* GP-UX-INBOX-01 — navegación lateral por bandejas y acciones compactas. */
 #inbox-modal-content .inbox-heading-block { display:flex; align-items:center; gap:10px; min-width:0; }
 @media (max-width:760px) {
@@ -6037,7 +5570,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     min-height:32px;
     padding:0 0 1px;
 }
-
 
 /* AUG-146 — consola compacta, controles alineados y encabezado de ficha corregido. */
 #dev-tools-modal .dev-tools-modal-content {
@@ -6337,7 +5869,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     }
 }
 
-
 /* AUG-146 — navegación del desarrollador: iconos compactos con expansión de selección. */
 #dev-tools-modal .dev-tools-layout {
     grid-template-columns: 62px minmax(0, 1fr);
@@ -6622,7 +6153,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
         transition: none !important;
     }
 }
-
 
 /* GP-UX-CUT-HEADER-ALIGN-04: logo y modelo comparten el borde inferior, justo antes de la separación de la línea azul. */
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar > .detail-modal-title {
@@ -7209,7 +6739,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
 }
 @media(max-width:520px){#dev-tools-modal .dev-console-shared{flex-basis:25%;height:25%;max-height:25%;padding:4px}#dev-tools-modal .dev-tools-sidebar .dev-tab-link{font-size:.66rem;line-height:1.1}#dev-tools-modal .dev-tools-sidebar .dev-tab-link span{display:inline;min-width:0;overflow-wrap:anywhere}}
 
-
 /* GP-ADMIN-TAB-ACTIONS-UX-02 — expandir solo la pestaña móvil seleccionada. */
 @media (max-width:760px) {
     #dev-tools-modal .dev-tools-sidebar {
@@ -7270,55 +6799,9 @@ textarea.rich-text-source[hidden] { display:none !important; }
 
 /* Biblioteca de imágenes: filtros, agrupación y responsive */
 
-
-
-
-
-
-
 /* Biblioteca de imágenes: controles compactos, filtros plegables y tarjetas uniformes */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* GP-IMAGE-LIBRARY-VISUAL-LOAD-TAXONOMY-02: estabilidad de tarjetas y selección adaptable. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* GP-DEV-PANEL-INNER-ACTIONS-RESPONSIVE-01 — acciones compactas y horizontales en todas las secciones. */
 #dev-tools-modal .dev-tab-panel .dev-action-row {
@@ -7395,13 +6878,7 @@ textarea.rich-text-source[hidden] { display:none !important; }
     }
 }
 
-
-
-
 /* GP-AUTH-PROFILE-LIBRARY-UX-02 — cuadrícula explícita de Biblioteca. */
-
-
-
 
 /* GP-IMAGE-LIBRARY-UNUSED-CARDS-01 — tarjetas completas para registros no verificables. */
 
@@ -8201,7 +7678,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     }
 }
 
-
 /* GP-IMAGE-LIBRARY-CACHE-01 — separar las barras de acción del área de imágenes. */
 #replaced-images-modal .replaced-images-toolbar,
 #replaced-images-modal .replaced-images-selection-toolbar,
@@ -8237,7 +7713,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
         padding-top: 8px;
     }
 }
-
 
 /* GP-IMAGE-LIBRARY-CARD-SPACING-02 — separación visible entre controles y miniatura. */
 #replaced-images-modal .replaced-image-card-toolbar {
@@ -8371,7 +7846,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     }
 }
 
-
 /* TRASH-UX-09: mantener la selección de Biblioteca agrupada en una sola fila,
    incluso en móviles estrechos, sin provocar scroll horizontal. */
 #replaced-images-modal .replaced-images-selection-toolbar {
@@ -8450,7 +7924,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
         font-size: .65rem;
     }
 }
-
 
 /* TRASH-UX-10: tarjetas de Biblioteca sin solapamiento y con miniatura prioritaria. */
 #replaced-images-modal #replaced-images-list-container {
@@ -8661,7 +8134,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     }
 }
 
-
 /* GP-IMAGE-LIBRARY-REBUILD-01 — nueva Biblioteca */
 .gpi-library-overlay{position:fixed;inset:0;z-index:3500;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:clamp(6px,2vw,24px)}
 .gpi-library-shell{width:min(1500px,100%);height:min(94dvh,100%);display:flex;flex-direction:column;overflow:hidden;background:var(--modal-bg,var(--card-bg,#fff));color:var(--text-color,#222);border:1px solid var(--border-color,#ccc);border-radius:14px;box-shadow:0 18px 70px rgba(0,0,0,.35)}
@@ -8697,7 +8169,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
 .gpi-library-lightbox-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding-top:10px;color:#fff}
 .gpi-library-dialog{display:flex;flex-direction:column;gap:12px}.gpi-library-dialog h3{margin:0}
 @media(max-width:760px){.gpi-library-overlay{padding:0}.gpi-library-shell{height:100dvh;width:100%;border-radius:0}.gpi-library-header{padding:12px}.gpi-library-toolbar{padding:9px;gap:6px}.gpi-library-toolbar input[type=search]{flex-basis:100%}.gpi-library-toolbar select{flex:1 1 42%;min-width:0}.gpi-library-button{font-size:.78rem;padding:6px 8px;min-height:34px}.gpi-library-content{padding:10px}.gpi-library-items.is-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gpi-library-item{padding:8px;gap:7px}.gpi-library-preview{height:115px}.gpi-library-item-actions{gap:4px}.gpi-library-item-actions .gpi-library-button{flex:1 1 44%}.gpi-library-items.is-rows .gpi-library-item{grid-template-columns:auto 78px minmax(0,1fr);gap:8px}.gpi-library-items.is-rows .gpi-library-preview{width:78px;height:72px}.gpi-library-items.is-rows .gpi-library-item-actions{grid-column:2/-1;justify-content:flex-start}.gpi-library-detail-fields{grid-template-columns:1fr;gap:3px}.gpi-library-detail-fields dd{margin-bottom:8px}.gpi-library-footer{font-size:.68rem;padding:8px}.gpi-library-lightbox-panel{height:94%;padding:6px}}
-
 
 /* GP-IMAGE-LIBRARY-UX-TOOLBAR-01 — barra de iconos, menús y estados de ejecución */
 .gpi-library-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:10px}
@@ -8739,7 +8210,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
  .gpi-library-items.is-rows .gpi-library-item-actions{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.gpi-library-action-button,.gpi-library-action-label,.gpi-library-preview img{transition:none!important}}
-
 
 /* GP-IMAGE-LIBRARY-LIGHTBOX-LAYERS-01 — prioridad de overlays y controles legibles */
 .gpi-library-detail-overlay{z-index:20}
@@ -8815,7 +8285,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     max-width:80% !important;
 }
 
-
 /* GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY — acciones fijas en la esquina superior derecha. */
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
     position:relative;
@@ -8844,7 +8313,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
     position:relative !important;
     z-index:32 !important;
 }
-
 
 /* GP-UX-DETAIL-ACTIONS-ALIGN-01 — botones en una sola línea y con la misma caja. */
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
@@ -8886,7 +8354,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
         max-height:36px !important;
     }
 }
-
 
 /* GP-UX-DETAIL-ACTIONS-TOP-RIGHT-02 — una sola fila, anclada arriba a la derecha. */
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
@@ -8949,7 +8416,6 @@ textarea.rich-text-source[hidden] { display:none !important; }
         max-height:36px !important;
     }
 }
-
 
 /* GP-UX-DETAIL-ACTIONS-INDEPENDENT-ANCHOR-01 — acciones ancladas al panel, no al ancho intrínseco del logo. */
 #modalDetalle[data-modal-type="corte"] #detalleCompleto {
