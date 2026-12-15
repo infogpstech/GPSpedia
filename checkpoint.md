@@ -719,3 +719,10 @@
 - La invalidación de miniaturas se conserva para cambios de fileId/URL nuevos. No se implementa reemplazo in-place con fileId constante.
 - No se ejecutaron pruebas nativas de navegador, IndexedDB, CacheStorage, BroadcastChannel, Apps Script/Sheets ni mediciones productivas. Quedan para despliegue. No desplegado.
 - Commits funcionales principales: T-024.1 (cadena A-030–A-034), T-024.2 (A-035), T-024.3 (cadena de implementación y correcciones hasta d8596273313df5f3d3c961cba2e67e4745548f3c) y T-024.3.1 (c7b9b72380456179d94ed0f233e190de19727b38). Último registro de checkpoint T-024.3.1: d56e26b16c37c8999e97eb3809988f616b6046cd.
+
+
+## Estado de T-020 y siguiente etapa
+- La auditoría estática A-018 de los cuatro recorridos y la identificación de solicitudes/esperas duplicadas están completadas. Los hallazgos implementables se atendieron mediante T-021, T-022, T-023 y T-024.
+- El análisis de recuperación y concurrencia se completó con T-023.6–T-023.8 y T-024.1–T-024.3. No se paralelizaron escrituras dependientes.
+- T-020 permanece EN CURSO únicamente por instrumentación segmentada y línea base reproducible en entorno desplegado. T-025 queda para pruebas reales de latencia, Drive/Sheets, navegador, almacenamiento, concurrencia y sincronización entre sesiones durante despliegue.
+- No se afirmarán ahorros de milisegundos ni resultados productivos antes de medir la plataforma desplegada. No desplegado.

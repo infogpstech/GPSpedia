@@ -47,8 +47,8 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 ## Nuevo plan de implementación
 
 ### Fase 1 — Medición por etapas y mapa de solicitudes (T-020)
-- [ ] Auditar los cuatro recorridos y dibujar la secuencia real de llamadas, dependencias y respuestas utilizadas.
-- [ ] Identificar solicitudes duplicadas, lecturas repetidas, esperas secuenciales evitables y trabajo de interfaz que bloquea la confirmación.
+- [x] Auditar los cuatro recorridos y dibujar la secuencia real de llamadas, dependencias y respuestas utilizadas.
+- [x] Identificar solicitudes duplicadas, lecturas repetidas, esperas secuenciales evitables y trabajo de interfaz que bloquea la confirmación.
 - [ ] Añadir medición ligera por etapa en navegador y correlacionarla con la telemetría POST ya existente, sin registrar payloads ni datos personales.
 - [ ] Separar duración total percibida, tiempo de red, procesamiento backend, operaciones Drive/Sheets, publicación y aplicación del cambio en UI.
 - [ ] Establecer una línea base reproducible; si no hay entorno real, declarar las mediciones como pendientes y no inventar resultados.
@@ -62,7 +62,7 @@ No se abrirán auditorías generales de otras áreas ni se optimizarán rutas aj
 - [x] Revisar costo del snapshot CATALOG: la proyección dirigida del registro todavía lee Cortes y AportesVehiculo globales para preservar ID/VIN y validaciones.
 - [x] Confirmar instrumentación existente: duración/bytes por acción en navegador y telemetría POST backend; no existe desglose completo por etapa ni medición productiva.
 - [ ] Añadir medición segmentada y línea base reproducible en entorno de pruebas autorizado.
-- [ ] Completar análisis de las rutas de recuperación de imágenes y variaciones de concurrencia antes de cerrar T-020.
+- [x] Completar análisis de las rutas de recuperación de imágenes y variaciones de concurrencia antes de cerrar T-020.
 - Registro detallado: Auditoría.txt, entrada A-018.
 - Estado: auditoría estática inicial registrada; T-020 continúa en curso. No se modificó código ni se desplegó.
 
