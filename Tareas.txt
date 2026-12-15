@@ -87,4 +87,7 @@ Fecha: 2026-12-14
 
 - T-024.1 — A-034 RESUELTA: la generación y el cursor se revalidan tras persistencia; cualquier divergencia invalida la alineación en memoria.
 
-- T-024.2: EN CURSO. Auditoría A-035 detectó que BroadcastChannel solo transmite señal/cursor y la pestaña receptora vuelve a leer y comparar el snapshot completo. Implementar payload de deltas proyectados, cambios físicos de Cortes y secuencia completa de revisiones; aplicar solo con cursor/generación alineados y validación contigua. Mantener fallback completo, compatibilidad con mensajes antiguos y refresh PyS independiente. Límite inicial 750 000 caracteres. Pendiente implementación, simulaciones y Code Review.
+- T-024.2: COMPLETADA a nivel de código y revisión estática (A-035 RESUELTA). El emisor transmite deltas versionados y proyecciones físicas con secuencia completa; el receptor valida cursores, revisiones, IDs, sesión y generación. Payload limitado a 750 000 caracteres; ante cualquier divergencia conserva fallback completo. PyS-only y mensajes antiguos mantienen compatibilidad. Simulación aislada 9/9 PASS. No se ejecutaron pruebas reales de navegador/IndexedDB/BroadcastChannel ni CI. No desplegado.
+
+
+- T-024.3: PENDIENTE DE AUTORIZACIÓN EXPRESA. Auditar e implementar persistencia incremental del catálogo para evitar reescribir el snapshot completo en cada delta. JS/Frontend/offline.js declara la persistencia IndexedDB como ZONA SEGURA; cualquier cambio a su modelo de almacenamiento requiere autorización expresa, plan de migración y pruebas de recuperación/compatibilidad.
