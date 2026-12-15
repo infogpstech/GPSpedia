@@ -205,3 +205,34 @@ test('CATALOG sync: storage ignora claves ajenas y JSON malformado sin propagar 
  await Promise.resolve();
  assert.equal(h.api.catalogMemoryCursor_,10);assert.equal(h.counts.sync,0);
 });
+
+
+test('CATALOG sync: cursor-only no avanza cuando previousCursor está desfasado',async()=>{
+ const h=harness();
+ await h.api.handleCatalogSyncMessage_({type:'catalog-updated',source:'tab-B',userId:'user-1',catalogChanged:false,previousCursor:9,cursor:11});
+ assert.equal(h.api.catalogMemoryCursor_,10);assert.equal(h.counts.sync,0);
+});
+
+test('CATALOG sync: snapshot fallback incompleto no modifica estado ni cursor',async()=>{
+ const h=harness();
+ h.setFallback({cursor:12,snapshot:{cortes:[{id:'c1'}]}});
+ await h.api.handleCatalogSyncMessage_(message({cursor:12,revisions:[12]}));
+ assert.equal(h.counts.sync,0);assert.equal(h.api.catalogMemoryCursor_,10);
+ assert.equal(h.state.catalogData.cortes[0].categoria,'Sedan');
+});
+
+test('CATALOG sync: si falla el constructor BroadcastChannel instala fallback storage',()=>{
+ const h=harness(false);
+ h.api.BroadcastChannel=class {constructor(){throw new Error('BroadcastChannel blocked');}};
+ h.api.broadcastCatalogSync_(h.state.currentUser,false,false,11,10);
+ assert.equal(typeof h.listeners.storage,'function');
+ assert.ok(h.storage.has('gpsepedia_catalog_sync_signal'));
+});
+
+test('CATALOG sync: un delta aceptado refresca PyS y confirma su cursor',async()=>{
+ const h=harness();
+ await h.api.handleCatalogSyncMessage_(message({refreshPys:true}));
+ await Promise.resolve();await Promise.resolve();
+ assert.equal(h.counts.sync,1);assert.equal(h.counts.pys,1);
+ assert.equal(h.counts.pysCursor,11);assert.equal(h.api.catalogMemoryCursor_,11);
+});
