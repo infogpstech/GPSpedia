@@ -14126,7 +14126,19 @@ export function openAddVinModal(item) {
             if (!res || !["success", "duplicate"].includes(res.status)) throw new Error(res && res.message || "No se pudo validar el VIN.");
             if (res.duplicate) {
                 warningEl.style.display = 'block';
-                warningEl.innerHTML = `VIN ya está registrado para: <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.85em; margin-left: 5px;" onclick="document.getElementById('add-vin-modal')?.remove(); window.location.href='index.html#search=${encodeURIComponent(res.modelName)}'"><strong>${res.modelName}</strong></button>`;
+                warningEl.replaceChildren(document.createTextNode("VIN ya está registrado para: "));
+                const modelButton = document.createElement("button");
+                modelButton.type = "button";
+                modelButton.className = "btn btn-secondary vin-duplicate-model-link";
+                const modelName = String(res.modelName || "");
+                const modelStrong = document.createElement("strong");
+                modelStrong.textContent = modelName;
+                modelButton.appendChild(modelStrong);
+                modelButton.addEventListener("click", () => {
+                document.getElementById("add-vin-modal")?.remove();
+                window.location.href = "index.html#search=" + encodeURIComponent(modelName);
+                });
+                warningEl.appendChild(modelButton);
             } else {
                 warningEl.style.display = 'none';
             }
@@ -14228,7 +14240,19 @@ export function openAddVinModal(item) {
             } else {
                 warningEl.style.display = 'block';
                 if (res.modelName) {
-                    warningEl.innerHTML = `VIN ya está registrado para: <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.85em; margin-left: 5px;" onclick="document.getElementById('add-vin-modal')?.remove(); window.location.href='index.html#search=${encodeURIComponent(res.modelName)}'"><strong>${res.modelName}</strong></button>`;
+                    warningEl.replaceChildren(document.createTextNode("VIN ya está registrado para: "));
+                    const modelButton = document.createElement("button");
+                    modelButton.type = "button";
+                    modelButton.className = "btn btn-secondary vin-duplicate-model-link";
+                    const modelName = String(res.modelName || "");
+                    const modelStrong = document.createElement("strong");
+                    modelStrong.textContent = modelName;
+                    modelButton.appendChild(modelStrong);
+                    modelButton.addEventListener("click", () => {
+                    document.getElementById("add-vin-modal")?.remove();
+                    window.location.href = "index.html#search=" + encodeURIComponent(modelName);
+                    });
+                    warningEl.appendChild(modelButton);
                 } else {
                     warningEl.textContent = res.message || 'Error al guardar el VIN.';
                 }
