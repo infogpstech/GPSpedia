@@ -1273,3 +1273,11 @@ Mocks requeridos: state/catalog generation, sesión activa, offline snapshot/del
 Casos a cubrir: delta válido y avance de cursor; revisión/cursor desfasados; revisiones discontinuas; mismatch físico/Cortes; aislamiento de usuario y fuente propia; fallback a snapshot cuando delta no se puede aplicar; cursor-only + refresh PyS; BroadcastChannel; fallback storage; delta demasiado grande sin arrays.
 
 Límites: mocks Node verifican el protocolo y las condiciones de aceptación, pero no demuestran que dos pestañas reales compartan IndexedDB, que storage events se entreguen en navegadores concretos ni que el navegador recupere tras suspensión/cierre. Requiere prueba real de dos pestañas/dispositivos para T-025.6. No se modificará auth.js/offline.js ni se desplegará.
+
+
+RESULTADO T-025.6a — SINCRONIZACIÓN ENTRE PESTAÑAS (2026-12-15)
+- Archivo nuevo: tests/catalog-cross-tab-regression.mjs (126 líneas, seis pruebas). Extrae applyCatalogBroadcastDelta_(), handleCatalogSyncMessage_(), ensureCatalogSyncChannel_() y broadcastCatalogSync_() directamente desde JS/Frontend/auth.js del checkout.
+- CI run 49449046372 / job 152217609326 / commit 01d4e49131b0fa8e6742def045e2622f753cd84e: success, 39 tests, 39 pass, 0 fail, 0 skipped; Node v22; 150.887 ms.
+- Casos: delta válido y avance de cursor tras confirmación; cursor/revisiones discontinuos; correspondencia de cambios físicos; aislamiento de source/user/session; fallback a snapshot completo; mensaje sin cambios con refresh PyS; BroadcastChannel; payload >750.000 caracteres; fallback storage.
+- Hubo una ejecución intermedia fallida (run 49448723802) en el commit 6c9b4919a2fc2e5885383cd9b638d502478e9ade por corrupción del archivo de prueba durante la transferencia base64. El archivo se reemplazó íntegramente en el commit 01d4e49131b0fa8e6742def045e2622f753cd84e; el run posterior validó 39/39 contra auth.js completo. El archivo defectuoso no quedó en HEAD.
+- Esta prueba verifica el protocolo con mocks y código real extraído, no dos navegadores reales. Pendiente: dos pestañas/dispositivos con IndexedDB/CacheStorage nativos, eventos storage reales, suspensión/reapertura y carreras de sesión.

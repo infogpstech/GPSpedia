@@ -547,3 +547,12 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 
 
 - Revalidación: run 49447671450 completado success sobre d9dbc05a439f75b7eaaaf9e7f2d8105edbc7a88c; 33/33 PASS, 0 FAIL, 0 skipped, Node v22, 87.725 ms. Sin cambios productivos.
+
+
+## Code Review — T-025.6a (2026-12-15)
+- Archivo nuevo: tests/catalog-cross-tab-regression.mjs, 126 líneas; extrae funciones reales de auth.js por marcadores validados. No modifica auth.js/offline.js.
+- Mocks acotados a estado de sesión, offline snapshot, performSilentSync, invalidación, PyS, BroadcastChannel, window y localStorage. Sin llamadas de red ni DOM real.
+- Seis pruebas PASS: delta válido, cursor/revisión inválidos, physicalChanges inconsistente, aislamiento source/user/session, fallback snapshot, cursor-only/PyS, BroadcastChannel y payload grande, storage fallback.
+- CI run 49449046372: 39/39 PASS, 0 FAIL, 0 skipped, Node v22, 150.887 ms. El loader ejecutó código extraído del auth.js completo.
+- Un run intermedio falló por archivo corrupto durante transferencia base64; se sustituyó el archivo y el run posterior pasó. El archivo actual es válido y está cubierto por CI.
+- Safety: PASS en el alcance mock. No certifica eventos de navegador reales, IndexedDB/CacheStorage, dos pestañas físicas ni concurrencia entre dispositivos.

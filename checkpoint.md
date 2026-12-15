@@ -843,3 +843,11 @@
 - Workflow solo ejecuta pruebas Node para la rama de trabajo; no despliega.
 - T-025.1–T-025.5 completadas en alcance Node/mock y verificadas contra los módulos completos en GitHub Actions. T-025.6 queda pendiente: integración real en navegador/Apps Script/Sheets/Drive, concurrencia entre ejecuciones, sincronización entre pestañas y medición productiva. T-020 sigue pendiente de línea base segmentada.
 - Siguiente paso: preparar matriz de integración y requisitos de entorno seguro; no desplegar ni modificar la rama protegida.
+
+
+## T-025.6a — protocolo de sincronización entre pestañas (2026-12-15)
+- Nuevo archivo: tests/catalog-cross-tab-regression.mjs (126 líneas, seis casos), extrae funciones reales de auth.js.
+- CI run 49449046372 / job 152217609326 / commit 01d4e49131b0fa8e6742def045e2622f753cd84e: success, 39/39 PASS, 0 FAIL, 0 skipped; Node v22; 150.887 ms.
+- Se validaron delta/cursor, secuencia de revisiones, physicalChanges, aislamiento por usuario/sesión, fallback snapshot, cursor-only/PyS, BroadcastChannel y storage fallback, así como límite de payload.
+- El fallo intermedio del run 49448723802 fue causado por transferencia base64 incompleta del test; el archivo se reemplazó y la siguiente ejecución sobre el código completo pasó. El HEAD actual no contiene el archivo defectuoso.
+- T-025.1–T-025.6a completadas en alcance Node/mock. Siguiente: T-025.6b, integración de navegador real en dos pestañas/dispositivos con IndexedDB/CacheStorage y eventos reales; después Apps Script/Sheets/Drive concurrentes y medición T-020. No desplegar.

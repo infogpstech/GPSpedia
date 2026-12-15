@@ -422,3 +422,7 @@ Se creó workflow de GitHub Actions limitado a GPSpedia2.6_work y ejecución man
 
 
 Revalidación de CI: run 49447671450 sobre d9dbc05a439f75b7eaaaf9e7f2d8105edbc7a88c, 33/33 PASS, 0 FAIL, Node v22, 87.725 ms. Se mantiene pendiente T-025.6 de integración real y T-020 de medición productiva.
+
+
+### T-025.6a — protocolo de sincronización entre pestañas
+Se añadieron seis pruebas sobre funciones reales extraídas de auth.js. CI run 49449046372: suite acumulada 39/39 PASS, 0 FAIL, Node v22, 150.887 ms. Cubre BroadcastChannel, fallback storage, cursor, revisiones, aislamiento de sesión, PyS y recuperación por snapshot. No sustituye pruebas reales de navegador; T-025.6b queda pendiente.
