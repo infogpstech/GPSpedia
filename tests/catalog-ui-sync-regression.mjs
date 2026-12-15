@@ -24,7 +24,7 @@ const delta=()=>[{
 }];
 function deferred(){
  let resolve,reject;
- const promise=new Promise((res,rej)=>{resolve=res;rej=rej;});
+ const promise=new Promise((res,rej)=>{resolve=res;reject=rej;});
  return {promise,resolve,reject};
 }
 function harness(overrides={}){
@@ -37,7 +37,7 @@ function harness(overrides={}){
   },
   getState:()=>state,
   getCatalogDataRevision:()=>revision,
-  updateCardInPlace:overrides.updateCardInPlace||async()=>{calls.updates++;},
+  updateCardInPlace:overrides.updateCardInPlace||(async()=>{calls.updates++;}),
   updateOpenModalIfActive:()=>{calls.modal++;},
   removeVehicleSilently:()=>{calls.removals++;},
   insertNewVehicleFluently:async()=>{calls.insertions++;},
