@@ -440,6 +440,6 @@ Rama: GPSpedia2.6_work.
 - WRITE/ADMIN/FEEDBACK/Inbox: se conservan colores y fuentes permitidos, se preserva &nbsp;, se sanitiza el HTML en las rutas de guardado y los límites se calculan sobre texto visible. ADMIN incluye las tres ubicaciones entre sus campos enriquecidos. Inbox valida y sanitiza el cuerpo sin perder imágenes seguras.
 - No se eliminaron controles ni funciones de formato existentes; no se cambiaron los contratos de API ni los esquemas de Sheets.
 - Pruebas: tests/rich-text-color-regression.mjs y tests/add-cortes-supplementary-regression.mjs actualizado para el módulo externo. La suite incluye node --check para los ocho módulos JavaScript modificados.
-- GitHub Actions run 49632902565 / job 152858751937 / commit 411e81aa3e3cba0380daf75222e7307d161aa1a5: success, 90/90 PASS, 0 FAIL, 0 skipped.
+- GitHub Actions run 49633711238 / job 152861507367 / commit 10bd98f23d3eaa40da9c52aa57e5973f55b82c82: success, 90/90 PASS, 0 FAIL, 0 skipped.
 - GitHub Pages run 49632899877 para el mismo commit: success.
 - No se ejecutó navegador real ni escritura real en Apps Script/Sheets/Drive. No se desplegaron WRITE, ADMIN, FEEDBACK ni Inbox a Apps Script. La persistencia real queda pendiente de despliegue autorizado y prueba Android/desktop.
