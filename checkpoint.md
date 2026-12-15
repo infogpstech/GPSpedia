@@ -611,3 +611,12 @@
 - En la raíz de esta rama no existe NORMAS_DESAROLLO.md; el procedimiento obligatorio disponible es Proceso de desarollo.md, consultado para esta iteración.
 - contexto_personal.md y .github/workflows/ no existen en la rama.
 - El estado del repositorio no debe confundirse con GPSpedia2.2.5_work; esta iteración continuó la línea de trabajo activa GPSpedia2.6_work.
+
+
+## Auditoría inicial T-024.3 — A-036
+- Se inspeccionó el contrato completo de persistencia local en JS/Frontend/offline.js y sus consumidores en auth.js.
+- IndexedDB usa DB_VERSION 6 y el object store catalog. La clave current contiene el snapshot completo; syncCursor guarda el cursor. getCatalogSyncState() lee ambos en una transacción y saveCatalogWithCursor() los escribe en una transacción, conservando atomicidad.
+- getCatalog() depende de current. saveCatalog() reemplaza el snapshot y anula el cursor. CacheStorage guarda además una copia JSON completa; auth.js solicita su actualización junto a la persistencia de IndexedDB.
+- Una persistencia incremental real debe modificar los dos mecanismos o definir una política explícita para que el fallback siga siendo recuperable. Debe conservar lectura heredada, migración atómica, snapshot/cursor consistentes y recuperación ante interrupciones.
+- La cabecera de offline.js declara IndexedDB como ZONA SEGURA y exige autorización expresa. No se modificó código ni datos de almacenamiento.
+- A-036 registrada en Auditoría.txt. T-024.3 permanece pendiente de autorización para intervenir esta zona.
