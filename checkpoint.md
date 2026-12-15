@@ -662,7 +662,7 @@
 - Durante las pruebas se corrigió la ruta de recuperación de CacheStorage al faltar extras, la reutilización de extras ausente en IndexedDB y la recuperación de current cuando la generación v2 es ilegible.
 - Construcción: no existe package.json, lockfile ni configuración de bundler; index.html carga JS/Frontend/main.js como módulo ES nativo. No hay comando build. Sintaxis del entrypoint y módulos de dependencia directos comprobada.
 - Límite de las pruebas: store IndexedDB y CacheStorage simulados en V8; no se ejecutó navegador real ni API nativa, service worker, bloqueo por otra pestaña o medición de rendimiento.
-- Siguiente paso: pruebas en navegador real y entre pestañas; después diseñar/validar la limpieza segura de generaciones antiguas. T-024.3 sigue EN CURSO; no desplegado.
+- Las pruebas nativas de navegador, IndexedDB y sincronización entre pestañas se reservan para el despliegue, conforme a la indicación del usuario. La purga transaccional de generaciones huérfanas IDB quedó implementada en T-024.3.1; CacheStorage conserva generaciones anteriores deliberadamente por seguridad cross-tab. T-024.3 está completada a nivel de código; no desplegado.
 
 
 ## T-024.3.1 — limpieza segura de generaciones IndexedDB (A-038)
@@ -674,4 +674,4 @@
 - CacheStorage conserva generaciones anteriores intencionalmente: no hay lease cross-tab ni transacción multi-entry que permita borrar con seguridad mientras otra pestaña puede estar leyendo una generación anterior.
 - Verificación: parser V8 PASS; simulación aislada del helper PASS (seis referencias activas conservadas, huérfana eliminada, claves ajenas conservadas, error de enumeración aborta). Comparación exacta contra respaldo: cambios limitados al helper y su llamada.
 - No se ejecutaron pruebas nativas de navegador/IndexedDB/BroadcastChannel; quedan para despliegue según indicación del usuario. No desplegado.
-- Commit de auditoría/plan: 932e3836b7961712cefb21167380e1a8bab68112. Commit de implementación y registros: pendiente.
+- Commit de auditoría/plan: 932e3836b7961712cefb21167380e1a8bab68112. Commit de implementación y registros: c7b9b72380456179d94ed0f233e190de19727b38.

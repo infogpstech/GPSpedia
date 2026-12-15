@@ -314,7 +314,7 @@ ENTRADA 034 — Pruebas locales de T-024.3 y correcciones de recuperación (2026
 - Limitación: IndexedDB y CacheStorage fueron simulados dentro de V8; no se ejecutó navegador real, IndexedDB nativo, service worker, prueba de pestañas reales ni medición de rendimiento.
 
 
-034. T-024.3.1 — JS/Frontend/offline.js (líneas 1123–1152 y 1199).
+035. T-024.3.1 — JS/Frontend/offline.js (líneas 1123–1152 y 1199).
 - Se añadió purgeOrphanedCatalogGenerationsInStore_() para enumerar las claves del almacén catalog y eliminar únicamente entradas catalog:v2:data: no referenciadas por el manifiesto activo.
 - La purga conserva las generaciones de cortes, tutoriales, relay, logos, cortesPhysical y extras activas. No elimina current, syncCursor ni claves ajenas.
 - La purga se invoca en la misma transacción readwrite que publica manifiesto y cursor. Ante manifiesto inválido o error de enumeración, se aborta la transacción. saveCatalogCursor() permanece sin limpieza.
