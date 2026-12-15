@@ -1123,3 +1123,25 @@ RESULTADO T-025.1 — HARNESS LOCAL (2026-12-15)
 - Ejecución local Node v22.16.0: 10 pruebas, 10 PASS, 0 FAIL. Se cubren éxito inicial, reintento 503, no reintento 400, límite máximo de intentos, timeout con abort del transporte, cancelación externa, separación de métricas lógicas/HTTP, privacidad de eventos, límite 200 muestras, expiración de buckets, invalidación sin claves, deduplicación/normalización de claves, separación CATALOG/shared, paralelismo de seis servicios y fallo parcial.
 - No se midió latencia de red ni se ejecutaron servicios externos. No prueba dos pestañas reales, IndexedDB/CacheStorage nativos, Service Worker, Sheets, Drive, Apps Script ni sincronización real entre dispositivos.
 - El harness queda como herramienta permanente de regresión local. T-025 continúa en curso; T-020 y validaciones productivas permanecen pendientes.
+
+
+T-025.2 — AUDITORÍA PREVIA DE LA COLA DE COMPRESIÓN (2026-12-15)
+Archivo auditado: JS/Frontend/thumbnailCompressionQueue.js, completo (blob original ff4ee0cbfd14f589278adcb1e23ebc8fc8f52ad4). No tiene imports internos; expone createConcurrencyLimiter(), MAX_CONCURRENT_THUMBNAIL_COMPRESSIONS y la instancia compartida thumbnailCompressionQueue.
+
+Comportamiento y dependencias:
+- Límite configurable de concurrencia; ejecución de tareas mediante Promise.resolve().then(task), cola ordenada por prioridad descendente y FIFO por secuencia.
+- run() devuelve Promise, registra encolado y consume una promoción pendiente asociada a key.
+- promote() sube prioridad de un elemento en cola o guarda override para una tarea futura; no modifica tareas activas.
+- clearPromotion() elimina override pendiente; getStats(), getPriorityStats() y getMetrics() exponen contadores locales.
+- finish() decrementa active, actualiza métricas y vuelve a drenar la cola tanto en éxito como en rechazo.
+- Reloj configurable para métricas; por defecto usa performance.now() o Date.now(). Solo depende de Promise y primitivas estándar.
+
+Riesgos a cubrir sin modificar el módulo:
+- nunca exceder el límite; continuar drenando después de completar o fallar una tarea;
+- mantener orden de prioridad y FIFO en igualdad;
+- promover solo tareas pendientes y no alterar una tarea activa;
+- aplicar y cancelar overrides futuros correctamente;
+- reflejar active/queued y métricas tras éxito y error;
+- normalizar límites inválidos y rechazar tareas que no sean funciones.
+
+Límite: pruebas en Node validan la cola dentro de una instancia JS. No simulan pestañas distintas, el ciclo de vida real de Canvas/OffscreenCanvas, memoria del navegador ni rendimiento de compresión real. La cola no ofrece coordinación cross-tab y no debe presentarse como tal.
