@@ -881,3 +881,15 @@ HALLAZGO A-035 — Las pestañas receptoras todavía releen y comparan el snapsh
 - Límite inicial del payload: 750 000 caracteres; si se supera, se omite el delta y se usa fallback de snapshot. No se cambia el contrato del feed.
 - Respaldo previo: auth.js `17442f0a56d493c2d6e1ff7f3bd73fc46e493b63`.
 - Estado: registrado antes de implementar el payload cross-tab.
+
+
+CIERRE A-035 — T-024.2, propagación incremental entre pestañas.
+- Revisión del emisor y receptor en JS/Frontend/auth.js: el emisor adjunta catalogChanges proyectados, physicalChanges por revisión y la secuencia completa de revisiones; incluye cursor previo/nuevo y versión del payload.
+- El receptor comprueba versión, cursores, continuidad de revisiones, orden estricto de cambios, colecciones/operaciones admitidas y correspondencia uno-a-uno entre cambios de Cortes y sus proyecciones físicas. Comprueba sesión, cursor y generación antes de aplicar; si no puede demostrar alineación, conserva la lectura del snapshot de IndexedDB como fallback.
+- El payload se limita a 750 000 caracteres; al superar el límite se elimina el delta y se emite la señal compatible con recuperación completa. Los mensajes antiguos siguen el fallback existente. PyS mantiene su refresh independiente y los mensajes PyS-only no leen el snapshot.
+- Se revisaron los commits de implementación 7ae13b83d2b8e34a58797fef54385ec7d07cb625, a170cd91c3491ae4801d5b23c00a11310bc92823, fe1559585f35b42d568c0ab63c47539ecbb5aef1, cec585ec75c5dd4d2524303fc0840e8a6ce66732, 115523de7adad681d7c213ed7161650d2d05f4d5, b6045162a425c7c9926970c675d3c874eb94daca y a4356f6e09523492e5c37311417756f650b937eb.
+- La última revisión corrigió dos riesgos: no aceptar mensajes duplicados antes de validar el payload completo y volver a comprobar el cursor después de los awaits de la aplicación visual.
+- Simulación aislada de invariantes: secuencia válida, duplicado ya aplicado, cursor desalineado, salto de revisión, proyección física ausente, ID físico incorrecto, colección no admitida, revisión duplicada y coalescencia de invalidación; 9/9 PASS. No equivale a ejecutar la función en navegador.
+- No hay carpeta de workflows .github/workflows, suite de pruebas ni ejecución de CI en esta rama. No se ejecutó node --check ni pruebas reales de BroadcastChannel/IndexedDB/navegador. No desplegado.
+- Estado: A-035 RESUELTA a nivel de código y revisión estática; validación externa pendiente.
+- Próxima auditoría: A-036 / T-024.3, persistencia incremental del catálogo. offline.js declara la persistencia IndexedDB como ZONA SEGURA; catalog almacena actualmente snapshot completo bajo current y cursor bajo syncCursor, y CacheStorage conserva otra instantánea completa. La escritura incremental por colección requiere cambiar el contrato de lectura/escritura y migrar la caché sin perder atomicidad snapshot-cursor ni compatibilidad con datos heredados. No modificar esta zona sin autorización expresa conforme al procedimiento.
