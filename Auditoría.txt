@@ -1503,3 +1503,9 @@ Respaldo de archivos funcionales antes de T-028 (rama backup/GPSpedia2.6_work-T0
 - style.css: d402a4b6599efb9662f8438c01ca0c5aaa865c89
 - button-system.css: 07cb80fb06d14e46da2114550d68fd12c52e0aa6
 - index.html: a8e500b5245fc75b0648e1bf5ffabef187c7a37a
+
+
+ADENDA FINAL T-028 — Comprobación sintáctica y suite ampliada (2026-12-15)
+- Se amplió tests/rich-text-color-regression.mjs para ejecutar node --check sobre los ocho módulos JavaScript modificados: rich-text.js, ui.js, main.js, add-cortes.js, write.js, admin.js, feedback.js e InboxConversations.js.
+- GitHub Actions run 49633711238, job 152861507367, commit 10bd98f23d3eaa40da9c52aa57e5973f55b82c82: success, 90/90 PASS, 0 FAIL, 0 skipped, Node v22.23.5. Esto confirma la sintaxis de los módulos y las regresiones Node/mock; no equivale a ejecución en navegador ni Apps Script.
+- El código funcional de T-028 permanece en 411e81aa3e3cba0380daf75222e7307d161aa1a5; el commit 10bd98f agrega la comprobación sintáctica a la prueba.
