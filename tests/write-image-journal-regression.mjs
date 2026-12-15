@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = await readFile(resolve(root, 'JS/Services/write.js'), 'utf8');
 function extract(source, startMarker, endMarker) {
     const start = source.indexOf(startMarker), end = source.indexOf(endMarker, start + startMarker.length);
-    assert.ok(start >= 0 && end > start, 'Cambió un marcador de WRITE auditado; revisar antes de probar.');
+    assert.ok(start >= 0 && end > start, 'Cambió un marcador de WRITE auditado; revisar extracción antes de probar.');
     assert.equal(source.indexOf(startMarker, start + startMarker.length), -1, 'Marcador inicial duplicado: ' + startMarker);
     return source.slice(start, end);
 }

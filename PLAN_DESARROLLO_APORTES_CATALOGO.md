@@ -411,3 +411,7 @@ Se añadieron seis pruebas para validar snapshots/IDs, diff de colecciones, apli
 
 ### T-025.4 — pruebas locales de journal/lease WRITE (2026-12-15)
 Se añadió tests/write-image-journal-regression.mjs con cinco casos para append/rango nuevo, validación de evento, agrupación de búsquedas, proyección de estados y lease. Suite combinada local 27/27 PASS en Node v22.16.0. El test loader extrae los bloques del servicio real en checkout; la ejecución local de esta sesión utilizó fixture y queda pendiente validar el extractor contra el write.js completo. No se modificó producción ni se usaron servicios Google reales.
+
+
+### T-025.5 — regresión local ADMIN post-append (2026-12-15)
+Se incorporó tests/admin-postappend-regression.mjs con seis escenarios mock de las dos funciones ADMIN optimizadas: verificación del intervalo nuevo con filas intercaladas, idempotencia, resolución, requestId repetido y fallos cerrados. Suite acumulada 33/33 PASS en Node v22.16.0. El resultado local utilizó fixture; la extracción desde admin.js completo queda pendiente de ejecutar en checkout. No se modificó producción.

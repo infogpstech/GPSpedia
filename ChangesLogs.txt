@@ -369,3 +369,9 @@ ENTRADA T-025.4 — 2026-12-15
 Archivo nuevo: tests/write-image-journal-regression.mjs (155 líneas).
 Harness Node.js nativo que extrae los bloques auditados de ImageUploadEvents y lease desde JS/Services/write.js y los ejecuta en vm con mocks de Sheets/Utilities/PropertiesService/LockService.
 Cinco casos locales PASS: append con intercalación concurrente y rango nuevo, validación de evento, agrupación de búsquedas por bloques, proyección linked/requires_review y exclusividad de lease. Suite combinada: 27/27 PASS (Node v22.16.0). La ejecución local usó fixture de bloques; queda pendiente ejecutar el extractor contra el archivo completo en checkout. No se modificó write.js ni se probaron servicios Google reales.
+
+
+ENTRADA T-025.5 — 2026-12-15
+Archivo nuevo: tests/admin-postappend-regression.mjs (130 líneas).
+Pruebas mock de las funciones reales objetivo: appendAdminVehicleFieldUpdateLocked_() y handleResolveVehicleContributionCandidate_(). Casos: append con filas intercaladas, repetición idempotente, intervalo vacío/evento ausente, resolución con append intercalado, requestId repetido e intervalo vacío de resolución.
+Resultado de fixture local: 6/6 PASS; suite acumulada: 33/33 PASS (Node v22.16.0). El test comprometido extrae los bloques desde JS/Services/admin.js en un checkout; esa ejecución sobre el archivo completo aún queda pendiente. Sin cambios de producción ni servicios Google reales.

@@ -817,3 +817,11 @@
 - Resultado local de fixture: 5/5 PASS. Suite combinada local: 27/27 PASS (Node v22.16.0).
 - Límite: no se ejecutó el extractor contra el write.js completo de 248 KB desde un checkout local. La suite comprometida está preparada para extraer los bloques directamente del archivo al ejecutarse desde el repositorio; esa validación queda pendiente. No se modificó write.js ni se usaron servicios Google reales.
 - Siguiente paso: ejecutar ambos archivos de prueba desde checkout completo para verificar los extractores contra los módulos reales; después ampliar la matriz ADMIN y validar integración/navegador cuando exista entorno autorizado. T-020 y la medición productiva siguen pendientes.
+
+
+## T-025.5 — pruebas mock ADMIN post-append (2026-12-15)
+- Nuevo archivo: tests/admin-postappend-regression.mjs (130 líneas), extrae bloques auditados del servicio ADMIN y ejecuta las funciones en vm con mocks.
+- Seis escenarios: append normal con filas intercaladas, repetición idempotente sin nueva fila, intervalo vacío/evento ausente, resolución con append intercalado, requestId repetido e intervalo vacío de resolución.
+- Resultado de fixture local: 6/6 PASS. Suite combinada: 33/33 PASS (Node v22.16.0).
+- Límite: la sesión ejecutó fixture local de los bloques auditados; el test comprometido extrae las funciones desde el admin.js completo al correr en checkout, pero esa extracción no se ejecutó aquí. No se modificó producción ni se probaron servicios Google reales.
+- Siguiente paso: ejecutar la suite completa en checkout para validar los extractores contra los archivos reales. Después preparar matriz de pruebas de integración para navegador/Apps Script y medición de T-020, sin despliegue no autorizado.

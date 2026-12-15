@@ -1234,3 +1234,10 @@ Casos requeridos:
 6. confirmar que las lecturas completas previas de idempotencia/conflictos permanecen y la lectura post-append usa lastBefore+1/appendedCount.
 
 Límites: se simulan las funciones y servicios de hoja/bloqueo en Node; no equivale a ejecución Apps Script real ni prueba transacciones entre proyectos, cuotas, permisos o latencia de Sheets. No se modificará código productivo ni se desplegará.
+
+
+RESULTADO T-025.5 — PRUEBAS MOCK ADMIN POST-APPEND (2026-12-15)
+- Archivo nuevo: tests/admin-postappend-regression.mjs (130 líneas). Extrae del checkout las constantes y funciones auditadas por marcadores; ejecuta appendAdminVehicleFieldUpdateLocked_() y handleResolveVehicleContributionCandidate_() con hoja en memoria, digest SHA-256 y stubs de materialización/bloqueo/inventario.
+- Seis casos PASS en fixture local: actualización con filas intercaladas; idempotencia opId sin nueva fila; intervalo vacío y eventId ausente fallan cerrados; resolución con filas intercaladas; requestId repetido sin nueva resolución; intervalo vacío de resolución falla cerrado.
+- La suite acumulada local alcanza 33/33 PASS (Node v22.16.0). La ejecución de esta sesión utilizó fixture de las funciones auditadas; el archivo comprometido extrae los bloques reales de admin.js al ejecutarse desde un checkout completo. Esa extracción contra el archivo completo de 1 MB sigue pendiente.
+- No se modificó admin.js, AportesVehiculo ni Cortes. No se ejecutaron servicios Apps Script/Sheets reales ni despliegue.

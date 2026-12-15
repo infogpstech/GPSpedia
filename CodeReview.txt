@@ -527,3 +527,12 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - Cinco pruebas PASS en fixture: intervalo nuevo con append concurrente, evento inválido sin escritura, lecturas por bloques contiguos, estados linked/requires_review y lease con liberación exclusiva por owner.
 - Suite combinada: 27 tests, 27 PASS, 0 FAIL (Node v22.16.0). La ejecución de esta sesión usó fixture; el extractor de producción no se ejecutó contra el archivo completo de 248 KB desde checkout.
 - Safety & Side Effects: PASS para el harness. No modifica write.js, Drive, Sheets ni PropertiesService reales. No valida concurrencia real Apps Script ni latencia.
+
+
+## Code Review — T-025.5 (2026-12-15)
+- Archivo nuevo: tests/admin-postappend-regression.mjs (130 líneas), Node.js nativo con vm/assert/node:test/crypto.
+- Extracción acotada a constantes del ledger, appendAdminVehicleFieldUpdateLocked_() y handleResolveVehicleContributionCandidate_(); los marcadores se validan y no se modifica el servicio.
+- Stubs solo para getSpreadsheet, digest/UUID, flush, materialización en Cortes, bloqueo e inventario. La hoja mock registra los rangos consultados y permite intercalar una fila externa antes del append propio.
+- Seis pruebas PASS en fixture: rango post-append incluye filas intercaladas y encuentra eventId propio; lectura completa previa de idempotencia sigue presente; opId/requestId repetidos no duplican filas; rango vacío y evento ausente fallan cerrados; resolución confirma su intervalo.
+- Suite acumulada local: 33 tests, 33 PASS, 0 FAIL (Node v22.16.0). El extractor sobre admin.js completo queda pendiente de ejecutar desde checkout.
+- Safety & Side Effects: PASS para harness. No se modifica admin.js ni se invocan servicios Google reales.
