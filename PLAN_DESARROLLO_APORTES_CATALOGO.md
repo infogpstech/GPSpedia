@@ -318,3 +318,13 @@ Un reset, generación incompleta, manifiesto inválido o divergencia conserva re
 
 
 **Resultado T-023.6 / A-039:** completado en JS/Frontend/ui.js. removePendingAdminImageUploadConfirmed_() ya no intenta usar currentImageUrl ni response.eventId fuera de ámbito, evitando el ReferenceError en la rama de cancelación confirmada. Se conserva adminModalFieldVersions porque la cancelación no crea un evento nuevo; commitAdminImageReplacementBaseline_() ya guardó la URL física antes de la limpieza. La verificación de sesión y el fallback de eliminación IndexedDB permanecen intactos. Parser V8 y simulaciones aisladas de eliminación directa/fallback PASS; validación nativa reservada para despliegue. Respaldo comparado: 0354be48e0efd5265571c10b53e65d08fc322822. No desplegado.
+
+
+### T-023.7 — Reutilizar proyección física al reconciliar varias imágenes pendientes (A-040)
+**Objetivo:** evitar una consulta CATALOG repetida por cada reemplazo pendiente del mismo vehículo y reducir rondas secuenciales al reconciliar antes de descartar cambios.
+**Archivo:** JS/Frontend/ui.js, resolvePendingAdminImageOperationsBeforeDiscard_(). Todas las operaciones ya están filtradas por el mismo ownerVehicleKey (propietario/vehículo) y usan campos distintos.
+**Implementación:** si no hay operaciones, salir sin consultas. En otro caso, solicitar una sola getVehicleProjection para el vehículo y lanzar en paralelo getAdminImageUploadStatus para cada opId. Capturar fulfillment/rejection de cada journal sin rechazar anticipadamente el lote; procesar los resultados en el orden original y detenerse al llegar al primer error, como en el flujo actual. Mantener submitAdminImageUploadOperation(), commitAdminImageReplacementBaseline_() y la eliminación local estrictamente secuenciales.
+**Seguridad:** no paralelizar escrituras; mantener las comprobaciones de sesión posteriores a las lecturas y por operación; una falla de proyección detiene el lote antes de cambios. La escritura de imágenes mantiene compare-and-set para detectar versiones concurrentes.
+**Aceptación:** cero operaciones = cero llamadas; una operación = una proyección y un estado de journal; N operaciones = una proyección y N estados de journal concurrentes; resultados procesados en orden original; error en una operación posterior no impide completar las anteriores; no se limpian operaciones posteriores al error; escrituras y baselines siguen secuenciales.
+**Respaldo:** ui.js SHA 32f735acf25a21039a29b527def1042d2468426f.
+**Estado:** auditoría y respaldo completados; implementación pendiente.
