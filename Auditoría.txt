@@ -1372,3 +1372,35 @@ Resultado de implementación y verificación — 2026-12-15
 - GitHub Actions run 49597920659, job 152732873481, commit 6b1a1e40c595ecef8f7ba3b0ba23fb78a4a62370: 74/74 PASS, 0 FAIL, 0 skipped.
 - Comparación GitHub contra el HEAD previo a la tarea: únicamente api-config.js, index.html, main.js, el nuevo test y este registro de auditoría aparecen en el diff funcional/documental. No se modificaron fuentes backend ni endpoints.
 - No se pudo verificar el CORS desde un navegador real ni consultar Apps Script desde este entorno por ausencia de acceso de red. La validación final del endpoint requiere recargar el sitio publicado. No se realizó despliegue manual ni cambio de backend.
+
+
+ENTRADA 004 — Alta de vehículo, corte e información suplementaria opcional (2026-12-15)
+Rama: GPSpedia2.6_work. Auditoría previa a cambios; no se ha modificado código productivo.
+
+Archivos auditados y respaldos de referencia (Git blobs exactos):
+- HTML/add_cortes.html — 50335a09a1a8757affadef7e55b95cc20f4ba6ef (1.985 líneas).
+- JS/Services/write.js — c21e285269bb5d0ff2ffc948849ccd53d5ee6cbc (4.218 líneas).
+- JS/Frontend/api-config.js — 7bcb3874d74d01cb2edcce55fe059d934543dc6f (transporte WRITE y contratos de respuesta).
+
+Hallazgo A-048 — bloqueo falso al finalizar sin información opcional:
+- HTML/add_cortes.html, handleStage3Submit(): siempre llama routeAction('addSupplementaryInfo') después de leer los controles, incluso cuando apertura, alimentación, nota e imágenes están vacías.
+- JS/Services/write.js, buildSupplementaryInfoPlan_(): rechaza correctamente una solicitud sin apertura, nota ni cables con SUPPLEMENTARY_EMPTY_PAYLOAD.
+- El corte principal ya fue confirmado y materializado por addOrUpdateCut; el error del paso 3 no revierte esa escritura. La validación backend no debe relajarse porque protege el contrato de solicitudes vacías.
+- El frontend crea además un snapshot idempotente addSupplementaryInfo antes de enviar; cualquier corrección debe evitar dejar un snapshot vacío que la recuperación automática vuelva a enviar.
+Riesgo: bajo si el frontend detecta ausencia real de contenido y termina el flujo sin POST, y limpia únicamente un snapshot suplementario vacío del mismo propietario/vehículo/opId. Deben conservarse solicitudes con apertura, cable, nota o imagen y toda su verificación actual.
+
+Hallazgo A-049 — duración del alta de vehículo nuevo con dos imágenes:
+- HTML/add_cortes.html, handleStage2Submit(): las conversiones FileReader de imagenVehiculo e imgCorte1 ya se inician concurrentemente; luego se ejecuta checkOperation y una solicitud addOrUpdateCut.
+- JS/Services/write.js, handleAddOrUpdateCutLockedUnsafe_(): al crear un vehículo nuevo, reserva ID/fila y ejecuta las cargas de imagenVehiculo e imgCorte1 secuencialmente dentro del mismo bloque Drive, reutilizando la carpeta. Cada uploadImageToDrive() conserva validación de contenido, lease, journal ImageUploadEvents, verificación Drive, metadatos y confirmación de journal. Después ejecuta markImageUploadLinked para cada imagen.
+- El wrapper backend gpsepediaLogBackendRequestTelemetry_ registra duración total por POST, pero no separa FileReader, checkOperation, carpeta, cada carga Drive, materialización y linking. No hay evidencia temporal para atribuir los 110 segundos a un segmento concreto.
+- Las operaciones DriveApp/SpreadsheetApp son síncronas en Apps Script; convertirlas artificialmente a Promise.all no las vuelve concurrentes y podría romper los leases/ledger. No se eliminarán verificaciones de integridad ni se alterará el orden transaccional sin medición.
+Riesgo: alto para optimizaciones ciegas de las rutas Drive/Sheets/idempotencia. Plan seguro: añadir medición segmentada sin payload/PII y usarla para identificar el tramo dominante antes de optimizar.
+
+Plan de implementación:
+1. Corregir solo el frontend del paso 3: detectar contenido suplementario real (incluido texto de editores enriquecidos e imágenes) y finalizar directamente cuando no exista, sin llamar WRITE.
+2. Si existe un snapshot addSupplementaryInfo vacío previo de ese mismo propietario/vehículo, eliminarlo únicamente tras comprobar que su contenido también está vacío; no tocar snapshots addOrUpdateCut ni aportes no vacíos.
+3. Añadir métricas de duración por segmentos del alta de vehículo nuevo y de preparación de imágenes, sin registrar contenido, identificadores personales ni datos de imágenes.
+4. Añadir regresiones para finalizar sin información, conservar envío con información, limpiar solo snapshot vacío y mantener intacta la ruta de aportes no vacíos.
+5. Comparar los archivos contra los blobs de referencia, revisar efectos colaterales y documentar el resultado. La medición real de Drive/Sheets requerirá el despliegue independiente autorizado de WRITE; no se realizará despliegue de Apps Script desde esta tarea.
+
+Límite de evidencia: auditoría estática de los blobs indicados. No se ha reproducido la operación en navegador ni ejecutado Apps Script/Sheets/Drive reales; la duración reportada por el usuario no puede desglosarse todavía.
