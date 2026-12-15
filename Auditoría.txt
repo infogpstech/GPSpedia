@@ -1305,3 +1305,8 @@ Comportamiento relevante: valida snapshots completos; para deltas procesa cambio
 Riesgo de prueba: un mock de performSilentSync en tests/catalog-cross-tab-regression.mjs no ejecuta esta protección real de UI. Se requiere un harness aislado que extraiga la función real desde ui.js y simule únicamente estado, revisión, DOM y updateFullState.
 Plan: crear tests/catalog-ui-sync-regression.mjs con escenarios de éxito delta, mutación de generación durante await, dos llamadas concurrentes con la misma generación (solo la primera puede confirmar) y rechazo de snapshot inválido. No se cambiarán ui.js, auth.js, offline.js ni configuración de CI. Los mocks no representan DOM/navegador reales.
 Límite: la prueba valida el guard de generación y la coordinación entre la función real de UI y dependencias simuladas; no valida renderizado, animaciones, eventos DOM, dos pestañas reales ni IndexedDB/CacheStorage nativos.
+
+
+CODE REVIEW T-025.6c — A-044 (2026-12-15)
+Hallazgo en el nuevo archivo tests/catalog-ui-sync-regression.mjs (blob 90175fde8ac18608d5c6456242cfc131a5276f35): Node.js detectó error sintáctico en la propiedad updateCardInPlace del harness; la expresión async arrow usada como operando de || requiere paréntesis. El workflow 49451015652 falló al cargar este archivo antes de ejecutar sus cuatro casos. Las 47 pruebas de los otros archivos sí finalizaron PASS.
+Respaldo exacto previo a corrección: Git blob 90175fde8ac18608d5c6456242cfc131a5276f35. La observación afecta solo al harness nuevo; no afecta ui.js ni la lógica de producción. Se reinicia el ciclo de revisión del archivo de prueba, se corregirá únicamente la expresión y la asignación auxiliar del helper deferred, y se repetirá la suite completa. No se modificará código productivo.
