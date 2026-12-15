@@ -20,7 +20,7 @@ const code=(generationCode+cacheCode+transactionCode).replace(/export\s+(?=(?:as
 
 function clone(value){return value===undefined?undefined:JSON.parse(JSON.stringify(value));}
 function createDatabase(){
- const stores=new Map();
+ const stores=new Map([['catalog',new Map()]]);
  const db={
   objectStoreNames:{contains:name=>stores.has(name)},
   createObjectStore(name){const map=new Map();stores.set(name,map);return {indexNames:{contains:()=>false},createIndex:()=>{}};},
@@ -131,7 +131,7 @@ test('CATALOG IDB: rechaza snapshot incompleto y cursor inválido antes de escri
  const h=harness();
  await assert.rejects(h.api.saveCatalogWithCursor({cortes:[]},1),/instantánea completa/);
  await assert.rejects(h.api.saveCatalogWithCursor(catalog(),-1),/cursor.*no es válido/);
- assert.equal(h.stores.has('catalog'),false);
+ assert.equal(h.stores.get('catalog').size,0);
 });
 
 test('CATALOG CacheStorage: round-trip incremental, manifiesto al final y recuperación ante fallo previo',async()=>{
