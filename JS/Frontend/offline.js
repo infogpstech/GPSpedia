@@ -1119,6 +1119,41 @@ function isValidCatalogGenerationManifest_(manifest) {
 }
 
 
+/** Purga generaciones huérfanas dentro de la misma transacción que publica el manifiesto. */
+function purgeOrphanedCatalogGenerationsInStore_(store, manifest) {
+    if (!isValidCatalogGenerationManifest_(manifest)) {
+        try { store.transaction.abort(); } catch (error) {}
+        return;
+    }
+    const activeKeys = new Set();
+    CATALOG_SNAPSHOT_COLLECTIONS.forEach(collection => {
+        activeKeys.add(getCatalogGenerationKey_(manifest.collections[collection], collection));
+    });
+    if (manifest.cortesPhysical) {
+        activeKeys.add(getCatalogGenerationKey_(manifest.cortesPhysical, 'cortesPhysical'));
+    }
+    activeKeys.add(getCatalogGenerationKey_(manifest.extrasGeneration, 'extras'));
+
+    let keysRequest;
+    try {
+        keysRequest = store.getAllKeys();
+    } catch (error) {
+        try { store.transaction.abort(); } catch (abortError) {}
+        return;
+    }
+    keysRequest.onsuccess = () => {
+        const keys = Array.isArray(keysRequest.result) ? keysRequest.result : [];
+        keys.forEach(key => {
+            if (typeof key === 'string' && key.startsWith(CATALOG_GENERATION_PREFIX) && !activeKeys.has(key)) {
+                store.delete(key);
+            }
+        });
+    };
+    keysRequest.onerror = () => {
+        try { store.transaction.abort(); } catch (error) {}
+    };
+}
+
 function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback) {
     const manifestRequest = store.get(CATALOG_GENERATION_MANIFEST_KEY);
     manifestRequest.onsuccess = () => {
@@ -1161,6 +1196,7 @@ function persistCatalogGenerationInStore_(store, newData, cursor, resultCallback
                 extrasGeneration, cursor: Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null, savedAt: Date.now() };
             store.put(manifest, CATALOG_GENERATION_MANIFEST_KEY);
             store.put(manifest.cursor, CATALOG_SYNC_CURSOR_KEY);
+            purgeOrphanedCatalogGenerationsInStore_(store, manifest);
             resultCallback({ saved: true, cursor: manifest.cursor, generation });
         };
         if (isValidCatalogGenerationManifest_(currentManifest)) {

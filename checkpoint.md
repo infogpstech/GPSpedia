@@ -663,3 +663,15 @@
 - Construcción: no existe package.json, lockfile ni configuración de bundler; index.html carga JS/Frontend/main.js como módulo ES nativo. No hay comando build. Sintaxis del entrypoint y módulos de dependencia directos comprobada.
 - Límite de las pruebas: store IndexedDB y CacheStorage simulados en V8; no se ejecutó navegador real ni API nativa, service worker, bloqueo por otra pestaña o medición de rendimiento.
 - Siguiente paso: pruebas en navegador real y entre pestañas; después diseñar/validar la limpieza segura de generaciones antiguas. T-024.3 sigue EN CURSO; no desplegado.
+
+
+## T-024.3.1 — limpieza segura de generaciones IndexedDB (A-038)
+- Rama: GPSpedia2.6_work.
+- Auditoría A-038 y plan de implementación registrados antes de editar. Respaldo exacto de JS/Frontend/offline.js: blob SHA 7ae2eb3c6085c23255db2a616eb106c39b402e00.
+- Implementación: helper purgeOrphanedCatalogGenerationsInStore_() en JS/Frontend/offline.js. Se invoca dentro de persistCatalogGenerationInStore_(), después de encolar manifiesto y cursor, en la misma transacción readwrite.
+- Se conservan las referencias del manifiesto final para cortes, tutoriales, relay, logos, cortesPhysical (si existe) y extras. Se eliminan únicamente claves no referenciadas cuyo nombre comienza exactamente por catalog:v2:data:.
+- current, syncCursor y claves de otros módulos permanecen intactas. saveCatalogCursor() no purga. Si el manifiesto no valida o getAllKeys() falla, la transacción se aborta.
+- CacheStorage conserva generaciones anteriores intencionalmente: no hay lease cross-tab ni transacción multi-entry que permita borrar con seguridad mientras otra pestaña puede estar leyendo una generación anterior.
+- Verificación: parser V8 PASS; simulación aislada del helper PASS (seis referencias activas conservadas, huérfana eliminada, claves ajenas conservadas, error de enumeración aborta). Comparación exacta contra respaldo: cambios limitados al helper y su llamada.
+- No se ejecutaron pruebas nativas de navegador/IndexedDB/BroadcastChannel; quedan para despliegue según indicación del usuario. No desplegado.
+- Commit de auditoría/plan: 932e3836b7961712cefb21167380e1a8bab68112. Commit de implementación y registros: pendiente.

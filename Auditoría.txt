@@ -949,3 +949,13 @@ HALLAZGO A-038 — Retención de generaciones no activas en la persistencia incr
 - La purga IDB deberá fallar de forma cerrada: si getAllKeys() falla o el manifiesto final no es válido, no eliminar ninguna clave. Solo se podrán eliminar claves cuyo prefijo exacto sea catalog:v2:data: y que no estén en el conjunto de referencias del manifiesto recién escrito. Las claves current/syncCursor y otras claves ajenas permanecen intactas.
 - Respaldo exacto previo a cualquier edición: JS/Frontend/offline.js SHA/blob 7ae2eb3c6085c23255db2a616eb106c39b402e00.
 - No se modificó código durante esta auditoría. Próximo paso: registrar plan y ejecutar la purga transaccional acotada; revisar diff contra el respaldo y validar preservación de generaciones activas, extras, cortesPhysical y claves ajenas.
+
+
+CIERRE DE A-038 — T-024.3.1
+- La revisión confirmó que las lecturas IDB de manifiesto y colecciones se completan en una transacción readonly sobre catalog. La purga se añadió dentro de la transacción readwrite que escribe los datos versionados, manifiesto y cursor.
+- La purga construye las claves activas desde las cuatro colecciones, cortesPhysical opcional y extrasGeneration. Solo elimina claves string con prefijo exacto catalog:v2:data: que no estén referenciadas por el manifiesto final.
+- Si el manifiesto no valida, getAllKeys() no puede iniciarse o su solicitud falla, se aborta la transacción. current, syncCursor y claves ajenas no se eliminan. saveCatalogCursor() no invoca la purga.
+- CacheStorage conserva sus generaciones anteriores: no hay operación atómica multi-entry ni lease cross-tab que permita garantizar que una lectura iniciada con el manifiesto anterior terminó. La retención es deliberada para preservar lecturas offline concurrentes; no se implementó una purga insegura.
+- Respaldo exacto comparado: offline.js 7ae2eb3c6085c23255db2a616eb106c39b402e00. Diff funcional limitado al helper de purga y su invocación en persistCatalogGenerationInStore_().
+- Verificación estática: parser V8 PASS; simulación del helper PASS para conservar seis referencias activas, borrar una clave huérfana y preservar current/syncCursor; fallo de enumeración provoca abort sin borrar claves. No equivale a IndexedDB nativo ni a prueba de navegador.
+- Estado: A-038 RESUELTA a nivel de código y revisión estática. Validación nativa de navegador y multi-pestaña reservada para despliegue. No desplegado.
