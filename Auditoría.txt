@@ -1355,7 +1355,7 @@ Revisión del harness nuevo tests/write-image-recovery-regression.mjs (blob 433b
 Respaldo exacto: Git blob 433b302a88b6c7b9edf5984f5a4ed4a0aff1ab33. Se corregirán únicamente las declaraciones de los mocks y se continuará con pruebas automatizadas; no se modificarán servicios de producción.
 
 
-ENTRADA 0XX — Corrección de errores de transporte CATALOG, comprobación de salud y formulario de recuperación (2026-12-15)
+ENTRADA 003 — Corrección de errores de transporte CATALOG, comprobación de salud y formulario de recuperación (2026-12-15)
 Rama: GPSpedia2.6_work. Diagnóstico sobre los archivos actuales:
 - JS/Frontend/api-config.js (356d7a70e01857c49ab9a5050f468c03c226e58a): getCatalogChanges() envía un GET con encabezados Cache-Control y Pragma. Ambos son encabezados no simples y fuerzan preflight CORS en el navegador; Apps Script no responde a OPTIONS, lo que coincide con el bloqueo observado. El módulo checkAllServicesHealth() usa requestAppsScriptJsonp_() por defecto, inyectando un script a cada endpoint; esta es la ruta frontend que genera cargas JSONP y las advertencias document.write del intermediario de Apps Script.
 - index.html (73fb0c3f962245d4ca587957548287ba5a6dbacc): password-recovery-reset-form contiene campos de contraseña pero no un campo username/autocomplete=username.
@@ -1363,3 +1363,12 @@ Rama: GPSpedia2.6_work. Diagnóstico sobre los archivos actuales:
 - JS/Services/README.md establece que los servicios backend se mantienen fuera del repositorio. No se modificarán despliegues ni fuentes remotas. No se encontró document.write escrito directamente en el frontend; la carga JSONP es el origen rastreable en el código cliente.
 Riesgos y alcance: retirar encabezados no simples del GET y conservar cache:no-store; cambiar el chequeo de salud a fetch GET simple manteniendo parseo JSON/identidad/timeout/stale fallback; añadir username visualmente oculto con autocomplete y asignarle el identificador verificado; no tocar autenticación backend, contratos ni endpoints.
 Respaldos exactos previos a edición: api-config.js 356d7a70e01857c49ab9a5050f468c03c226e58a; index.html 73fb0c3f962245d4ca587957548287ba5a6dbacc; main.js 41963e9eb5785203e4ca04a1d19fd614c110fe42.
+
+
+Resultado de implementación y verificación — 2026-12-15
+- JS/Frontend/api-config.js: el feed CATALOG conserva GET + cache:no-store y elimina Cache-Control/Pragma del request, evitando la solicitud OPTIONS que causaba el preflight. checkAllServicesHealth() ahora usa fetch GET simple por defecto; JSONP ya no es el transporte predeterminado.
+- index.html y JS/Frontend/main.js: el formulario reset incorpora username con autocomplete=username, visualmente oculto y asociado al identificador que completó la verificación de recuperación. No se cambia el resetToken ni el contrato de autenticación.
+- Se agregó tests/browser-console-regression.mjs con cuatro pruebas sobre los contratos anteriores.
+- GitHub Actions run 49597920659, job 152732873481, commit 6b1a1e40c595ecef8f7ba3b0ba23fb78a4a62370: 74/74 PASS, 0 FAIL, 0 skipped.
+- Comparación GitHub contra el HEAD previo a la tarea: únicamente api-config.js, index.html, main.js, el nuevo test y este registro de auditoría aparecen en el diff funcional/documental. No se modificaron fuentes backend ni endpoints.
+- No se pudo verificar el CORS desde un navegador real ni consultar Apps Script desde este entorno por ausencia de acceso de red. La validación final del endpoint requiere recargar el sitio publicado. No se realizó despliegue manual ni cambio de backend.
