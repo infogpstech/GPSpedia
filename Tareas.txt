@@ -107,4 +107,4 @@ Fecha: 2026-12-14
 
 - T-023.8: COMPLETADA (A-041 RESUELTA). La lectura inicial del descarte usa getVehicleProjection() para comparar el backup con la fila física de Cortes, evitando descargar el catálogo completo para una sola ficha. Se valida status e ID antes de restaurar; la lectura final completa se conserva para verificar y sincronizar el catálogo global. Parser V8 y comparación aislada PASS. No desplegado.
 
-- GP-IMG-722: IMPLEMENTACIÓN Y CODE REVIEW ESTÁTICO COMPLETADOS. Simulación aislada de seis escenarios PASS y comparación exacta del diff PASS; las lecturas completas críticas se conservaron. Pendiente: parser del archivo completo y validaciones reales de Apps Script/Sheets/Drive, concurrencia entre proyectos y medición productiva. No desplegado.
+- GP-IMG-722: COMPLETADA A NIVEL DE CÓDIGO Y REVISIÓN ESTÁTICA. Parser V8 del archivo completo PASS; seis escenarios simulados PASS; comparación exacta y Code Review estático PASS. Las lecturas completas críticas se conservaron. Apps Script/Sheets/Drive reales, concurrencia entre proyectos y medición productiva pendientes. No desplegado.

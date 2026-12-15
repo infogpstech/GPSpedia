@@ -340,8 +340,8 @@ ENTRADA 034 — Pruebas locales de T-024.3 y correcciones de recuperación (2026
 
 
 039. GP-IMG-722 (2026-12-15)
-Estado: implementación aplicada; simulaciones aisladas y revisión estática PASS; parser real pendiente.
+Estado: implementación y verificaciones estáticas completadas; parser V8 del archivo completo PASS.
 Archivo: JS/Services/admin.js (respaldo exacto: fae0166933614e1be46b053f8d8b24b66b7cb4b8).
 Funciones: appendAdminVehicleFieldUpdateLocked_() y handleResolveVehicleContributionCandidate_().
 Cambio: las verificaciones posteriores al append consultan únicamente el intervalo de filas incorporadas desde el límite previo hasta el nuevo límite, y localizan el eventId propio. Los intervalos vacíos o inválidos producen error. Se conservan las comprobaciones de integridad existentes y las lecturas completas previas necesarias para idempotencia, detección de candidatos/resoluciones y materialización segura.
-Verificación aislada de seis escenarios del intervalo PASS. Comparación GitHub contra el blob original: dos bloques funcionales modificados, sin cambios ajenos. Parser del archivo completo y validación de Apps Script/Sheets/Drive no ejecutados. No se desplegó.
+Verificación aislada de seis escenarios del intervalo PASS. Comparación GitHub contra el blob original: dos bloques funcionales modificados, sin cambios ajenos. Parser V8 del archivo completo PASS. Validación real de Apps Script/Sheets/Drive, concurrencia entre proyectos y medición productiva pendientes. No se desplegó.

@@ -758,3 +758,11 @@
 - Pendiente: ejecutar parser/node --check del archivo completo cuando haya entorno local disponible. Apps Script, Sheets, Drive, concurrencia entre proyectos y medición de latencia siguen pendientes de entorno desplegado.
 - Estado: implementación y revisión estática completadas; tarea no se declara validada en runtime ni desplegada.
 - Siguiente paso: validar sintaxis del archivo completo; después continuar con la siguiente tarea pendiente registrada.
+
+
+## Cierre estático de GP-IMG-722 — 2026-12-15
+- Parser V8 del archivo completo JS/Services/admin.js: PASS (1.021.337 caracteres).
+- Simulaciones aisladas: 6/6 PASS; diff exacto: PASS; Code Review estático: PASS.
+- GP-IMG-722 queda completada a nivel de código y revisión estática. No equivale a validación de servicios reales ni a despliegue.
+- HEAD de la rama tras los commits de GP-IMG-722: b6f3603bdf1376fadfff472473314e3d6065d6cc; la actualización de este checkpoint se registrará en el siguiente commit.
+- Siguiente trabajo registrado en Tareas.txt: T-025 (pruebas comparativas de latencia/solicitudes, regresión, concurrencia, reintentos y sincronización entre sesiones) y completar la medición segmentada/línea base de T-020. Ambos requieren entorno desplegado; no desplegar sin autorización.

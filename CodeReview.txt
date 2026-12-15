@@ -488,3 +488,6 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - Simulación aislada de seis escenarios PASS: append único; múltiples filas con evento propio primero; múltiples filas con evento propio al final; evento ausente; intervalo vacío; límites invertidos.
 - Comparación GitHub contra el blob original: solo dos bloques de código en JS/Services/admin.js (11 adiciones y 4 eliminaciones); el resto de cambios corresponde a registros de continuidad. No se detectaron cambios funcionales fuera del alcance.
 - Resultado: PASS de revisión estática y simulación aislada. No se ejecutó parser/node --check del archivo completo ni Apps Script, Sheets, Drive o concurrencia real entre proyectos. No desplegado.
+
+
+- Verificación adicional: parser V8 del archivo completo JS/Services/admin.js (1.021.337 caracteres) PASS en el commit b6f3603bdf1376fadfff472473314e3d6065d6cc. El análisis compila el archivo sin ejecutar sus funciones ni invocar servicios externos.
