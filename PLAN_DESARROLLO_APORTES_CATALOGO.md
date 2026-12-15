@@ -399,3 +399,7 @@ Inspección del árbol completo de la rama: no se encontraron package.json, dire
 
 ### T-025.1 — suite local de reintentos, telemetría e invalidación (2026-12-15)
 Se añadió tests/local-regression.mjs (135 líneas), usando Node.js nativo y cargando los módulos reales catalogRequest.js, serviceTelemetry.js y sessionCacheInvalidation.js desde rutas relativas. Diez pruebas locales PASS (Node v22.16.0): reintentos, errores 4xx/5xx, timeout/abort, límites de intentos, separación de operaciones lógicas/intentos HTTP, privacidad y retención de telemetría, normalización de claves, invalidación paralela y fallo parcial. No usa servicios externos ni modifica producción. T-025 sigue en curso; faltan pruebas reales de navegador, almacenamiento, servicios Google, concurrencia entre pestañas y medición productiva.
+
+
+### T-025.2 — regresión local de cola de miniaturas (2026-12-15)
+Se añadieron seis pruebas a tests/local-regression.mjs para la cola real de JS/Frontend/thumbnailCompressionQueue.js. La suite acumulada ejecuta 16 pruebas y obtuvo 16 PASS en Node v22.16.0. Se verifican límite concurrente, drenado, prioridad/FIFO, promociones, cancelación de overrides, recuperación tras error y métricas. No prueba coordinación entre pestañas ni compresión de imágenes real. Sin cambios de producción.

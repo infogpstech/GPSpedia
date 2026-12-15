@@ -1145,3 +1145,10 @@ Riesgos a cubrir sin modificar el módulo:
 - normalizar límites inválidos y rechazar tareas que no sean funciones.
 
 Límite: pruebas en Node validan la cola dentro de una instancia JS. No simulan pestañas distintas, el ciclo de vida real de Canvas/OffscreenCanvas, memoria del navegador ni rendimiento de compresión real. La cola no ofrece coordinación cross-tab y no debe presentarse como tal.
+
+
+RESULTADO T-025.2 — PRUEBAS DE COLA DE COMPRESIÓN (2026-12-15)
+- Se amplió tests/local-regression.mjs con seis casos para JS/Frontend/thumbnailCompressionQueue.js; fuente ejecutada comparada por Git blob SHA con el original ff4ee0cbfd14f589278adcb1e23ebc8fc8f52ad4.
+- Node v22.16.0: 16 pruebas totales, 16 PASS, 0 FAIL. Se verificó límite concurrente, drenado al liberar, prioridad descendente, FIFO, promoción de tareas en cola, rechazo de promoción sobre tarea activa, override futuro, cancelación del override, recuperación tras rechazo y métricas/normalización.
+- La cola coordina una sola instancia JavaScript; no coordina pestañas o dispositivos. No se midió compresión real ni memoria del navegador.
+- No se modificó JS/Frontend/thumbnailCompressionQueue.js ni otros módulos productivos.

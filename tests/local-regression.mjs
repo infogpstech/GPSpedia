@@ -133,3 +133,88 @@ test('invalidación: un fallo parcial no oculta servicios confirmados', async ()
     assert.equal(result.status, 'partial'); assert.deepEqual(result.failedServices, ['CATALOG']);
     assert.equal(result.invalidatedServices.length, 5);
 });
+
+const thumbnailQueue = await loadSource('JS/Frontend/thumbnailCompressionQueue.js');
+function deferred() {
+    let resolve, reject;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    return { promise, resolve, reject };
+}
+
+test('cola de miniaturas: nunca supera el límite y continúa al liberar una tarea', async () => {
+    const limiter = thumbnailQueue.createConcurrencyLimiter(2);
+    const gates = [deferred(), deferred(), deferred()];
+    let active = 0, maxActive = 0, started = 0;
+    const jobs = gates.map((gate, index) => limiter.run(async () => {
+        active++; maxActive = Math.max(maxActive, active); started++;
+        await gate.promise; active--; return index;
+    }));
+    await Promise.resolve();
+    assert.deepEqual(limiter.getStats(), { limit: 2, active: 2, queued: 1 });
+    assert.equal(started, 2);
+    gates[0].resolve(); assert.equal(await jobs[0], 0);
+    await Promise.resolve(); assert.equal(started, 3);
+    gates[1].resolve(); gates[2].resolve();
+    assert.deepEqual(await Promise.all(jobs), [0, 1, 2]);
+    assert.equal(maxActive, 2); assert.deepEqual(limiter.getStats(), { limit: 2, active: 0, queued: 0 });
+});
+
+test('cola de miniaturas: ordena por prioridad y conserva FIFO en prioridades iguales', async () => {
+    const limiter = thumbnailQueue.createConcurrencyLimiter(1);
+    const gate = deferred(), order = [];
+    const first = limiter.run(() => gate.promise.then(() => order.push('active')));
+    const lowA = limiter.run(() => order.push('low-a'), { priority: 1 });
+    const high = limiter.run(() => order.push('high'), { priority: 5 });
+    const lowB = limiter.run(() => order.push('low-b'), { priority: 1 });
+    gate.resolve(); await Promise.all([first, high, lowA, lowB]);
+    assert.deepEqual(order, ['active', 'high', 'low-a', 'low-b']);
+});
+
+test('cola de miniaturas: promueve una tarea pendiente pero no una activa', async () => {
+    const limiter = thumbnailQueue.createConcurrencyLimiter(1);
+    const gate = deferred(), order = [];
+    const active = limiter.run(() => gate.promise.then(() => order.push('active')), { key: 'active' });
+    const normal = limiter.run(() => order.push('normal'), { key: 'normal', priority: 1 });
+    const other = limiter.run(() => order.push('other'), { priority: 4 });
+    assert.equal(limiter.promote('active', 99), false);
+    assert.equal(limiter.promote('normal', 8), true);
+    gate.resolve(); await Promise.all([active, normal, other]);
+    assert.deepEqual(order, ['active', 'normal', 'other']);
+});
+
+test('cola de miniaturas: aplica override futuro y permite cancelarlo', async () => {
+    const limiter = thumbnailQueue.createConcurrencyLimiter(1);
+    const gate = deferred(), order = [];
+    const first = limiter.run(() => gate.promise);
+    assert.equal(limiter.promote('future', 10), true);
+    const promoted = limiter.run(() => order.push('promoted'), { key: 'future', priority: 0 });
+    assert.equal(limiter.promote('cancelled', 10), true);
+    assert.equal(limiter.clearPromotion('cancelled'), true);
+    assert.equal(limiter.clearPromotion('cancelled'), false);
+    const normal = limiter.run(() => order.push('normal'), { key: 'cancelled', priority: 0 });
+    gate.resolve(); await Promise.all([first, promoted, normal]);
+    assert.deepEqual(order, ['promoted', 'normal']);
+    const metrics = limiter.getMetrics();
+    assert.equal(metrics.priorities['10'].promoted, 1);
+});
+
+test('cola de miniaturas: una tarea fallida no bloquea las siguientes y actualiza métricas', async () => {
+    const limiter = thumbnailQueue.createConcurrencyLimiter(1);
+    const gate = deferred();
+    const failed = limiter.run(() => gate.promise.then(() => { throw new Error('compression failed'); }), { priority: 2 });
+    const next = limiter.run(() => 'continued', { priority: 1 });
+    gate.resolve();
+    await assert.rejects(failed, /compression failed/);
+    assert.equal(await next, 'continued');
+    const metrics = limiter.getMetrics();
+    assert.equal(metrics.active, 0); assert.equal(metrics.queued, 0);
+    assert.equal(metrics.priorities['2'].failed, 1); assert.equal(metrics.priorities['1'].completed, 1);
+});
+
+test('cola de miniaturas: normaliza límites y rechaza tareas inválidas', async () => {
+    assert.equal(thumbnailQueue.createConcurrencyLimiter(0).getStats().limit, 2);
+    assert.equal(thumbnailQueue.createConcurrencyLimiter(1.9).getStats().limit, 1);
+    const limiter = thumbnailQueue.createConcurrencyLimiter(1);
+    await assert.rejects(limiter.run(null), TypeError);
+    assert.deepEqual(limiter.getStats(), { limit: 1, active: 0, queued: 0 });
+});

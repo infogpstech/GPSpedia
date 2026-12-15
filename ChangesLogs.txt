@@ -351,3 +351,9 @@ ENTRADA T-025.1 — 2026-12-15
 Archivo nuevo: tests/local-regression.mjs (líneas 1–135).
 Se incorporó una suite local Node.js nativa, sin dependencias de terceros ni cambios a módulos de producción. Carga los módulos fuente reales de JS/Frontend/catalogRequest.js, serviceTelemetry.js y sessionCacheInvalidation.js y verifica reintentos/timeouts/abort, agregación y privacidad de telemetría, normalización de claves, invalidación paralela y resultados parciales.
 Ejecución: Node v22.16.0; 10 pruebas ejecutadas, 10 PASS, 0 FAIL. Esta ejecución es local y simulada; no representa pruebas de navegador ni de Apps Script/Sheets/Drive. T-025 sigue en curso.
+
+
+ENTRADA T-025.2 — 2026-12-15
+Archivo: tests/local-regression.mjs (ampliación de líneas 136–220; archivo completo 220 líneas).
+Se añadieron seis pruebas sobre JS/Frontend/thumbnailCompressionQueue.js: límite de concurrencia y drenado, prioridad/FIFO, promoción de pendientes, rechazo de promoción activa, override futuro/cancelación, recuperación tras error y métricas.
+La fuente de la cola se verificó contra el blob original ff4ee0cbfd14f589278adcb1e23ebc8fc8f52ad4. Resultado acumulado: Node v22.16.0, 16 pruebas, 16 PASS, 0 FAIL. Sin cambios en código productivo; no se midió compresión real ni coordinación entre pestañas.

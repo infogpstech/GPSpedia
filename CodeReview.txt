@@ -501,3 +501,12 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - Ejecución: node --test tests/local-regression.mjs — 10 tests, 10 PASS, 0 FAIL.
 - Seguridad/alcance: el harness carga los archivos reales como módulos ESM desde data URLs, no realiza fetch, no llama servicios externos, no modifica almacenamiento ni importa configuración de endpoint. No hay cambios de producción.
 - Resultado: PASS para alcance local cubierto. No valida pestañas reales, IndexedDB/CacheStorage, Service Worker, Apps Script, Sheets, Drive, concurrencia real ni tiempos de red.
+
+
+## Code Review — T-025.2 (2026-12-15)
+- Archivo modificado: tests/local-regression.mjs, ampliado de 135 a 220 líneas. Único módulo productivo consumido: JS/Frontend/thumbnailCompressionQueue.js, sin modificaciones.
+- Integridad de fuente: blob local de la cola coincide exactamente con ff4ee0cbfd14f589278adcb1e23ebc8fc8f52ad4.
+- Las seis pruebas usan instancias independientes de createConcurrencyLimiter() y promesas controladas; no dejan tareas pendientes ni cambian la instancia global de la aplicación.
+- Se verifican máximo de dos trabajos simultáneos, liberación y drenado, prioridad/FIFO, promoción solo de trabajos pendientes, override/cancelación y recuperación del scheduler tras rechazo. Se comprueban métricas y límites inválidos.
+- Suite acumulada: 16 tests, 16 PASS, 0 FAIL (Node v22.16.0).
+- Safety & Side Effects: PASS para el archivo de pruebas. No se modifica persistencia, política de compresión, interfaz ni configuración productiva. Las pruebas no prueban cross-tab ni ejecución real de Canvas/OffscreenCanvas.

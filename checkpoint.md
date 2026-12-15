@@ -784,3 +784,11 @@
 - Resultado Node v22.16.0: 10/10 PASS, 0 FAIL. Cobertura: éxito/reintento/no-reintento/límite/timeout/abort; métricas lógicas vs intentos HTTP; privacidad y retención acotada; claves de invalidación, seis servicios paralelos y fallo parcial.
 - No se modificaron módulos de producción ni configuraciones de build. No se ejecutaron navegador, Service Worker, IndexedDB/CacheStorage nativos, Apps Script, Sheets, Drive, múltiples pestañas reales ni pruebas de red/latencia.
 - Siguiente paso: revisar el harness y su diff; añadirlo al repositorio y dejarlo listo para ejecución repetible. Después extender T-025 a pruebas de regresión de flujos WRITE/ADMIN/CATALOG y sincronización de catálogo; mantener T-020 para medición segmentada real. No desplegar.
+
+
+## T-025.2 — pruebas locales de cola de miniaturas (2026-12-15)
+- Se amplió tests/local-regression.mjs de 135 a 220 líneas con seis pruebas adicionales de JS/Frontend/thumbnailCompressionQueue.js.
+- Blob fuente verificado: ff4ee0cbfd14f589278adcb1e23ebc8fc8f52ad4.
+- Resultado acumulado: Node v22.16.0, 16/16 PASS. Casos: concurrencia máxima, drenado, prioridad/FIFO, promoción de tareas pendientes, no promoción de activas, override futuro/cancelación, recuperación tras error y métricas.
+- No se cambió el módulo de producción. La cola opera dentro de una pestaña/instancia; pruebas locales no demuestran sincronización entre pestañas/dispositivos ni rendimiento real de compresión.
+- Siguiente paso: ampliar pruebas sobre deltas y proyecciones del catálogo offline (sin tocar persistencia IndexedDB protegida), y después preparar cobertura de los recorridos WRITE/ADMIN con mocks. T-020 sigue pendiente de medición real.
