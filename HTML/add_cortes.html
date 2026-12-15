@@ -1798,11 +1798,11 @@
 
         function hasSupplementaryEditorContent_(value) {
             const visible = String(value || '')
-                .replace(/<img\\b[^>]*>/gi, ' imagen ')
-                .replace(/<br\\s*\\/?\\s*>/gi, ' ')
+                .replace(/<img\b[^>]*>/gi, ' imagen ')
+                .replace(/<br\s*\/?\s*>/gi, ' ')
                 .replace(/<[^>]*>/g, ' ')
                 .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
-                .replace(/[\\u200B-\\u200D\\uFEFF]/g, ' ')
+                .replace(/[\u200B-\u200D\uFEFF]/g, ' ')
                 .trim();
             return visible !== '';
         }
