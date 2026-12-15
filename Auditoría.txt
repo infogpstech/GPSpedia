@@ -1088,3 +1088,30 @@ PREPARACIÓN DE T-025 — INVENTARIO DE PRUEBAS (2026-12-15)
 - No se encontraron package.json, directorios test/tests/spec/specs ni workflows de GitHub Actions/CI. No hay una suite automatizada del proyecto identificada en esta rama.
 - La ausencia de infraestructura de pruebas no se considera bloqueo para la revisión estática ni para simulaciones aisladas; sí limita la ejecución repetible de pruebas de integración y navegador hasta preparar un entorno específico.
 - T-025 debe separar resultados locales de pruebas que requieren Apps Script, Sheets, Drive, varias sesiones y medición productiva. No desplegado.
+
+
+T-025.1 — AUDITORÍA PREVIA DEL HARNESS LOCAL (2026-12-15)
+Alcance inicial de pruebas locales: JS/Frontend/catalogRequest.js, JS/Frontend/serviceTelemetry.js y JS/Frontend/sessionCacheInvalidation.js. Se consultaron completos los tres archivos; no se modificarán módulos de producción en esta subtarea.
+
+1) catalogRequest.js (blob original 262cd512f43ec65bb1eb4dbcfb6261caa63ede82)
+- Expone runCatalogRequestWithRetry() y helpers internos de clasificación, timeout, abort y espera exponencial.
+- Dependencias externas: AbortController, Promise, setTimeout/clearTimeout, Date y TypeError del runtime del navegador/Node. No importa módulos propios.
+- Comportamiento a verificar: éxito en primer intento; reintento para 408/429/5xx, timeout y errores retryable; no reintento para 4xx no recuperable ni abort externo; máximo de intentos, backoff, limpieza de listeners/timers y señal abortada al transporte.
+- Riesgo de prueba: temporizadores reales pueden introducir flakiness; usar timeouts y demoras mínimos, comprobar conteo/orden de intentos y no afirmar latencia productiva a partir de estos tiempos.
+
+2) serviceTelemetry.js (blob original f4d9b697110f7260cba47abd6c51f1483b3d7208)
+- Estado efímero en memoria por módulo: historial acotado a 200 eventos y buckets por servicio/hora con ventana de 24 horas.
+- Expone getBrowserDeviceType(), recordBrowserServiceTraffic(), getBrowserServiceTrafficSnapshot() y lista fija de servicios.
+- No persiste ni transmite; el evento solo recoge campos permitidos y no incorpora payload/token.
+- Debe verificarse separación entre solicitudes lógicas y HTTP attempts, agregados, percentiles acotados, límite de historial, servicios inválidos y recorte de buckets expirados.
+- Riesgo: los contadores por bucket y las muestras del historial tienen alcances distintos; las pruebas deben respetar esta semántica y no tratar percentiles locales como métricas poblacionales.
+
+3) sessionCacheInvalidation.js (blob original 759a923413675f47c0bf580ec63b144352698b01)
+- Expone invalidateSessionActorCaches(); limpia/normaliza listas, omite la operación si no hay claves, y ejecuta invalidaciones de servicios mediante Promise.all.
+- CATALOG recibe únicamente las claves catalog; los otros cinco servicios reciben shared. Cada respuesta debe confirmar el número de claves; los errores individuales se convierten en estado parcial.
+- Riesgos: asegurar que los servicios no se mezclan, que las seis ramas se ejecutan en paralelo, que un fallo parcial no se oculta y que no se transmiten tokens.
+
+LÍMITES DE ESTA SUBTAREA
+- Este harness cubre lógica de reintentos, telemetría local e invalidación coordinada; no simula Apps Script/Sheets/Drive reales, dos pestañas de navegador, Service Worker, IndexedDB nativo, escritura concurrente ni tiempos de red reales.
+- No se cambia API, lógica de negocio, persistencia, caché, esquema ni configuración productiva.
+- No se encontró infraestructura de tests/CI existente en el árbol de esta rama. La prueba se implementará como un archivo .mjs autocontenido usando módulos nativos de Node y cargando los módulos fuente reales desde sus rutas relativas.
