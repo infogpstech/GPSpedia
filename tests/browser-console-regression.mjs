@@ -13,7 +13,7 @@ const mainSource=await readFile(resolve(root,'JS/Frontend/main.js'),'utf8');
 function extract(source,startMarker,endMarker){
  const start=source.indexOf(startMarker),end=source.indexOf(endMarker,start+startMarker.length);
  assert.ok(start>=0&&end>start,'No se encontró el bloque esperado: '+startMarker);
- return source.slice(start,end).replace(/^export\\s+/,'');
+ return source.slice(start,end).replace(/^export\s+/,'');
 }
 function makeRouteError(message,details={}){
  const error=new Error(message);Object.assign(error,details);return error;
@@ -66,18 +66,18 @@ test('comprobación de salud usa fetch GET de forma predeterminada y no carga JS
 });
 
 test('formulario de nueva contraseña identifica el usuario sin mostrar otro campo',()=>{
- const match=htmlSource.match(/<form id="password-recovery-reset-form"[\\s\\S]*?<\\/form>/);
+ const match=htmlSource.match(/<form id="password-recovery-reset-form"[\s\S]*?<\/form>/);
  assert.ok(match,'No existe el formulario de restablecimiento');
  assert.match(match[0],/id="password-recovery-username"/);
  assert.match(match[0],/name="username"/);
  assert.match(match[0],/autocomplete="username"/);
  assert.match(match[0],/aria-hidden="true"/);
  assert.match(match[0],/tabindex="-1"/);
- assert.match(match[0],/password-recovery-new-password[\\s\\S]*?autocomplete="new-password"/);
+ assert.match(match[0],/password-recovery-new-password[\s\S]*?autocomplete="new-password"/);
 });
 
 test('flujo de recuperación enlaza el identificador verificado con el campo username',()=>{
- assert.match(mainSource,/const passwordRecoveryUsername = document\\.getElementById\\('password-recovery-username'\\)/);
- assert.match(mainSource,/if \\(passwordRecoveryUsername\\) passwordRecoveryUsername\\.value = identifier;/);
- assert.ok(!/document\\.write\\s*\\(/.test(apiSource));
+ assert.match(mainSource,/const passwordRecoveryUsername = document\.getElementById\('password-recovery-username'\)/);
+ assert.match(mainSource,/if \(passwordRecoveryUsername\) passwordRecoveryUsername\.value = identifier;/);
+ assert.ok(!/document\.write\s*\(/.test(apiSource));
 });
