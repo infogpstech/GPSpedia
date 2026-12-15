@@ -1404,3 +1404,15 @@ Plan de implementación:
 5. Comparar los archivos contra los blobs de referencia, revisar efectos colaterales y documentar el resultado. La medición real de Drive/Sheets requerirá el despliegue independiente autorizado de WRITE; no se realizará despliegue de Apps Script desde esta tarea.
 
 Límite de evidencia: auditoría estática de los blobs indicados. No se ha reproducido la operación en navegador ni ejecutado Apps Script/Sheets/Drive reales; la duración reportada por el usuario no puede desglosarse todavía.
+
+
+RESULTADO DE IMPLEMENTACIÓN — A-048/A-049 (2026-12-15)
+- HTML/add_cortes.html: el paso 3 detecta contenido real en apertura, alimentación, nota e imágenes. Los editores enriquecidos vacíos (<p><br></p>, espacios y entidades de espacio) se consideran vacíos. Si no hay información opcional, finaliza el flujo sin ejecutar addSupplementaryInfo ni crear una nueva operación suplementaria.
+- La salida sin datos limpia únicamente una operación pendiente addSupplementaryInfo del mismo propietario y vehículo cuando su requestData también está vacío. No elimina operaciones addOrUpdateCut ni solicitudes suplementarias con contenido.
+- JS/Services/write.js: se mantiene SUPPLEMENTARY_EMPTY_PAYLOAD en backend; no se debilitó la validación del servicio.
+- HTML/add_cortes.html registra tiempos del cliente para preparación de imágenes, checkOperation, solicitud WRITE y total del paso 2.
+- JS/Services/write.js registra duración en Logger para búsqueda de carpeta, carga de imagen de vehículo, carga de imagen de corte, materialización en Cortes y vinculación de cada imagen. Los registros contienen únicamente servicio, etapa y duración; no incluyen contenido, usuario, opId ni datos de imagen.
+- Se preserva el orden secuencial de Drive y las verificaciones de journal/integridad. No se intentó paralelizar DriveApp/SpreadsheetApp ni eliminar lecturas de integridad: Apps Script usa estas APIs de forma síncrona y todavía no existe desglose real que justifique un cambio de ese riesgo.
+- Pruebas nuevas: tests/add-cortes-supplementary-regression.mjs (6 escenarios). Primera ejecución CI detectó regex frontend sobreescapadas; se corrigieron y la validación final queda vinculada al commit posterior.
+- Respaldo/compare: HTML/add_cortes.html blob previo 50335a09a1a8757affadef7e55b95cc20f4ba6ef; JS/Services/write.js blob previo c21e285269bb5d0ff2ffc948849ccd53d5ee6cbc. Los cambios de código se limitan a detección/cierre de paso 3, métricas de etapa 2 y pruebas asociadas.
+- Límite: no se ha ejecutado alta real ni medido Drive/Sheets. La corrección del paso 3 está cubierta por pruebas de contrato; la reducción de los 110 segundos no se declara resuelta hasta obtener métricas de una operación desplegada y optimizar el segmento dominante. No se desplegó Apps Script.
