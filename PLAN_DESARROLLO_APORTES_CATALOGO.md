@@ -305,3 +305,13 @@ Un reset, generación incompleta, manifiesto inválido o divergencia conserva re
 
 
 **Resultado T-024.3.1 / A-038:** implementación completada en JS/Frontend/offline.js. La purga de claves huérfanas se ejecuta dentro de la misma transacción readwrite que publica manifiesto y cursor; retiene todas las claves referenciadas por las colecciones, cortesPhysical y extras activos, y solo elimina claves con el prefijo versionado que quedaron sin referencia. Si falla la enumeración o el manifiesto no valida, se aborta la transacción. saveCatalogCursor() no realiza limpieza. CacheStorage mantiene generaciones históricas deliberadamente hasta disponer de un mecanismo cross-tab que permita demostrar que no hay lecturas en curso. Parser V8 y simulación aislada del helper PASS; IndexedDB nativo, navegador y multi-pestaña se comprobarán durante despliegue. Respaldo comparado: 7ae2eb3c6085c23255db2a616eb106c39b402e00. No desplegado.
+
+
+### T-023.6 — Corregir limpieza local de reemplazo de imagen cancelado (A-039)
+**Objetivo:** permitir que la reconciliación de una operación de imagen confirmada como cancelada finalice sin ReferenceError y sin asignar una versión de campo que no existe.
+**Archivo:** JS/Frontend/ui.js. En removePendingAdminImageUploadConfirmed_(), retirar la asignación a adminModalFieldVersions que referencia currentImageUrl y response.eventId inexistentes en ese ámbito. El baseline con URL físico ya fue persistido por commitAdminImageReplacementBaseline_() antes de llamar al helper.
+**Regla de versión:** una cancelación no genera un nuevo evento de campo. No inferir un eventId desde la respuesta del journal (handleGetAdminImageUploadStatus devuelve currentSourceEventId vacío deliberadamente). Conservar la versión esperada que ya tiene el modal; si la fila física cambió, el siguiente compare-and-set debe detectar el conflicto y no sobrescribirlo.
+**Fuera de alcance:** modificar backend, respuesta del journal, carga de imagen normal, estado de Drive, política de reintentos o la eliminación idempotente por propietario/opId.
+**Aceptación:** cancelación confirmada actualiza baseline y elimina la operación local; el helper no lanza ReferenceError; conserva adminModalFieldVersions; si la limpieza IDB falla se mantiene el comportamiento actual de relectura/reintento; las demás ramas linked/not_found/requires_review no cambian. Parser V8, simulación aislada y diff contra respaldo.
+**Respaldo:** ui.js SHA 0354be48e0efd5265571c10b53e65d08fc322822.
+**Estado:** auditoría y respaldo completados; implementación pendiente.
