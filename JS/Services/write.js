@@ -1112,7 +1112,7 @@ function validateAddCutText_(value, field, required, maxLength, preserveWhitespa
     const measured = richText ? richTextVisibleText_(normalized) : clean;
     if (required && !measured) throw new Error("El campo " + field + " es obligatorio.");
     if (measured.length > maxLength) throw new Error("El campo " + field + " supera el máximo de " + maxLength + " caracteres visibles.");
-    if (richText && normalized.length > maxLength * 12 + 2000) throw new Error("El formato del campo " + field + " supera el tamaño permitido.");
+    if (richText && normalized.length > maxLength * 48 + 4096) throw new Error("El formato del campo " + field + " supera el tamaño permitido.");
     return normalized;
 }
 function validateAddCutImage_(value, field) {
@@ -1859,7 +1859,7 @@ function buildSupplementaryInfoPlan_(payload,current){
  payload=payload&&typeof payload==="object"?Object.assign({},payload):{};current=current&&typeof current==="object"?current:{};
  assertSupplementaryInfoPayloadKeys_(payload);
  ["apertura","cableAlimen","cableAlimen2","cableAlimen3","notaImportante","imgApertura","imgCableAlimen","imgCableAlimen2","imgCableAlimen3"].forEach(k=>{const v=payload[k];if(v!==undefined&&v!==null&&typeof v!=="string")throw createSupplementaryInfoError_("SUPPLEMENTARY_INVALID_PAYLOAD","El campo "+k+" debe contener texto válido.");});
- ["apertura","cableAlimen","cableAlimen2","cableAlimen3","notaImportante"].forEach(k=>{if(payload[k]!==undefined&&payload[k]!==null){payload[k]=sanitizeSupplementaryRichText_(payload[k]);const visible=richTextVisibleText_(payload[k]);if(visible.length>5000)throw createSupplementaryInfoError_("SUPPLEMENTARY_INVALID_PAYLOAD","El campo "+k+" no puede exceder 5000 caracteres visibles.");if(payload[k].length>62000)throw createSupplementaryInfoError_("SUPPLEMENTARY_INVALID_PAYLOAD","El formato del campo "+k+" supera el tamaño permitido.");if(payload[k]&&!hasSupplementaryRichTextContent_(payload[k]))throw createSupplementaryInfoError_("SUPPLEMENTARY_INVALID_PAYLOAD","El campo "+k+" debe incluir contenido visible.");}});
+ ["apertura","cableAlimen","cableAlimen2","cableAlimen3","notaImportante"].forEach(k=>{if(payload[k]!==undefined&&payload[k]!==null){payload[k]=sanitizeSupplementaryRichText_(payload[k]);const visible=richTextVisibleText_(payload[k]);if(visible.length>5000)throw createSupplementaryInfoError_("SUPPLEMENTARY_INVALID_PAYLOAD","El campo "+k+" no puede exceder 5000 caracteres visibles.");if(payload[k].length>244096)throw createSupplementaryInfoError_("SUPPLEMENTARY_INVALID_PAYLOAD","El formato del campo "+k+" supera el tamaño permitido.");if(payload[k]&&!hasSupplementaryRichTextContent_(payload[k]))throw createSupplementaryInfoError_("SUPPLEMENTARY_INVALID_PAYLOAD","El campo "+k+" debe incluir contenido visible.");}});
  const aperture=hasSupplementaryValue_(payload.apertura)||hasSupplementaryValue_(payload.imgApertura),note=hasSupplementaryValue_(payload.notaImportante);
  const pairs=[{text:payload.cableAlimen,image:payload.imgCableAlimen},{text:payload.cableAlimen2,image:payload.imgCableAlimen2},{text:payload.cableAlimen3,image:payload.imgCableAlimen3}].filter(x=>hasSupplementaryValue_(x.text)||hasSupplementaryValue_(x.image));
  if(!aperture&&!note&&!pairs.length)throw createSupplementaryInfoError_("SUPPLEMENTARY_EMPTY_PAYLOAD","No se recibió información suplementaria válida para guardar.");
