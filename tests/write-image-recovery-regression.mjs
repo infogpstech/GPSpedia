@@ -124,10 +124,9 @@ function createHarness(){
   })},
   LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})},
   DriveApp:{
-   getFileById:id{if(!files.has(String(id)))throw new Error('File not found');return files.get(String(id));},
-   getFolderById:id{if(!folders.has(String(id)))throw new Error('Folder not found');return folders.get(String(id));}
+   getFileById(id){if(!files.has(String(id)))throw new Error('File not found');return files.get(String(id));},
+   getFolderById(id){if(!folders.has(String(id)))throw new Error('Folder not found');return folders.get(String(id));}
   },
-  SpreadsheetApp:{flush:()=>{flushes++;}},
   Logger:{log:()=>{}},Buffer
  };
  vm.runInNewContext(journalBlock+'\n'+helperBlock+'\n'+linkedBlock+'\n'+leaseBlock+'\n'+uploadBlock+'\n'+extensionBlock,context,{filename:'WRITE-image-recovery-audited-blocks.js'});
