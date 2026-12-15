@@ -106,3 +106,5 @@ Fecha: 2026-12-14
 
 
 - T-023.8: COMPLETADA (A-041 RESUELTA). La lectura inicial del descarte usa getVehicleProjection() para comparar el backup con la fila física de Cortes, evitando descargar el catálogo completo para una sola ficha. Se valida status e ID antes de restaurar; la lectura final completa se conserva para verificar y sincronizar el catálogo global. Parser V8 y comparación aislada PASS. No desplegado.
+
+- GP-IMG-722: EN CURSO. Optimización de las confirmaciones posteriores al append en ADMIN: sustituir la relectura completa de AportesVehiculo por la lectura del intervalo nuevo en `appendAdminVehicleFieldUpdateLocked_()` y `handleResolveVehicleContributionCandidate_()`. Mantener las lecturas completas necesarias para idempotencia global y detección de eventos posteriores. Requiere simulación de anexos concurrentes, parser, comparación exacta y Code Review. Reconciliación global, Drive/Sheets reales y medición productiva pendientes.

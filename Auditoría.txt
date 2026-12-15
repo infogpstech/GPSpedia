@@ -1023,3 +1023,39 @@ CIERRE DE A-041 — T-023.8
 - Respaldo exacto comparado: JS/Frontend/ui.js be002190eeac45abd9500ae179cdcbf3fe082223. Diff funcional limitado a la primera consulta y su validación.
 - Verificación: parser V8 PASS; simulación aislada de getEditBackupFieldsToRestore() con fila física PASS; el control de proyección ausente/ID incorrecto detiene el flujo. No se ejecutó CATALOG/Sheets real ni navegador.
 - Estado: A-041 RESUELTA a nivel de código y revisión estática. No desplegado.
+
+
+## GP-IMG-722 — matriz de escritores ADMIN y verificación de reconciliación (2026-12-14)
+**Estado:** auditoría estática inicial completada; implementación acotada pendiente.
+
+**Archivos auditados:** `JS/Services/admin.js` (16.720 líneas, blob `fae0166933614e1be46b053f8d8b24b66b7cb4b8`), `JS/Services/write.js`, `JS/Services/catalog.js`, además de los registros de cambios y revisión.
+
+**Matriz de escritores y operaciones ADMIN identificadas:**
+- `handleUpdateVehicleField()` / `appendAdminVehicleFieldUpdateLocked_()`: valida la fila física de Cortes, comprueba idempotencia en AportesVehiculo, anexa el evento y materializa el campo.
+- `handleUpdateVehicleVinCollection_()`: valida encabezado VIN, fila única, versiones, posiciones y duplicados antes de delegar en el escritor versionado.
+- `handleUploadAdminImage()`: lee la fila física, valida el archivo Drive, registra la edición versionada, verifica materialización, historial e ImageUploadEvents. Las escrituras y compensaciones son dependientes.
+- `handleResolveVehicleContributionCandidate_()`: lee el ledger completo para comprobar el candidato, idempotencia y resoluciones previas; anexa una resolución nueva y verifica su persistencia.
+- `handleApplyCortesImageReconciliation_()`: modifica referencias físicas únicamente después de validar el manifiesto y los destinos; conserva lectura y comprobación posterior de cada escritura.
+- `handleRecoverReplacedImage()` y las rutas de papelera/restauración: vuelven a comprobar identidad, referencias, estado histórico y resultado de Drive antes de modificar Cortes.
+- `handleMigrateVehicleContributionsSchema()`: modifica únicamente el esquema cuando corresponde; no reescribe registros históricos.
+- Las rutas de alta de cortes y aportes generales están delegadas a WRITE; no se deben duplicar ni optimizar desde ADMIN.
+
+**Hallazgo GP-IMG-722-A:**
+En `appendAdminVehicleFieldUpdateLocked_()`, después de anexar un evento, se vuelve a leer el ledger completo para encontrar y verificar el evento recién creado. El límite anterior al append ya está capturado en `lastRow`. La confirmación puede consultar el intervalo de filas añadido desde ese límite hasta `lastAfter`, incluyendo anexos concurrentes, y buscar el mismo eventId y los campos de integridad actuales. Esto evita transferir nuevamente todo el historial en el camino normal.
+
+**Hallazgo GP-IMG-722-B:**
+En `handleResolveVehicleContributionCandidate_()`, la verificación posterior al append vuelve a leer todo AportesVehiculo, aunque el evento nuevo necesariamente se encuentra en el intervalo incorporado desde la captura anterior al append. Se aplicará el mismo criterio de intervalo añadido, manteniendo la búsqueda del eventId y las comprobaciones de opId, sourceEventId y estado.
+
+**Lecturas que se conservan deliberadamente:**
+- La lectura completa previa de AportesVehiculo para detectar opId repetido, candidatos ya resueltos y conflictos globales.
+- La lectura completa de AportesVehiculo en `materializeAdminVehicleFieldUpdateInCortes_()`, porque debe detectar si otro escritor aceptó un evento posterior para el mismo vehículo/campo. No se reutilizará una instantánea anterior al append.
+- La búsqueda de fila única en Cortes y la lectura de la fila completa para validar campos dependientes, VIN y metadatos de imagen.
+- Las lecturas completas del mapa de referencias físicas en reconciliación: deben detectar referencias históricas y actuales en todos los vehículos y campos.
+- Las verificaciones posteriores a escrituras de Cortes, Drive, historial y journal, así como las compensaciones ante fallos.
+
+**Criterio de seguridad del intervalo:**
+Se captura el último número de fila antes de anexar; después de flush se obtiene el nuevo límite y se lee únicamente el rango añadido. Si el rango está vacío o no contiene el evento esperado con sus valores, la operación falla cerrada. No se reutiliza el rango para decisiones posteriores de vigencia ni se sustituye la comprobación de evento más reciente.
+
+**Fuera de alcance:** cambios en el esquema, índices persistentes, caché entre solicitudes, paralelización de escrituras, reducción del mapa global de referencias, cambios de estado, permisos, idempotencia, recuperación o publicación del catálogo.
+
+**Evidencia:** auditoría estática sobre la rama y blobs indicados. No se ejecutaron Apps Script, Spreadsheet, Drive ni servicios desplegados. La implementación requerirá simulación de anexos concurrentes, evento ausente, rango vacío y coincidencia íntegra; revisión exacta del diff y parser JavaScript. No desplegado.

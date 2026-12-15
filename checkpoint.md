@@ -726,3 +726,15 @@
 - El análisis de recuperación y concurrencia se completó con T-023.6–T-023.8 y T-024.1–T-024.3. No se paralelizaron escrituras dependientes.
 - T-020 permanece EN CURSO únicamente por instrumentación segmentada y línea base reproducible en entorno desplegado. T-025 queda para pruebas reales de latencia, Drive/Sheets, navegador, almacenamiento, concurrencia y sincronización entre sesiones durante despliegue.
 - No se afirmarán ahorros de milisegundos ni resultados productivos antes de medir la plataforma desplegada. No desplegado.
+
+
+## Inicio GP-IMG-722 — auditoría y plan registrados (2026-12-14)
+- Rama verificada: `GPSpedia2.6_work`; HEAD de inicio: `af53019977c5bbd7753428fc82d37a4efbd4094e`.
+- Rama protegida `GPSpedia2.2.5_work`: HEAD `5308cf5777c2b9d7358474c72143522339780054`; no se modifica.
+- Último commit del checkpoint previo: `d56e26b16c37c8999e97eb3809988f616b6046cd`. El HEAD actual se verificó mediante comparación de refs: `af53019977c5bbd7753428fc82d37a4efbd4094e`.
+- `NORMAS_DESAROLLO.md` y `Tareas_Activas.md` no están presentes en la raíz de esta rama. Se leyó `Proceso de desarollo.md` (11.135 caracteres), `README.md`, este checkpoint, `Tareas.txt`, `Auditoría.txt`, `CodeReview.txt` y el plan vigente.
+- El registro de tareas previo no contenía GP-IMG-722; se añade como tarea en curso.
+- Auditoría estática inicial y plan GP-IMG-722 registrados. Hallazgos: confirmaciones post-append de dos escritores leen nuevamente todo AportesVehiculo; pueden limitarse al intervalo añadido sin reutilizarlo para decisiones de vigencia.
+- Se mantienen completas las lecturas globales necesarias para idempotencia, conflictos, eventos posteriores y referencias físicas.
+- No se modificó código ni se ejecutaron escrituras productivas en esta fase.
+- Siguiente paso: respaldar por blob el archivo original `JS/Services/admin.js` (`fae0166933614e1be46b053f8d8b24b66b7cb4b8`), implementar ambos cambios acotados, simular concurrencia y verificar el diff.

@@ -344,3 +344,38 @@ Un reset, generación incompleta, manifiesto inválido o divergencia conserva re
 
 
 **Resultado T-023.8 / A-041:** completado en JS/Frontend/ui.js. La primera lectura del descarte utiliza getVehicleProjection() para obtener la fila física de Cortes, en lugar de descargar el catálogo completo solo para comparar los campos editables. Se valida el ID antes de iniciar la restauración. La lectura completa final se conserva para verificar los campos y sincronizar el catálogo global. Parser V8 y simulación aislada de comparación física PASS. Validación real de CATALOG/Sheets y navegador reservada para despliegue. Respaldo comparado: be002190eeac45abd9500ae179cdcbf3fe082223. No desplegado.
+
+
+## GP-IMG-722 — optimización segura de escritores ADMIN restantes (2026-12-14)
+
+### Objetivo
+Reducir transferencia y procesamiento en las confirmaciones posteriores al append de eventos ADMIN en AportesVehiculo, sin alterar el resultado ni las garantías de integridad.
+
+### Archivos y funciones
+- `JS/Services/admin.js` — `appendAdminVehicleFieldUpdateLocked_()`.
+- `JS/Services/admin.js` — `handleResolveVehicleContributionCandidate_()`.
+
+### Secuencia
+1. Capturar y conservar el último número de fila antes del append.
+2. Mantener sin cambios la validación de encabezados, la búsqueda global de idempotencia y las verificaciones de candidato/resolución.
+3. Ejecutar append y flush como en el flujo actual.
+4. Leer las filas incorporadas desde el límite previo hasta el límite posterior; localizar el eventId generado.
+5. Verificar los mismos campos que verifica actualmente cada escritor. Si no aparece el evento o sus datos no coinciden, fallar sin comunicar éxito.
+6. No reutilizar la lectura del intervalo para comprobar qué evento es el más reciente: esa decisión conserva su lectura independiente y completa.
+7. Comparar el archivo contra el blob original y revisar que el diff se limite a las dos confirmaciones post-append.
+8. Actualizar registros y commit.
+
+### Pruebas de aceptación
+- Un append propio en la primera fila nueva se localiza y valida.
+- Uno o varios anexos concurrentes dentro de la ventana no ocultan el evento propio.
+- El evento ausente o con opId, sourceEventId o estado diferente no produce éxito.
+- Rango vacío o límites inconsistentes fallan cerrados.
+- La detección de duplicados y resoluciones previas conserva el ledger completo.
+- La materialización continúa detectando un evento aceptado posterior y no sobrescribe una versión más reciente.
+- No cambian las escrituras, permisos, validaciones, resultados ni el orden de operaciones dependientes.
+
+### Fuera de alcance
+No cambiar el algoritmo de materialización, la lectura global de referencias, los estados de reconciliación, el esquema de AportesVehiculo, los contratos de API ni los servicios productivos.
+
+### Evidencia pendiente
+Parser del archivo, simulaciones aisladas, diff exacto y Code Review. Las pruebas reales de Apps Script, Sheets, Drive, concurrencia entre proyectos y medición de latencia se reservan para el entorno desplegado. No desplegar.
