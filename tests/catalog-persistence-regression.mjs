@@ -16,7 +16,7 @@ function cut(startMarker,endMarker){
 const generationCode=cut('const CATALOG_GENERATION_MANIFEST_KEY =','/** Guarda snapshot y cursor en una transacción;');
 const cacheCode=cut('const CATALOG_FALLBACK_CACHE_NAME =','const CATALOG_SYNC_CURSOR_KEY =');
 const transactionCode=cut('const CATALOG_SYNC_CURSOR_KEY =','/**\n * Indexa una colección catalogal');
-const code=(generationCode+cacheCode+transactionCode).replace(/export\\s+(?=(?:async\\s+)?function)/g,'');
+const code=(generationCode+cacheCode+transactionCode).replace(/export\s+(?=(?:async\s+)?function)/g,'');
 
 function clone(value){return value===undefined?undefined:JSON.parse(JSON.stringify(value));}
 function createDatabase(){
