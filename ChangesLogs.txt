@@ -292,3 +292,13 @@ ENTRADA 032 — T-023.5: sincronización local del campo ADMIN confirmado (2026-
 - No se modificaron flujos de backend, IndexedDB, CacheStorage, BroadcastChannel ni el contrato de persistencia.
 - Comparación contra respaldo: el único cambio funcional en ui.js es la inclusión de cortesPhysical en la actualización local.
 - No se ejecutaron pruebas de navegador, Apps Script/Sheets, IndexedDB real ni concurrencia entre sesiones. No desplegado.
+
+
+ENTRADA 033 — T-024.3: persistencia granular del catálogo (2026-12-14)
+- Archivo: JS/Frontend/offline.js.
+- Se incorporó un manifiesto de generación para IndexedDB con referencias independientes a cortes, tutoriales, relay, logos y cortesPhysical; el cursor se publica junto con el manifiesto en la misma transacción.
+- saveCatalogWithCursor() y saveCatalog() escriben las colecciones que difieren respecto de la generación activa; las colecciones sin cambios conservan su referencia anterior.
+- getCatalogSyncState() reconstruye el snapshot desde las claves versionadas y conserva lectura de current/syncCursor cuando todavía no existe manifiesto.
+- CacheStorage usa entradas inmutables por generación y publica el manifiesto después de escribir sus colecciones; se conserva lectura del archivo JSON heredado.
+- saveCatalogCursor() actualiza el cursor sin reescribir colecciones. Los fallos de generación incompleta no se aceptan como snapshots válidos.
+- No se modificaron auth.js, backend, feed, BroadcastChannel, polling ni DB_VERSION. No se desplegó.

@@ -641,3 +641,14 @@
 - Diseño registrado en Auditoría.txt y PLAN_DESARROLLO_APORTES_CATALOGO.md: claves versionadas por generación, manifiesto activo, escritura selectiva por colección, cursor publicado atómicamente en IndexedDB, manifiesto final en CacheStorage y lectura heredada de current/syncCursor y catalog-snapshot.json.
 - Respaldos exactos previos a editar: offline.js SHA 1595785958edb137317c7ccef721553df99ebc1d; auth.js SHA 1d8a59224806825e0c76dfa1831cf403eda449c4.
 - No se ha modificado código en esta fase de auditoría. Siguiente: implementar T-024.3 exclusivamente en persistencia local y consumidor de fallback, comparar contra respaldos y probar migración/interrupción/concurrencia.
+
+## Implementación parcial T-024.3 — 2026-12-14
+- Rama: GPSpedia2.6_work.
+- Commits de implementación: 146ee2f660590a76ce2a039498116f719121f659; 3042f95d1541c9a17ff75880920f5fad52f6a37e; 236a0533f33e67c702727756d4901b39c4b311b5; dd20f8ca2fc3338b120ff72199123927d80902c3; abc50ddad5554960f99d0b93331b36a941c5fe0d; 9da2bb881a14d20b784f6130e985876414051740; fd6a6c3a2762c3579a356d4509fa7b4db4482c6e.
+- Archivo modificado: JS/Frontend/offline.js. auth.js conserva sus llamadas y contratos públicos.
+- IndexedDB utiliza claves versionadas por generación para colecciones; manifiesto y cursor se escriben en una sola transacción. Las colecciones sin cambios reutilizan la generación existente. Se conserva lectura de current/syncCursor para instalaciones sin manifiesto.
+- CacheStorage escribe entradas inmutables por generación y publica manifiesto al final; mantiene lectura del JSON heredado. PyS-only conserva saveCatalogCursor() y no reescribe colecciones.
+- La proyección cortesPhysical y los metadatos extras también se guardan y se comparan para reutilización.
+- Revisión estática: delimitadores/cadenas balanceados. Comparación del diff desde el diseño: solo offline.js tiene cambios funcionales.
+- Code Review provisional PASS estático. Pendientes: node --check/parser, navegador/IndexedDB/CacheStorage real, migración, interrupción, concurrencia entre pestañas, medición y limpieza segura de generaciones antiguas. No desplegado.
+- T-024.3 permanece EN CURSO; no declarar cierre hasta completar pruebas y revisar cualquier observación.

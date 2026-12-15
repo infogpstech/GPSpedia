@@ -281,11 +281,12 @@ El helper ADMIN verificaba cada nuevo UUID buscando en todo el historial. Se ali
 
 
 ### T-024.3 — Persistencia incremental de IndexedDB y CacheStorage (A-036)
-**Estado:** AUTORIZADA; auditoría ampliada y diseño registrados. Implementación en curso.
+**Estado:** IMPLEMENTACIÓN PARCIAL; autorización, auditoría y diseño registrados. Revisión estática provisional PASS; pruebas de runtime pendientes.
 **Objetivo:** evitar serializar y escribir las cuatro colecciones completas en cada delta pequeño, sin perder atomicidad del cursor, compatibilidad offline ni recuperación.
 **Diseño:** mantener DB_VERSION y object store catalog; introducir claves por generación para cortes, tutoriales, relay, logos y cortesPhysical, junto con manifiesto activo. En una transacción IndexedDB, leer generación vigente, comparar colecciones, escribir únicamente las modificadas y publicar manifiesto/cursor juntos. Mantener lectura heredada de current/syncCursor.
 En CacheStorage, almacenar entradas inmutables por generación y publicar el manifiesto al final. Validar que todas las colecciones existan antes de aceptar generación; conservar lectura del JSON heredado. Mantener saveCatalog() como snapshot completo sin cursor, saveCatalogCursor() como actualización exclusiva del cursor y getCatalog()/getCatalogSyncState() como contratos compatibles.
 Un reset, generación incompleta, manifiesto inválido o divergencia conserva recuperación por snapshot completo. Limpiar generaciones anteriores solo después de publicar la nueva. PyS-only no reescribe colecciones; Cortes debe persistir cortesPhysical cuando esté presente.
-**Pruebas de aceptación:** migración heredada; lectura en ambos almacenes; cambios por colección; Cortes+cortesPhysical; cursor nulo/válido; PyS-only; interrupción antes del manifiesto; manifiesto incompleto/corrupto; fallback sin IndexedDB; escrituras concurrentes; limpieza de generaciones.
+**Pruebas de aceptación pendientes:** migración heredada; lectura en ambos almacenes; cambios por colección; Cortes+cortesPhysical; cursor nulo/válido; PyS-only; interrupción antes del manifiesto; manifiesto incompleto/corrupto; fallback sin IndexedDB; escrituras concurrentes; limpieza de generaciones.
 **Respaldos exactos:** offline.js 1595785958edb137317c7ccef721553df99ebc1d; auth.js 1d8a59224806825e0c76dfa1831cf403eda449c4.
 **Límite:** no cambiar feed backend, esquema de eventos, BroadcastChannel, polling ni desplegar servicios.
+- **Implementación parcial:** JS/Frontend/offline.js incorpora manifiesto por generación y persistencia selectiva para IndexedDB y CacheStorage. El contrato público consumido por auth.js se conserva. Comparación estática limitada al archivo previsto; delimitadores balanceados. La limpieza de generaciones antiguas y las pruebas reales de navegador/almacenamiento siguen pendientes. No desplegado.

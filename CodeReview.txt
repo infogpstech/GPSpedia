@@ -454,3 +454,16 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - Simulación aislada del helper: registro objetivo actualizado en ambas colecciones, registros ajenos preservados, eventId propagado y eventId vacío no sobrescribe la fuente previa: PASS.
 - Validaciones externas pendientes: navegador real, actualización entre sesiones, Apps Script/Sheets y medición productiva. No hay suite/CI identificada en la rama. No desplegado.
 - Resultado: PASS de revisión estática y simulación aislada.
+
+
+## Code Review — T-024.3 / A-036 (2026-12-14)
+- Archivo funcional revisado: JS/Frontend/offline.js. Dependencias revisadas: auth.js y state.js; auth.js conserva el contrato público y continúa llamando a saveCatalogWithCursor()/saveCatalogFallbackCache() y getCatalogSyncState()/getCatalogFallbackCache().
+- El diff funcional se limita al bloque de persistencia del catálogo en offline.js. DB_VERSION y los object stores no cambian.
+- IndexedDB: las claves de colección se escriben bajo identificadores de generación; el manifiesto y syncCursor se guardan dentro de la misma transacción readwrite. Las colecciones base sin cambios reutilizan la generación anterior. cortesPhysical y extras se comparan y se reutilizan cuando su contenido coincide.
+- Migración: si no existe manifiesto v2, saveCatalog() / saveCatalogWithCursor() leen current dentro de la misma transacción y escriben la primera generación; la lectura inicial conserva current/syncCursor. El snapshot heredado no se elimina.
+- CacheStorage: las entradas de colección son inmutables por generación y el manifiesto se escribe después de completar las entradas; el lector valida colección base y extras y conserva el archivo heredado como fallback.
+- PyS-only continúa usando saveCatalogCursor(), que no serializa ni reescribe las colecciones.
+- Verificación estática: balance de delimitadores/cadenas en offline.js PASS (sin delimitadores abiertos ni desbalanceados). Comparación GitHub desde el commit de diseño: solo JS/Frontend/offline.js cambió funcionalmente (261 adiciones, 104 eliminaciones).
+- Validaciones pendientes: parser real/node --check, navegador con IndexedDB y CacheStorage, migración de datos reales, interrupción de escritura, dos pestañas concurrentes, almacenamiento/capacidad y medición de bytes/latencia. No hay suite/CI identificada. No desplegado.
+- Observación abierta: las generaciones antiguas quedan conservadas; la limpieza/compactación segura debe añadirse tras validar retención del manifiesto activo y concurrencia. No se ejecuta limpieza destructiva en esta iteración.
+- Resultado provisional: revisión estática PASS con validaciones de runtime pendientes; T-024.3 no se declara cerrada.
