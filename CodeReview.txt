@@ -563,3 +563,33 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - La matriz separa pruebas de navegador real, Apps Script/Sheets/Drive y medición productiva; no presenta los mocks como validación de runtime.
 - Criterios centrados en integridad: cero eventos perdidos/archivos duplicados/sobrescrituras, convergencia cross-tab, aislamiento de usuario, recuperación y comparación p50/p95 basada en línea base observada.
 - Requiere entorno aislado y credenciales autorizadas; no desplegar a producción.
+
+
+# CODE REVIEW — T-026 / Errores de consola del navegador
+Fecha: 2026-12-15
+Rama: GPSpedia2.6_work
+Commit de código probado: 6526819d87c87ddc273dfe23800b17976acefabe (el test dedicado se agregó después en 6b1a1e40c595ecef8f7ba3b0ba23fb78a4a62370).
+Archivos: JS/Frontend/api-config.js, index.html, JS/Frontend/main.js, tests/browser-console-regression.mjs.
+Respaldos previos: api-config.js 356d7a70e01857c49ab9a5050f468c03c226e58a; index.html 73fb0c3f962245d4ca587957548287ba5a6dbacc; main.js 41963e9eb5785203e4ca04a1d19fd614c110fe42.
+
+## Alcance y diff
+- api-config.js: tres cambios funcionales (selección de transporte por defecto en checkAllServicesHealth, cache:no-store en el GET de salud y retirada de dos encabezados no simples del GET CATALOG). JSONP solo queda como opción explícita, no como ruta predeterminada.
+- index.html: una línea nueva con username/autocomplete=username visualmente oculto en el formulario de reset.
+- main.js: una referencia al campo nuevo y una asignación del identificador después de verificar el código.
+- tests/browser-console-regression.mjs: cuatro pruebas nuevas.
+- La comparación de GitHub desde el HEAD inicial de la tarea lista solo esos tres archivos de código/HTML, el test nuevo y los archivos de registro (Auditoría.txt, ChangesLogs.txt, Tareas.txt, checkpoint.md, CodeReview.txt). No se tocaron servicios backend, endpoints ni lógica de tokens/contraseñas.
+
+## Safety & Side Effects
+- CATALOG mantiene GET, redirect:follow, cache:no-store, AbortSignal, reintentos, parseo JSON, validación de status y telemetría. Se eliminan únicamente Cache-Control y Pragma, que son encabezados no CORS-safelisted y activaban OPTIONS.
+- checkAllServicesHealth mantiene timeout, validación de identidad/version/estado, telemetría y fallback stale. El transporte predeterminado pasa a fetch GET sin encabezados personalizados. El helper JSONP queda sin uso por defecto.
+- El identificador se asocia solo después de recibir un resetToken válido; no se envía el token al campo, no se modifica el contrato backend ni se cambia la política de contraseña.
+- El campo username está visualmente oculto, fuera del orden de tabulación y fuera del árbol accesible; autocomplete=username queda disponible para administradores de contraseñas.
+- Riesgo residual: el fetch real depende de permisos y configuración del despliegue de Apps Script y de sus redirecciones. Eliminar preflight resuelve la causa frontend identificada, pero la respuesta CORS del endpoint debe confirmarse en navegador.
+
+## Pruebas
+- tests/browser-console-regression.mjs: 4/4 PASS; verifica GET CATALOG sin encabezados de preflight, chequeo de salud por fetch sin JSONP, campo username/autocomplete y asociación del identificador.
+- GitHub Actions run 49597920659, job 152732873481, commit 6b1a1e40c595ecef8f7ba3b0ba23fb78a4a62370: 74/74 PASS, 0 FAIL, 0 skipped.
+- No fue posible consultar Apps Script desde el entorno por fallo de resolución DNS. No se ejecutó navegador real ni se verificó el CORS del despliegue remoto.
+
+## Resultado
+Code Review estático: APROBADO para los cambios frontend y las pruebas simuladas. No se solicitan reversiones. La aprobación no declara resuelto el CORS en el entorno publicado hasta verificarlo desde el navegador ni autoriza despliegue remoto.
