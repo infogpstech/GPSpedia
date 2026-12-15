@@ -1782,16 +1782,72 @@
 
         }
 
+        function hasSupplementaryEditorContent_(value) {
+            const visible = String(value || '')
+                .replace(/<img\\b[^>]*>/gi, ' imagen ')
+                .replace(/<br\\s*\\/?\\s*>/gi, ' ')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+                .replace(/[\\u200B-\\u200D\\uFEFF]/g, ' ')
+                .trim();
+            return visible !== '';
+        }
+
+        function hasSupplementaryPayloadContent_(payload) {
+            const data = payload && typeof payload === 'object' ? payload : {};
+            return ['apertura', 'cableAlimen', 'cableAlimen2', 'cableAlimen3', 'notaImportante']
+                .some(field => hasSupplementaryEditorContent_(data[field])) ||
+                ['imgApertura', 'imgCableAlimen', 'imgCableAlimen2', 'imgCableAlimen3']
+                    .some(field => hasSupplementaryEditorContent_(data[field]));
+        }
+
+        async function finishWithoutSupplementaryInfo_() {
+            // Limpia solo una operación suplementaria vacía de este mismo usuario/vehículo.
+            // Nunca elimina una operación principal de corte ni un aporte con contenido.
+            try {
+                const pendingResult = await getAddCutOperationPendingOperation(state.userId);
+                const pending = pendingResult && pendingResult.available === true ? pendingResult.operation : null;
+                if (pending && pending.operationType === 'addSupplementaryInfo' &&
+                    pending.ownerId === state.userId &&
+                    String(pending.vehicleId || '') === String(state.selectedVehicleId || '') &&
+                    !hasSupplementaryPayloadContent_(pending.requestData)) {
+                    const removed = await removeAddCutOperationPendingOperation(
+                        pending.ownerId, pending.id, pending.operationHash
+                    );
+                    if (!removed || removed.removed !== true) {
+                        diagnostics.warn('supplementary.empty-snapshot-cleanup-unconfirmed', {
+                            stage: 'supplementary', errorCode: 'CLEANUP_UNCONFIRMED'
+                        });
+                    }
+                }
+            } catch (cleanupError) {
+                diagnostics.warn('supplementary.empty-snapshot-cleanup-failed', {
+                    stage: 'supplementary', errorCode: cleanupError && cleanupError.name || 'CleanupError'
+                });
+            }
+            // La escritura del corte ya fue confirmada en el paso 2; no hay nada más que guardar.
+            window.location.href = '../index.html';
+        }
+
         async function handleStage3Submit(e){
             e.preventDefault();if(isSubmittingStage3)return;if(pendingOperationRecoveryPromise){console.warn('[add-cortes] Reconciliación en curso; submit suplementario bloqueado.');return;}
             isSubmittingStage3=true;const btn=e.target.querySelector('button[type="submit"]');toggleLoading(true);if(btn)btn.classList.add('btn-loading');
-            try{const cable=document.getElementById('cableAlimen').value,cf=document.getElementById('imgCableAlimen'),of=document.getElementById('imgApertura');
+            try{
+                const cable=document.getElementById('cableAlimen').value,apertura=document.getElementById('apertura').value;
+                const nota=document.getElementById('notaImportante').value,cf=document.getElementById('imgCableAlimen'),of=document.getElementById('imgApertura');
+                const slot=state.cableSlotToRegister||1;
+                const hasOpening=hasSupplementaryEditorContent_(apertura)||Boolean(of&&of.files&&of.files.length);
+                const hasFeed=hasSupplementaryEditorContent_(cable)||Boolean(cf&&cf.files&&cf.files.length);
+                if(!hasOpening&&!hasFeed&&!hasSupplementaryEditorContent_(nota)){
+                    await finishWithoutSupplementaryInfo_();
+                    return;
+                }
                 const [imgCable,imgOpening]=await Promise.all([
                     fileToBase64(cf&&cf.files?cf.files[0]:null),
                     fileToBase64(of&&of.files?of.files[0]:null)
                 ]);
-                const payload={vehicleId:state.selectedVehicleId,apertura:document.getElementById('apertura').value,notaImportante:document.getElementById('notaImportante').value,imgApertura:imgOpening,timestamp:state.timestamp};
-                const slot=state.cableSlotToRegister||1;if(slot===1){payload.cableAlimen=cable;payload.imgCableAlimen=imgCable;}else if(slot===2){payload.cableAlimen2=cable;payload.imgCableAlimen2=imgCable;}else if(slot===3){payload.cableAlimen3=cable;payload.imgCableAlimen3=imgCable;}
+                const payload={vehicleId:state.selectedVehicleId,apertura,notaImportante:nota,imgApertura:imgOpening,timestamp:state.timestamp};
+                if(slot===1){payload.cableAlimen=cable;payload.imgCableAlimen=imgCable;}else if(slot===2){payload.cableAlimen2=cable;payload.imgCableAlimen2=imgCable;}else if(slot===3){payload.cableAlimen3=cable;payload.imgCableAlimen3=imgCable;}
                 const pending=await getOrCreateSupplementaryOperation_(payload),session=getCurrentSessionForOwner(state.userId),request=Object.assign({},pending.requestData,{userId:session.userId,sessionToken:session.sessionToken});
                 const result=await routeAction('addSupplementaryInfo',request);if(!result||result.status!=='success'||String(result.vehicleId||'').trim()!==String(state.selectedVehicleId).trim())throw Error(result&&result.message||'WRITE no confirmó el guardado para el vehículo seleccionado.');
                 const expected=pending.requestData.contributionOpIds||{},events=Array.isArray(result.contributionEvents)?result.contributionEvents:[];
