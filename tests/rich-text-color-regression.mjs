@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -120,4 +122,20 @@ test('add_cortes usa JS externo y no conserva scripts ni manejadores inline',()=
  assert.doesNotMatch(addJs,/\son(?:click|error|change|input|submit|load|keyup|keydown|focus|blur)\s*=/i);
  assert.doesNotMatch(addJs,/onclick=|onerror=/i);
  assert.match(addJs,/bindAddCutDomActions_/);
+});
+
+test('los módulos frontend y servicios modificados pasan la comprobación sintáctica de Node',async()=>{
+ const temp=await mkdtemp(resolve(tmpdir(),'gpspedia-rich-text-'));
+ const files=['JS/Frontend/rich-text.js','JS/Frontend/ui.js','JS/Frontend/main.js','JS/Frontend/add-cortes.js',
+  'JS/Services/write.js','JS/Services/admin.js','JS/Services/feedback.js','JS/Services/InboxConversations.js'];
+ try{
+  for(const file of files){
+   const code=await read(file);
+   const tempFile=resolve(temp,basename(file).replace(/\.js$/i,'.mjs'));
+   await writeFile(tempFile,code,'utf8');
+   execFileSync(process.execPath,['--check',tempFile],{stdio:'pipe'});
+  }
+ }finally{
+  await rm(temp,{recursive:true,force:true});
+ }
 });
