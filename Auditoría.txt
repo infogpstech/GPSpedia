@@ -1213,3 +1213,24 @@ RESULTADO T-025.4 — HARNESS DE JOURNAL/LEASE WRITE (2026-12-15)
 - El harness comprometido carga los bloques directamente de JS/Services/write.js cuando se ejecuta en un checkout completo. En esta sesión no se dispuso de una copia local completa del archivo de 248 KB; por eso la ejecución de 5/5 PASS se hizo con fixture local de los bloques auditados, no contra el archivo completo extraído automáticamente. La ejecución del loader sobre el archivo real queda pendiente.
 - Suite local combinada: 27/27 PASS (22 pruebas de CATALOG/telemetría/cola/delta + 5 de journal/lease), Node v22.16.0. La evidencia mantiene el alcance/limitación indicado para los fixtures.
 - No se modificó JS/Services/write.js ni se conectaron servicios Google. No equivale a concurrencia Apps Script real ni mide latencia productiva.
+
+
+T-025.5 — AUDITORÍA PREVIA DE PRUEBAS MOCK ADMIN POST-APPEND (2026-12-15)
+Archivo examinado: JS/Services/admin.js, blob original ebd6036cf880b7c207de7b35b717642c8d409827 (1.021.337 caracteres, 16.727 líneas). No se modificará.
+
+Funciones y contratos objetivo:
+- Constantes ADMIN_VEHICLE_CONTRIBUTIONS_SHEET_NAME_ y ADMIN_VEHICLE_CONTRIBUTIONS_HEADERS_.
+- appendAdminVehicleFieldUpdateLocked_(): valida identidad/versión, verifica esquema, calcula opId determinista, conserva lectura completa previa para idempotencia, anexa evento, hace flush, calcula appendedCount desde lastRow, lee solo el intervalo nuevo y busca eventId propio; después materializa en Cortes y devuelve versión/estado.
+- handleResolveVehicleContributionCandidate_(): valida candidato/decisión/requestId, lee ledger completo para detectar idempotencia y resoluciones previas, anexa evento append-only, lee solo intervalo nuevo y verifica eventId/opId/sourceEventId/estado; conserva inventario posterior.
+
+Dependencias a sustituir en vm: getSpreadsheet(), Utilities.computeDigest/getUuid, SpreadsheetApp.flush, materializeAdminVehicleFieldUpdateInCortes_(), withReplacedImagesSchemaLock_() y syncContributionCandidateImageInventory_(). La hoja AportesVehiculo se simula en memoria con el esquema de 11 columnas.
+
+Casos requeridos:
+1. append ADMIN normal y confirmación en rango nuevo.
+2. filas externas intercaladas entre el límite previo y posterior: el rango debe incluirlas y aun así localizar el eventId propio.
+3. intervalo vacío o evento propio ausente: falla cerrada.
+4. repetición de la misma operación: opId determinista devuelve duplicado sin anexar otra fila.
+5. resolución ADMIN normal, intercalación concurrente y repetición del mismo requestId sin segunda resolución.
+6. confirmar que las lecturas completas previas de idempotencia/conflictos permanecen y la lectura post-append usa lastBefore+1/appendedCount.
+
+Límites: se simulan las funciones y servicios de hoja/bloqueo en Node; no equivale a ejecución Apps Script real ni prueba transacciones entre proyectos, cuotas, permisos o latencia de Sheets. No se modificará código productivo ni se desplegará.
