@@ -1250,3 +1250,10 @@ CI — VALIDACIÓN DE EXTRACTORES CONTRA FUENTES COMPLETAS (2026-12-15)
 - El run ejecutó tests/local-regression.mjs, tests/write-image-journal-regression.mjs y tests/admin-postappend-regression.mjs desde el checkout GitHub. Por tanto, el loader de offline.js se ejecutó con el archivo completo; los extractores de WRITE y ADMIN seleccionaron los bloques reales de sus archivos completos. Quedó resuelta la limitación de fixtures de las ejecuciones locales previas.
 - Alcance probado: lógica Node/ECMAScript y mocks de servicios. No equivale a ejecución en Apps Script real ni valida transacciones, cuotas, permisos, latencia real de Sheets/Drive, IndexedDB/CacheStorage del navegador o sincronización entre pestañas/dispositivos.
 - Advertencias del runner: acciones checkout@v4/setup-node@v4 anuncian runtime interno Node 20 en proceso de retirada; GitHub las ejecutó con Node 24. La suite terminó correctamente. No desplegado.
+
+
+SEGUNDA EJECUCIÓN CI — 2026-12-15
+- Commit: d9dbc05a439f75b7eaaaf9e7f2d8105edbc7a88c.
+- Run: 49447671450; job completado con success.
+- Resultado: 33 tests, 33 pass, 0 fail, 0 skipped; Node v22; 87.725 ms.
+- Revalidó los extractores contra las fuentes completas tras el commit de documentación. No hubo cambios en código productivo ni despliegue.

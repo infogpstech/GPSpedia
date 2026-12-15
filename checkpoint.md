@@ -835,3 +835,11 @@
 - Se ejecutaron los loaders contra offline.js completo y se extrajeron los bloques auditados desde los archivos completos write.js y admin.js. Los resultados anteriores basados en fixtures quedan sustituidos por esta validación CI.
 - T-025.1 a T-025.5 completadas en alcance de pruebas Node/mock. La suite no ejecuta Apps Script real, servicios Sheets/Drive, navegador/IndexedDB/CacheStorage ni coordinación entre pestañas/dispositivos.
 - Siguiente paso: T-025.6, preparar validación de integración en entorno autorizado y medición segmentada T-020. No desplegar sin autorización.
+
+
+## Última verificación CI y continuidad — 2026-12-15
+- HEAD de GPSpedia2.6_work antes de este checkpoint: d9dbc05a439f75b7eaaaf9e7f2d8105edbc7a88c.
+- Segunda ejecución CI: run 49447671450, success; 33/33 PASS, 0 FAIL, 0 skipped; Node v22; 87.725 ms.
+- Workflow solo ejecuta pruebas Node para la rama de trabajo; no despliega.
+- T-025.1–T-025.5 completadas en alcance Node/mock y verificadas contra los módulos completos en GitHub Actions. T-025.6 queda pendiente: integración real en navegador/Apps Script/Sheets/Drive, concurrencia entre ejecuciones, sincronización entre pestañas y medición productiva. T-020 sigue pendiente de línea base segmentada.
+- Siguiente paso: preparar matriz de integración y requisitos de entorno seguro; no desplegar ni modificar la rama protegida.

@@ -544,3 +544,6 @@ Commit revisado: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
 - El checkout real permitió ejecutar offline.js completo y extraer desde los archivos completos los bloques auditados de write.js y admin.js. Los resultados ya no dependen de los fixtures usados en el desarrollo local.
 - No se ejecutó Apps Script ni se conectó a Sheets/Drive; no se probó IndexedDB/CacheStorage real, concurrencia entre proyectos, cuotas/permisos ni latencia productiva.
 - El workflow no realiza despliegues. Las advertencias de runtime de acciones v4 no afectaron la ejecución.
+
+
+- Revalidación: run 49447671450 completado success sobre d9dbc05a439f75b7eaaaf9e7f2d8105edbc7a88c; 33/33 PASS, 0 FAIL, 0 skipped, Node v22, 87.725 ms. Sin cambios productivos.

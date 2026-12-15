@@ -419,3 +419,6 @@ Se incorporó tests/admin-postappend-regression.mjs con seis escenarios mock de 
 
 ### Cierre de pruebas Node/mock T-025.1–T-025.5 (2026-12-15)
 Se creó workflow de GitHub Actions limitado a GPSpedia2.6_work y ejecución manual. Run 49447444570: 33/33 PASS, 0 FAIL, Node.js v22, 90.783 ms. La ejecución validó los loaders contra offline.js completo y los bloques de WRITE/ADMIN extraídos de sus archivos completos. La cobertura abarca CATALOG/reintentos/telemetría, invalidación, cola de miniaturas, deltas offline, journal/lease WRITE y post-append ADMIN. No cubre servicios Google reales ni APIs nativas del navegador; la siguiente fase es T-025.6 en entorno de integración autorizado, junto con la medición T-020.
+
+
+Revalidación de CI: run 49447671450 sobre d9dbc05a439f75b7eaaaf9e7f2d8105edbc7a88c, 33/33 PASS, 0 FAIL, Node v22, 87.725 ms. Se mantiene pendiente T-025.6 de integración real y T-020 de medición productiva.

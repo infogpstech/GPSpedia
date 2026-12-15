@@ -380,3 +380,7 @@ Resultado de fixture local: 6/6 PASS; suite acumulada: 33/33 PASS (Node v22.16.0
 CI T-025 — 2026-12-15
 Se añadió .github/workflows/regression-tests.yml para ejecutar node --test tests/*.mjs solo en pushes de GPSpedia2.6_work o manualmente; no realiza despliegues.
 Ejecución GitHub Actions 49447444570, commit 1569cd58f4c1076850aa15424330ceb905e9c1d0: 33/33 PASS, 0 FAIL, Node.js v22, 90.783 ms. Validó los loaders contra offline.js completo y los bloques reales de write.js/admin.js. No ejecutó servicios Google ni navegador real.
+
+
+CI REVALIDACIÓN — 2026-12-15
+Run 49447671450 sobre d9dbc05a439f75b7eaaaf9e7f2d8105edbc7a88c: 33/33 PASS, 0 FAIL, Node v22, 87.725 ms.
