@@ -1280,13 +1280,16 @@ export async function saveCatalogFallbackCache(snapshot, cursor = null) {
                 }
             }
             const hasPhysical = Array.isArray(snapshot.cortesPhysical);
+            const physicalUnchanged = hasPhysical && current && current.manifest && current.manifest.cortesPhysical &&
+                Array.isArray(current.snapshot.cortesPhysical) && areCatalogCollectionsEqual(current.snapshot.cortesPhysical, snapshot.cortesPhysical);
+            const physicalGeneration = hasPhysical ? (physicalUnchanged ? current.manifest.cortesPhysical : generation) : null;
             const extrasGeneration = generation;
-            if (hasPhysical) tasks.push(cache.put(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(generation, 'cortesPhysical')),
+            if (hasPhysical && !physicalUnchanged) tasks.push(cache.put(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(generation, 'cortesPhysical')),
                 new Response(JSON.stringify(snapshot.cortesPhysical), { headers: { 'Content-Type': 'application/json' } })));
             tasks.push(cache.put(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(extrasGeneration, 'extras')),
                 new Response(JSON.stringify(getCatalogSnapshotExtras_(snapshot)), { headers: { 'Content-Type': 'application/json' } })));
             await Promise.all(tasks);
-            const manifest = { version: 2, generation, collections, cortesPhysical: hasPhysical ? generation : null,
+            const manifest = { version: 2, generation, collections, cortesPhysical: physicalGeneration,
                 extrasGeneration, cursor: Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : null, savedAt: Date.now() };
             await cache.put(getCatalogFallbackCacheUrl_(CATALOG_FALLBACK_MANIFEST_PATH),
                 new Response(JSON.stringify(manifest), { headers: { 'Content-Type': 'application/json' } }));
