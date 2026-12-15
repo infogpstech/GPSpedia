@@ -1002,3 +1002,15 @@ CIERRE DE A-040 — T-023.7
 - Respaldo exacto comparado: JS/Frontend/ui.js 32f735acf25a21039a29b527def1042d2468426f. Diff funcional limitado al bloque de consultas de resolvePendingAdminImageOperationsBeforeDiscard_().
 - Verificación: parser V8 PASS; simulación aislada PASS para cero operaciones (cero llamadas), tres operaciones (tres journals y una proyección, procesadas en orden) y fallo de journal en la segunda operación (la primera termina y la tercera no se procesa). No se ejecutó navegador ni Apps Script real.
 - Estado: A-040 RESUELTA a nivel de código y revisión estática. Pruebas nativas reservadas para despliegue. No desplegado.
+
+
+HALLAZGO A-041 — El descarte de cambios descarga el catálogo completo para comparar una sola ficha física.
+- Archivo principal: JS/Frontend/ui.js, función exitModalEditMode(), rama !saveChanges. Se revisaron mostrarDetalleModal(), inicialización de originalItemBackup/editedItemBuffer, getEditBackupFieldsToRestore() y refreshCatalogAfterEdit_().
+- mostrarDetalleModal() construye activeItem exclusivamente desde catalogData.cortesPhysical. Al activar edición, originalItemBackup y editedItemBuffer se copian de ese activeItem físico; la lista ADMIN_MODAL_EDIT_FIELDS delimita los campos comparables/restaurables.
+- Al descartar, exitModalEditMode() solicita getCatalogData() completo únicamente para localizar el vehículo en response.data.cortes y comparar los campos editables con el backup. No usa las demás colecciones ni necesita la proyección enriquecida para esa comparación.
+- CATALOG ya ofrece getVehicleProjection(vehicleId), que valida la sesión y devuelve exclusivamente la fila oficial de Cortes en {status:"success",vehicle,source,readOnly}. Es la misma fuente física de la que se creó el backup del modal.
+- Tras restaurar los campos, la función realiza una segunda lectura completa getCatalogData() para verificar la restauración y actualizar el catálogo general. Esa segunda lectura no se elimina en esta subtarea porque también sincroniza las demás colecciones/proyecciones y el estado global después de la edición.
+- Cambio seguro: sustituir solo la primera lectura completa por getVehicleProjection dirigido; validar status, vehicle e ID exacto y pasar currentResponse.vehicle a getEditBackupFieldsToRestore(). Mantener intacta la segunda lectura completa y su verificación/global refresh.
+- Beneficio: una descarga de catálogo completo se reemplaza por una lectura de una fila; no se cambia el número de pasos de restauración, la whitelist, el orden de escrituras, los compare-and-set ni la verificación final.
+- Respaldo exacto previo a editar: JS/Frontend/ui.js SHA/blob be002190eeac45abd9500ae179cdcbf3fe082223.
+- No se modificó código durante esta auditoría. Próximo: implementar el GET dirigido y validar que una ficha física ausente/inválida detiene el descarte sin modificar campos.

@@ -331,3 +331,13 @@ Un reset, generación incompleta, manifiesto inválido o divergencia conserva re
 
 
 **Resultado T-023.7 / A-040:** completado en JS/Frontend/ui.js. La reconciliación de operaciones de imagen pendientes consulta una sola vez la fila física del vehículo y ejecuta en paralelo las consultas de journal independientes por opId. Los resultados se procesan en el orden original; errores posteriores no impiden completar las operaciones anteriores, y las operaciones posteriores al error permanecen pendientes. Las escrituras, actualizaciones de baseline y limpiezas siguen secuenciales. Simulaciones aisladas PASS para cero, una/múltiples operaciones y fallo intermedio; parser V8 PASS. Validación de navegador/Apps Script real reservada para despliegue. Respaldo comparado: 32f735acf25a21039a29b527def1042d2468426f. No desplegado.
+
+
+### T-023.8 — Usar proyección física dirigida al iniciar el descarte (A-041)
+**Objetivo:** evitar descargar el catálogo completo para identificar los campos editables que deben restaurarse en un solo vehículo.
+**Archivo:** JS/Frontend/ui.js, rama !saveChanges de exitModalEditMode(). El backup se crea desde activeItem de cortesPhysical; por tanto, la comparación debe usar la misma fuente física.
+**Implementación:** reemplazar la primera routeAction("getCatalogData") por routeAction("getVehicleProjection",{vehicleId,...getDeveloperSessionPayload()}); validar status success, objeto vehicle y coincidencia exacta de vehicle.id; pasar vehicle a getEditBackupFieldsToRestore().
+**Límite:** conservar la segunda lectura getCatalogData() posterior a las restauraciones, que verifica el resultado y actualiza el catálogo global. No cambiar el orden de las escrituras ni la whitelist.
+**Aceptación:** el descarte hace una consulta dirigida en vez de un snapshot completo para la comparación inicial; ID incorrecto/ausente detiene la restauración; campos restaurados y verificación final conservan comportamiento; diff limitado a la primera lectura y validación.
+**Respaldo:** ui.js SHA be002190eeac45abd9500ae179cdcbf3fe082223.
+**Estado:** auditoría y respaldo completados; implementación pendiente.

@@ -103,3 +103,6 @@ Fecha: 2026-12-14
 
 
 - T-023.7: COMPLETADA (A-040 RESUELTA). La reconciliación usa una sola getVehicleProjection por vehículo y consulta en paralelo los journals independientes por opId. Procesa resultados en el orden original; conserva secuenciales las escrituras, baselines y limpiezas, y detiene el lote al primer error sin procesar operaciones posteriores. Parser V8 y simulaciones aisladas PASS. No desplegado.
+
+
+- T-023.8: EN CURSO (A-041). Sustituir la primera descarga completa getCatalogData() del descarte in-modal por getVehicleProjection() dirigido, porque el backup y el editor proceden de cortesPhysical. Mantener la lectura final completa que verifica la restauración y sincroniza el catálogo global. Auditoría y respaldo exacto completados; implementación pendiente.
