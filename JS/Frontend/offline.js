@@ -1242,7 +1242,10 @@ export async function getCatalogFallbackCache() {
                     CATALOG_SNAPSHOT_COLLECTIONS.forEach((key, index) => { snapshot[key] = responses[index]; });
                     if (manifest.cortesPhysical) snapshot.cortesPhysical = responses[responses.length - 1];
                     const extrasResponse = await cache.match(getCatalogFallbackCacheUrl_(getCatalogFallbackGenerationPath_(manifest.extrasGeneration, 'extras')));
-                    if (extrasResponse) Object.assign(snapshot, await extrasResponse.json());
+                    if (!extrasResponse) return null;
+                    const extras = await extrasResponse.json();
+                    if (!extras || typeof extras !== 'object' || Array.isArray(extras)) return null;
+                    Object.assign(snapshot, extras);
                     if (isCompleteCatalogSnapshot(snapshot)) return { snapshot, cursor: manifest.cursor, savedAt: manifest.savedAt || 0, manifest };
                 }
             }
@@ -1345,15 +1348,16 @@ export async function getCatalogSyncState() {
                 const finishWithPhysical = () => {
                     const extrasRequest = store.get(getCatalogGenerationKey_(manifest.extrasGeneration, 'extras'));
                     extrasRequest.onsuccess = () => {
-                        if (extrasRequest.result && typeof extrasRequest.result === 'object') Object.assign(snapshot, extrasRequest.result);
-                        result.snapshot = isCompleteCatalogSnapshot(snapshot) ? snapshot : null;
+                        if (extrasRequest.result && typeof extrasRequest.result === 'object' && !Array.isArray(extrasRequest.result)) Object.assign(snapshot, extrasRequest.result);
+                        else invalid = true;
+                        result.snapshot = !invalid && isCompleteCatalogSnapshot(snapshot) ? snapshot : null;
                         result.cursor = Number.isSafeInteger(manifest.cursor) && manifest.cursor >= 0 ? manifest.cursor : null;
                     };
                     extrasRequest.onerror = () => { invalid = true; };
                 };
                 if (physicalGeneration) {
                     const physicalRequest = store.get(getCatalogGenerationKey_(physicalGeneration, 'cortesPhysical'));
-                    physicalRequest.onsuccess = () => { if (Array.isArray(physicalRequest.result)) snapshot.cortesPhysical = physicalRequest.result; finishWithPhysical(); };
+                    physicalRequest.onsuccess = () => { if (Array.isArray(physicalRequest.result)) snapshot.cortesPhysical = physicalRequest.result; else invalid = true; finishWithPhysical(); };
                     physicalRequest.onerror = () => { invalid = true; };
                 } else finishWithPhysical();
             };
