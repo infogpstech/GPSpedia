@@ -726,3 +726,30 @@ Blob final de style.css: ac797c2a6226b092335829950d89ac426ec8c201.
 ## Dictamen
 Code Review estático: APROBADO.
 Validación visual final en navegador móvil y escritorio: pendiente.
+
+
+# CODE REVIEW — T-031 / Separación visual entre logo y nombre del modelo (2026-12-16)
+Rama: GPSpedia2.6_work.
+Respaldo: backup/GPSpedia2.6_work-T031-title-gap-20261216. Blob original de style.css: ac797c2a6226b092335829950d89ac426ec8c201.
+
+## Alcance revisado
+- style.css: reglas base del encabezado de corte, AUG-146, GP-UX-CUT-HEADER-ALIGN-04 y reglas finales de acciones.
+- JS/Frontend/ui.js: estructura DOM de mostrarDetalleModal(); no se modificó.
+- Se identificó que las reglas de alineación anulaban translateX histórico del nombre del modelo, aunque column-gap ya se había reducido a 3px.
+
+## Cambio
+- Se restablece translateX(-17px) en escritorio y translateX(-13px) en viewport <=560px, solo cuando existe logo y el título está en la variante en línea.
+- Se conserva el eje vertical en cero; no se altera la alineación inferior.
+- Se excluye below-logo y se aplica el mismo tratamiento al campo de edición.
+- No se modificaron reglas de botones/acciones, su anclaje, z-index, tamaños, gaps ni padding. El bloque GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY hasta el final del archivo se comparó byte a byte y permanece idéntico.
+- No se modificaron JS, estructura DOM, tamaños del logo ni otros archivos funcionales.
+
+## Diff y pruebas
+- style.css: 12 líneas añadidas; sin eliminaciones.
+- Nuevo tests/detail-header-title-spacing-regression.mjs: cuatro pruebas.
+- GitHub Actions run 49965779738 / run 125: success; 97/97 PASS, 0 FAIL, 0 skipped; Node 22.
+- Balance de llaves CSS: correcto.
+- Validación visual real Android/escritorio: pendiente; CI no renderiza CSS.
+
+## Dictamen
+Code Review estático y CI: APROBADOS. No se desplegó backend ni se modificó la rama protegida.
