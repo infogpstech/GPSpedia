@@ -18,7 +18,7 @@ test("el logo de escritorio mide 80px y conserva ancho automático sin límites 
     assert.match(block, /\.detail-modal-title[\s\S]*?padding:\s*0 !important;/);
     assert.match(block, /column-gap:\s*6px;/);
     assert.match(block, /\.detail-modal-title[\s\S]*?justify-content:\s*flex-end;/);
-    assert.match(block, /object-position:\\s*right bottom;/);
+    assert.match(block, /object-position:\s*right bottom;/);
 });
 
 test("el logo móvil mide 66px y conserva ancho automático", () => {
@@ -26,8 +26,8 @@ test("el logo móvil mide 66px y conserva ancho automático", () => {
     assert.match(mobile, /grid-template-columns:\s*max-content minmax\(0, 1fr\)/);
     assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?height:\s*66px !important;/);
     assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?max-height:\s*66px !important;/);
-    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?object-position:\s*left bottom/);
-    assert.match(mobile, /column-gap:\s*2px;/);
+    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?object-position:\s*right bottom/);
+    assert.match(mobile, /column-gap:\s*5px;/);
     assert.doesNotMatch(mobile, /max-width:\s*\d+px\s*!important/);
 });
 
