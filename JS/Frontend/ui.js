@@ -14386,7 +14386,20 @@ function openAddCutForModelModal(item, options = {}) {
         pendingNotice.style.display = "block";
     };
 
+    const clearSubmitLoadingState = () => {
+        submitBtn.classList.remove("btn-loading");
+        submitBtn.removeAttribute("aria-busy");
+    };
+
+    const setSubmitLoadingState = (label) => {
+        submitBtn.disabled = true;
+        submitBtn.classList.add("btn-loading");
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.innerText = label;
+    };
+
     const lockFormForPendingOperation = () => {
+        clearSubmitLoadingState();
         editableControls.forEach(control => { control.disabled = true; });
         submitBtn.disabled = !cutDropdownsReady || pendingOperationLoadFailed;
         submitBtn.innerText = "Reintentar guardado pendiente";
@@ -14593,8 +14606,7 @@ function openAddCutForModelModal(item, options = {}) {
         }
 
         submitInProgress = true;
-        submitBtn.disabled = true;
-        submitBtn.innerText = pendingOperation ? "Reintentando..." : "Guardando...";
+        setSubmitLoadingState(pendingOperation ? "Reintentando..." : "Guardando...");
         let persistedForAttempt = Boolean(pendingOperation);
 
         try {
@@ -14647,7 +14659,7 @@ function openAddCutForModelModal(item, options = {}) {
 
                 pendingOperation = operation;
                 persistedForAttempt = true;
-                lockFormForPendingOperation();
+                editableControls.forEach(control => { control.disabled = true; });
                 pendingNotice.style.display = "none";
             }
 
@@ -14694,6 +14706,7 @@ function openAddCutForModelModal(item, options = {}) {
             }
         } catch (error) {
             console.error("Error agregando corte:", error);
+            clearSubmitLoadingState();
             if (pendingOperation && persistedForAttempt) {
                 pendingOperation.status = "failed";
                 pendingOperation.lastError = String(error && error.message ? error.message : error);
