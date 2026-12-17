@@ -148,3 +148,6 @@ Fecha: 2026-12-15
 - Próximo paso: usuario puede iniciar despliegue de prueba en staging aislado para ejecutar T-025.6b, T-025.7 y T-020. No se ha desplegado desde esta sesión.
 
 - T-031: COMPLETADA en alcance de código, pruebas y CI. Se restauró el desplazamiento horizontal del nombre del modelo respecto al logo (17px escritorio / 13px móvil), sin alterar la alineación vertical; se excluyó below-logo y se conservaron intactas las reglas de botones/acciones. Auditoría A-056. Prueba tests/detail-header-title-spacing-regression.mjs. CI run 49965779738: 97/97 PASS. Pendiente confirmación visual real en Android y escritorio. Respaldo: backup/GPSpedia2.6_work-T031-title-gap-20261216.
+
+
+- T-032: EN CURSO. Consolidación de reglas CSS del encabezado de detalle para reducir de forma estructural la separación entre logo de marca y nombre del modelo. Auditoría A-057 registrada. Alcance limitado a style.css y pruebas/documentación; preservar acciones, variante below-logo, edición y alineación. Validación visual Android/escritorio pendiente si no hay navegador real.
