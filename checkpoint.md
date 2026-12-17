@@ -997,3 +997,14 @@ No quedan más pruebas Node/mock necesarias para la matriz actualmente disponibl
 - Último commit 200a23d1f53e4d5410c0b047a6f6b72d5df1c3a2 solo corrigió un comentario; no cambió reglas.
 - Code Review estático PASS. Validación visual real en navegador Android/escritorio pendiente.
 - Siguiente paso: revisar el encabezado en móvil y escritorio, especialmente con títulos largos y ancho <=340px. No desplegar backend.
+
+
+## T-031 — corrección de separación visual logo/modelo (2026-12-16)
+- Rama: GPSpedia2.6_work. HEAD de código/pruebas validado por CI: 6163c24f20df590faa3b6687ccb50a284b59b0f1.
+- Hallazgo A-056: AUG-146 y GP-UX-CUT-HEADER-ALIGN-04 anulaban los desplazamientos horizontales históricos del nombre del modelo. El column-gap ya estaba en 3px y el padding del contenedor del logo era 0; por eso los cambios anteriores no reducían la separación visual de forma perceptible.
+- style.css: desplazamiento horizontal restaurado en -17px escritorio y -13px móvil, solo con logo presente y variante en línea; below-logo excluido. Eje vertical y alineación inferior conservados.
+- Respaldo: backup/GPSpedia2.6_work-T031-title-gap-20261216; blob previo de style.css ac797c2a6226b092335829950d89ac426ec8c201.
+- Test nuevo: tests/detail-header-title-spacing-regression.mjs. CI run 49965779738 / run 125: 97/97 PASS, 0 FAIL, 0 skipped.
+- Bloque de acciones comparado contra respaldo: idéntico. No se modificó JS ni se desplegó backend.
+- Code Review estático PASS. Validación visual real Android/escritorio pendiente.
+- Siguiente paso: comprobar el encabezado con varios logos, nombres largos y viewport móvil; si la distancia visual aún no es la esperada, ajustar con evidencia de renderizado. No modificar GPSpedia2.2.5.
