@@ -5316,14 +5316,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 /* El título pasa debajo del logo solo cuando no cabe en la columna derecha. */
 
 
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-text {
-    transform:translateX(-13px) !important;
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    overflow-wrap: normal;
-    word-break: normal;
-}
+
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-divider {
     grid-row: 4;
     margin-top:6px !important;
@@ -5683,13 +5676,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     grid-row: 2;
 }
 @media (max-width: 560px) {
-    #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
-        padding-left: 6px !important;
-        grid-template-columns: max-content minmax(0, 1fr);
-        grid-template-rows: 20px 48px auto;
-        column-gap: 3px;
-        margin-bottom: 4px;
-    }
+    
     
     #modalDetalle[data-modal-type="corte"] .detail-modal-saving-indicator {
         grid-column: 2;
