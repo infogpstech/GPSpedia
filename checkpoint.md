@@ -1060,4 +1060,4 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 - No se modificaron JS, DOM, botones, acciones ni z-index.
 - Auditoría A-060 y ChangeLog entrada 019 registradas. Respaldos temporales creados para cada archivo editado; eliminar tras comparación limpia.
 - Commits funcionales: CSS `3c794c326d4feca237872a07848cd497a0553f6f`; test final `871ec8a8c4a59bde47550afaf2de8f1c7ffc771d`.
-- CI del HEAD final pendiente.
+- CI del HEAD funcional 6c7cb335: GitHub Actions run 49971346110 SUCCESS, 100/100 PASS, 0 FAIL.
