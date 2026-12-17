@@ -1596,3 +1596,24 @@ RESULTADO DE IMPLEMENTACIÓN — A-055 / T-030 (2026-12-16)
 - GitHub Actions run 49964651692 / run 115 / checkout commit a6ac84071d675aa4450ed03aa8eed4d210be78b6: success, 93/93 PASS, 0 FAIL, 0 skipped. El último commit posterior solo actualizó un comentario CSS explicativo; no cambió reglas.
 - Code Review estático: PASS para el alcance CSS. Sin navegador visual disponible, por lo que el resultado exacto en pantalla móvil/escritorio queda pendiente de confirmación.
 - No se modificó la rama protegida ni se realizó despliegue.
+
+
+## A-056 — La compactación de la separación logo/modelo no se refleja visualmente (2026-12-16)
+
+Archivo auditado: `style.css`. Estructura DOM verificada en `JS/Frontend/ui.js`, función `mostrarDetalleModal()`.
+
+Hallazgo:
+- El encabezado usa dos columnas Grid: el contenedor `.detail-modal-title` (logo) en la primera y `.detail-modal-title-text` (modelo) en la segunda.
+- La regla AUG-146 ya reduce `column-gap` a 3px. Las reglas anteriores de `.detail-modal-title` establecen `padding:0 !important` para el modal de corte, por lo que el padding genérico de 8px no explica la separación visible.
+- La regla previa del título del modelo en el bloque de corte contenía `transform:translate(-17px,-19px)`; en móvil existía `translate(-13px,-19px)`. AUG-146 y, posteriormente, GP-UX-CUT-HEADER-ALIGN-04 imponen `transform:none !important`, anulando también el desplazamiento horizontal. Esa anulación deja el título en el borde completo de la segunda columna y hace que el cambio de column-gap apenas se perciba.
+- GP-UX-CUT-HEADER-ALIGN-04 es una regla final de alineación vertical compartida; no debe eliminarse ni modificarse de forma que se pierda la alineación inferior del logo y el modelo.
+- El modo `data-model-title-layout="below-logo"` coloca el nombre debajo del logo y no debe recibir el desplazamiento horizontal de la variante en línea.
+- Las acciones del encabezado se posicionan independientemente del Grid, ancladas arriba a la derecha de `#detalleCompleto`; no forman parte de esta corrección.
+
+Corrección acotada prevista:
+1. Restaurar únicamente el desplazamiento horizontal del nombre del modelo en la variante en línea, conservando el eje vertical en cero y la alineación inferior.
+2. Mantener un desplazamiento específico para escritorio y móvil, tomando como referencia los valores históricos -17px y -13px, respectivamente.
+3. Excluir el modo `below-logo` y no modificar la estructura DOM, el ancho del logo, el gap de las columnas ni las reglas de botones/acciones.
+4. Añadir una prueba de regresión estática para confirmar el desplazamiento por viewport, la exclusión de below-logo y la integridad del bloque de acciones.
+
+Respaldo previo a la implementación: `backup/GPSpedia2.6_work-T031-title-gap-20261216`. Blob original de `style.css`: `ac797c2a6226b092335829950d89ac426ec8c201`.
