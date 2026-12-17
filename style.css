@@ -8329,9 +8329,9 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         max-height: 66px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-        height: 66px !important;
-        min-height: 66px !important;
-        max-height: 66px !important;
+        height: 60px !important;
+        min-height: 60px !important;
+        max-height: 60px !important;
         object-position: right bottom;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
