@@ -663,3 +663,34 @@ Respaldo: backup/GPSpedia2.6_work-T028-rich-text-20261215.
 ## Dictamen
 Code Review estático y CI Node/mock: APROBADOS.
 Pendiente únicamente validación de navegador real y despliegue/prueba autorizados de los servicios Apps Script. La aprobación no autoriza despliegue.
+
+
+# CODE REVIEW — T-029 / Estado del botón al agregar corte desde el modal (2026-12-16)
+Rama: GPSpedia2.6_work.
+Respaldo: backup/GPSpedia2.6_work-T029-add-cut-button-20261216.
+Blob previo de JS/Frontend/ui.js: aca6a3db877d67a49eed8709fc281f0bb4bd8db8.
+HEAD con implementación y pruebas: 7a0beeae878c6eaee92f384c74d484c640efe892.
+
+## Alcance revisado
+- JS/Frontend/ui.js: openAddCutForModelModal(), setSubmitLoadingState(), clearSubmitLoadingState(), lockFormForPendingOperation(), envío normal, reintento y catch.
+- button-system.css: reutilización de .btn-loading y aria-busy; no se modificó la hoja.
+- tests/add-cut-submit-state-regression.mjs: tres pruebas de regresión.
+
+## Safety & Side Effects
+- El envío normal y los reintentos muestran el indicador de carga mientras la solicitud está activa.
+- Los controles editables se bloquean después de persistir la operación local, sin sustituir el estado visual de carga por el texto de reintento.
+- La recuperación de una operación pendiente y los fallos confirmados limpian el spinner y mantienen el texto «Reintentar guardado pendiente».
+- Se conservan la clave idempotente opId, el contenido original, la persistencia offline, la validación de sesión, la llamada addOrUpdateCut, la comprobación de status/vehicleId y la limpieza del registro local.
+- No se modificaron CSS global, contratos de API, esquemas, servicios backend, datos ni despliegues.
+- El helper de éxito continúa cerrando el modal tras la confirmación de WRITE.
+
+## Diff y pruebas
+- Comparación contra el blob de respaldo: 15 adiciones y 3 eliminaciones en JS/Frontend/ui.js, distribuidas en cuatro bloques acotados al estado del botón. No se detectaron cambios fuera del alcance.
+- Nuevo archivo tests/add-cut-submit-state-regression.mjs: tres pruebas.
+- GitHub Actions run 49963871007 / run 107 / commit 7a0beeae878c6eaee92f384c74d484c640efe892: success; 93/93 PASS, 0 FAIL, 0 skipped; Node v22.23.5.
+- La primera ejecución del test nuevo falló por un literal de cadena mal delimitado; se corrigió el test y la ejecución CI posterior pasó.
+- No se ejecutó navegador real ni Apps Script/Sheets/Drive.
+
+## Dictamen
+Code Review estático: APROBADO.
+Validación visual real en navegador Android/escritorio: pendiente. No se autoriza ni se realizó despliegue backend.
