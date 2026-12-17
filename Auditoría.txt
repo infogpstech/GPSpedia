@@ -1543,3 +1543,16 @@ Plan de corrección:
 5. Respaldar JS/Frontend/ui.js antes de editar; comparar el archivo contra el respaldo, revisar efectos colaterales y documentar el resultado.
 
 Límite de evidencia: diagnóstico estático del código fuente y reglas CSS en GitHub. No se reprodujo el comportamiento en navegador real ni se ejecutó una escritura real de Apps Script/Sheets/Drive. La causa está sustentada por el flujo de estado observado, pero la validación dinámica queda pendiente.
+
+
+RESULTADO DE IMPLEMENTACIÓN — A-054 / T-029 (2026-12-16)
+- Respaldo previo: rama backup/GPSpedia2.6_work-T029-add-cut-button-20261216. El blob de JS/Frontend/ui.js en el respaldo es aca6a3db877d67a49eed8709fc281f0bb4bd8db8, idéntico al blob auditado antes de la edición.
+- JS/Frontend/ui.js: se añadieron clearSubmitLoadingState() y setSubmitLoadingState(). El envío activo añade .btn-loading y aria-busy=true; se conserva el texto semántico «Guardando...»/«Reintentando...» para accesibilidad mientras CSS muestra el spinner.
+- Al persistir una operación nueva, los campos se bloquean sin invocar lockFormForPendingOperation(); así el botón mantiene el estado de carga hasta recibir respuesta de WRITE.
+- lockFormForPendingOperation() ahora retira primero el indicador de carga y conserva «Reintentar guardado pendiente» exclusivamente para operaciones restauradas o fallidas. El catch también retira el spinner antes de mostrar el estado de recuperación.
+- No se modificaron opId, payload, validaciones, endpoint WRITE, comprobación de vehículo, persistencia ni eliminación del registro pendiente. No se modificó button-system.css ni se añadió CSS.
+- Pruebas nuevas: tests/add-cut-submit-state-regression.mjs, tres escenarios estáticos sobre indicador de carga, separación del envío activo y preservación del estado de reintento.
+- Diff de JS/Frontend/ui.js contra el respaldo: únicamente 15 líneas añadidas y 3 eliminadas en cuatro bloques relacionados con el estado del botón; no se detectaron cambios ajenos.
+- GitHub Actions run 49963871007 (run 107), commit 7a0beeae878c6eaee92f384c74d484c640efe892: success, 93/93 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
+- No se ejecutó navegador real Android/desktop ni una escritura real en Apps Script/Sheets/Drive. La prueba de comportamiento visual en navegador queda pendiente.
+- Code Review estático: PASS para el alcance revisado. No se desplegó Apps Script.
