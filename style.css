@@ -5225,45 +5225,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     max-width:100%;
     overflow-x:hidden;
 }
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
-    box-sizing:border-box;
-    width:100%;
-    max-width:100%;
-    min-width:0;
-    padding-right:0 !important;
-    grid-template-columns:max-content minmax(0,1fr);
-    grid-template-rows:40px 32px auto auto;
-    column-gap:10px;
-    row-gap:0;
-    margin-bottom:7px;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-title {
-    grid-column:1;
-    grid-row:1 / span 2;
-    width:max-content;
-    max-width:none;
-    min-width:0;
-    height:66px;
-    min-height:66px;
-    padding:0 !important;
-    margin:0 !important;
-    align-self:end;
-    align-items:flex-start;
-    justify-content:flex-start;
-    overflow:visible !important;
-    border:0;
-    transform:translate(-13px,-19px);
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-    width:auto !important;
-    height:66px !important;
-    max-height:66px !important;
-    max-width:none !important;
-    margin:0 !important;
-    padding:0 !important;
-    object-fit:contain;
-    object-position:left bottom;
-}
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
     grid-column:2;
     grid-row:1;
@@ -5275,35 +5236,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions .share-modal-btn {
     padding:3px 2px;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
-    grid-column:2;
-    grid-row:2;
-    min-width:0;
-    max-width:100%;
-    align-self:end;
-    margin:0;
-    padding:0 !important;
-    justify-self:stretch;
-    text-align:left;
-    line-height:32px;
-    transform:translate(-17px,-19px);
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    overflow-wrap:normal;
-    word-break:normal;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
-    grid-column:2;
-    grid-row:2;
-    min-width:0;
-    max-width:100%;
-    align-self:end;
-    height:32px;
-    min-height:32px;
-    margin:0;
-    transform:translate(-17px,-19px);
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-divider {
     grid-column:1 / -1;
@@ -5340,44 +5272,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     margin-top:-6px;
 }
 
-/* GP-UX-DETAIL-LOGO-MOBILE-02 — limita el logo y conserva espacio para acciones. */
-@media (max-width:560px) {
-    #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
-        grid-template-columns:max-content minmax(0,1fr);
-        grid-template-rows:40px 32px auto auto;
-        column-gap:6px;
-        padding-right:0 !important;
-        margin-bottom:6px;
-    }
-    #modalDetalle[data-modal-type="corte"] .detail-modal-title {
-        grid-column:1;
-        grid-row:1 / span 2;
-        width:max-content;
-        max-width:none;
-        height:66px;
-        min-height:66px;
-        padding:0 !important;
-        margin:0 !important;
-        align-self:end;
-        align-items:flex-start;
-        justify-content:flex-start;
-        overflow:visible !important;
-        transform:translate(-13px,-19px);
-    }
-    #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-        display:block;
-        width:auto !important;
-        height:66px !important;
-        min-height:66px !important;
-        max-height:66px !important;
-        max-width:none !important;
-        margin:0 !important;
-        padding:0 !important;
-        object-fit:contain;
-        object-position:left top;
-        flex:0 0 auto;
-    }
-    #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
+#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
         grid-column:2;
         grid-row:1;
         min-width:0;
@@ -5386,36 +5281,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         padding-right:0 !important;
         justify-content:flex-end;
         flex-wrap:nowrap;
-    }
-    #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
-        grid-column:2;
-        grid-row:2;
-        height:auto;
-        min-height:0;
-        min-width:0;
-        max-width:100%;
-        display:flex;
-        align-items:flex-end;
-        align-self:end;
-        box-sizing:border-box;
-        padding:0 !important;
-        margin:0 !important;
-        line-height:32px;
-        transform:translate(-13px,-19px) !important;
-        text-align:left;
-        font-size:calc(clamp(1rem,4vw,1.35rem) + 2px);
-    }
-    #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
-        grid-column:2;
-        grid-row:2;
-        min-width:0;
-        max-width:100%;
-        align-self:end;
-        height:32px;
-        min-height:32px;
-        margin:0;
-        transform:translate(-13px,-19px);
-        font-size:clamp(.95rem,3.8vw,1.2rem);
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions .share-modal-btn {
         padding:2px 1px;
@@ -5437,25 +5302,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 }
 
 /* El título pasa debajo del logo solo cuando no cabe en la columna derecha. */
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
-    grid-template-rows: auto auto auto auto auto;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-text,
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-input {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    min-width: 0;
-    max-width: 100%;
-    width: 100%;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-text {
-    transform:translateX(-13px) !important;
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    overflow-wrap: normal;
-    word-break: normal;
-}
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-divider {
     grid-row: 4;
     margin-top:6px !important;
@@ -5777,37 +5623,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     }
 }
 
-/* AUG-146 — encabezado de detalle: márgenes simétricos, edición y estado de guardado. */
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
-    box-sizing: border-box;
-    padding: 3px 0 0 6px !important;
-    grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-rows: 20px 48px auto;
-    column-gap: 3px;
-    row-gap: 0;
-    margin-bottom: 4px;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-title {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    align-self: start;
-    transform: none !important;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
-    line-height: 30px;
-    transform: none !important;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
-    height: 32px;
-    min-height: 32px;
-    transform: none !important;
-}
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
     grid-column: 2;
     grid-row: 1;
@@ -5835,12 +5650,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
     grid-template-rows: 20px 46px auto auto;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-text,
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-input {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    transform: none !important;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-divider {
     grid-row: 4;
@@ -6153,41 +5962,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #dev-tools-modal #btn-copy-console-log::after,
     #audit-drive-workspace .audit-drive-action-label {
         transition: none !important;
-    }
-}
-
-/* GP-UX-CUT-HEADER-ALIGN-04: logo y modelo comparten el borde inferior, justo antes de la separación de la línea azul. */
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar > .detail-modal-title {
-    align-self: end;
-    align-items: flex-end;
-    transform: none !important;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar > .detail-modal-title .brand-logo-modal {
-    object-position: left bottom;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-    object-position: left bottom;
-}
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar > .detail-modal-title-text {
-    align-self: end;
-    margin: 0 !important;
-    padding: 0 !important;
-    line-height: 32px;
-    transform: none !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* T-031 — recupera la proximidad horizontal del modelo al logo sin alterar la alineación inferior. */
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar:not([data-model-title-layout="below-logo"]):has(> .detail-modal-title .brand-logo-modal) > .detail-modal-title-text,
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar:not([data-model-title-layout="below-logo"]):has(> .detail-modal-title .brand-logo-modal) > .detail-modal-title-input {
-    transform: translateX(-17px) !important;
-}
-@media (max-width: 560px) {
-    #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar:not([data-model-title-layout="below-logo"]):has(> .detail-modal-title .brand-logo-modal) > .detail-modal-title-text,
-    #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar:not([data-model-title-layout="below-logo"]):has(> .detail-modal-title .brand-logo-modal) > .detail-modal-title-input {
-        transform: translateX(-13px) !important;
     }
 }
 
@@ -8294,11 +8068,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     font-variant-numeric:tabular-nums;
 }
 
-/* GP-UX-DETAIL-BRAND-LOGO-MAX-80 — único ajuste: limitar el ancho del logo. */
-#modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-    max-width:80% !important;
-}
-
 /* GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY — acciones fijas en la esquina superior derecha. */
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
     position:relative;
@@ -8451,3 +8220,119 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 
 /* Acciones de navegación en avisos de VIN duplicado. */
 .vin-duplicate-model-link { padding: 2px 8px; margin-left: 5px; font-size: 0.85em; }
+
+/* T-032 — geometría consolidada del logo y nombre del modelo.
+   El límite fijo del logo determina el ancho real de la primera columna Grid;
+   el nombre comienza inmediatamente después del logo, sin desplazamientos compensatorios. */
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 3px 0 0 6px !important;
+    grid-template-columns: fit-content(88px) minmax(0, 1fr);
+    grid-template-rows: 20px 48px auto auto;
+    column-gap: 3px;
+    row-gap: 0;
+    margin-bottom: 4px;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-title {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: fit-content;
+    max-width: 88px;
+    min-width: 0;
+    height: 66px;
+    min-height: 66px;
+    padding: 0 !important;
+    margin: 0 !important;
+    align-self: end;
+    align-items: flex-end;
+    justify-content: flex-start;
+    overflow: visible !important;
+    border: 0;
+    transform: none !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
+    display: block;
+    width: auto !important;
+    height: 66px !important;
+    min-height: 66px !important;
+    max-height: 66px !important;
+    max-width: 88px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    object-fit: contain;
+    object-position: left bottom;
+    flex: 0 0 auto;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-title-text,
+#modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    max-width: 100%;
+    align-self: end;
+    margin: 0 !important;
+    transform: none !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
+    padding: 0 !important;
+    line-height: 32px;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
+    height: 32px;
+    min-height: 32px;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
+    grid-template-rows: 20px 46px auto auto;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-text,
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-input {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    transform: none !important;
+}
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-text {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+@media (max-width: 560px) {
+    #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
+        grid-template-columns: fit-content(72px) minmax(0, 1fr);
+        grid-template-rows: 20px 48px auto auto;
+        column-gap: 2px;
+        padding-left: 6px !important;
+        margin-bottom: 4px;
+    }
+    #modalDetalle[data-modal-type="corte"] .detail-modal-title {
+        max-width: 72px;
+    }
+    #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
+        max-width: 72px !important;
+        object-position: left bottom;
+    }
+    #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
+        font-size: calc(clamp(1rem, 4vw, 1.35rem) + 2px);
+        line-height: 32px;
+    }
+    #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
+        font-size: clamp(.95rem, 3.8vw, 1.2rem);
+    }
+    #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
+        grid-template-rows: 20px 46px auto auto;
+    }
+}
+
