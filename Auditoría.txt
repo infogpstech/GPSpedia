@@ -1509,3 +1509,37 @@ ADENDA FINAL T-028 — Comprobación sintáctica y suite ampliada (2026-12-15)
 - Se amplió tests/rich-text-color-regression.mjs para ejecutar node --check sobre los ocho módulos JavaScript modificados: rich-text.js, ui.js, main.js, add-cortes.js, write.js, admin.js, feedback.js e InboxConversations.js.
 - GitHub Actions run 49633711238, job 152861507367, commit 10bd98f23d3eaa40da9c52aa57e5973f55b82c82: success, 90/90 PASS, 0 FAIL, 0 skipped, Node v22.23.5. Esto confirma la sintaxis de los módulos y las regresiones Node/mock; no equivale a ejecución en navegador ni Apps Script.
 - El código funcional de T-028 permanece en 411e81aa3e3cba0380daf75222e7307d161aa1a5; el commit 10bd98f agrega la comprobación sintáctica a la prueba.
+
+
+HALLAZGO A-054 — Estado incorrecto del botón al agregar un corte desde el modal de detalle (2026-12-16)
+Rama auditada: GPSpedia2.6_work.
+
+Alcance auditado:
+- JS/Frontend/ui.js: openAddCutModal(), restauración de operaciones pendientes, form.onsubmit, lockFormForPendingOperation() y completeVehicleExpansionSave_().
+- button-system.css: reglas existentes .btn-loading y su indicador animado.
+- HTML del modal generado dinámicamente dentro de openAddCutModal().
+
+Hallazgo principal:
+- El formulario establece correctamente un estado inicial de envío (submitInProgress=true, botón deshabilitado y texto «Guardando...» o «Reintentando...»).
+- Sin embargo, después de guardar la operación idempotente en almacenamiento local, asigna pendingOperation y ejecuta lockFormForPendingOperation() antes de llamar a WRITE. Esa función está diseñada para una operación pendiente recuperable y cambia inmediatamente el texto a «Reintentar guardado pendiente», aunque la solicitud actual todavía se encuentra en curso.
+- El mismo helper se usa para bloquear el formulario cuando se restaura una operación pendiente y después de una respuesta no confirmada; esos usos sí requieren conservar el estado de reintento.
+- En el camino de éxito, pendingOperation se establece en null y completeVehicleExpansionSave_() cierra el modal. El indicador incorrecto procede de reutilizar el estado visual de recuperación durante el envío activo, no de una confirmación de error de WRITE.
+- button-system.css ya define .btn-loading con un indicador animado; la implementación puede reutilizarlo sin añadir una segunda infraestructura visual.
+
+Causa raíz probable y acotada:
+- La llamada a lockFormForPendingOperation() en el camino de envío nuevo mezcla dos estados diferentes: «solicitud activa» y «operación pendiente que debe reintentarse». El primero debe conservar el indicador de carga; el segundo debe mostrar el texto de reintento.
+
+Riesgos y restricciones:
+- No modificar la creación/identidad del opId, persistencia local, validaciones, payload, llamada WRITE, comprobación de vehicleId, eliminación del registro pendiente ni flujo de recuperación idempotente.
+- No cambiar el comportamiento de restauración de operaciones pendientes ni el texto de reintento cuando realmente exista un fallo o una respuesta no confirmada.
+- Mantener el bloqueo de campos mientras la operación activa está en curso.
+- No modificar CSS global si basta con reutilizar la clase .btn-loading existente.
+
+Plan de corrección:
+1. Separar el estado visual de envío activo del estado de operación pendiente recuperable en openAddCutModal().
+2. Durante el envío activo, conservar «Guardando...»/«Reintentando...» con .btn-loading y el botón deshabilitado; no llamar al helper que establece el texto de reintento como estado visual.
+3. Al fallar una operación ya persistida, mantener el formulario bloqueado y mostrar «Reintentar guardado pendiente»; el siguiente envío debe volver a mostrar carga.
+4. Añadir pruebas de regresión para envío nuevo, reintento, fallo después de persistir y restauración de operación pendiente. Verificar que la ruta exitosa conserva el cierre del modal y que no se altera el contrato idempotente.
+5. Respaldar JS/Frontend/ui.js antes de editar; comparar el archivo contra el respaldo, revisar efectos colaterales y documentar el resultado.
+
+Límite de evidencia: diagnóstico estático del código fuente y reglas CSS en GitHub. No se reprodujo el comportamiento en navegador real ni se ejecutó una escritura real de Apps Script/Sheets/Drive. La causa está sustentada por el flujo de estado observado, pero la validación dinámica queda pendiente.
