@@ -508,4 +508,4 @@ ENTRADA 019 — T-035 (2026-12-17)
 - Archivo `style.css`: altura efectiva de la imagen `.brand-logo-modal` en móvil reducida de 66px a 60px (`height`, `min-height` y `max-height`). Se conserva ancho automático, alineación derecha y gap móvil de 5px.
 - El contenedor del encabezado y la fila Grid se mantienen en 66px para conservar la geometría y el espacio del título; solo se reduce la imagen del logo. Escritorio permanece en 80px.
 - Prueba `tests/detail-header-title-spacing-regression.mjs` actualizada para validar 60px en móvil.
-- No se modificaron JS, DOM, botones ni acciones. CI pendiente para el HEAD final.
+- No se modificaron JS, DOM, botones ni acciones. CI del HEAD funcional 6c7cb335: GitHub Actions run 49971346110 SUCCESS, 100/100 PASS, 0 FAIL.
