@@ -3077,10 +3077,19 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
         measure.remove();
 
         const logoRect = titleContainer.getBoundingClientRect();
-        const titleStart = logoImg && logoImg.isConnected ? logoRect.right + 6 : headerDiv.getBoundingClientRect().left;
-        // Las acciones están en la primera fila; el título ocupa la segunda
-        // y puede utilizar todo el ancho restante después del logo.
-        const availableTitleWidth = Math.max(0, headerDiv.getBoundingClientRect().right - titleStart);
+        const headerRect = headerDiv.getBoundingClientRect();
+        const headerLayout = window.getComputedStyle(headerDiv);
+        const columnGap = Number.parseFloat(headerLayout.columnGap) || 0;
+        const paddingRight = Number.parseFloat(headerLayout.paddingRight) || 0;
+        // Se mide el espacio real de la segunda columna: el mismo gap que aplica
+        // CSS y el padding interior del encabezado, sin márgenes supuestos.
+        const titleStart = logoImg && logoImg.isConnected
+            ? logoRect.right + columnGap
+            : headerRect.left;
+        const availableTitleWidth = Math.max(
+            0,
+            headerRect.right - paddingRight - titleStart
+        );
         if (naturalTitleWidth > availableTitleWidth + 0.5) {
             headerDiv.setAttribute("data-model-title-layout", "below-logo");
         } else {
