@@ -492,3 +492,13 @@ ENTRADA 018 — T-033 (2026-12-17)
 - Filas de geometría ajustadas a 20px + 60px en escritorio y 20px + 46px en móvil. Se conservan gaps, alineación, salto completo del nombre, edición y acciones del encabezado.
 - Archivo `tests/detail-header-title-spacing-regression.mjs`: pruebas actualizadas para verificar alturas, ancho automático y ausencia de topes laterales, manteniendo verificaciones de salto e integridad CSS.
 - CI y Code Review final pendientes. Validación visual real Android/escritorio pendiente.
+
+
+ENTRADA 017 — T-034 (2026-12-17)
+- Archivos: style.css y tests/detail-header-title-spacing-regression.mjs.
+- CSS del encabezado del modal de corte: el contenedor del logo alinea su contenido al extremo derecho; la imagen usa object-position:right bottom. La separación logo/modelo aumenta de 3px a 6px en escritorio y de 2px a 5px en móvil.
+- Se conservan las alturas del logo (80px escritorio / 66px móvil), width:auto, la columna max-content, el modo below-logo y el cálculo JS del salto del nombre.
+- No se modificaron JS/Frontend/ui.js, DOM, acciones/botones ni sus reglas de posición, z-index, dimensiones o espaciado.
+- Prueba de regresión actualizada para verificar alineación derecha y gaps responsive. GitHub Actions run 49970988121 / run 169: success, 100/100 PASS, 0 FAIL, 0 skipped; Node.js 22.
+- Code Review estático: bloque de acciones comparado con respaldo y sin diferencias; diff funcional limitado a alineación del logo y gaps. Validación visual real Android/escritorio pendiente.
+- Commits: CSS 3101657cf641fff5f870bb678e66f101e6325fe6; prueba/HEAD 55484098cd9583ef69192d6694c3bdb27bb84a86.
