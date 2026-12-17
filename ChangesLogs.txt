@@ -502,3 +502,10 @@ ENTRADA 017 — T-034 (2026-12-17)
 - Prueba de regresión actualizada para verificar alineación derecha y gaps responsive. GitHub Actions run 49970988121 / run 169: success, 100/100 PASS, 0 FAIL, 0 skipped; Node.js 22.
 - Code Review estático: bloque de acciones comparado con respaldo y sin diferencias; diff funcional limitado a alineación del logo y gaps. Validación visual real Android/escritorio pendiente.
 - Commits: CSS 3101657cf641fff5f870bb678e66f101e6325fe6; prueba/HEAD 55484098cd9583ef69192d6694c3bdb27bb84a86.
+
+
+ENTRADA 019 — T-035 (2026-12-17)
+- Archivo `style.css`: altura efectiva de la imagen `.brand-logo-modal` en móvil reducida de 66px a 60px (`height`, `min-height` y `max-height`). Se conserva ancho automático, alineación derecha y gap móvil de 5px.
+- El contenedor del encabezado y la fila Grid se mantienen en 66px para conservar la geometría y el espacio del título; solo se reduce la imagen del logo. Escritorio permanece en 80px.
+- Prueba `tests/detail-header-title-spacing-regression.mjs` actualizada para validar 60px en móvil.
+- No se modificaron JS, DOM, botones ni acciones. CI pendiente para el HEAD final.
