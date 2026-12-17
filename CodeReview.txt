@@ -753,3 +753,34 @@ Respaldo: backup/GPSpedia2.6_work-T031-title-gap-20261216. Blob original de styl
 
 ## Dictamen
 Code Review estático y CI: APROBADOS. No se desplegó backend ni se modificó la rama protegida.
+
+
+# CODE REVIEW — T-032 / Consolidación de separación logo-modelo (2026-12-16)
+Rama: GPSpedia2.6_work.
+Archivo funcional: `style.css`. Respaldo temporal exacto: `BACKUP_TEMP/style.css.pre-T032.txt`; blob original: `0e590d8961be38c094d60337fc5873347041ec3e`.
+
+## Alcance revisado
+- Se revisaron las reglas globales de `.brand-logo-modal`, el bloque compartido de encabezados, las reglas históricas del modal de corte, AUG-146, GP-UX-CUT-HEADER-ALIGN-04, T-031 y los overrides tardíos.
+- Se verificó la estructura DOM de `mostrarDetalleModal()` en `JS/Frontend/ui.js`; no se modificó ese archivo ni la estructura DOM.
+- Se comparó el bloque `GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY` hasta el marcador de acciones de avisos VIN contra el respaldo original: 4.781 caracteres idénticos.
+
+## Cambio revisado
+- Se retiraron las reglas específicas repetidas/contradictorias de logo, título, campo de edición y distribución de columnas del modal de corte.
+- Se dejó un único bloque final T-032 para la geometría de logo/modelo. La primera columna usa `fit-content(88px)` en escritorio y `fit-content(72px)` en móvil; el logo tiene el mismo límite máximo en píxeles. El ancho de la columna queda ligado al ancho efectivo del logo, no a un porcentaje circular sobre un contenedor `max-content`.
+- La separación entre columnas queda en 3px escritorio y 2px móvil. Se retiraron los `translateX` históricos de 17/13px; el texto y el logo ya no dependen de solapamientos compensatorios.
+- Se conserva la alineación inferior de ambos elementos, el campo de edición, el flujo `below-logo`, los breakpoints de móvil y la regla de 340px.
+- Las reglas de acciones, botones, anclaje, z-index, tamaños y padding se conservaron byte a byte en el bloque comparado. Se conservaron también los estilos globales del logo usados fuera del modal de corte.
+
+## Safety & Side Effects
+- El cambio geométrico está limitado a `#modalDetalle[data-modal-type="corte"]`.
+- No se modificaron `JS/Frontend/ui.js`, HTML, botones, acciones, backend, datos, navegación, caché ni servicios.
+- CSS balanceado: llaves de apertura y cierre coinciden.
+- La comparación contra el respaldo muestra únicamente la retirada de reglas específicas antiguas del encabezado y el nuevo bloque consolidado. El bloque de acciones comprobado permanece idéntico.
+
+## Pruebas
+- `tests/detail-header-title-spacing-regression.mjs`: seis verificaciones de límite real de columna/logo en escritorio y móvil, gaps, ausencia de desplazamientos compensatorios, variante below-logo, retirada de reglas antiguas e integridad de llaves.
+- GitHub Actions run 49967786307 / run 138 / commit 026d73693e452a083d66cbe70f10a7da9c68ef54: success, 99/99 PASS, 0 FAIL, 0 skipped.
+- No se ejecutó navegador real ni prueba visual Android/escritorio. La validación de renderizado queda pendiente y no se infiere del resultado Node/CI.
+
+## Dictamen
+Code Review estático: APROBADO para el alcance de código y pruebas. No se desplegó backend ni se modificó `GPSpedia2.2.5`. Confirmación visual Android/escritorio pendiente.
