@@ -146,3 +146,5 @@ Fecha: 2026-12-15
 - tests/local-regression.mjs: 22 pruebas de solicitudes, telemetría, invalidación, miniaturas y deltas offline.
 - No se modificó write.js, admin.js, auth.js, ui.js ni offline.js; solo se añadieron/ampliaron tests y documentación. Los mocks no sustituyen servicios Google ni navegador real.
 - Próximo paso: usuario puede iniciar despliegue de prueba en staging aislado para ejecutar T-025.6b, T-025.7 y T-020. No se ha desplegado desde esta sesión.
+
+- T-031: EN CURSO. Corregir la separación visual entre el logo de marca y el nombre del modelo en el encabezado del modal de detalle de corte. Restaurar el desplazamiento horizontal del título en la variante en línea sin alterar su alineación vertical, excluir el modo below-logo y conservar intactas las reglas de botones/acciones. Auditoría A-056. Respaldo: backup/GPSpedia2.6_work-T031-title-gap-20261216. Pendiente pruebas de regresión y revisión visual real.
