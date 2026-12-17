@@ -1037,3 +1037,16 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 - No se modificaron `JS/Frontend/ui.js`, DOM, botones/acciones, backend ni `GPSpedia2.2.5`.
 - Commits de implementación: `ff8d8551b6127976f24bf7e6f566c09796f77ca6` (CSS), `ac20727bb8acee1aaf1a4a5d4346d710bfc3a4b1` (test).
 - Pendiente: ejecutar test/CI en el HEAD final, Code Review del diff completo y validación visual real Android/escritorio. No afirmar resultado visual hasta comprobarlo.
+
+
+
+## T-034 — alineación derecha del logo y separación logo/modelo (2026-12-17)
+- Rama de trabajo: GPSpedia2.6_work. Rama protegida GPSpedia2.2.5 sin modificar.
+- Auditoría A-059 registrada antes de la implementación.
+- Archivos funcionales: style.css y tests/detail-header-title-spacing-regression.mjs.
+- CSS: .detail-modal-title usa justify-content:flex-end; .brand-logo-modal usa object-position:right bottom. Gap del Grid: 6px escritorio y 5px móvil. Se mantienen 80px/66px de altura, width:auto, max-content y modo below-logo.
+- El cálculo de salto del nombre y JS/Frontend/ui.js permanecen sin cambios. No se modificaron botones/acciones, su anclaje, posición, z-index, dimensiones ni estilos.
+- Respaldos exactos creados para style.css, test y documentación; comparación estática confirmó que el bloque GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY permanece idéntico.
+- CI: run 49970988121 / run 169 / job 154028912936; success, 100/100 PASS, 0 FAIL, 0 skipped, Node.js 22.
+- Code Review estático PASS. Validación visual real en Android/escritorio pendiente; no declarar resultado visual hasta comprobarlo.
+- Commits: CSS 3101657cf641fff5f870bb678e66f101e6325fe6; test/HEAD 55484098cd9583ef69192d6694c3bdb27bb84a86.
