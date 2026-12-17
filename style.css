@@ -5961,8 +5961,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
    Las acciones se envuelven sin invadir la columna del logo ni el campo del modelo. */
 @media (max-width: 340px) {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
-        /* Las filas suman 66px para conservar el tamaño del logo; las acciones
-           permanecen ancladas de forma independiente a la esquina superior derecha. */
+        /* Las filas suman 72px para conservar el espacio del encabezado estrecho;
+           las acciones permanecen ancladas de forma independiente arriba a la derecha. */
         grid-template-rows: 20px 52px auto auto;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
