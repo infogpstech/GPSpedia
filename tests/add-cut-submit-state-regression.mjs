@@ -23,7 +23,7 @@ test("el envío activo usa el indicador compartido de carga", () => {
 
 test("persistir una operación nueva no la presenta como un reintento mientras WRITE está activo", () => {
     const submit = extractBetween(ui, "form.onsubmit = async (e) => {", "\n}\n\n\nasync function refreshVehicleDetailAfterExpansion_");
-    const persistBlock = extractBetween(submit, "pendingOperation = operation;\n                persistedForAttempt = true;", "pendingNotice.style.display = "none";");
+    const persistBlock = extractBetween(submit, "pendingOperation = operation;\n                persistedForAttempt = true;", 'pendingNotice.style.display = "none";');
     assert.match(persistBlock, /editableControls\.forEach\(control => \{ control\.disabled = true; \}\)/);
     assert.doesNotMatch(persistBlock, /lockFormForPendingOperation/);
     assert.match(submit, /routeAction\("addOrUpdateCut"[\s\S]*?opId: pendingOperation\.id/);
