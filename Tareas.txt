@@ -19,6 +19,8 @@ Fecha: 2026-12-15
 
 ## Completadas
 
+- T-030: compactación del encabezado del modal de detalle de corte en style.css. Separación logo-modelo 6px→3px; espacio superior reducido aproximadamente a la mitad mediante padding del toolbar y filas del grid. Reglas de botones y anclaje superior derecho comparadas contra respaldo y permanecen idénticas. CI run 49964651692, 93/93 PASS. Pendiente validación visual real Android/escritorio.
+
 - T-029: corregido el estado visual del botón de agregar corte en el modal de detalle. El envío activo reutiliza .btn-loading y aria-busy; las operaciones restauradas/fallidas mantienen el texto de reintento. Se conservan opId, payload y recuperación idempotente. Code Review estático PASS; CI run 49963871007, 93/93 PASS. Pendiente prueba visual real en navegador Android/escritorio. No se modificó backend ni se desplegó Apps Script.
 
 - T-011: completada. verifyImageUploadFile_() reutiliza un único Blob por verificación, evitando una segunda obtención del mismo contenido de Drive sin retirar validaciones. Revisión estática PASS; pruebas dinámicas y medición productiva pendientes. Commit: 6c4877543734af2ae3163ecc261a0a30f70aad76.
