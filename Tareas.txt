@@ -162,3 +162,6 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 - T-033: AJUSTE IMPLEMENTADO; pendiente ejecutar pruebas/CI del HEAD final, Code Review y validación visual real. Logo del encabezado del modal: 80px de alto escritorio y 66px móvil, ancho automático proporcional; se retiraron restricciones laterales del logo y contenedor. Prueba actualizada en tests/detail-header-title-spacing-regression.mjs. No se modificaron acciones/botones ni JS/backend.
 
 - T-033: el test toma como inicio del bloque CSS el marcador T-033 (no el marcador anterior T-032); ajuste de referencia incorporado antes de CI.
+
+
+- T-034: IMPLEMENTADA EN CÓDIGO Y CI. En el encabezado del modal de detalle de corte, el logo se alinea a la derecha dentro de su contenedor (justify-content:flex-end y object-position:right bottom). Gap logo/modelo: 6px escritorio y 5px móvil. Se conservan alturas 80px/66px, ancho automático, modo below-logo y cálculo JS de salto. No se modificaron botones/acciones ni sus propiedades. Prueba de regresión CI: run 49970988121, 100/100 PASS. Pendiente confirmación visual real en Android y escritorio.
