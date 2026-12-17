@@ -17,7 +17,7 @@ test("el logo de escritorio mide 80px y conserva ancho automático sin límites 
     assert.match(block, /\.detail-modal-title \.brand-logo-modal[\s\S]*?max-width:\s*none !important;/);
     assert.match(block, /\.detail-modal-title[\s\S]*?padding:\s*0 !important;/);
     assert.match(block, /column-gap:\s*6px;/);
-    assert.match(block, /\.detail-modal-title[\\s\\S]*?justify-content:\\s*flex-end;/);
+    assert.match(block, /\.detail-modal-title[\s\S]*?justify-content:\s*flex-end;/);
     assert.match(block, /object-position:\\s*right bottom;/);
 });
 
