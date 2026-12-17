@@ -1,0 +1,170 @@
+REGISTRO DE TAREAS — GPSpedia 2.6_work
+Fecha: 2026-12-15
+
+## En curso
+- T-028: auditoría y corrección de editores enriquecidos implementadas en código; color/selección unificados, sanitización y límites visibles en WRITE/ADMIN/FEEDBACK/Inbox, CSS compartido y JS externo. CI 90/90 PASS (incluye node --check de los ocho módulos) y GitHub Pages success. Pendiente despliegue autorizado de Apps Script y prueba real de persistencia en Android/escritorio; no se ha desplegado backend.
+- T-027: cierre del paso 3 sin datos opcionales implementado; instrumentación segmentada añadida al alta de vehículo nuevo. CI acumulado 90/90 PASS. Pendiente prueba real del flujo y medición de Drive/Sheets tras despliegue autorizado de WRITE. No se declara resuelta la demora de 1:50 sin identificar su tramo dominante.
+- T-026: correcciones frontend de errores de consola implementadas y suite CI 74/74 PASS. Pendiente recargar el sitio publicado y confirmar en navegador que el feed CATALOG responde y desaparecen las advertencias.
+- T-025: suite Node/mock completada y verificada en GitHub Actions: 70/70 PASS. Queda la fase de integración real T-025.6b/T-025.7.
+- T-020: instrumentación/medición segmentada y línea base reproducible p50/p95 en entorno desplegado.
+
+## Bloqueadas / decisión pendiente
+- Ninguna implementación de código bloqueada. La validación real depende de disponer de staging autorizado, dos contextos de navegador, spreadsheet y carpeta Drive de prueba.
+
+## Pendientes
+- T-025.6b: dos pestañas reales, BroadcastChannel/storage, IndexedDB/CacheStorage nativos, suspensión/reapertura y cambio de sesión.
+- T-025.7: Apps Script/Sheets/Drive reales; concurrencia WRITE/ADMIN, permisos/cuotas, integridad de archivos y recuperación.
+- T-020: medir tiempos segmentados y comparar p50/p95 con línea base en staging.
+- No desplegar ni escribir en datos productivos sin autorización; la rama GPSpedia2.2.5 permanece sin modificar.
+
+## Completadas
+
+- T-030: compactación del encabezado del modal de detalle de corte en style.css. Separación logo-modelo 6px→3px; espacio superior reducido aproximadamente a la mitad mediante padding del toolbar y filas del grid. Reglas de botones y anclaje superior derecho comparadas contra respaldo y permanecen idénticas. CI run 49964651692, 93/93 PASS. Pendiente validación visual real Android/escritorio.
+
+- T-029: corregido el estado visual del botón de agregar corte en el modal de detalle. El envío activo reutiliza .btn-loading y aria-busy; las operaciones restauradas/fallidas mantienen el texto de reintento. Se conservan opId, payload y recuperación idempotente. Code Review estático PASS; CI run 49963871007, 93/93 PASS. Pendiente prueba visual real en navegador Android/escritorio. No se modificó backend ni se desplegó Apps Script.
+
+- T-011: completada. verifyImageUploadFile_() reutiliza un único Blob por verificación, evitando una segunda obtención del mismo contenido de Drive sin retirar validaciones. Revisión estática PASS; pruebas dinámicas y medición productiva pendientes. Commit: 6c4877543734af2ae3163ecc261a0a30f70aad76.
+
+- T-012: completada. El formulario prepara en paralelo las imágenes del vehículo y del corte con Promise.all(), manteniendo caché, validaciones y recuperación de imágenes guardadas/restauradas. Revisión estática PASS; medición en navegador pendiente. Commit: 52034d177a3659787fa1fde98282c8fb54292035.
+
+- T-013: completada. WRITE reutiliza la misma carpeta de Drive para las dos imágenes de una operación de aporte de corte, evitando resolver dos veces la misma ruta. Las verificaciones y la identidad de cada imagen se mantienen. Revisión estática PASS; medición productiva pendiente. Commit: 5099254a1f929452672c385ed90e4aea4d4b4287.
+
+- T-014: completada. La confirmación del UUID de un evento nuevo en ImageUploadEvents busca únicamente las filas agregadas durante la operación, manteniendo flush(), unicidad y fallo cerrado. Revisión estática PASS; pruebas concurrentes reales pendientes. Commit: 01d07d65f323c7728ac9b60f4018d59e2f7c3e03.
+- T-010: CATALOG devuelve la proyección física en publicaciones nuevas de Cortes; api-config.js la propaga y add_cortes.html la reutiliza para evitar un GET adicional. Revisión estática registrada. Pruebas dinámicas y validación productiva pendientes. Commits: 0c2334c3558e917ca14c4a07c519c954cd19bd33, b92a9b723afc19101ed4efabe30ef473e007666d y 6ee9764878092b7ff49bbcd3affe6b3dbdefa029.
+- T-008: sondeo CATALOG reducido de 5 s a 3 s y backoff máximo de 30 s a 15 s. Parser V8 y Code Review estático PASS. Medición productiva pendiente.
+- T-007: Logger JSON por POST en WRITE, FEEDBACK, ADMIN y CATALOG con correlación por intento y operación lógica, sin payload ni PII. Validación real de Cloud Logs pendiente.
+- T-006: decisión de conservar reemplazo de imágenes mediante archivo y fileId/URL nuevos; no se implementa reemplazo in-place.
+- T-005: harness con mocks ejecutó las funciones reales de WRITE y verificó idempotencia, lease, recuperación de archivo, conflicto de fileId, file_missing y linked repetido. No equivale a concurrencia real de Apps Script.
+- T-004: auditoría de compatibilidad de addSupplementaryInfo sin contributionOpIds. Se conserva temporalmente por falta de logs productivos que demuestren uso cero; la ruta heredada no es idempotente para reintentos.
+- T-003: auditoría de lecturas en Cortes/AportesVehiculo/ImageUploadEvents y agrupamiento de eventos por token en ADMIN. Commit de código: 81598cc855d6988a3d497f66e2db7b368469ed79. No se añadieron índices persistentes; se conservaron lecturas necesarias para integridad y concurrencia.
+- T-002: resolución dirigida de deltas para Cortes y tutoriales conservando proyecciones y snapshots físicos. Commits de código: 91cd08067e881c7b419594475cabfdf87e743229 y be4004e23e32a23d57a9411c83dee51579e2dbe2. Los resets globales y la carga inicial completa permanecen sin cambios.
+- T-001: lectura exacta de siete columnas de encabezados FeedbackLikes. Commit de código: 97f3255b66cc51102933b4ad643839189d1f1ab6.
+
+- T-009: eliminada la lectura redundante getVehicleProjection posterior a addSupplementaryInfo en el flujo normal y recuperación. Se mantienen las confirmaciones de WRITE y los IDs idempotentes. Commit: 1be16134c01d7d221712f645ce3c735fa8b157a2. Revisión estática registrada; pruebas dinámicas y medición productiva pendientes.
+
+- T-015: completada. findExistingImageUpload() evita consultar dos veces la descripción de los archivos que ya encontró por nombre temporal, pero conserva el recorrido completo de Drive para detectar cargas renombradas por token, duplicados y validar integridad. Simulación aislada y revisión estática PASS; Drive/Sheets reales y medición productiva pendientes. Commit: b29f2160afec23af63584566774c265ed1cecf90.
+
+- T-016: completada. Se evitó ejecutar dos veces verifyImageUploadFile_() al recuperar archivos en WRITE y ADMIN. La verificación se conserva explícitamente en los seis consumidores; el comportamiento predeterminado de findExistingImageUpload() sigue validando. La definición ADMIN también incorpora la optimización Map/fileId de T-015. Revisión estática PASS; pruebas reales Drive/Sheets y medición productiva pendientes. No desplegado.
+
+- T-017: completada. Reconciliación ADMIN: se agrupan las filas coincidentes de ImageUploadEvents en bloques contiguos y se leen con una llamada por bloque, conservando coincidencia exacta, orden, índices y columnas. Simulación aislada de cuatro escenarios y revisión estática PASS; pruebas reales de Sheets/Apps Script y medición productiva pendientes. Commit: 140a351a9560bad0a42875585dbc388103d69d70.
+
+- T-018: completada. getImageUploadReferenceMap_() limita el ancho leído de Cortes a las columnas necesarias para los ocho campos de imagen; mantiene todas las filas históricas. En aportes se reutiliza el Set fijo y los límites de hoja. Simulación aislada de equivalencia PASS en cuatro escenarios; revisión estática PASS. Pruebas reales de Sheets/Apps Script y medición productiva pendientes. Commit: f5ae3f33fe7f239418232be46d307ba2a99a6747.
+
+- T-019: completada. appendImageUploadEventForAdmin_() confirma el UUID solo en el intervalo de filas nuevas, preservando flush, coincidencia exacta, anexos concurrentes y detección de duplicados. Simulación aislada PASS en cinco escenarios; revisión estática PASS. Pruebas reales de Sheets/Apps Script y medición productiva pendientes. Commit: 6814a26f61f6484aff6082bcc0b9ff4a2e55f31a.
+
+
+## Nuevo alcance de optimización — T-020 a T-025 (2026-12-14)
+
+- T-020: EN CURSO. Auditoría estática de los cuatro recorridos y mapa de solicitudes completados (A-018); los hallazgos de implementación fueron atendidos en T-021 a T-024. El análisis de recuperación de imágenes y concurrencia se completó con T-023.6–T-023.8 y T-024.1–T-024.3. Pendiente exclusivamente instrumentación/medición segmentada y línea base reproducible en entorno desplegado; no se inventarán métricas ni se sustituirán por simulaciones.
+- T-021: COMPLETADA a nivel de código y revisión estática. T-021.1 reutiliza un solo Blob por verificación; T-021.2 elimina verificaciones duplicadas en WRITE/ADMIN; T-021.3 y T-021.4 agrupan lecturas contiguas del journal en ADMIN/WRITE. El barrido A-027 confirmó que las lecturas restantes de descripción, journal y mapa de referencias son necesarias para detectar modificaciones concurrentes y mantener referencias completas. Pruebas reales Drive/Sheets, concurrencia y medición productiva pendientes. No desplegado.
+- T-022: COMPLETADA a nivel de código y revisión estática. T-022.1 elimina el GET completo posterior al botón «+» y reutiliza la proyección física dirigida; T-022.2 paraleliza la preparación de imágenes Stage 3. El barrido A-028 confirmó que Stage 2 ya prepara en paralelo las imágenes del vehículo y del corte y que no quedan conversiones independientes secuenciales en los envíos Stage 1/2/3. Pruebas reales de navegador/dispositivo y medición de tiempo pendientes. No desplegado.
+- T-023: COMPLETADA A NIVEL DE CÓDIGO. Optimización de edición in-modal para Desarrollador: reutilización de materialización ADMIN cuando valor/eventId son autoritativos; lecturas independientes paralelizadas; reemplazo de imagen sincroniza URL/eventId/baseline; campos confirmados actualizan ambas proyecciones; limpieza cancelada corregida; reconciliación de múltiples imágenes usa una proyección compartida; descarte compara inicialmente contra getVehicleProjection dirigido. Subtareas T-023.1 a T-023.8 completadas y registradas. Pruebas nativas de navegador, Apps Script/Sheets, Drive y concurrencia se reservan para despliegue. No desplegado.
+- T-024: COMPLETADA A NIVEL DE CÓDIGO. Propagación incremental CATALOG implementada en cliente, entre pestañas e IndexedDB/CacheStorage: deltas dirigidos, validación monotónica de secuencia/generación, proyecciones físicas, fallback completo solo ante reset/divergencia, persistencia por generación y purga transaccional de huérfanas IDB. Se conserva la retención histórica de CacheStorage por seguridad cross-tab. Miniaturas se invalidan al cambiar fileId/URL; el reemplazo in-place con ID constante permanece fuera de alcance. Pruebas nativas y medición real quedan para despliegue. No desplegado.
+- T-025: pruebas comparativas de latencia y solicitudes, regresión, concurrencia, reintentos y sincronización entre sesiones; registrar límites y no desplegar sin autorización. Pendiente.
+
+- T-022.1: COMPLETADA a nivel de código y revisión estática. `JS/Frontend/ui.js` reutiliza la fila física `catalogVehicleProjection` para actualizar únicamente `cortesPhysical`; el catálogo general `cortes` y las demás colecciones permanecen intactos para el delta del feed. Se eliminó el GET completo `getCatalogData(forceRefresh:true)` de este refresco. Proyección ausente/inválida o publicación pendiente usa `getVehicleProjection` dirigido. Simulación aislada PASS en siete escenarios. Navegador real, concurrencia, Apps Script/Sheets y medición productiva pendientes. No desplegado. Commits: `c2e84ca5d34aa2657690a9184ed574c29f52a5f5`, `0ea962c98a9a320a43e26dbf6920d7600d1f87b2`, `870ee3084c003bff5f3114abf13da16b09ddd3d7`.
+
+- Siguiente fase según el orden del plan: T-025, validación comparativa y de regresión de los cuatro recorridos. T-020 permanece en curso para completar la instrumentación/medición segmentada y la línea base productiva. T-021 a T-024 ya están completadas a nivel de código.
+
+- T-021.1: COMPLETADA a nivel de código y revisión estática. En `JS/Services/admin.js`, `verifyImageUploadFile_()` ahora obtiene `file.getBlob()` una sola vez y reutiliza el Blob para leer bytes, calcular SHA/hash y generar el token. Se conservan MIME, tamaño, hash, carpeta, token, metadatos y estado de papelera. Simulación aislada PASS. Pruebas reales Drive/Sheets y medición productiva pendientes. No desplegado. Commit: `b5a8af6a08f8e21c97d2bc69707054322874d335`.
+
+- T-022.2: COMPLETADA a nivel de código y revisión estática. En `HTML/add_cortes.html`, `handleStage3Submit()` inicia las conversiones de `imgCableAlimen` e `imgApertura` mediante `Promise.all()`, en vez de esperar cada FileReader secuencialmente. Se conserva `fileToBase64()` y su WeakMap, las validaciones y la asignación a `imgCableAlimen[2|3]`/`imgApertura`. Simulación aislada PASS: ambas lecturas inician antes de esperar y cada resultado mantiene su campo. Pruebas reales de navegador/dispositivo y medición de tiempo pendientes. No desplegado. Commit: `5392fb7027158f02810b6fe097d3e0e04338f17a`.
+
+- T-023.1: COMPLETADA a nivel de código y revisión estática. `JS/Frontend/ui.js` reutiliza la respuesta ADMIN y evita `getVehicleProjection` solo cuando `materializedInCortes=true`, `projectionVerification=verified_backend`, `eventId` y `currentSourceEventId` coinciden y `currentValue` es igual al solicitado. VIN, imágenes, candidatos, superseded, valores/versiones incompletos o no coincidentes mantienen la lectura física dirigida. Simulación aislada PASS: camino válido sin GET y ocho escenarios que conservan fallback. Pruebas reales ADMIN/Sheets y concurrencia pendientes. No desplegado. Commit: `1eba4fbd39ed00ebb6d31c6738ba58b264546389`.
+
+- T-023.2: COMPLETADA a nivel de código y revisión estática. En `JS/Frontend/ui.js`, `resolvePendingAdminImageOperationsBeforeDiscard_()` ejecuta en `Promise.all()` las lecturas `getAdminImageUploadStatus` (journal/Drive) y `getVehicleProjection` (fila física Cortes). Se mantiene validación del ID, estado del journal, integridad del archivo, sesión, baseline local, limpieza de IndexedDB y reintento idempotente. Simulación aislada PASS. Pruebas reales Apps Script/Drive/Sheets y carreras de sesión pendientes. No desplegado. Commit: `a1da0563cf5605b94ed2ca6fa7f3d9736719892f`.
+
+- T-023.3: COMPLETADA a nivel de código y revisión estática. `JS/Frontend/ui.js`, `hasVerifiedAdminFieldMaterializationFrontend_()` ya no excluye VIN de forma absoluta. El backend mantiene `handleUpdateVehicleVinCollection_()` y sus validaciones de versiones, duplicados, posiciones y compare-and-set; solo se evita `getVehicleProjection` cuando ADMIN confirma `materializedInCortes=true`, `projectionVerification=verified_backend`, mismo `eventId/currentSourceEventId` y equivalencia normalizada exacta. Si el usuario introduce un formato no equivalente (por ejemplo VIN simple en vez de arreglo JSON), se mantiene GET dirigido. Imágenes continúan excluidas. Simulación aislada PASS para arreglo JSON equivalente, formato no equivalente, eventId distinto y respuesta sin materialización. No se probó ADMIN/Sheets real. No desplegado. Commit: `95877cc078628fd781dd196467fc7a0bdf6ba04b`.
+
+- T-023.4: COMPLETADA a nivel de código y revisión estática. `submitAdminImageUploadOperation()` ahora propaga `currentSourceEventId/eventId` junto con la URL confirmada a `adminModalFieldVersions`, `catalogData.cortes`, `catalogData.cortesPhysical`, `originalItemBackup` y `editedItemBuffer`, incluyendo `contributionSources[fieldName].eventId`. La siguiente apertura del modo edición conserva el mismo origen de versión y evita un compare-and-set con eventId obsoleto. Si la reconciliación no aporta eventId autoritativo, no se reemplaza el que ya existía. Simulación aislada PASS para ambas colecciones y baseline. Prueba real IndexedDB/navegador y concurrencia pendientes. No desplegado. Commit: `527e417c8eae0b9658fc2730910c132bfd4c650d`.
+
+- T-021.2: COMPLETADA a nivel de código y revisión estática. Se retiró una llamada interior redundante a verifyImageUploadFile_() en WRITE y otra en ADMIN; la verificación común posterior permanece para archivos recuperados por fileId, búsqueda temporal y creación nueva. Comparación exacta contra respaldos y Code Review PASS; simulación aislada PASS en las tres rutas. Drive/Sheets reales, concurrencia y medición productiva pendientes. No desplegado. Commits: 50259b739abde16cde530fdcea263f5ac4bbaecc y 4ce20823edef7f6f4b82d8c622f8eca1210e29fc. T-021 sigue en curso.
+
+- T-021.3: COMPLETADA a nivel de código y revisión estática. findImageUploadEventsByColumnValueForAdmin_() conserva TextFinder exacto y agrupa las filas coincidentes contiguas para leer un bloque por grupo; filtra cualquier fila intermedia. Se mantienen orden, índices reales, ancho del journal e historial completo. Comparación y Code Review PASS; simulación aislada PASS en siete escenarios válidos. Apps Script/Sheets reales, concurrencia y medición productiva pendientes. No desplegado. Commit: 7c18518c351f20bd967e4a6d1e02eb894f28ce27. T-021 sigue en curso.
+
+- T-021.4: COMPLETADA a nivel de código y revisión estática. WRITE incorpora findImageUploadEventsByColumnValue_() para agrupar filas coincidentes contiguas en las búsquedas por token y operationKey. Se conservan los wrappers, TextFinder exacto, orden, índices reales, ancho del journal e historial completo; se excluyen filas intermedias. Comparación y Code Review PASS; simulación aislada PASS en seis escenarios. Apps Script/Sheets reales, concurrencia y medición productiva pendientes. No desplegado. Commits: feb607c2d197c534000bfc9fe672b3bf09dbf32d, 7b67ab53dc36187c49a7bb47ac3c7a72e1e691ae y c642086f45d432b376ba4cd76216c759487b48f9. T-021 sigue en curso.
+
+- T-021.4 — cierre de observación Code Review A-026: el comentario JSDoc de projectImageUploadEvents_() y su espaciado original fueron restaurados. La comparación final confirmó que el único cambio funcional corresponde a los dos helpers auditados.
+
+- T-024.1: COMPLETADA a nivel de código y Code Review. Los deltas validados se aplican directamente a las tarjetas y vistas afectadas; se omite compareCatalogSnapshots() en deltas, normalización/recuento redundante y reconstrucción de cortesPhysical cuando no cambia Cortes. Las páginas PyS-only persisten solo cursor. Los caminos de reset, evento desconocido, snapshot incompleto o divergencia de cursor/generación mantienen recuperación completa. Simulaciones aisladas y revisión estática PASS. No hay suite/CI en la rama; Apps Script/Sheets, navegador y concurrencia real pendientes. No desplegado.
+
+- T-024.1 — A-030 RESUELTA: se exige coincidencia del cursor en memoria y el cursor del snapshot local; divergencia fuerza snapshot completo.
+
+- T-024.1 — A-031 RESUELTA: comentario y separación restaurados; bloque de updateFullState() reindentado; comparación final PASS.
+
+- T-024.1 — A-032 RESUELTA: state.js mantiene revisión monotónica de catalogData; auth.js exige que coincida antes de aplicar deltas.
+
+- T-024.1 — A-033 RESUELTA: performSilentSync() rechaza el delta si cambia la generación durante los awaits; auth.js recupera snapshot completo.
+
+- T-024.1 — A-034 RESUELTA: la generación y el cursor se revalidan tras persistencia; cualquier divergencia invalida la alineación en memoria.
+
+- T-024.2: COMPLETADA a nivel de código y revisión estática (A-035 RESUELTA). El emisor transmite deltas versionados y proyecciones físicas con secuencia completa; el receptor valida cursores, revisiones, IDs, sesión y generación. Payload limitado a 750 000 caracteres; ante cualquier divergencia conserva fallback completo. PyS-only y mensajes antiguos mantienen compatibilidad. Simulación aislada 9/9 PASS. No se ejecutaron pruebas reales de navegador/IndexedDB/BroadcastChannel ni CI. No desplegado.
+
+
+- T-024.3: COMPLETADA A NIVEL DE CÓDIGO. Persistencia incremental por generación implementada en IndexedDB y CacheStorage, con manifiesto/cursor coherentes, compatibilidad heredada y recuperación. La limpieza de huérfanas IDB se completa en T-024.3.1. CacheStorage retiene generaciones anteriores deliberadamente por ausencia de un protocolo cross-tab seguro de lectura; no se borran entradas potencialmente usadas. Las pruebas nativas de navegador y multi-pestaña quedan para despliegue. No desplegado.
+
+
+- T-023.5: completada a nivel de código y revisión estática. La confirmación ADMIN actualiza `cortes` y `cortesPhysical` en una sola actualización de estado local, preservando IDs, registros no afectados y eventId. Simulación aislada PASS. Navegador real y sincronización entre sesiones pendientes. No desplegado.
+
+
+- T-024.3.1: COMPLETADA (A-038 RESUELTA). Purga transaccional de generaciones huérfanas en IndexedDB; preserva referencias activas, cortesPhysical, extras y claves ajenas. Si falla la enumeración se aborta la transacción. CacheStorage conserva generaciones históricas por seguridad cross-tab. Parser V8 y simulación aislada PASS. No desplegado.
+
+
+- T-023.6: COMPLETADA (A-039 RESUELTA). Se retiró la asignación fuera de ámbito a adminModalFieldVersions que provocaba ReferenceError al limpiar una operación de imagen cancelada. Se conserva el eventId esperado: una cancelación no crea un evento nuevo y el baseline físico ya fue guardado antes. Parser V8 y simulaciones aisladas de eliminación directa/fallback PASS. No desplegado.
+
+
+- T-023.7: COMPLETADA (A-040 RESUELTA). La reconciliación usa una sola getVehicleProjection por vehículo y consulta en paralelo los journals independientes por opId. Procesa resultados en el orden original; conserva secuenciales las escrituras, baselines y limpiezas, y detiene el lote al primer error sin procesar operaciones posteriores. Parser V8 y simulaciones aisladas PASS. No desplegado.
+
+
+- T-023.8: COMPLETADA (A-041 RESUELTA). La lectura inicial del descarte usa getVehicleProjection() para comparar el backup con la fila física de Cortes, evitando descargar el catálogo completo para una sola ficha. Se valida status e ID antes de restaurar; la lectura final completa se conserva para verificar y sincronizar el catálogo global. Parser V8 y comparación aislada PASS. No desplegado.
+
+- GP-IMG-722: COMPLETADA A NIVEL DE CÓDIGO Y REVISIÓN ESTÁTICA. Parser V8 del archivo completo PASS; seis escenarios simulados PASS; comparación exacta y Code Review estático PASS. Las lecturas completas críticas se conservaron. Apps Script/Sheets/Drive reales, concurrencia entre proyectos y medición productiva pendientes. No desplegado.
+
+- T-025.1: COMPLETADA a nivel de harness local. Nuevo tests/local-regression.mjs (135 líneas), Node.js nativo sin dependencias externas. 10/10 pruebas PASS sobre los módulos reales catalogRequest.js, serviceTelemetry.js y sessionCacheInvalidation.js; se cubren reintentos, timeout/abort, límites, métricas, privacidad, expiración, invalidación paralela y fallos parciales. No sustituye pruebas reales de navegador, IndexedDB/CacheStorage, Apps Script, Sheets, Drive, concurrencia entre pestañas/dispositivos ni medición productiva. T-025 permanece EN CURSO.
+
+- T-025.2: COMPLETADA a nivel de pruebas locales. Se añadieron seis casos de concurrencia/orden/prioridad/recuperación para thumbnailCompressionQueue.js dentro de tests/local-regression.mjs. Suite acumulada: 16/16 PASS con Node v22.16.0. Verifica el límite por instancia, prioridad/FIFO, promociones y métricas; no valida coordinación cross-tab ni compresión real. T-025 sigue EN CURSO.
+
+- T-025.3: COMPLETADA EN ALCANCE NODE. Seis pruebas de deltas/comparación offline; CI ejecutó el loader contra offline.js completo y aprobó la suite.
+
+- T-025.4: COMPLETADA EN ALCANCE NODE. Cinco pruebas de journal/lease; CI ejecutó el extractor contra write.js completo y aprobó la suite.
+
+- T-025.5: COMPLETADA EN ALCANCE NODE. Seis pruebas de append/idempotencia/resolución ADMIN; CI ejecutó el extractor contra admin.js completo y aprobó la suite.
+
+- T-025.6: EN CURSO. T-025.6a (protocolo Node/mock sobre auth.js completo) completada y CI 39/39 PASS. T-025.6b (navegador real, dos pestañas, IndexedDB/CacheStorage, storage/BroadcastChannel, suspensión y cambio de sesión) pendiente de staging.
+
+- T-025.6a: COMPLETADA EN ALCANCE NODE/MOCK. Seis pruebas de sincronización entre pestañas sobre funciones extraídas del auth.js completo; CI run 49449046372 aprobó la suite acumulada 39/39. Pendiente T-025.6b: dos pestañas/dispositivos reales, IndexedDB/CacheStorage, eventos storage, suspensión/reapertura y concurrencia de sesión. T-025 permanece EN CURSO.
+
+- T-025.7: PENDIENTE. Integración real Apps Script/Sheets/Drive: concurrencia WRITE/ADMIN, idempotencia, recuperación de fallos, permisos/cuotas, integridad de archivos y materialización. Requiere despliegue aislado de pruebas y datos dedicados; no usar producción.
+
+
+## Cierre de pruebas Node/mock — 2026-12-15
+- CI final: run 49452411377, job 152228889574, commit 1d514c276f6e1baa57de316a910acdea42ac6859; success, 70/70 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
+- T-025.4 ampliada: 12 pruebas WRITE en total; siete nuevas para verificación Drive de un solo Blob, recuperación temporal/token, idempotencia, conflicto de contenido, reserved recuperable, file_missing y linked repetido.
+- T-025.5: seis pruebas ADMIN append/idempotencia/resolución; todas siguen PASS.
+- T-025.6a/6c/6d: 18 pruebas de protocolo entre pestañas y cuatro pruebas adicionales de performSilentSync real extraído de ui.js; concurrencia de deltas, cursor, sesiones, fallos, fallback y PyS.
+- T-025.6e/6f: ocho pruebas de persistencia offline extraídas de offline.js; IndexedDB/CacheStorage simulados, generaciones, manifiesto, purga, cursor y recuperación legacy.
+- tests/local-regression.mjs: 22 pruebas de solicitudes, telemetría, invalidación, miniaturas y deltas offline.
+- No se modificó write.js, admin.js, auth.js, ui.js ni offline.js; solo se añadieron/ampliaron tests y documentación. Los mocks no sustituyen servicios Google ni navegador real.
+- Próximo paso: usuario puede iniciar despliegue de prueba en staging aislado para ejecutar T-025.6b, T-025.7 y T-020. No se ha desplegado desde esta sesión.
+
+- T-031: COMPLETADA en alcance de código, pruebas y CI. Se restauró el desplazamiento horizontal del nombre del modelo respecto al logo (17px escritorio / 13px móvil), sin alterar la alineación vertical; se excluyó below-logo y se conservaron intactas las reglas de botones/acciones. Auditoría A-056. Prueba tests/detail-header-title-spacing-regression.mjs. CI run 49965779738: 97/97 PASS. Pendiente confirmación visual real en Android y escritorio. Respaldo: backup/GPSpedia2.6_work-T031-title-gap-20261216.
+
+
+- T-032: IMPLEMENTACIÓN CSS Y AJUSTE DE SALTO COMPLETADOS; pendiente CI del HEAD final y validación visual. El nombre permanece completo junto al logo si cabe en el ancho horizontal real; si no cabe, pasa completo debajo. ui.js calcula el umbral con column-gap y padding-right reales (sin +6px fijo). CSS: logo/columna 88px escritorio y 72px móvil; gap 3px/2px. Prueba ampliada en tests/detail-header-title-spacing-regression.mjs. Auditoría A-057. Confirmación visual Android/escritorio pendiente.
+
+
+ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
+- Regla confirmada: el nombre del modelo permanece completo en la misma fila que el logo siempre que quepa horizontalmente. Si el ancho natural completo excede el espacio restante, se mueve completo a la fila inferior; no se parte en varias líneas.
+- Se corrigió JS/Frontend/ui.js: el umbral ya no supone un espacio fijo de 6px. Ahora obtiene el column-gap y padding-right efectivos con getComputedStyle(), y calcula el espacio restante con las dimensiones reales del encabezado y del contenedor del logo. El criterio sigue comparando el ancho natural completo del nombre contra el espacio disponible (+0.5px de tolerancia).
+- Se amplió tests/detail-header-title-spacing-regression.mjs para comprobar que el cálculo use el gap/padding reales y que no permanezca el +6px fijo.
+- La geometría CSS T-032 permanece: fit-content(88px) escritorio / fit-content(72px) móvil; gap 3px / 2px. No se cambian botones ni acciones.
+- Pendiente ejecutar CI del HEAD final y comprobar renderizado real Android/escritorio; no declarar validación visual hasta hacerla.
+- T-033: AJUSTE IMPLEMENTADO; pendiente ejecutar pruebas/CI del HEAD final, Code Review y validación visual real. Logo del encabezado del modal: 80px de alto escritorio y 66px móvil, ancho automático proporcional; se retiraron restricciones laterales del logo y contenedor. Prueba actualizada en tests/detail-header-title-spacing-regression.mjs. No se modificaron acciones/botones ni JS/backend.
+
+- T-033: el test toma como inicio del bloque CSS el marcador T-033 (no el marcador anterior T-032); ajuste de referencia incorporado antes de CI.
+
+
+- T-034: IMPLEMENTADA EN CÓDIGO Y CI. En el encabezado del modal de detalle de corte, el logo se alinea a la derecha dentro de su contenedor (justify-content:flex-end y object-position:right bottom). Gap logo/modelo: 6px escritorio y 5px móvil. Se conservan alturas 80px/66px, ancho automático, modo below-logo y cálculo JS de salto. No se modificaron botones/acciones ni sus propiedades. Prueba de regresión CI: run 49970988121, 100/100 PASS. Pendiente confirmación visual real en Android y escritorio.
+
+
+- T-035: IMPLEMENTADA. Imagen del logo de marca del modal en móvil reducida a 60px (height/min-height/max-height). El contenedor y fila Grid permanecen en 66px; escritorio continúa en 80px. Se conservan ancho automático, alineación derecha y gap móvil de 5px. Prueba de regresión actualizada. CI del HEAD final pendiente.
