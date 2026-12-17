@@ -470,3 +470,12 @@ ENTRADA 016 — T-031 (2026-12-16)
 - El ajuste solo aplica cuando existe logo y el título está en línea; below-logo queda excluido. No se modifica el eje vertical ni las reglas de botones/acciones.
 - Nueva prueba: tests/detail-header-title-spacing-regression.mjs. CI run 49965779738: 97/97 PASS, 0 FAIL.
 - Validación visual real Android/escritorio pendiente. No hubo despliegue.
+
+
+ENTRADA 017 — T-032 (2026-12-16)
+- Archivo: style.css. Se retiraron reglas repetidas/contradictorias de logo, nombre del modelo, campo de edición y columnas del encabezado de corte; la geometría quedó reunida en un único bloque T-032.
+- Límite máximo del logo/primera columna: 88px escritorio y 72px móvil. column-gap: 3px escritorio y 2px móvil. Se eliminaron los desplazamientos translateX(-17px/-13px).
+- Se conserva below-logo, alineación inferior, edición, breakpoints y acciones del encabezado. El bloque de acciones comparado contra el respaldo permanece idéntico.
+- JS/Frontend/ui.js no fue modificado.
+- Prueba: tests/detail-header-title-spacing-regression.mjs (6 verificaciones). GitHub Actions run 49967786307 / run 138: success, 99/99 PASS, 0 FAIL, 0 skipped.
+- Validación visual real Android/escritorio pendiente. No se desplegó backend.
