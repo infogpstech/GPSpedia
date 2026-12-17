@@ -5225,6 +5225,9 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     max-width:100%;
     overflow-x:hidden;
 }
+
+
+
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
     grid-column:2;
     grid-row:1;
@@ -5237,6 +5240,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions .share-modal-btn {
     padding:3px 2px;
 }
+
+
 #modalDetalle[data-modal-type="corte"] .detail-modal-divider {
     grid-column:1 / -1;
     grid-row:3;
@@ -5272,7 +5277,12 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     margin-top:-6px;
 }
 
-#modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
+/* GP-UX-DETAIL-LOGO-MOBILE-02 — limita el logo y conserva espacio para acciones. */
+@media (max-width:560px) {
+    
+    
+    
+    #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
         grid-column:2;
         grid-row:1;
         min-width:0;
@@ -5282,6 +5292,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         justify-content:flex-end;
         flex-wrap:nowrap;
     }
+    
+    
     #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions .share-modal-btn {
         padding:2px 1px;
     }
@@ -5302,6 +5314,16 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 }
 
 /* El título pasa debajo del logo solo cuando no cabe en la columna derecha. */
+
+
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-text {
+    transform:translateX(-13px) !important;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: normal;
+    word-break: normal;
+}
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-divider {
     grid-row: 4;
     margin-top:6px !important;
@@ -5623,6 +5645,11 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     }
 }
 
+/* AUG-146 — encabezado de detalle: márgenes simétricos, edición y estado de guardado. */
+
+
+
+
 #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
     grid-column: 2;
     grid-row: 1;
@@ -5648,9 +5675,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 #modalDetalle[data-modal-type="corte"] .detail-modal-meta {
     margin-top: -8px;
 }
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
-    grid-template-rows: 20px 46px auto auto;
-}
+
+
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-divider {
     grid-row: 4;
     margin-top: 6px !important;
@@ -8331,8 +8357,9 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
         font-size: clamp(.95rem, 3.8vw, 1.2rem);
     }
+}
+@media (max-width: 340px) {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
-        grid-template-rows: 20px 46px auto auto;
+        grid-template-rows: 20px 52px auto auto auto;
     }
 }
-
