@@ -1050,3 +1050,14 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 - CI: run 49970988121 / run 169 / job 154028912936; success, 100/100 PASS, 0 FAIL, 0 skipped, Node.js 22.
 - Code Review estático PASS. Validación visual real en Android/escritorio pendiente; no declarar resultado visual hasta comprobarlo.
 - Commits: CSS 3101657cf641fff5f870bb678e66f101e6325fe6; test/HEAD 55484098cd9583ef69192d6694c3bdb27bb84a86.
+
+
+## T-035 — altura del logo móvil a 60px (2026-12-17)
+- Rama: GPSpedia2.6_work; rama protegida GPSpedia2.2.5 no modificada.
+- `style.css`: imagen `.brand-logo-modal` en móvil pasa de 66px a 60px en height/min-height/max-height. Solo se reduce la imagen; contenedor y fila Grid siguen en 66px.
+- Se conservan escritorio 80px, width:auto, alineación derecha, object-position:right bottom y gap móvil 5px.
+- Prueba `tests/detail-header-title-spacing-regression.mjs` actualizada para 60px.
+- No se modificaron JS, DOM, botones, acciones ni z-index.
+- Auditoría A-060 y ChangeLog entrada 019 registradas. Respaldos temporales creados para cada archivo editado; eliminar tras comparación limpia.
+- Commits funcionales: CSS `3c794c326d4feca237872a07848cd497a0553f6f`; test final `871ec8a8c4a59bde47550afaf2de8f1c7ffc771d`.
+- CI del HEAD final pendiente.
