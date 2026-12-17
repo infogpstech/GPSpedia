@@ -984,3 +984,16 @@ No quedan más pruebas Node/mock necesarias para la matriz actualmente disponibl
 - Primer intento CI run 106 falló por sintaxis del test (comillas del literal); se corrigió el test antes del run 107. No quedó ese error en HEAD.
 - No se ha ejecutado navegador real Android/escritorio ni WRITE/Apps Script/Sheets/Drive reales. No desplegar backend.
 - Siguiente paso: validar visualmente el spinner y los estados de reintento en navegador móvil y escritorio. Si no hay observaciones, T-029 queda completada en alcance de código/CI; la validación real permanece pendiente.
+
+
+## T-030 — compactación del encabezado del modal de detalle de corte (2026-12-16)
+- Rama: GPSpedia2.6_work.
+- Respaldo: backup/GPSpedia2.6_work-T030-detail-header-spacing-20261216.
+- style.css: column-gap 6px→3px; padding superior del toolbar 6px→3px; primera fila 40px→20px. below-logo mantiene 66px; viewport <=340px conserva 72px para el área del encabezado y acciones.
+- No se modificaron las reglas de botones/acciones, z-index, posición absoluta, anclaje superior derecho, tamaños, gaps ni padding propio. El bloque final de acciones se comparó exactamente contra el respaldo y permanece idéntico.
+- No se modificó JS ni el padding interior de #detalleCompleto.
+- Diff: 10 adiciones / 10 eliminaciones en style.css, exclusivamente geometría del encabezado y comentario responsive.
+- CI run 49964651692 / run 115 / checkout commit a6ac84071d675aa4450ed03aa8eed4d210be78b6: success, 93/93 PASS, 0 FAIL, 0 skipped.
+- Último commit 200a23d1f53e4d5410c0b047a6f6b72d5df1c3a2 solo corrigió un comentario; no cambió reglas.
+- Code Review estático PASS. Validación visual real en navegador Android/escritorio pendiente.
+- Siguiente paso: revisar el encabezado en móvil y escritorio, especialmente con títulos largos y ancho <=340px. No desplegar backend.
