@@ -8235,7 +8235,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     padding: 3px 0 0 6px !important;
     grid-template-columns: max-content minmax(0, 1fr);
     grid-template-rows: 20px 60px auto auto;
-    column-gap: 3px;
+    column-gap: 6px;
     row-gap: 0;
     margin-bottom: 4px;
 }
@@ -8253,7 +8253,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     margin: 0 !important;
     align-self: end;
     align-items: flex-end;
-    justify-content: flex-start;
+    justify-content: flex-end;
     overflow: visible !important;
     border: 0;
     transform: none !important;
@@ -8269,7 +8269,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     margin: 0 !important;
     padding: 0 !important;
     object-fit: contain;
-    object-position: left bottom;
+    object-position: right bottom;
     flex: 0 0 auto;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-text,
@@ -8319,7 +8319,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
         grid-template-columns: max-content minmax(0, 1fr);
         grid-template-rows: 20px 46px auto auto;
-        column-gap: 2px;
+        column-gap: 5px;
         padding-left: 6px !important;
         margin-bottom: 4px;
     }
@@ -8332,7 +8332,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         height: 66px !important;
         min-height: 66px !important;
         max-height: 66px !important;
-        object-position: left bottom;
+        object-position: right bottom;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
         font-size: calc(clamp(1rem, 4vw, 1.35rem) + 2px);
