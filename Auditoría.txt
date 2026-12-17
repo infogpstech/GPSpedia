@@ -1669,3 +1669,13 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 - Se amplió tests/detail-header-title-spacing-regression.mjs para comprobar que el cálculo use el gap/padding reales y que no permanezca el +6px fijo.
 - La geometría CSS T-032 permanece: fit-content(88px) escritorio / fit-content(72px) móvil; gap 3px / 2px. No se cambian botones ni acciones.
 - Pendiente ejecutar CI del HEAD final y comprobar renderizado real Android/escritorio; no declarar validación visual hasta hacerla.
+
+
+AUDITORÍA INICIAL — T-033 (2026-12-17)
+- Alcance: corregir la altura del logo del encabezado del modal de corte, manteniendo ancho automático.
+- Hallazgo en style.css, bloque consolidado T-032: el logo tiene actualmente height/min-height/max-height de 66px tanto en escritorio como en móvil; además max-width:88px en escritorio y 72px en móvil, con restricciones equivalentes en el contenedor y en las columnas Grid. Estas restricciones limitan la proporción/ancho intrínseco del logo y explican que su tamaño visual se reduzca.
+- Requerimiento: altura fija de 80px en escritorio y 66px en móvil; width:auto. Deben retirarse los topes de ancho que contradigan el ancho automático y permitir que la primera columna Grid tome el ancho intrínseco resultante del logo, sin cambiar gaps, filas, ubicación del nombre ni lógica JS de salto.
+- La prueba tests/detail-header-title-spacing-regression.mjs actualmente exige los límites de ancho 88/72px y deberá actualizarse para verificar las alturas y el ancho automático, además de conservar las pruebas de salto completo del nombre y la integridad CSS.
+- Zona excluida: acciones/botones del encabezado, su anclaje, z-index, dimensiones, padding y distribución; no modificar JS, DOM ni backend.
+- Respaldo previo creado desde GPSpedia2.6_work: backup/GPSpedia2.6_work-T033-logo-height-20261217.
+- No se ha modificado código funcional durante esta auditoría.
