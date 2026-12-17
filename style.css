@@ -8225,17 +8225,16 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 /* Acciones de navegación en avisos de VIN duplicado. */
 .vin-duplicate-model-link { padding: 2px 8px; margin-left: 5px; font-size: 0.85em; }
 
-/* T-032 — geometría consolidada del logo y nombre del modelo.
-   El límite fijo del logo determina el ancho real de la primera columna Grid;
-   el nombre comienza inmediatamente después del logo, sin desplazamientos compensatorios. */
+/* T-033 — altura uniforme de la imagen del logo y ancho proporcional automático.
+   El contenedor no reserva espacio interno ni limita el ancho intrínseco de la imagen. */
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
     box-sizing: border-box;
     width: 100%;
     max-width: 100%;
     min-width: 0;
     padding: 3px 0 0 6px !important;
-    grid-template-columns: fit-content(88px) minmax(0, 1fr);
-    grid-template-rows: 20px 48px auto auto;
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: 20px 60px auto auto;
     column-gap: 3px;
     row-gap: 0;
     margin-bottom: 4px;
@@ -8243,11 +8242,13 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 #modalDetalle[data-modal-type="corte"] .detail-modal-title {
     grid-column: 1;
     grid-row: 1 / span 2;
-    width: fit-content;
-    max-width: 88px;
+    display: flex;
+    width: max-content;
+    max-width: none;
     min-width: 0;
-    height: 66px;
-    min-height: 66px;
+    height: 80px;
+    min-height: 80px;
+    max-height: 80px;
     padding: 0 !important;
     margin: 0 !important;
     align-self: end;
@@ -8260,10 +8261,11 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
     display: block;
     width: auto !important;
-    height: 66px !important;
-    min-height: 66px !important;
-    max-height: 66px !important;
-    max-width: 88px !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 80px !important;
+    min-height: 80px !important;
+    max-height: 80px !important;
     margin: 0 !important;
     padding: 0 !important;
     object-fit: contain;
@@ -8295,7 +8297,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     min-height: 32px;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
-    grid-template-rows: 20px 46px auto auto;
+    grid-template-rows: 20px 60px auto auto;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-text,
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-input {
@@ -8315,17 +8317,21 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 }
 @media (max-width: 560px) {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
-        grid-template-columns: fit-content(72px) minmax(0, 1fr);
-        grid-template-rows: 20px 48px auto auto;
+        grid-template-columns: max-content minmax(0, 1fr);
+        grid-template-rows: 20px 46px auto auto;
         column-gap: 2px;
         padding-left: 6px !important;
         margin-bottom: 4px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title {
-        max-width: 72px;
+        height: 66px;
+        min-height: 66px;
+        max-height: 66px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-        max-width: 72px !important;
+        height: 66px !important;
+        min-height: 66px !important;
+        max-height: 66px !important;
         object-position: left bottom;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
@@ -8338,6 +8344,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 }
 @media (max-width: 340px) {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
-        grid-template-rows: 20px 52px auto auto auto;
+        grid-template-rows: 20px 46px auto auto auto;
     }
 }
