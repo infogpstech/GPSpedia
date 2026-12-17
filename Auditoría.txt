@@ -1628,3 +1628,26 @@ RESULTADO DE IMPLEMENTACIÓN — A-056 / T-031 (2026-12-16)
 - Prueba nueva: `tests/detail-header-title-spacing-regression.mjs`, cuatro verificaciones de selectores, desplazamiento por viewport, exclusión below-logo y balance de llaves.
 - GitHub Actions run 49965779738 / run 125: success, 97/97 PASS, 0 FAIL, 0 skipped, Node 22.
 - No se ejecutó navegador visual real; la distancia final debe confirmarse en Android y escritorio. No se desplegó backend.
+
+
+## A-057 — Consolidación de reglas CSS y reducción real de separación entre logo y modelo (2026-12-16)
+
+Archivos auditados: `style.css` completo y estructura DOM en `JS/Frontend/ui.js`, función `mostrarDetalleModal()` (líneas aproximadas 2994–3040).
+
+Hallazgos:
+- Las reglas que gobiernan el encabezado están repartidas entre estilos globales del logo (aprox. 1034–1053), bloque base compartido (5010–5158), reglas específicas del modal de corte (5228–5466), ajustes AUG-146 (5781–5872), alineación GP-UX-CUT-HEADER-ALIGN-04/T-031 (6159–6192) y un override tardío de ancho (8297–8300).
+- La estructura real coloca `.detail-modal-title` y `.detail-modal-title-text` como hijos separados del Grid. La primera columna usa `max-content`; el contenedor del logo usa `width:max-content` y el logo termina con `max-width:80% !important`. La restricción porcentual depende del ancho intrínseco del contenedor y no establece un límite fijo para la columna. Por tanto, el espacio reservado por la primera columna puede seguir siendo mucho mayor que el ancho visual del logo.
+- Los desplazamientos `translateX(-17px/-13px)` de T-031 son compensaciones visuales; no reducen el ancho de la columna Grid ni la distancia estructural entre columnas. Los overrides posteriores también hacen difícil conocer el valor efectivo sin seguir toda la cascada.
+- Hay declaraciones duplicadas y contradictorias para `grid-template-columns`, `column-gap`, `transform`, `max-width`, alineación y filas. El bloque final de acciones del encabezado está separado y debe preservarse íntegro.
+- Los estilos globales `.brand-logo-modal` también se usan fuera del encabezado de corte; cualquier consolidación debe limitar los cambios geométricos al modal `data-modal-type="corte"` y conservar filtros/estilos globales no relacionados.
+- El modo `data-model-title-layout="below-logo"` requiere seguir funcionando con el título debajo del logo. El campo de edición `.detail-modal-title-input` comparte la segunda columna y debe recibir la misma geometría que el título normal.
+- Las acciones de encabezado están ancladas independientemente a `#detalleCompleto`; no son parte de la separación logo/modelo y quedan fuera del alcance.
+
+Alcance previsto de T-032:
+1. Consolidar en un único bloque final las reglas geométricas específicas de logo, nombre del modelo y su contenedor para el modal de corte; retirar las reglas específicas duplicadas/contradictorias de esos mismos elementos.
+2. Fijar un límite de ancho real para el logo en píxeles, de modo que la primera columna Grid mida el contenido limitado y no un ancho intrínseco descontrolado; reducir el gap real y eliminar compensaciones translateX que solo simulan proximidad.
+3. Mantener alineación inferior, variante below-logo, edición del nombre, breakpoints móviles y distribución de acciones sin cambios funcionales.
+4. No modificar `JS/Frontend/ui.js`, botones, acciones, su anclaje, z-index, tamaños ni padding; comparar el bloque de acciones contra su estado original.
+5. Añadir o actualizar pruebas estáticas de cascada/estructura, comprobar sintaxis e integridad CSS, ejecutar CI y documentar que el renderizado visual real requiere confirmación en Android/escritorio si no hay navegador disponible.
+
+No se ha modificado código funcional durante esta auditoría.
