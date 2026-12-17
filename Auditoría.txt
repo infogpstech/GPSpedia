@@ -1617,3 +1617,14 @@ Corrección acotada prevista:
 4. Añadir una prueba de regresión estática para confirmar el desplazamiento por viewport, la exclusión de below-logo y la integridad del bloque de acciones.
 
 Respaldo previo a la implementación: `backup/GPSpedia2.6_work-T031-title-gap-20261216`. Blob original de `style.css`: `ac797c2a6226b092335829950d89ac426ec8c201`.
+
+
+RESULTADO DE IMPLEMENTACIÓN — A-056 / T-031 (2026-12-16)
+- `style.css`: se añadió una regla final específica para el nombre del modelo cuando el logo está presente y el encabezado usa la variante en línea.
+- Se restauró solo el desplazamiento horizontal histórico: 17px en escritorio y 13px hasta 560px. No se aplica desplazamiento vertical, por lo que se conserva la alineación inferior del nombre y el logo.
+- El selector excluye `data-model-title-layout="below-logo"` y contempla tanto el título de lectura como el campo de edición.
+- No se modificaron `column-gap`, dimensiones del logo, estructura DOM, padding del modal ni reglas de botones/acciones.
+- El bloque de acciones desde `GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY` hasta el final de la hoja se comparó contra el respaldo y permanece idéntico.
+- Prueba nueva: `tests/detail-header-title-spacing-regression.mjs`, cuatro verificaciones de selectores, desplazamiento por viewport, exclusión below-logo y balance de llaves.
+- GitHub Actions run 49965779738 / run 125: success, 97/97 PASS, 0 FAIL, 0 skipped, Node 22.
+- No se ejecutó navegador visual real; la distancia final debe confirmarse en Android y escritorio. No se desplegó backend.
