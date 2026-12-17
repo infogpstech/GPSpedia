@@ -1017,3 +1017,13 @@ No quedan más pruebas Node/mock necesarias para la matriz actualmente disponibl
 - Prueba tests/detail-header-title-spacing-regression.mjs: seis verificaciones. GitHub Actions run 49967786307 / run 138, commit 026d73693e452a083d66cbe70f10a7da9c68ef54: success, 99/99 PASS, 0 FAIL, 0 skipped.
 - Respaldo exacto temporal: BACKUP_TEMP/style.css.pre-T032.txt; blob original 0e590d8961be38c094d60337fc5873347041ec3e. Se elimina después de esta revisión.
 - Pendiente: confirmar renderizado visual real en Android y escritorio con varios logos, nombres largos y ancho <=340px. No se desplegó backend ni se modificó GPSpedia2.2.5.
+
+
+ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
+- Regla confirmada: el nombre del modelo permanece completo en la misma fila que el logo siempre que quepa horizontalmente. Si el ancho natural completo excede el espacio restante, se mueve completo a la fila inferior; no se parte en varias líneas.
+- Se corrigió JS/Frontend/ui.js: el umbral ya no supone un espacio fijo de 6px. Ahora obtiene el column-gap y padding-right efectivos con getComputedStyle(), y calcula el espacio restante con las dimensiones reales del encabezado y del contenedor del logo. El criterio sigue comparando el ancho natural completo del nombre contra el espacio disponible (+0.5px de tolerancia).
+- Se amplió tests/detail-header-title-spacing-regression.mjs para comprobar que el cálculo use el gap/padding reales y que no permanezca el +6px fijo.
+- La geometría CSS T-032 permanece: fit-content(88px) escritorio / fit-content(72px) móvil; gap 3px / 2px. No se cambian botones ni acciones.
+- Pendiente ejecutar CI del HEAD final y comprobar renderizado real Android/escritorio; no declarar validación visual hasta hacerla.
+
+Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar el renderizado en navegador Android/escritorio. No repetir ni revertir el CSS T-032 sin evidencia visual.
