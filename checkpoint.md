@@ -1008,3 +1008,12 @@ No quedan más pruebas Node/mock necesarias para la matriz actualmente disponibl
 - Bloque de acciones comparado contra respaldo: idéntico. No se modificó JS ni se desplegó backend.
 - Code Review estático PASS. Validación visual real Android/escritorio pendiente.
 - Siguiente paso: comprobar el encabezado con varios logos, nombres largos y viewport móvil; si la distancia visual aún no es la esperada, ajustar con evidencia de renderizado. No modificar GPSpedia2.2.5.
+
+
+## T-032 — consolidación de separación logo/modelo (2026-12-16)
+- Rama: GPSpedia2.6_work. Auditoría A-057; Code Review estático aprobado.
+- style.css: reglas específicas duplicadas/contradictorias del encabezado de corte retiradas y geometría consolidada en un bloque final. Primera columna/logo limitado a 88px escritorio y 72px móvil; gap 3px escritorio y 2px móvil. Se eliminaron offsets translateX(-17px/-13px).
+- Se conservan alineación inferior, edición del nombre, below-logo, breakpoints y acciones del encabezado. El bloque de acciones comparado contra el respaldo permanece idéntico (4.781 caracteres). JS/Frontend/ui.js no fue modificado.
+- Prueba tests/detail-header-title-spacing-regression.mjs: seis verificaciones. GitHub Actions run 49967786307 / run 138, commit 026d73693e452a083d66cbe70f10a7da9c68ef54: success, 99/99 PASS, 0 FAIL, 0 skipped.
+- Respaldo exacto temporal: BACKUP_TEMP/style.css.pre-T032.txt; blob original 0e590d8961be38c094d60337fc5873347041ec3e. Se elimina después de esta revisión.
+- Pendiente: confirmar renderizado visual real en Android y escritorio con varios logos, nombres largos y ancho <=340px. No se desplegó backend ni se modificó GPSpedia2.2.5.
