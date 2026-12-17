@@ -1027,3 +1027,13 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 - Pendiente ejecutar CI del HEAD final y comprobar renderizado real Android/escritorio; no declarar validación visual hasta hacerla.
 
 Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar el renderizado en navegador Android/escritorio. No repetir ni revertir el CSS T-032 sin evidencia visual.
+
+
+## T-033 — altura real y ancho automático del logo (2026-12-17)
+- Rama de trabajo: `GPSpedia2.6_work`; rama protegida `GPSpedia2.2.5` sin modificar. Respaldo previo: `backup/GPSpedia2.6_work-T033-logo-height-20261217`.
+- Aclaración del usuario: la altura debe corresponder a la imagen real, no solo al contenedor; reducir el espacio interno del contenedor sin reducir el logo. Todos los logos deben compartir altura, manteniendo su ancho proporcional automático.
+- `style.css`: imagen `.brand-logo-modal` con `height:80px` escritorio / `66px` móvil, `width:auto`, `max-width:none`, sin márgenes ni padding. Contenedor sin límites laterales ni espacio interno. Grid usa `max-content`; filas ajustadas a 20+60px escritorio y 20+46px móvil. Gaps 3px/2px preservados.
+- `tests/detail-header-title-spacing-regression.mjs`: actualizado para verificar alturas reales, ancho automático, ausencia de topes laterales, salto completo del nombre y balance CSS.
+- No se modificaron `JS/Frontend/ui.js`, DOM, botones/acciones, backend ni `GPSpedia2.2.5`.
+- Commits de implementación: `ff8d8551b6127976f24bf7e6f566c09796f77ca6` (CSS), `ac20727bb8acee1aaf1a4a5d4346d710bfc3a4b1` (test).
+- Pendiente: ejecutar test/CI en el HEAD final, Code Review del diff completo y validación visual real Android/escritorio. No afirmar resultado visual hasta comprobarlo.
