@@ -462,3 +462,11 @@ ENTRADA 015 — T-030 (2026-12-16)
 - No se modificaron reglas de botones, anclaje, posición, z-index, dimensiones, gaps ni padding de acciones.
 - No se modificó JS ni el padding interior del contenedor del modal.
 - CI run 49964651692: success, 93/93 PASS, 0 FAIL, 0 skipped. No se ejecutó validación visual real.
+
+
+ENTRADA 016 — T-031 (2026-12-16)
+- Archivo funcional: style.css. Se restauró el desplazamiento horizontal del nombre del modelo respecto al logo: 17px en escritorio y 13px en móvil.
+- Causa: AUG-146 y GP-UX-CUT-HEADER-ALIGN-04 anulaban con transform:none !important los desplazamientos horizontales anteriores (-17px escritorio / -13px móvil).
+- El ajuste solo aplica cuando existe logo y el título está en línea; below-logo queda excluido. No se modifica el eje vertical ni las reglas de botones/acciones.
+- Nueva prueba: tests/detail-header-title-spacing-regression.mjs. CI run 49965779738: 97/97 PASS, 0 FAIL.
+- Validación visual real Android/escritorio pendiente. No hubo despliegue.
