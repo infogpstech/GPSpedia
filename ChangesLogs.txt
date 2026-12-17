@@ -453,3 +453,12 @@ ENTRADA 014 — T-029 (2026-12-16)
 - No se modificó button-system.css ni el backend.
 - GitHub Actions run 49963871007: success, 93/93 PASS, 0 FAIL, 0 skipped.
 - No se ha probado en navegador real ni se ha desplegado Apps Script.
+
+
+ENTRADA 015 — T-030 (2026-12-16)
+- Archivo: style.css.
+- Líneas afectadas: 5783–5786, 5837, 5858–5859 y 5964–5969.
+- Cambio: se redujo column-gap del encabezado de 6px a 3px, padding superior del toolbar de 6px a 3px y primera fila de 40px a 20px. Se ajustaron las plantillas below-logo y <=340px para conservar el espacio requerido del logo y las acciones.
+- No se modificaron reglas de botones, anclaje, posición, z-index, dimensiones, gaps ni padding de acciones.
+- No se modificó JS ni el padding interior del contenedor del modal.
+- CI run 49964651692: success, 93/93 PASS, 0 FAIL, 0 skipped. No se ejecutó validación visual real.
