@@ -165,3 +165,6 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 
 
 - T-034: IMPLEMENTADA EN CÓDIGO Y CI. En el encabezado del modal de detalle de corte, el logo se alinea a la derecha dentro de su contenedor (justify-content:flex-end y object-position:right bottom). Gap logo/modelo: 6px escritorio y 5px móvil. Se conservan alturas 80px/66px, ancho automático, modo below-logo y cálculo JS de salto. No se modificaron botones/acciones ni sus propiedades. Prueba de regresión CI: run 49970988121, 100/100 PASS. Pendiente confirmación visual real en Android y escritorio.
+
+
+- T-035: IMPLEMENTADA. Imagen del logo de marca del modal en móvil reducida a 60px (height/min-height/max-height). El contenedor y fila Grid permanecen en 66px; escritorio continúa en 80px. Se conservan ancho automático, alineación derecha y gap móvil de 5px. Prueba de regresión actualizada. CI del HEAD final pendiente.
