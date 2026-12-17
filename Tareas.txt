@@ -19,6 +19,8 @@ Fecha: 2026-12-15
 
 ## Completadas
 
+- T-029: corregido el estado visual del botón de agregar corte en el modal de detalle. El envío activo reutiliza .btn-loading y aria-busy; las operaciones restauradas/fallidas mantienen el texto de reintento. Se conservan opId, payload y recuperación idempotente. Code Review estático PASS; CI run 49963871007, 93/93 PASS. Pendiente prueba visual real en navegador Android/escritorio. No se modificó backend ni se desplegó Apps Script.
+
 - T-011: completada. verifyImageUploadFile_() reutiliza un único Blob por verificación, evitando una segunda obtención del mismo contenido de Drive sin retirar validaciones. Revisión estática PASS; pruebas dinámicas y medición productiva pendientes. Commit: 6c4877543734af2ae3163ecc261a0a30f70aad76.
 
 - T-012: completada. El formulario prepara en paralelo las imágenes del vehículo y del corte con Promise.all(), manteniendo caché, validaciones y recuperación de imágenes guardadas/restauradas. Revisión estática PASS; medición en navegador pendiente. Commit: 52034d177a3659787fa1fde98282c8fb54292035.
