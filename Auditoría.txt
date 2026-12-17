@@ -1651,3 +1651,13 @@ Alcance previsto de T-032:
 5. Añadir o actualizar pruebas estáticas de cascada/estructura, comprobar sintaxis e integridad CSS, ejecutar CI y documentar que el renderizado visual real requiere confirmación en Android/escritorio si no hay navegador disponible.
 
 No se ha modificado código funcional durante esta auditoría.
+
+
+RESULTADO DE IMPLEMENTACIÓN — A-057 / T-032 (2026-12-16)
+- Archivo funcional modificado: `style.css`. Se retiraron las reglas específicas repetidas del encabezado de corte y se consolidó su geometría en un único bloque T-032 al final de la hoja.
+- El límite de la primera columna quedó ligado al ancho real del logo: máximo 88px en escritorio y 72px en móvil. Separación entre columnas: 3px escritorio y 2px móvil.
+- Se eliminaron los desplazamientos translateX(-17px/-13px). La proximidad se obtiene reduciendo el ancho reservado por Grid y el gap, no superponiendo el texto sobre la columna anterior.
+- Se conservaron alineación inferior, modo below-logo, campo de edición, breakpoints <=560px y <=340px, estilos globales del logo y acciones del encabezado.
+- JS/Frontend/ui.js y la estructura DOM permanecen sin cambios. El bloque GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY comparado contra el respaldo es idéntico (4.781 caracteres).
+- Prueba actualizada: tests/detail-header-title-spacing-regression.mjs, seis verificaciones. CI run 49967786307 / run 138: success, 99/99 PASS, 0 FAIL, 0 skipped.
+- Code Review estático PASS. No se ejecutó navegador real; falta confirmar visualmente en Android y escritorio. No se desplegó backend ni se modificó GPSpedia2.2.5.
