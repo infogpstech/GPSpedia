@@ -6179,6 +6179,18 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     text-overflow: ellipsis;
 }
 
+/* T-031 — recupera la proximidad horizontal del modelo al logo sin alterar la alineación inferior. */
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar:not([data-model-title-layout="below-logo"]):has(> .detail-modal-title .brand-logo-modal) > .detail-modal-title-text,
+#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar:not([data-model-title-layout="below-logo"]):has(> .detail-modal-title .brand-logo-modal) > .detail-modal-title-input {
+    transform: translateX(-17px) !important;
+}
+@media (max-width: 560px) {
+    #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar:not([data-model-title-layout="below-logo"]):has(> .detail-modal-title .brand-logo-modal) > .detail-modal-title-text,
+    #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar:not([data-model-title-layout="below-logo"]):has(> .detail-modal-title .brand-logo-modal) > .detail-modal-title-input {
+        transform: translateX(-13px) !important;
+    }
+}
+
 /* GP-VIDEO-MODAL-02: el iframe Tutorial usa el mismo tamaño de referencia del vídeo guía de desarme. */
 #modalDetalle[data-modal-type="tutorial"] #detalleCompleto .tutorial-video-container {
     display: block;
