@@ -1685,3 +1685,17 @@ A-058 — ACLARACIÓN DE HALLAZGO E IMPLEMENTACIÓN T-033 (2026-12-17)
 - Se ajustó la altura de la segunda fila Grid a 60px en escritorio y 46px en móvil para acompañar las alturas efectivas del logo. Se conservan gap 3px/2px, ubicación del nombre, variante below-logo, breakpoints y cálculo JS del salto.
 - No se modificaron botones/acciones, DOM, JS, backend ni la rama protegida `GPSpedia2.2.5`.
 - La prueba de regresión se actualizó para comprobar alturas 80/66px, ancho automático, ausencia de topes laterales y continuidad de reglas de salto. CI y revisión estática final pendientes; validación visual real pendiente.
+
+
+## A-059 — Alineación horizontal del logo y separación respecto al modelo (2026-12-17)
+
+Archivo auditado: `style.css`. Prueba relacionada: `tests/detail-header-title-spacing-regression.mjs`. Estructura DOM revisada en `JS/Frontend/ui.js`, función `mostrarDetalleModal()`.
+
+Hallazgos:
+- El bloque final T-033 fija `.detail-modal-title` con `justify-content:flex-start` y la imagen con `object-position:left bottom`; ambas propiedades colocan el contenido hacia el borde izquierdo de su contenedor.
+- La separación estructural entre logo y nombre está definida por `column-gap:3px` en escritorio y `2px` en móvil. Es una distancia muy reducida para distinguir visualmente ambos elementos.
+- El contenedor del logo utiliza `width:max-content` y la primera columna Grid `max-content`; se debe conservar ese ajuste intrínseco para no reservar una columna fija ni introducir espacio horizontal adicional.
+- La corrección puede limitarse al bloque CSS final y a su prueba de regresión: alinear el contenido del logo a la derecha dentro del contenedor y aumentar ligeramente el gap. Se mantienen las alturas 80px/66px, ancho automático, variante below-logo y cálculo JS de salto del nombre.
+- Zona excluida: `.detail-modal-header-actions`, botones de editar/imprimir/compartir/cerrar, su posición, anclaje, z-index, dimensiones y estilos. No modificar DOM ni JavaScript.
+
+No se ha modificado código funcional durante esta auditoría.
