@@ -10,16 +10,23 @@ assert.notEqual(start, -1, "No se encontró el bloque consolidado T-032.");
 const block = css.slice(start);
 const previousRules = css.slice(0, start);
 
-test("el encabezado usa una columna de logo limitada por ancho real en escritorio", () => {
-    assert.match(block, /grid-template-columns:\s*fit-content\(88px\) minmax\(0, 1fr\)/);
-    assert.match(block, /max-width:\s*88px !important;/);
+test("el logo de escritorio mide 80px y conserva ancho automático sin límites laterales", () => {
+    assert.match(block, /grid-template-columns:\s*max-content minmax\(0, 1fr\)/);
+    assert.match(block, /\.detail-modal-title \.brand-logo-modal[\s\S]*?width:\s*auto !important;/);
+    assert.match(block, /\.detail-modal-title \.brand-logo-modal[\s\S]*?height:\s*80px !important;/);
+    assert.match(block, /\.detail-modal-title \.brand-logo-modal[\s\S]*?max-width:\s*none !important;/);
+    assert.match(block, /\.detail-modal-title[\s\S]*?padding:\s*0 !important;/);
     assert.match(block, /column-gap:\s*3px;/);
 });
 
-test("el encabezado reduce aún más la separación en móvil", () => {
-    assert.match(block, /@media \(max-width: 560px\)[\s\S]*?fit-content\(72px\)/);
-    assert.match(block, /@media \(max-width: 560px\)[\s\S]*?max-width:\s*72px !important;/);
-    assert.match(block, /@media \(max-width: 560px\)[\s\S]*?column-gap:\s*2px;/);
+test("el logo móvil mide 66px y conserva ancho automático", () => {
+    const mobile = block.slice(block.indexOf("@media (max-width: 560px)"));
+    assert.match(mobile, /grid-template-columns:\s*max-content minmax\(0, 1fr\)/);
+    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?height:\s*66px !important;/);
+    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?max-height:\s*66px !important;/);
+    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?object-position:\s*left bottom/);
+    assert.match(mobile, /column-gap:\s*2px;/);
+    assert.doesNotMatch(mobile, /max-width:\s*\d+px\s*!important/);
 });
 
 test("el título y el campo de edición no usan desplazamientos compensatorios", () => {
