@@ -794,3 +794,11 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 - Pendiente ejecutar CI del HEAD final y comprobar renderizado real Android/escritorio; no declarar validación visual hasta hacerla.
 
 Code Review del ajuste de medición: pendiente de CI del HEAD final; revisar el cálculo del ancho disponible en ui.js junto con el bloque CSS T-032.
+
+
+## T-033 — revisión estática inicial (2026-12-17)
+- El bloque CSS específico del encabezado del modal de corte fue actualizado para fijar la altura de la imagen del logo en 80px escritorio y 66px móvil, conservando `width:auto` y retirando topes de ancho de imagen, contenedor y columna Grid.
+- El espacio interno del contenedor se deja en cero; la primera columna Grid toma el ancho intrínseco de la imagen (`max-content`). Las filas se ajustan a la altura correspondiente.
+- La prueba de regresión ahora comprueba estas reglas y mantiene controles para salto completo del nombre, variante below-logo, ausencia de offsets y balance de llaves.
+- No se modificaron botones/acciones, DOM, JS ni backend.
+- Dictamen pendiente: ejecutar prueba y CI del HEAD final, revisar diff completo y confirmar comportamiento visual en navegador real.
