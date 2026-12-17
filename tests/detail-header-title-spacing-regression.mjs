@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const css = await readFile(new URL("../style.css", import.meta.url), "utf8");
 const ui = await readFile(new URL("../JS/Frontend/ui.js", import.meta.url), "utf8");
-const marker = "/* T-032 — geometría consolidada del logo y nombre del modelo.";
+const marker = "/* T-033 — altura uniforme de la imagen del logo y ancho proporcional automático.";
 const start = css.lastIndexOf(marker);
 assert.notEqual(start, -1, "No se encontró el bloque consolidado T-032.");
 const block = css.slice(start);
