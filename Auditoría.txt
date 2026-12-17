@@ -1708,4 +1708,4 @@ No se ha modificado código funcional durante esta auditoría.
 - Se conserva el contenedor del encabezado y la fila Grid en 66px; esto evita modificar el espacio reservado al título o la estructura del encabezado.
 - Se conservan `width:auto`, alineación derecha, `object-position:right bottom`, gap móvil de 5px y altura de escritorio de 80px.
 - La prueba de regresión móvil se actualiza a 60px. Sin cambios en JS, DOM, botones, acciones ni z-index.
-- Pendiente resultado CI del HEAD final.
+- CI del HEAD funcional 6c7cb335: GitHub Actions run 49971346110 SUCCESS, 100/100 PASS, 0 FAIL.
