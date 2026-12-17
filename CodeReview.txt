@@ -694,3 +694,35 @@ HEAD con implementación y pruebas: 7a0beeae878c6eaee92f384c74d484c640efe892.
 ## Dictamen
 Code Review estático: APROBADO.
 Validación visual real en navegador Android/escritorio: pendiente. No se autoriza ni se realizó despliegue backend.
+
+
+# CODE REVIEW — T-030 / Espaciado del encabezado del modal de detalle de corte (2026-12-16)
+Rama: GPSpedia2.6_work.
+Respaldo: backup/GPSpedia2.6_work-T030-detail-header-spacing-20261216.
+Blob previo de style.css: 42769983132af580ae735b846ade6b6235057771.
+Blob final de style.css: ac797c2a6226b092335829950d89ac426ec8c201.
+
+## Alcance revisado
+- style.css: reglas efectivas AUG-146, modo below-logo, responsive <=560px y <=340px.
+- Se comparó el bloque de reglas de acciones desde GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY hasta el final del archivo contra el respaldo.
+- Se comprobó que el padding de #detalleCompleto para escritorio y móvil no cambió.
+
+## Safety & Side Effects
+- column-gap del encabezado reducido de 6px a 3px.
+- padding superior del toolbar reducido de 6px a 3px; primera fila de 40px a 20px. El espacio superior combinado del logo se reduce aproximadamente a la mitad manteniendo la alineación inferior del logo con el nombre.
+- En modo below-logo se conserva el área de 66px del logo (20px + 46px).
+- En viewport <=340px se conserva un área de 72px (20px + 52px), para no reducir el espacio vertical del grupo de acciones cuando puede envolver.
+- No se modificó ninguna regla de botones/acciones: position, top, right, z-index, flex, wrap, gap, dimensiones, padding y anclaje permanecen idénticos al respaldo.
+- El bloque final de reglas de acciones se comparó byte a byte y resultó idéntico.
+- No se modificó JS, padding del contenedor principal, flujo de modal ni otros componentes.
+- Balance básico de llaves CSS: correcto.
+
+## Diff y pruebas
+- style.css: 10 líneas añadidas y 10 eliminadas respecto al respaldo; únicamente cambios de valores de espaciado/filas y comentario responsive.
+- GitHub Actions run 49964651692 / run 115 / checkout commit a6ac84071d675aa4450ed03aa8eed4d210be78b6: success, 93/93 PASS, 0 FAIL, 0 skipped.
+- El último commit 200a23d1f53e4d5410c0b047a6f6b72d5df1c3a2 solo corrigió el comentario CSS de la suma de filas; no cambió declaraciones.
+- No se ejecutó navegador real Android/escritorio. La suite CI es Node/mock y no valida renderizado CSS.
+
+## Dictamen
+Code Review estático: APROBADO.
+Validación visual final en navegador móvil y escritorio: pendiente.
