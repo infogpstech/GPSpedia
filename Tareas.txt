@@ -159,3 +159,4 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 - Se amplió tests/detail-header-title-spacing-regression.mjs para comprobar que el cálculo use el gap/padding reales y que no permanezca el +6px fijo.
 - La geometría CSS T-032 permanece: fit-content(88px) escritorio / fit-content(72px) móvil; gap 3px / 2px. No se cambian botones ni acciones.
 - Pendiente ejecutar CI del HEAD final y comprobar renderizado real Android/escritorio; no declarar validación visual hasta hacerla.
+- T-033: AJUSTE IMPLEMENTADO; pendiente ejecutar pruebas/CI del HEAD final, Code Review y validación visual real. Logo del encabezado del modal: 80px de alto escritorio y 66px móvil, ancho automático proporcional; se retiraron restricciones laterales del logo y contenedor. Prueba actualizada en tests/detail-header-title-spacing-regression.mjs. No se modificaron acciones/botones ni JS/backend.
