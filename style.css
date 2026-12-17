@@ -5963,10 +5963,10 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
         /* Las filas suman 66px para conservar el tamaño del logo; las acciones
            permanecen ancladas de forma independiente a la esquina superior derecha. */
-        grid-template-rows: 20px 46px auto auto;
+        grid-template-rows: 20px 52px auto auto;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
-        grid-template-rows: 20px 46px auto auto auto;
+        grid-template-rows: 20px 52px auto auto auto;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-header-actions {
         grid-row: 1 / span 2;
