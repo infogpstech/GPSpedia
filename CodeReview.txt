@@ -784,3 +784,13 @@ Archivo funcional: `style.css`. Respaldo temporal exacto: `BACKUP_TEMP/style.css
 
 ## Dictamen
 Code Review estático: APROBADO para el alcance de código y pruebas. No se desplegó backend ni se modificó `GPSpedia2.2.5`. Confirmación visual Android/escritorio pendiente.
+
+
+ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
+- Regla confirmada: el nombre del modelo permanece completo en la misma fila que el logo siempre que quepa horizontalmente. Si el ancho natural completo excede el espacio restante, se mueve completo a la fila inferior; no se parte en varias líneas.
+- Se corrigió JS/Frontend/ui.js: el umbral ya no supone un espacio fijo de 6px. Ahora obtiene el column-gap y padding-right efectivos con getComputedStyle(), y calcula el espacio restante con las dimensiones reales del encabezado y del contenedor del logo. El criterio sigue comparando el ancho natural completo del nombre contra el espacio disponible (+0.5px de tolerancia).
+- Se amplió tests/detail-header-title-spacing-regression.mjs para comprobar que el cálculo use el gap/padding reales y que no permanezca el +6px fijo.
+- La geometría CSS T-032 permanece: fit-content(88px) escritorio / fit-content(72px) móvil; gap 3px / 2px. No se cambian botones ni acciones.
+- Pendiente ejecutar CI del HEAD final y comprobar renderizado real Android/escritorio; no declarar validación visual hasta hacerla.
+
+Code Review del ajuste de medición: pendiente de CI del HEAD final; revisar el cálculo del ancho disponible en ui.js junto con el bloque CSS T-032.
