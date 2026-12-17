@@ -970,3 +970,17 @@ No quedan más pruebas Node/mock necesarias para la matriz actualmente disponibl
 - Se añadió matriz detallada al plan: entorno requerido, pruebas en dos pestañas, fallback storage, sesión/usuario, IndexedDB, miniaturas, WRITE concurrente/recovery, ADMIN compare-and-set/resolución, permisos/cuotas y medición p50/p95 contra baseline.
 - T-025.6b y T-025.7 requieren spreadsheet y carpeta Drive exclusivos, deployment de Apps Script de pruebas y dos contextos de navegador. No desplegar ni modificar datos productivos.
 - T-020 sigue pendiente de instrumentación/medición segmentada y línea base real. Siguiente paso al disponer del entorno: ejecutar T-025.6b y T-025.7, luego medir T-020.
+
+
+## T-029 — corrección del estado del botón al agregar corte (2026-12-16)
+- Rama de trabajo: GPSpedia2.6_work.
+- Rama protegida GPSpedia2.2.5: no modificada.
+- Hallazgo A-054 registrado en Auditoría.txt antes de editar.
+- Respaldo: backup/GPSpedia2.6_work-T029-add-cut-button-20261216. Blob original de JS/Frontend/ui.js: aca6a3db877d67a49eed8709fc281f0bb4bd8db8.
+- Implementación en JS/Frontend/ui.js: helpers setSubmitLoadingState()/clearSubmitLoadingState(); envío activo con .btn-loading y aria-busy; bloqueo de campos separado del texto de recuperación; recuperación/fallo conserva «Reintentar guardado pendiente».
+- Prueba nueva: tests/add-cut-submit-state-regression.mjs.
+- CI: run 49963871007 / run 107 / commit 7a0beeae878c6eaee92f384c74d484c640efe892; success, 93/93 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
+- Diff revisado contra respaldo: 15 adiciones y 3 eliminaciones en cuatro bloques de JS/Frontend/ui.js; test nuevo separado. Code Review estático PASS.
+- Primer intento CI run 106 falló por sintaxis del test (comillas del literal); se corrigió el test antes del run 107. No quedó ese error en HEAD.
+- No se ha ejecutado navegador real Android/escritorio ni WRITE/Apps Script/Sheets/Drive reales. No desplegar backend.
+- Siguiente paso: validar visualmente el spinner y los estados de reintento en navegador móvil y escritorio. Si no hay observaciones, T-029 queda completada en alcance de código/CI; la validación real permanece pendiente.
