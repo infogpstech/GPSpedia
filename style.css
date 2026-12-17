@@ -5677,11 +5677,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 }
 
 
-#modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-divider {
-    grid-row: 4;
-    margin-top: 6px !important;
-    transform: none !important;
-}
+
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-saving-indicator {
     grid-column: 2;
     grid-row: 2;
@@ -5694,12 +5690,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         column-gap: 3px;
         margin-bottom: 4px;
     }
-    #modalDetalle[data-modal-type="corte"] .detail-modal-title,
-    #modalDetalle[data-modal-type="corte"] .detail-modal-title-text,
-    #modalDetalle[data-modal-type="corte"] .detail-modal-title-input,
-    #modalDetalle[data-modal-type="corte"] .detail-modal-divider {
-        transform: none !important;
-    }
+    
     #modalDetalle[data-modal-type="corte"] .detail-modal-saving-indicator {
         grid-column: 2;
         grid-row: 2;
