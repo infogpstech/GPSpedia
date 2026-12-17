@@ -1556,3 +1556,28 @@ RESULTADO DE IMPLEMENTACIÓN — A-054 / T-029 (2026-12-16)
 - GitHub Actions run 49963871007 (run 107), commit 7a0beeae878c6eaee92f384c74d484c640efe892: success, 93/93 PASS, 0 FAIL, 0 skipped, Node v22.23.5.
 - No se ejecutó navegador real Android/desktop ni una escritura real en Apps Script/Sheets/Drive. La prueba de comportamiento visual en navegador queda pendiente.
 - Code Review estático: PASS para el alcance revisado. No se desplegó Apps Script.
+
+
+HALLAZGO A-055 — Compactación del encabezado del modal de detalle de corte (2026-12-16)
+Rama auditada: GPSpedia2.6_work.
+Alcance: style.css, estructura del encabezado construida en JS/Frontend/ui.js por mostrarDetalleModal() y reglas CSS efectivas del modal de corte.
+
+Diagnóstico:
+- JS/Frontend/ui.js crea .detail-modal-toolbar, .detail-modal-title (logo), .detail-modal-title-text (modelo), .detail-modal-divider y .detail-modal-header-actions. La estructura y el comportamiento JS no requieren cambios para esta tarea.
+- style.css contiene varias generaciones de reglas para el encabezado; las reglas efectivas más recientes están en los bloques AUG-146, GP-UX-CUT-HEADER-ALIGN-04, GP-UX-DETAIL-BRAND-LOGO-MAX-80, GP-UX-DETAIL-ACTIONS-OVERLAY, GP-UX-DETAIL-ACTIONS-ALIGN-01, GP-UX-DETAIL-ACTIONS-TOP-RIGHT-02 y GP-UX-DETAIL-ACTIONS-INDEPENDENT-ANCHOR-01.
+- El espacio horizontal entre el logo y el modelo se determina por column-gap:6px en la regla efectiva #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar (bloque AUG-146).
+- El espacio vertical superior del logo está condicionado por el padding superior del contenido #detalleCompleto (18px escritorio / 14px hasta 640px), el padding superior de 6px del toolbar y la primera fila de 40px junto con la segunda fila de 48px. El contenedor del logo ocupa 66px y se alinea al final de ambas filas; esto deja aproximadamente 22px de espacio libre interno antes del logo.
+- Para el modo data-model-title-layout="below-logo", existe una plantilla de filas separada 40px 26px auto auto que también debe revisarse para evitar que el ajuste general provoque desalineación del logo cuando el título pasa debajo.
+- Las acciones ya no dependen del flujo del toolbar: #detalleCompleto es su contenedor de referencia y .detail-modal-header-actions se posiciona absolutamente con top/right, padding propio y z-index elevado. Sus reglas finales preservan agrupación horizontal, anclaje superior derecho, superposición y distancias al borde.
+- Los botones tienen reglas específicas posteriores que fijan flex, ancho/alto, gap, top/right, z-index y padding. No es necesario modificar ninguna regla de .detail-modal-header-actions, sus botones, .info-close-btn ni el anclaje de #detalleCompleto.
+- El área interior #detalleCompleto usa padding 18px en escritorio y 14px en móvil. Alterar ese padding podría desplazar otros contenidos del modal; no es necesario para la corrección.
+
+Plan acotado:
+1. Modificar únicamente las reglas de geometría del encabezado de corte en style.css: reducir column-gap de 6px a 3px; compactar la primera fila de 40px a 20px y ajustar el padding superior del toolbar de 6px a 3px para reducir aproximadamente a la mitad el espacio superior sin alterar el alineamiento inferior logo/modelo.
+2. Ajustar de forma equivalente la plantilla de filas del estado below-logo para conservar los 66px disponibles para el logo y no introducir solapamiento.
+3. No modificar selectores ni declaraciones de botones/acciones, ni #detalleCompleto padding, ni JS.
+4. Comparar el archivo completo contra el respaldo y verificar que el diff solo contiene las reglas de espaciado descritas.
+5. Revisar efectos indirectos en modo escritorio, móvil, título largo y viewport estrecho; ejecutar pruebas estáticas/regresión disponibles. La comprobación visual real queda pendiente si no hay navegador disponible.
+
+Respaldo previo a edición creado: backup/GPSpedia2.6_work-T030-detail-header-spacing-20261216.
+Archivo respaldado: style.css; blob esperado en el respaldo: 42769983132af580ae735b846ade6b6235057771.
