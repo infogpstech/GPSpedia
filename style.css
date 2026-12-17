@@ -5780,10 +5780,10 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 /* AUG-146 — encabezado de detalle: márgenes simétricos, edición y estado de guardado. */
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
     box-sizing: border-box;
-    padding: 6px 0 0 6px !important;
+    padding: 3px 0 0 6px !important;
     grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-rows: 40px 48px auto;
-    column-gap: 6px;
+    grid-template-rows: 20px 48px auto;
+    column-gap: 3px;
     row-gap: 0;
     margin-bottom: 4px;
 }
@@ -5834,7 +5834,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     margin-top: -8px;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
-    grid-template-rows: 40px 26px auto auto;
+    grid-template-rows: 20px 46px auto auto;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-text,
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-title-input {
@@ -5855,8 +5855,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
         padding-left: 6px !important;
         grid-template-columns: max-content minmax(0, 1fr);
-        grid-template-rows: 40px 48px auto;
-        column-gap: 6px;
+        grid-template-rows: 20px 48px auto;
+        column-gap: 3px;
         margin-bottom: 4px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title,
@@ -5961,12 +5961,12 @@ body.dark-mode #login-modal #login-error.login-session-ended {
    Las acciones se envuelven sin invadir la columna del logo ni el campo del modelo. */
 @media (max-width: 340px) {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
-        /* 40px + 32px deja el logo con 6px de margen superior y permite
-           dos filas de acciones táctiles de 32px en la segunda fila. */
-        grid-template-rows: auto 32px auto auto;
+        /* Las filas suman 66px para conservar el tamaño del logo; las acciones
+           permanecen ancladas de forma independiente a la esquina superior derecha. */
+        grid-template-rows: 20px 46px auto auto;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] {
-        grid-template-rows: 40px 32px auto auto auto;
+        grid-template-rows: 20px 46px auto auto auto;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar[data-model-title-layout="below-logo"] .detail-modal-header-actions {
         grid-row: 1 / span 2;
