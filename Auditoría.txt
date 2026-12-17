@@ -1699,3 +1699,13 @@ Hallazgos:
 - Zona excluida: `.detail-modal-header-actions`, botones de editar/imprimir/compartir/cerrar, su posición, anclaje, z-index, dimensiones y estilos. No modificar DOM ni JavaScript.
 
 No se ha modificado código funcional durante esta auditoría.
+
+
+## A-060 — Reducción de altura del logo móvil a 60px (2026-12-17)
+
+- Solicitud: reducir exclusivamente la imagen del logo de marca en la versión móvil a 60px.
+- Se cambia el selector móvil de `.detail-modal-title .brand-logo-modal` a `height/min-height/max-height:60px !important`.
+- Se conserva el contenedor del encabezado y la fila Grid en 66px; esto evita modificar el espacio reservado al título o la estructura del encabezado.
+- Se conservan `width:auto`, alineación derecha, `object-position:right bottom`, gap móvil de 5px y altura de escritorio de 80px.
+- La prueba de regresión móvil se actualiza a 60px. Sin cambios en JS, DOM, botones, acciones ni z-index.
+- Pendiente resultado CI del HEAD final.
