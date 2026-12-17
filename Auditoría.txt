@@ -1679,3 +1679,9 @@ AUDITORÍA INICIAL — T-033 (2026-12-17)
 - Zona excluida: acciones/botones del encabezado, su anclaje, z-index, dimensiones, padding y distribución; no modificar JS, DOM ni backend.
 - Respaldo previo creado desde GPSpedia2.6_work: backup/GPSpedia2.6_work-T033-logo-height-20261217.
 - No se ha modificado código funcional durante esta auditoría.
+A-058 — ACLARACIÓN DE HALLAZGO E IMPLEMENTACIÓN T-033 (2026-12-17)
+- Se precisa el diagnóstico: no basta con aumentar la altura del contenedor. El logo se veía reducido porque el CSS imponía topes de ancho de 88px/72px tanto a la imagen como al contenedor/columna Grid; `object-fit:contain` mantenía la imagen completa dentro de ese ancho y dejaba espacio visual sin ocupar.
+- Se actualizó el bloque CSS consolidado: imagen `.brand-logo-modal` con altura efectiva 80px en escritorio y 66px en móvil, `width:auto`, `max-width:none`, sin padding ni márgenes internos. El contenedor `.detail-modal-title` elimina límites de ancho y espacio interno, y la primera columna usa `max-content` para ajustarse al ancho proporcional real del logo.
+- Se ajustó la altura de la segunda fila Grid a 60px en escritorio y 46px en móvil para acompañar las alturas efectivas del logo. Se conservan gap 3px/2px, ubicación del nombre, variante below-logo, breakpoints y cálculo JS del salto.
+- No se modificaron botones/acciones, DOM, JS, backend ni la rama protegida `GPSpedia2.2.5`.
+- La prueba de regresión se actualizó para comprobar alturas 80/66px, ancho automático, ausencia de topes laterales y continuidad de reglas de salto. CI y revisión estática final pendientes; validación visual real pendiente.
