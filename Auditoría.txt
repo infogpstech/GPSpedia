@@ -1581,3 +1581,18 @@ Plan acotado:
 
 Respaldo previo a edición creado: backup/GPSpedia2.6_work-T030-detail-header-spacing-20261216.
 Archivo respaldado: style.css; blob esperado en el respaldo: 42769983132af580ae735b846ade6b6235057771.
+
+
+RESULTADO DE IMPLEMENTACIÓN — A-055 / T-030 (2026-12-16)
+- Respaldo: backup/GPSpedia2.6_work-T030-detail-header-spacing-20261216. Blob original de style.css: 42769983132af580ae735b846ade6b6235057771.
+- Único archivo funcional modificado: style.css.
+- Separación horizontal del encabezado de corte: column-gap reducido de 6px a 3px.
+- Espacio superior: padding superior del toolbar reducido de 6px a 3px y primera fila de 40px a 20px, conservando la segunda fila y la alineación inferior de logo/modelo. La geometría resultante reduce aproximadamente a la mitad el espacio combinado entre el borde interior del modal y el logo.
+- Estado below-logo: filas 20px + 46px para conservar 66px de área del logo. Viewport <=340px: filas 20px + 52px (72px en total) para conservar el espacio vertical necesario para el grupo de acciones que puede envolverse en ese ancho.
+- No se modificaron reglas de .detail-modal-header-actions, botones, .info-close-btn, z-index, posición absoluta, top/right, gap, tamaños ni padding propio. Comparación exacta del bloque final GP-UX-DETAIL-HEADER-ACTIONS-OVERLAY hasta el final del archivo contra el respaldo: idéntico.
+- Padding interior de #detalleCompleto (18px escritorio / 14px móvil) y JS/Frontend/ui.js permanecen sin cambios.
+- Diff de style.css contra el respaldo: 10 adiciones y 10 eliminaciones, solo cinco ajustes de valores de espaciado/filas y comentario de la variante <=340px.
+- Integridad básica del CSS: balance de llaves verificado (depth 0, sin cierre prematuro).
+- GitHub Actions run 49964651692 / run 115 / checkout commit a6ac84071d675aa4450ed03aa8eed4d210be78b6: success, 93/93 PASS, 0 FAIL, 0 skipped. El último commit posterior solo actualizó un comentario CSS explicativo; no cambió reglas.
+- Code Review estático: PASS para el alcance CSS. Sin navegador visual disponible, por lo que el resultado exacto en pantalla móvil/escritorio queda pendiente de confirmación.
+- No se modificó la rama protegida ni se realizó despliegue.
