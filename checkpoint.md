@@ -4,7 +4,7 @@
 - Repositorio: infogpstech/GPSpedia.
 - Rama de trabajo: GPSpedia2.6_work.
 - Rama protegida: GPSpedia2.2.5; no modificada.
-- HEAD de implementación: 9510bcd5dc0fa40f0de53c049cf3ca6c58c9bb52; HEAD de pruebas/documentación: en actualización.
+- HEAD funcional: 9510bcd5dc0fa40f0de53c049cf3ca6c58c9bb52; HEAD de pruebas: 5fa915556e0f2bffe1bd48c3bd98809375372a66; documentación y Code Review: 854c70411d77b826263603d97356f7e008fd4337.
 - Archivo funcional: JS/Services/admin.js.
 - Regla de nombre: Modelo_Versión-o-Encendido_AñoDesde_AñoHasta_TipoCorteNúmero.
 - El segmento de versión usa versionesAplicables si no está vacío; en caso contrario usa tipoEncendido. Comas, diagonales, punto y coma y barra vertical se convierten en separadores del nombre.
