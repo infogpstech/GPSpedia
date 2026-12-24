@@ -45,6 +45,7 @@ test('nomenclatura: genera los nombres solicitados por posición física de cort
 test('nomenclatura: usa tipoEncendido cuando versionesAplicables está vacío o solo contiene espacios', () => {
     assert.equal(api.buildCanonicalImageBaseName({ ...vehicle, versionesAplicables: '' }, 'imgCorte1'), 'Corolla_llave_2020_2025_ignicion1');
     assert.equal(api.buildCanonicalImageBaseName({ ...vehicle, versionesAplicables: '   ' }, 'imgCorte1'), 'Corolla_llave_2020_2025_ignicion1');
+    assert.equal(api.buildCanonicalImageBaseName({ ...vehicle, versionesAplicables: '', tipoEncendido: 'llave/btn' }, 'imgCorte1'), 'Corolla_llave_btn_2020_2025_ignicion1');
 });
 
 test('nomenclatura: admite varias opciones separadas por coma, diagonal, punto y coma o barra vertical', () => {
@@ -59,6 +60,7 @@ test('nomenclatura: el número corresponde al slot aunque otros tipos estén vac
     assert.equal(api.getCorteFunctionSuffix_(['Ignición', '', 'Bomba'], [], 3), 'bomba3');
     assert.equal(api.getCorteFunctionSuffix_(['Ignición', 'Ignición', 'Bomba'], [], 3), 'bomba3');
     assert.equal(api.getCorteFunctionSuffix_(['Ignición', 'Ignición', 'Bomba'], [], 2), 'ignicion2');
+    assert.equal(api.getCorteFunctionSuffix_(['Ignición', 'Ignición', 'Botón'], [], 3), 'boton3');
 });
 
 test('nomenclatura: conserva validaciones de tipo de corte, campo y años', () => {
@@ -67,6 +69,7 @@ test('nomenclatura: conserva validaciones de tipo de corte, campo y años', () =
     assert.throws(() => api.buildCanonicalImageBaseName({ ...vehicle, tipoCorte1: 'Desconocido' }, 'imgCorte1'), /tipo de corte/);
     assert.throws(() => api.buildCanonicalImageBaseName({ ...vehicle, anoDesde: 2026, anoHasta: 2020 }, 'imgCorte1'), /invertido/);
     assert.throws(() => api.buildCanonicalImageBaseName(vehicle, 'imgCorte4'), /nomenclatura funcional/);
+    assert.throws(() => api.buildCanonicalImageBaseName({ ...vehicle, versionesAplicables: '', tipoEncendido: '' }, 'imgCorte1'), /Faltan modelo, versión\/encendido/);
 });
 
 test('ADMIN: el archivo completo conserva sintaxis JavaScript válida', () => {
