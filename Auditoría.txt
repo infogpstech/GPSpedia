@@ -1709,3 +1709,24 @@ No se ha modificado código funcional durante esta auditoría.
 - Se conservan `width:auto`, alineación derecha, `object-position:right bottom`, gap móvil de 5px y altura de escritorio de 80px.
 - La prueba de regresión móvil se actualiza a 60px. Sin cambios en JS, DOM, botones, acciones ni z-index.
 - CI del HEAD funcional 6c7cb335: GitHub Actions run 49971346110 SUCCESS, 100/100 PASS, 0 FAIL.
+
+
+AUDITORÍA INICIAL — T-036 / NOMENCLATURA DE IMÁGENES DE CORTES (2026-12-24)
+Rama: GPSpedia2.6_work. HEAD auditado: 3350b13f4f2d8de5be6388d803f4a214a86bb0d0. Archivo principal: JS/Services/admin.js.
+Respaldo específico del archivo: blob original 1c9d2cb99f1e3380c14883efd8c9ac27a4ea2b37 (contenido recuperado íntegramente antes de editar; se comparará el diff posterior únicamente contra este archivo).
+
+Hallazgos:
+- buildCanonicalImageBaseName() elige versionesAplicables mediante truthiness antes de trim; una cadena de espacios bloquea el fallback a tipoEncendido.
+- normalizeOrganizerFilePart_() ya convierte comas y diagonales en separadores de nombre, y el rechazo explícito anterior por esos caracteres ya fue retirado en el commit 3350b13. No debe volver a introducirse esa validación.
+- getCorteFunctionSuffix_() numera por repetición del mismo tipo y no por posición física. Por ello una bomba ubicada en Imagen Corte 3 podría recibir bomba1 en vez de bomba3. También usa abreviaturas internas ign/btn en lugar de nombres funcionales completos solicitados (ignicion/boton).
+- handleUploadAdminImage() usa el campo imgCorteN para identificar la posición de la imagen, pero la nomenclatura delega la numeración a getCorteFunctionSuffix_(); el bloque namingInfo que vacía URLs anteriores no cambia el resultado porque el helper no consulta las URLs. No se debe usar versión, separadores ni nombres de archivo para decidir la posición.
+- La fuente de datos del nombre está en la fila correspondiente de Cortes: modelo, versionesAplicables, tipoEncendido, anoDesde/anoHasta y tipoCorte1/2/3. El slot se determina por el campo imgCorte1/2/3 solicitado.
+
+Diseño de corrección:
+1. Preferir versionesAplicables cuando contenga texto no vacío después de trim; si no, usar tipoEncendido.
+2. Normalizar separadores de múltiples opciones (coma, diagonal y separadores equivalentes) únicamente para el segmento del nombre, sin rechazar la operación.
+3. Generar el tipo funcional completo desde el tipo de corte de la posición seleccionada y añadir el número físico 1/2/3 de esa posición, sin contar repeticiones.
+4. Mantener validaciones de modelo, rango de años, tipo de corte, MIME, URL esperada, compare-and-set, ledger y compensación.
+5. Probar ejemplos Corolla_btn_2020_2025_ignicion1/2, Corolla_btn_2020_2025_bomba3 y fallback Corolla_llave_2020_2025_ignicion1; verificar que versiones múltiples no bloqueen ni cambien la posición.
+
+Alcance: JS/Services/admin.js y una prueba de regresión Node aislada. No se modifican las reglas de ocupación/compare-and-set, el orden de escritura Drive/Sheets, los contratos ni el despliegue Apps Script. No se modifica GPSpedia2.2.5.
