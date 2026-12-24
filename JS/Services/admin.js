@@ -3795,8 +3795,10 @@ function buildCanonicalImageBaseName(vehicleInfo, fieldName) {
         if (!functionCode) throw new Error("El tipo de corte no permite asignar un código funcional inequívoco.");
     }
     if (!functionCode) throw new Error("El campo de imagen no tiene una nomenclatura funcional definida.");
-    const versionOrIgnition = String(info.versionesAplicables || info.tipoEncendido || "").trim();
-    // La versión completa de Cortes identifica el vehículo; sus separadores no indican cortes.
+    const registeredVersion = String(info.versionesAplicables == null ? "" : info.versionesAplicables).trim();
+    const ignitionType = String(info.tipoEncendido == null ? "" : info.tipoEncendido).trim();
+    const versionOrIgnition = registeredVersion || ignitionType;
+    // Las opciones múltiples forman parte del identificador y se normalizan, no se rechazan.
     const model = normalizeOrganizerFilePart_(info.modelo);
     const version = normalizeOrganizerFilePart_(versionOrIgnition);
     const start = String(info.anoDesde === null || info.anoDesde === undefined ? "" : info.anoDesde).trim();
@@ -3836,7 +3838,7 @@ function normalizeOrganizerSegment_(value) {
 function normalizeOrganizerFilePart_(value) {
     return String(value === null || value === undefined ? "" : value)
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .trim().replace(/[\\/,]/g, "_").replace(/\s+/g, "_")
+        .trim().replace(/[\\/,;|]+/g, "_").replace(/\s+/g, "_")
         .replace(/[^a-zA-Z0-9_-]/g, "_").replace(/_+/g, "_")
         .replace(/^_+|_+$/g, "");
 }
@@ -3846,29 +3848,21 @@ function mapCorteTypeToFunctionCode_(value) {
         .replace(/[\u0300-\u036f]/g, "").toLowerCase()
         .replace(/[^a-z0-9]/g, "");
     const matches = [];
-    if (["ignicion", "encendido", "ign", "corteignicion"].some(token => normalized.includes(token))) matches.push("ign");
+    if (["ignicion", "encendido", "ign", "corteignicion"].some(token => normalized.includes(token))) matches.push("ignicion");
     if (["bomba", "bombacombustible", "fuelpump"].some(token => normalized.includes(token))) matches.push("bomba");
-    if (["boton", "pulsador", "button", "btn"].some(token => normalized.includes(token))) matches.push("btn");
+    if (["boton", "pulsador", "button", "btn"].some(token => normalized.includes(token))) matches.push("boton");
     return matches.length === 1 ? matches[0] : "";
 }
 
 function getCorteFunctionSuffix_(typeValues, imageValues, slotIndex) {
     const types = Array.isArray(typeValues) ? typeValues : [];
-    const images = Array.isArray(imageValues) ? imageValues : [];
     const slot = Number(slotIndex);
     if (!Number.isInteger(slot) || slot < 1 || slot > 3) return "";
     const code = mapCorteTypeToFunctionCode_(types[slot - 1]);
     if (!code) return "";
 
-    // Numerar por los tipos de corte de la fila de Cortes, nunca por nombres o URLs de imágenes.
-    let ordinal = 1;
-    for (let index = 0; index < slot - 1; index++) {
-        if (!String(types[index] || "").trim()) continue;
-        const previousCode = mapCorteTypeToFunctionCode_(types[index]);
-        if (!previousCode) return "";
-        if (previousCode === code) ordinal++;
-    }
-    return code + ordinal;
+    // El sufijo identifica la posición física (Imagen Corte 1/2/3), no la repetición del tipo.
+    return code + slot;
 }
 
 function buildCortesImageOrganizerTargets_(cortesValues, cortesFormulas, logosValues, logosFormulas) {
@@ -8791,15 +8785,8 @@ function handleUploadAdminImage(payload, logMessage, modalContext) {
     const operationKey = buildImageUploadOperationKey(operationId, cleanVehicleId, fieldName);
     const extension = getCanonicalImageExtension({ getName: () => filename, getMimeType: () => actualMimeType });
     if (!extension) throw new Error("No se pudo determinar la extensión de la imagen.");
-    // En reemplazos, el campo identifica el corte aunque otros slots tengan tipos incompletos.
-    const cutSlot = String(fieldName).match(/^imgCorte([123])$/);
-    const namingInfo = cutSlot ? Object.assign({}, vehicleInfo) : vehicleInfo;
-    if (cutSlot) {
-        for (let i = 1; i < Number(cutSlot[1]); i++) {
-            if (!mapCorteTypeToFunctionCode_(namingInfo["tipoCorte" + i])) namingInfo["imgCorte" + i] = "";
-        }
-    }
-    const canonicalBaseName = buildCanonicalImageBaseName(namingInfo, fieldName);
+    // El campo imgCorteN identifica la posición exacta; la nomenclatura no depende de otras URLs.
+    const canonicalBaseName = buildCanonicalImageBaseName(vehicleInfo, fieldName);
     const canonicalFilename = canonicalBaseName + extension;
     const url = uploadImageToDrive(fileData, canonicalBaseName, folder, operationKey);
     const fileId = extractDriveFileId(url);
