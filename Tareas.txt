@@ -168,3 +168,6 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 
 
 - T-035: IMPLEMENTADA. Imagen del logo de marca del modal en móvil reducida a 60px (height/min-height/max-height). El contenedor y fila Grid permanecen en 66px; escritorio continúa en 80px. Se conservan ancho automático, alineación derecha y gap móvil de 5px. Prueba de regresión actualizada. CI del HEAD funcional 6c7cb335: GitHub Actions run 49971346110 SUCCESS, 100/100 PASS, 0 FAIL.
+
+
+- T-036: IMPLEMENTACIÓN DE NOMENCLATURA COMPLETADA EN CÓDIGO. ADMIN construye el nombre como Modelo_Versión-o-Encendido_AñoDesde_AñoHasta_TipoCorteNúmero. Prefiere versionesAplicables con contenido y recurre a tipoEncendido si está vacío; tolera opciones separadas por coma, diagonal, punto y coma o barra vertical; numera por posición física imgCorte1/2/3. Prueba dedicada tests/admin-image-nomenclature-regression.mjs y node --check de admin.js. Pendiente CI del último HEAD y validación integrada en Apps Script/Sheets/Drive de prueba; no desplegado.
