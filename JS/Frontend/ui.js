@@ -1215,25 +1215,39 @@ function convertImageToEditable(imgElement, vehicleId, fieldName) {
         const pendingOperation = pendingAdminImageUploads.get(pendingKey);
         if (pendingOperation) {
             const shouldRetry = window.confirm(
-                "Existe un reemplazo pendiente para esta imagen. ¿Deseas reintentar el mismo intento guardado? No se iniciará una sustitución nueva hasta resolverlo."
+                "Existe un reemplazo guardado localmente. ¿Deseas reintentar el mismo intento? Cancelar permite descartarlo."
             );
-            if (!shouldRetry) return;
-
-            uploadInProgress = true;
-            imgElement.src = pendingOperation.fileData;
-            showSavingIndicator("processing", "Recuperando reemplazo pendiente...");
-            try {
-                await submitAdminImageUploadOperation(pendingOperation, imgElement, editSession);
-            } catch (error) {
-                if (isCurrentUiSessionContext_(editSession)) {
-                    imgElement.src = previousSrc;
-                    console.error("No se pudo recuperar el reemplazo pendiente:", error && error.name || "UploadError");
-                    showSavingIndicator("error", "No se pudo confirmar. El intento original quedó guardado; vuelve a hacer clic para reintentar.");
+            if (!shouldRetry) {
+                if (!window.confirm("¿Descartar el intento local y seleccionar otra imagen? La imagen vigente no se eliminará.")) return;
+                uploadInProgress = true;
+                try {
+                    const removed = await removePendingAdminImageUploadConfirmed_(pendingOperation, editSession);
+                    if (!removed) throw new Error("No se pudo descartar el intento local.");
+                } catch (error) {
+                    if (isCurrentUiSessionContext_(editSession)) showSavingIndicator("error", error.message || "No se pudo descartar el intento local.");
+                    return;
+                } finally {
+                    uploadInProgress = false;
                 }
-            } finally {
-                uploadInProgress = false;
+                if (!isCurrentUiSessionContext_(editSession)) return;
+            } else {
+                uploadInProgress = true;
+                imgElement.src = pendingOperation.fileData;
+                showSavingIndicator("processing", "Recuperando reemplazo pendiente...");
+                try {
+                    await submitAdminImageUploadOperation(pendingOperation, imgElement, editSession);
+                } catch (error) {
+                    if (isCurrentUiSessionContext_(editSession)) {
+                        imgElement.src = previousSrc;
+                        console.error("No se pudo recuperar el reemplazo pendiente:", error && error.name || "UploadError");
+                        showSavingIndicator("error", "No se pudo confirmar. El intento original quedó guardado; vuelve a hacer clic para reintentar.");
+                    }
+                } finally {
+                    uploadInProgress = false;
+                }
+
+                return;
             }
-            return;
         }
 
         const fileInput = document.createElement("input");
