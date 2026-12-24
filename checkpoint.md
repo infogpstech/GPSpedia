@@ -1,3 +1,20 @@
+# Checkpoint — T-036 nomenclatura de imágenes de cortes (2026-12-24)
+
+## Estado
+- Repositorio: infogpstech/GPSpedia.
+- Rama de trabajo: GPSpedia2.6_work.
+- Rama protegida: GPSpedia2.2.5; no modificada.
+- HEAD de implementación: 9510bcd5dc0fa40f0de53c049cf3ca6c58c9bb52; HEAD de pruebas/documentación: en actualización.
+- Archivo funcional: JS/Services/admin.js.
+- Regla de nombre: Modelo_Versión-o-Encendido_AñoDesde_AñoHasta_TipoCorteNúmero.
+- El segmento de versión usa versionesAplicables si no está vacío; en caso contrario usa tipoEncendido. Comas, diagonales, punto y coma y barra vertical se convierten en separadores del nombre.
+- El número del sufijo es el slot físico de la imagen: imgCorte1→1, imgCorte2→2, imgCorte3→3. Tipos funcionales: ignicion, bomba y boton.
+- Prueba: tests/admin-image-nomenclature-regression.mjs; incluye extracción de funciones reales y comprobación node --check de admin.js.
+- Respaldo específico previo de admin.js: blob 1c9d2cb99f1e3380c14883efd8c9ac27a4ea2b37. El diff se revisó contra ese estado; no se creó respaldo de todo el repositorio.
+- No se ha desplegado Apps Script. La confirmación en Sheets/Drive reales sigue pendiente.
+
+---
+
 # Checkpoint — T-028 editores enriquecidos y persistencia de colores (2026-12-15)
 
 ## Estado de implementación
