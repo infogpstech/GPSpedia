@@ -802,3 +802,31 @@ Code Review del ajuste de medición: pendiente de CI del HEAD final; revisar el 
 - La prueba de regresión ahora comprueba estas reglas y mantiene controles para salto completo del nombre, variante below-logo, ausencia de offsets y balance de llaves.
 - No se modificaron botones/acciones, DOM, JS ni backend.
 - Dictamen pendiente: ejecutar prueba y CI del HEAD final, revisar diff completo y confirmar comportamiento visual en navegador real.
+
+
+## T-036 — Code Review estático de nomenclatura de imágenes de cortes (2026-12-24)
+
+### Alcance revisado
+- Archivo funcional: JS/Services/admin.js.
+- Prueba: tests/admin-image-nomenclature-regression.mjs.
+- Respaldo específico previo: blob 1c9d2cb99f1e3380c14883efd8c9ac27a4ea2b37.
+- Comparación de cambios funcionales desde el respaldo: 11 líneas añadidas y 24 eliminadas; únicamente los bloques de selección de versión/fallback, normalización de opciones, código funcional/sufijo y preparación del nombre en handleUploadAdminImage().
+
+### Safety & Side Effects
+- La versión del vehículo se obtiene de versionesAplicables cuando tiene contenido real; los valores vacíos o con espacios usan tipoEncendido.
+- Los separadores múltiples se convierten en _ solo para el segmento del nombre. No se rechazan comas, diagonales, punto y coma ni barra vertical.
+- La numeración del corte se deriva del slot solicitado (imgCorte1/2/3), no de cuántas veces aparece el mismo tipo. Esto conserva la correspondencia física de las columnas.
+- Los códigos de corte quedan como ignicion, bomba y boton. La identificación del tipo continúa validándose de forma inequívoca.
+- Se retiró únicamente el bloque namingInfo que vaciaba URLs de slots anteriores sin cambiar el resultado del helper. El campo imgCorteN sigue identificando el slot; expectedCurrentValue, expectedSourceEventId, validación de MIME, compare-and-set, journal, integridad Drive y compensación permanecen sin cambios.
+- No se modificaron hojas, encabezados, contratos de API, frontend, ledger, permisos ni secuencia de escritura.
+- La función de organización de imágenes reutiliza getCorteFunctionSuffix_(), por lo que aplica la misma nomenclatura por posición.
+
+### Pruebas
+- GitHub Actions run 51642550349, commit 5fa915556e0f2bffe1bd48c3bd98809375372a66: success, 106/106 PASS, 0 FAIL, 0 skipped.
+- La prueba ejecuta las funciones reales extraídas de admin.js para los ejemplos Corolla, fallback de tipoEncendido, opciones múltiples, posiciones 1/2/3 y validaciones de error.
+- node --check JS/Services/admin.js: PASS dentro de la suite.
+- La compilación Jekyll de GitHub Pages para el HEAD intermedio fue cancelada por un push posterior; la prueba Node no depende de esa compilación. La compilación de Pages del HEAD final se comprobará por separado.
+- No se ejecutó Apps Script, Spreadsheet ni Drive reales. No se desplegó el servicio.
+
+### Dictamen
+Code Review estático: APROBADO para el alcance de nomenclatura y pruebas aisladas. La validación de integración en Apps Script/Sheets/Drive requiere entorno de prueba autorizado. GPSpedia2.2.5 permanece sin modificar.
