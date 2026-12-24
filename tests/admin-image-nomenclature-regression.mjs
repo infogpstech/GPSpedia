@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -66,4 +67,9 @@ test('nomenclatura: conserva validaciones de tipo de corte, campo y años', () =
     assert.throws(() => api.buildCanonicalImageBaseName({ ...vehicle, tipoCorte1: 'Desconocido' }, 'imgCorte1'), /tipo de corte/);
     assert.throws(() => api.buildCanonicalImageBaseName({ ...vehicle, anoDesde: 2026, anoHasta: 2020 }, 'imgCorte1'), /invertido/);
     assert.throws(() => api.buildCanonicalImageBaseName(vehicle, 'imgCorte4'), /nomenclatura funcional/);
+});
+
+test('ADMIN: el archivo completo conserva sintaxis JavaScript válida', () => {
+    const result = spawnSync(process.execPath, ['--check', resolve(root, 'JS/Services/admin.js')], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr || result.stdout || 'node --check falló');
 });
