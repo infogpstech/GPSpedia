@@ -509,3 +509,15 @@ ENTRADA 019 — T-035 (2026-12-17)
 - El contenedor del encabezado y la fila Grid se mantienen en 66px para conservar la geometría y el espacio del título; solo se reduce la imagen del logo. Escritorio permanece en 80px.
 - Prueba `tests/detail-header-title-spacing-regression.mjs` actualizada para validar 60px en móvil.
 - No se modificaron JS, DOM, botones ni acciones. CI del HEAD funcional 6c7cb335: GitHub Actions run 49971346110 SUCCESS, 100/100 PASS, 0 FAIL.
+
+
+ENTRADA T-036 — Nomenclatura canónica de imágenes de cortes (2026-12-24)
+- Archivo: JS/Services/admin.js.
+- buildCanonicalImageBaseName() ahora utiliza versionesAplicables solo cuando contiene texto después de trim; si está vacío, usa tipoEncendido.
+- normalizeOrganizerFilePart_() normaliza coma, diagonal, punto y coma y barra vertical como separadores de opciones, sin rechazar la carga.
+- mapCorteTypeToFunctionCode_() produce los segmentos funcionales ignicion, bomba y boton.
+- getCorteFunctionSuffix_() utiliza la posición real del campo imgCorte1/2/3 como número final. Ejemplos: ignicion1, ignicion2 y bomba3; no cuenta repeticiones del tipo.
+- handleUploadAdminImage() entrega directamente la fila de Cortes al constructor de nombres; se eliminó el bloque que vaciaba URLs de posiciones anteriores, ya que no determinaba el slot y no influía en el nombre.
+- Pruebas: tests/admin-image-nomenclature-regression.mjs; incluye ejemplos Corolla, opciones múltiples, fallback tipoEncendido, posición física, tipos y años inválidos, y node --check del archivo ADMIN completo.
+- Commit de implementación: 9510bcd5dc0fa40f0de53c049cf3ca6c58c9bb52. Prueba ampliada: 5fa915556e0f2bffe1bd48c3bd98809375372a66.
+- Se conserva la validación de MIME, URL/evento esperado, compare-and-set, ledger y compensación. No se desplegó Apps Script ni se modificó GPSpedia2.2.5.
