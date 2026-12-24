@@ -8792,7 +8792,15 @@ function handleUploadAdminImage(payload, logMessage, modalContext) {
     const operationKey = buildImageUploadOperationKey(operationId, cleanVehicleId, fieldName);
     const extension = getCanonicalImageExtension({ getName: () => filename, getMimeType: () => actualMimeType });
     if (!extension) throw new Error("No se pudo determinar la extensión de la imagen.");
-    const canonicalBaseName = buildCanonicalImageBaseName(vehicleInfo, fieldName);
+    // En reemplazos, el campo identifica el corte aunque otros slots tengan tipos incompletos.
+    const cutSlot = String(fieldName).match(/^imgCorte([123])$/);
+    const namingInfo = cutSlot ? Object.assign({}, vehicleInfo) : vehicleInfo;
+    if (cutSlot) {
+        for (let i = 1; i < Number(cutSlot[1]); i++) {
+            if (!mapCorteTypeToFunctionCode_(namingInfo["tipoCorte" + i])) namingInfo["imgCorte" + i] = "";
+        }
+    }
+    const canonicalBaseName = buildCanonicalImageBaseName(namingInfo, fieldName);
     const canonicalFilename = canonicalBaseName + extension;
     const url = uploadImageToDrive(fileData, canonicalBaseName, folder, operationKey);
     const fileId = extractDriveFileId(url);
