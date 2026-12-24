@@ -3796,7 +3796,7 @@ function buildCanonicalImageBaseName(vehicleInfo, fieldName) {
     }
     if (!functionCode) throw new Error("El campo de imagen no tiene una nomenclatura funcional definida.");
     const versionOrIgnition = String(info.versionesAplicables || info.tipoEncendido || "").trim();
-    if (/[\/,]/.test(versionOrIgnition)) throw new Error("La versión o el tipo de encendido contiene varias opciones; requiere revisión.");
+    // La versión completa de Cortes identifica el vehículo; sus separadores no indican cortes.
     const model = normalizeOrganizerFilePart_(info.modelo);
     const version = normalizeOrganizerFilePart_(versionOrIgnition);
     const start = String(info.anoDesde === null || info.anoDesde === undefined ? "" : info.anoDesde).trim();
@@ -3860,11 +3860,10 @@ function getCorteFunctionSuffix_(typeValues, imageValues, slotIndex) {
     const code = mapCorteTypeToFunctionCode_(types[slot - 1]);
     if (!code) return "";
 
-    // La numeración representa recursos realmente registrados, no solo posiciones tipadas.
-    // El slot actual cuenta como el siguiente recurso; los anteriores vacíos no consumen ordinal.
+    // Numerar por los tipos de corte de la fila de Cortes, nunca por nombres o URLs de imágenes.
     let ordinal = 1;
     for (let index = 0; index < slot - 1; index++) {
-        if (!String(images[index] || "").trim()) continue;
+        if (!String(types[index] || "").trim()) continue;
         const previousCode = mapCorteTypeToFunctionCode_(types[index]);
         if (!previousCode) return "";
         if (previousCode === code) ordinal++;
@@ -3949,7 +3948,7 @@ function buildCortesImageOrganizerTargets_(cortesValues, cortesFormulas, logosVa
         if (!brand) baseReasons.push("missing_brand");
         if (!model) baseReasons.push("missing_model");
         if (!versionSegment) baseReasons.push("missing_version_or_ignition");
-        if (/[\/,]/.test(versionOrIgnition)) baseReasons.push("multiple_versions_or_ignitions_require_review");
+        // Los separadores de versión no representan cortes distintos.
         if (!start || !end) baseReasons.push("missing_or_invalid_year_range");
         else if (Number(start) > Number(end)) baseReasons.push("reversed_year_range");
         const folderSegments = [category, brand, model, versionSegment, start && end ? start + "-" + end : ""].filter(Boolean);
