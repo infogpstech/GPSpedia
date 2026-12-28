@@ -1386,7 +1386,7 @@ bindAddCutDomActions_();
             if (!vehicleId) throw new Error('No se pudo identificar el vehículo al que se asociará el vídeo.');
             const session = getCurrentSessionForOwner(state.userId);
             const videoUrl = 'https://www.youtube.com/watch?v=' + videoId;
-            const vehicle = state.vehicleInfo || {};
+            const vehicle = (state.matches || []).find(item => String(item.id) === vehicleId) || state.vehicleInfo || {};
             const marca = String(vehicle.marca || '').trim();
             const modelo = String(vehicle.modelo || '').trim();
             const anoDesde = String(vehicle.anoDesde || '').trim();
@@ -1394,14 +1394,11 @@ bindAddCutDomActions_();
             const rangoAnos = anoHasta && anoHasta !== anoDesde ? anoDesde + ' - ' + anoHasta : anoDesde;
             const versions = String(vehicle.versionesAplicables || '').split(/[\\/,]/).map(value => value.trim()).filter(Boolean);
             const singleVersion = versions.length === 1 ? versions[0] : '';
-            const title = [marca, '-', modelo, singleVersion, rangoAnos].filter(Boolean).join(' ').replace(/\\s+-\\s+/, ' - ');
-            let description;
-            if (singleVersion) {
-                description = ('En este video veremos cómo se trabaja ' + modelo + ' ' + singleVersion + ' ' + rangoAnos).trim();
-            } else {
-                description = ('En este video veremos cómo se trabaja ' + modelo + ' ' + String(vehicle.tipoEncendido || '') + ' ' + rangoAnos).replace(/\\s+/g, ' ').trim();
-                if (versions.length > 1) description += '\\nVersiones aplicables: ' + versions.join(' / ');
-            }
+            const title = (marca ? marca + ' - ' : '') + modelo +
+                (singleVersion ? ' ' + singleVersion : '') + (rangoAnos ? ' ' + rangoAnos : '');
+            const descriptionParts = ['En este video veremos cómo se trabaja', modelo, singleVersion || String(vehicle.tipoEncendido || '').trim(), rangoAnos].filter(Boolean);
+            let description = descriptionParts.join(' ');
+            if (versions.length > 1) description += '\\nVersiones aplicables: ' + versions.join(' / ');
 
             const storageKey = 'gpsepedia_addcut_video_approval_' + encodeURIComponent(vehicleId) + '_' + videoId;
             let opVideoId = '';
