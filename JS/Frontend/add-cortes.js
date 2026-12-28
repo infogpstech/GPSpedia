@@ -1398,7 +1398,7 @@ bindAddCutDomActions_();
                 (singleVersion ? ' ' + singleVersion : '') + (rangoAnos ? ' ' + rangoAnos : '');
             const descriptionParts = ['En este video veremos cómo se trabaja', modelo, singleVersion || String(vehicle.tipoEncendido || '').trim(), rangoAnos].filter(Boolean);
             let description = descriptionParts.join(' ');
-            if (versions.length > 1) description += '\\nVersiones aplicables: ' + versions.join(' / ');
+            if (versions.length > 1) description += '\nVersiones aplicables: ' + versions.join(' / ');
 
             const storageKey = 'gpsepedia_addcut_video_approval_' + encodeURIComponent(vehicleId) + '_' + videoId;
             let opVideoId = '';
