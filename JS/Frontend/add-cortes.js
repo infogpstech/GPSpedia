@@ -1282,8 +1282,14 @@ bindAddCutDomActions_();
 
             // Configurar botón de subida directa a YouTube en Etapa 3
             const uploadYtBtn = document.getElementById('btn-addcorte-upload-video');
+            const videoUrlInput = document.getElementById('videoGuiaUrl');
             if (uploadYtBtn) {
                 uploadYtBtn.onclick = () => {
+                    if (videoUrlInput && videoUrlInput.value.trim()) {
+                        alert('Usa el enlace de YouTube o la subida directa del archivo, no ambas opciones.');
+                        videoUrlInput.focus();
+                        return;
+                    }
                     // Datos del vehículo desde state.vehicleInfo o match
                     const vInfo = state.vehicleInfo || {};
                     const marca = vInfo.marca || (match ? match.marca : '');
@@ -1329,6 +1335,7 @@ bindAddCutDomActions_();
                             const badge = document.getElementById('video-upload-status-badge');
                             if (badge) badge.style.display = 'block';
                             if (uploadYtBtn) {
+                                uploadYtBtn.dataset.approvalSubmitted = 'true';
                                 uploadYtBtn.disabled = true;
                                 uploadYtBtn.innerHTML = '<i class="fa-solid fa-clock"></i> Solicitud pendiente de aprobación';
                             }
@@ -1337,6 +1344,865 @@ bindAddCutDomActions_();
                 };
             }
 
+        }
+
+        function getStage3YouTubeVideoId_(value) {
+            const candidate = String(value || '').trim();
+            if (!candidate) return null;
+            if (/^[A-Za-z0-9_-]{11}$/.test(candidate)) return candidate;
+            let parsed;
+            try { parsed = new URL(candidate); } catch (_) { return null; }
+            if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port) return null;
+            const host = parsed.hostname.toLowerCase();
+            const pattern = '[A-Za-z0-9_-]{11}';
+            let match = null;
+            if (host === 'youtu.be') {
+                match = parsed.pathname.match(new RegExp('^/(' + pattern + ')/?
+            const visible = String(value || '')
+                .replace(/<img\b[^>]*>/gi, ' imagen ')
+                .replace(/<br\s*\/?\s*>/gi, ' ')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+                .replace(/[\u200B-\u200D\uFEFF]/g, ' ')
+                .trim();
+            return visible !== '';
+        }
+
+        function hasSupplementaryPayloadContent_(payload) {
+            const data = payload && typeof payload === 'object' ? payload : {};
+            return ['apertura', 'cableAlimen', 'cableAlimen2', 'cableAlimen3', 'notaImportante']
+                .some(field => hasSupplementaryEditorContent_(data[field])) ||
+                ['imgApertura', 'imgCableAlimen', 'imgCableAlimen2', 'imgCableAlimen3']
+                    .some(field => hasSupplementaryEditorContent_(data[field]));
+        }
+
+        async function finishWithoutSupplementaryInfo_() {
+            // Limpia solo una operación suplementaria vacía de este mismo usuario/vehículo.
+            // Nunca elimina una operación principal de corte ni un aporte con contenido.
+            try {
+                const pendingResult = await getAddCutOperationPendingOperation(state.userId);
+                const pending = pendingResult && pendingResult.available === true ? pendingResult.operation : null;
+                if (pending && pending.operationType === 'addSupplementaryInfo' &&
+                    pending.ownerId === state.userId &&
+                    String(pending.vehicleId || '') === String(state.selectedVehicleId || '') &&
+                    !hasSupplementaryPayloadContent_(pending.requestData)) {
+                    const removed = await removeAddCutOperationPendingOperation(
+                        pending.ownerId, pending.id, pending.operationHash
+                    );
+                    if (!removed || removed.removed !== true) {
+                        diagnostics.warn('supplementary.empty-snapshot-cleanup-unconfirmed', {
+                            stage: 'supplementary', errorCode: 'CLEANUP_UNCONFIRMED'
+                        });
+                    }
+                }
+            } catch (cleanupError) {
+                diagnostics.warn('supplementary.empty-snapshot-cleanup-failed', {
+                    stage: 'supplementary', errorCode: cleanupError && cleanupError.name || 'CleanupError'
+                });
+            }
+            // La escritura del corte ya fue confirmada en el paso 2; no hay nada más que guardar.
+            window.location.href = '../index.html';
+        }
+
+        async function handleStage3Submit(e){
+            e.preventDefault();if(isSubmittingStage3)return;if(pendingOperationRecoveryPromise){console.warn('[add-cortes] Reconciliación en curso; submit suplementario bloqueado.');return;}
+            isSubmittingStage3=true;const btn=e.target.querySelector('button[type="submit"]');toggleLoading(true);if(btn)btn.classList.add('btn-loading');
+            try{
+                await submitStage3YouTubeLinkForApproval_();
+                const cable=document.getElementById('cableAlimen').value,apertura=document.getElementById('apertura').value;
+                const nota=document.getElementById('notaImportante').value,cf=document.getElementById('imgCableAlimen'),of=document.getElementById('imgApertura');
+                const slot=state.cableSlotToRegister||1;
+                const hasOpening=hasSupplementaryEditorContent_(apertura)||Boolean(of&&of.files&&of.files.length);
+                const hasFeed=hasSupplementaryEditorContent_(cable)||Boolean(cf&&cf.files&&cf.files.length);
+                if(!hasOpening&&!hasFeed&&!hasSupplementaryEditorContent_(nota)){
+                    await finishWithoutSupplementaryInfo_();
+                    return;
+                }
+                const [imgCable,imgOpening]=await Promise.all([
+                    fileToBase64(cf&&cf.files?cf.files[0]:null),
+                    fileToBase64(of&&of.files?of.files[0]:null)
+                ]);
+                const payload={vehicleId:state.selectedVehicleId,apertura,notaImportante:nota,imgApertura:imgOpening,timestamp:state.timestamp};
+                if(slot===1){payload.cableAlimen=cable;payload.imgCableAlimen=imgCable;}else if(slot===2){payload.cableAlimen2=cable;payload.imgCableAlimen2=imgCable;}else if(slot===3){payload.cableAlimen3=cable;payload.imgCableAlimen3=imgCable;}
+                const pending=await getOrCreateSupplementaryOperation_(payload),session=getCurrentSessionForOwner(state.userId),request=Object.assign({},pending.requestData,{userId:session.userId,sessionToken:session.sessionToken});
+                const result=await routeAction('addSupplementaryInfo',request);if(!result||result.status!=='success'||String(result.vehicleId||'').trim()!==String(state.selectedVehicleId).trim())throw Error(result&&result.message||'WRITE no confirmó el guardado para el vehículo seleccionado.');
+                const expected=pending.requestData.contributionOpIds||{},events=Array.isArray(result.contributionEvents)?result.contributionEvents:[];
+                const eventsConfirmed=['opening','feed'].every(kind=>{const id=String(expected[kind]||'');return !id||events.some(e=>e&&e.kind===kind&&e.opId===id&&e.eventId);});
+                if(!eventsConfirmed)diagnostics.error('supplementary.write-event-unconfirmed',{stage:'supplementary',opId:pending.id});
+                else{try{const removed=await removeAddCutOperationPendingOperation(pending.ownerId,pending.id,pending.operationHash);if(!removed||removed.removed!==true)diagnostics.warn('supplementary.pending-cleanup-unconfirmed',{stage:'supplementary',opId:pending.id});}catch(cleanupError){diagnostics.warn('supplementary.pending-cleanup-failed',{stage:'supplementary',opId:pending.id,errorCode:cleanupError&&cleanupError.name||'CleanupError'});}}
+                // WRITE confirma la materialización física y los eventos; se evita una lectura HTTP duplicada a CATALOG.
+                window.location.href='../index.html';
+            }catch(error){diagnostics.error('supplementary.submit-failed',{stage:'supplementary',errorCode:error&&error.name||'SupplementaryError'});showConciseAlert_("No se pudo agregar el corte, intenta más tarde");
+            }finally{isSubmittingStage3=false;if(btn)btn.classList.remove('btn-loading');void resumePendingOperationRecovery();toggleLoading(false);}
+        }
+
+        // --- UI & UTILITY HELPERS ---
+        function showPhase(phaseId) {
+            document.querySelectorAll('.form-phase').forEach(p => p.classList.remove('active'));
+            document.getElementById(`stage-${phaseId}`).classList.add('active');
+        }
+
+        function toggleLoading(isLoading) {
+            activeLoadingOperations = isLoading ? activeLoadingOperations + 1 : Math.max(0, activeLoadingOperations - 1);
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) overlay.style.display = activeLoadingOperations > 0 ? 'flex' : 'none';
+        }
+
+        function populateSelect(id, options, defaultValue = "") {
+            const select = document.getElementById(id);
+            if (!select) return;
+            select.replaceChildren();
+
+            const placeholder = document.createElement('option');
+            placeholder.value = "";
+            placeholder.textContent = "Selecciona...";
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+
+            (Array.isArray(options) ? options : []).forEach(value => {
+                const optionValue = String(value == null ? "" : value).trim();
+                if (!optionValue) return;
+                const option = document.createElement('option');
+                option.value = optionValue;
+                option.textContent = optionValue;
+                select.appendChild(option);
+            });
+
+            select.disabled = select.options.length <= 1;
+            if (defaultValue) select.value = String(defaultValue);
+        }
+
+        function setupImagePreview(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            if (!input || !preview) return;
+            input.addEventListener('change', () => {
+                const file = input.files && input.files[0];
+                if (!file) { preview.src = ''; return; }
+                preview.src = '';
+                if (file.size === 0) {
+                    diagnostics.warn('image.preview-empty-file', { stage: 'image-preview', errorCode: 'EmptyFile' });
+                    return;
+                }
+                if (Number.isFinite(file.size) && file.size > 10 * 1024 * 1024) {
+                    diagnostics.warn('image.preview-too-large', { stage: 'image-preview', errorCode: 'ImageTooLarge' });
+                    return;
+                }
+                fileToBase64(file).then(dataUrl => {
+                    if (typeof dataUrl === 'string' && dataUrl.startsWith('data:')) preview.src = dataUrl;
+                }).catch(error => {
+                    diagnostics.warn('image.preview-read-failed', { stage: 'image-preview', errorCode: error && error.name || 'FileReadError' });
+                });
+            });
+        }
+
+        function resetImagePreviews() {
+            document.querySelectorAll('.image-preview').forEach(img => img.src = '');
+        }
+
+        const imageFileReadCache = new WeakMap();
+        function fileToBase64(file) {
+            if (!file) return Promise.resolve(null);
+            if (imageFileReadCache.has(file)) return imageFileReadCache.get(file);
+            const readPromise = new Promise((resolve, reject) => {
+                if (!file) { resolve(null); return; }
+                if (typeof file.size === 'number' && file.size === 0) {
+                    const emptyFileError = new Error('FILE_EMPTY');
+                    emptyFileError.name = 'FileReadError';
+                    reject(emptyFileError);
+                    return;
+                }
+                if (Number.isFinite(file.size) && file.size > 10 * 1024 * 1024) {
+                    const sizeError = new Error('IMAGE_TOO_LARGE');
+                    sizeError.name = 'ImageSizeError';
+                    reject(sizeError);
+                    return;
+                }
+                const declaredMime = String(file.type || '').trim().toLowerCase();
+                const supportedMimeTypes = new Set([
+                    'image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/x-png',
+                    'image/gif', 'image/webp', 'image/svg+xml', 'image/bmp', 'image/x-ms-bmp',
+                    'image/tiff', 'image/heic', 'image/heif', 'image/avif', 'image/x-icon',
+                    'image/vnd.microsoft.icon'
+                ]);
+                if (!supportedMimeTypes.has(declaredMime)) {
+                    const mimeError = new Error('IMAGE_MIME_UNSUPPORTED');
+                    mimeError.name = 'ImageMimeError';
+                    reject(mimeError);
+                    return;
+                }
+                try {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const result = typeof reader.result === 'string' ? reader.result : '';
+                        const match = result.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/i);
+                        if (!match || match[1].toLowerCase() !== declaredMime) {
+                            const invalidResultError = new Error('FILE_READ_MIME_MISMATCH');
+                            invalidResultError.name = 'ImageMimeError';
+                            reject(invalidResultError);
+                            return;
+                        }
+                        resolve(result);
+                    };
+                    reader.onerror = () => {
+                        const readError = new Error('FILE_READ_FAILED');
+                        readError.name = 'FileReadError';
+                        reject(readError);
+                    };
+                    reader.onabort = () => {
+                        const abortError = new Error('FILE_READ_ABORTED');
+                        abortError.name = 'FileReadError';
+                        reject(abortError);
+                    };
+                    reader.readAsDataURL(file);
+                } catch (_) {
+                    const startError = new Error('FILE_READ_START_FAILED');
+                    startError.name = 'FileReadError';
+                    reject(startError);
+                }
+            });
+            imageFileReadCache.set(file, readPromise);
+            readPromise.catch(() => {
+                if (imageFileReadCache.get(file) === readPromise) imageFileReadCache.delete(file);
+            });
+            return readPromise;
+        }
+
+        // Ayudas contextuales: se abren al pulsar y pueden cerrarse con Escape o fuera del control.
+        const closeContextHelp = (restoreFocus = false) => {
+            document.querySelectorAll('.gp-help-trigger[aria-expanded="true"]').forEach(button => {
+                const panel = document.getElementById(button.getAttribute('aria-controls'));
+                button.setAttribute('aria-expanded', 'false');
+                if (panel) panel.hidden = true;
+                button.removeAttribute('aria-describedby');
+                if (restoreFocus) button.focus();
+            });
+        };
+        document.addEventListener('click', event => {
+            const button = event.target instanceof Element ? event.target.closest('.gp-help-trigger') : null;
+            if (!button) { if (!(event.target instanceof Element) || !event.target.closest('.gp-help-popover')) closeContextHelp(); return; }
+            const panel = document.getElementById(button.getAttribute('aria-controls'));
+            if (!panel) return;
+            const shouldOpen = button.getAttribute('aria-expanded') !== 'true';
+            closeContextHelp();
+            if (shouldOpen) { button.setAttribute('aria-expanded', 'true'); button.setAttribute('aria-describedby', panel.id); panel.hidden = false; }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && document.querySelector('.gp-help-trigger[aria-expanded="true"]')) closeContextHelp(true);
+        });
+
+        // El lightbox habilita temporalmente el zoom y restaura el viewport restringido al cerrarse.
+
+        // --- LÓGICA DE NAVEGACIÓN (BOTÓN ATRÁS / GESTOS) ---
+        window.addEventListener('popstate', (event) => {
+            // El lightbox se abrió después del overlay y debe cerrarse primero.
+            const lightbox = document.getElementById('lightbox');
+            if (lightbox && lightbox.classList.contains('visible')) {
+                window.cerrarLightbox(true); // Pasar true para evitar bucle de back()
+                return;
+            }
+
+            // Después del lightbox, cerrar solo el overlay superior administrado.
+            const state = event.state || {};
+            if (overlayHistory.getStack().length > 0 ||
+                Object.prototype.hasOwnProperty.call(state, overlayHistoryStateKey)) {
+                overlayHistory.handlePopState(state);
+                return;
+            }
+        });));
+            } else if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
+                if (parsed.pathname === '/watch') {
+                    const ids = parsed.searchParams.getAll('v');
+                    return ids.length === 1 && new RegExp('^' + pattern + '
+            const visible = String(value || '')
+                .replace(/<img\b[^>]*>/gi, ' imagen ')
+                .replace(/<br\s*\/?\s*>/gi, ' ')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+                .replace(/[\u200B-\u200D\uFEFF]/g, ' ')
+                .trim();
+            return visible !== '';
+        }
+
+        function hasSupplementaryPayloadContent_(payload) {
+            const data = payload && typeof payload === 'object' ? payload : {};
+            return ['apertura', 'cableAlimen', 'cableAlimen2', 'cableAlimen3', 'notaImportante']
+                .some(field => hasSupplementaryEditorContent_(data[field])) ||
+                ['imgApertura', 'imgCableAlimen', 'imgCableAlimen2', 'imgCableAlimen3']
+                    .some(field => hasSupplementaryEditorContent_(data[field]));
+        }
+
+        async function finishWithoutSupplementaryInfo_() {
+            // Limpia solo una operación suplementaria vacía de este mismo usuario/vehículo.
+            // Nunca elimina una operación principal de corte ni un aporte con contenido.
+            try {
+                const pendingResult = await getAddCutOperationPendingOperation(state.userId);
+                const pending = pendingResult && pendingResult.available === true ? pendingResult.operation : null;
+                if (pending && pending.operationType === 'addSupplementaryInfo' &&
+                    pending.ownerId === state.userId &&
+                    String(pending.vehicleId || '') === String(state.selectedVehicleId || '') &&
+                    !hasSupplementaryPayloadContent_(pending.requestData)) {
+                    const removed = await removeAddCutOperationPendingOperation(
+                        pending.ownerId, pending.id, pending.operationHash
+                    );
+                    if (!removed || removed.removed !== true) {
+                        diagnostics.warn('supplementary.empty-snapshot-cleanup-unconfirmed', {
+                            stage: 'supplementary', errorCode: 'CLEANUP_UNCONFIRMED'
+                        });
+                    }
+                }
+            } catch (cleanupError) {
+                diagnostics.warn('supplementary.empty-snapshot-cleanup-failed', {
+                    stage: 'supplementary', errorCode: cleanupError && cleanupError.name || 'CleanupError'
+                });
+            }
+            // La escritura del corte ya fue confirmada en el paso 2; no hay nada más que guardar.
+            window.location.href = '../index.html';
+        }
+
+        async function handleStage3Submit(e){
+            e.preventDefault();if(isSubmittingStage3)return;if(pendingOperationRecoveryPromise){console.warn('[add-cortes] Reconciliación en curso; submit suplementario bloqueado.');return;}
+            isSubmittingStage3=true;const btn=e.target.querySelector('button[type="submit"]');toggleLoading(true);if(btn)btn.classList.add('btn-loading');
+            try{
+                const cable=document.getElementById('cableAlimen').value,apertura=document.getElementById('apertura').value;
+                const nota=document.getElementById('notaImportante').value,cf=document.getElementById('imgCableAlimen'),of=document.getElementById('imgApertura');
+                const slot=state.cableSlotToRegister||1;
+                const hasOpening=hasSupplementaryEditorContent_(apertura)||Boolean(of&&of.files&&of.files.length);
+                const hasFeed=hasSupplementaryEditorContent_(cable)||Boolean(cf&&cf.files&&cf.files.length);
+                if(!hasOpening&&!hasFeed&&!hasSupplementaryEditorContent_(nota)){
+                    await finishWithoutSupplementaryInfo_();
+                    return;
+                }
+                const [imgCable,imgOpening]=await Promise.all([
+                    fileToBase64(cf&&cf.files?cf.files[0]:null),
+                    fileToBase64(of&&of.files?of.files[0]:null)
+                ]);
+                const payload={vehicleId:state.selectedVehicleId,apertura,notaImportante:nota,imgApertura:imgOpening,timestamp:state.timestamp};
+                if(slot===1){payload.cableAlimen=cable;payload.imgCableAlimen=imgCable;}else if(slot===2){payload.cableAlimen2=cable;payload.imgCableAlimen2=imgCable;}else if(slot===3){payload.cableAlimen3=cable;payload.imgCableAlimen3=imgCable;}
+                const pending=await getOrCreateSupplementaryOperation_(payload),session=getCurrentSessionForOwner(state.userId),request=Object.assign({},pending.requestData,{userId:session.userId,sessionToken:session.sessionToken});
+                const result=await routeAction('addSupplementaryInfo',request);if(!result||result.status!=='success'||String(result.vehicleId||'').trim()!==String(state.selectedVehicleId).trim())throw Error(result&&result.message||'WRITE no confirmó el guardado para el vehículo seleccionado.');
+                const expected=pending.requestData.contributionOpIds||{},events=Array.isArray(result.contributionEvents)?result.contributionEvents:[];
+                const eventsConfirmed=['opening','feed'].every(kind=>{const id=String(expected[kind]||'');return !id||events.some(e=>e&&e.kind===kind&&e.opId===id&&e.eventId);});
+                if(!eventsConfirmed)diagnostics.error('supplementary.write-event-unconfirmed',{stage:'supplementary',opId:pending.id});
+                else{try{const removed=await removeAddCutOperationPendingOperation(pending.ownerId,pending.id,pending.operationHash);if(!removed||removed.removed!==true)diagnostics.warn('supplementary.pending-cleanup-unconfirmed',{stage:'supplementary',opId:pending.id});}catch(cleanupError){diagnostics.warn('supplementary.pending-cleanup-failed',{stage:'supplementary',opId:pending.id,errorCode:cleanupError&&cleanupError.name||'CleanupError'});}}
+                // WRITE confirma la materialización física y los eventos; se evita una lectura HTTP duplicada a CATALOG.
+                window.location.href='../index.html';
+            }catch(error){diagnostics.error('supplementary.submit-failed',{stage:'supplementary',errorCode:error&&error.name||'SupplementaryError'});showConciseAlert_("No se pudo agregar el corte, intenta más tarde");
+            }finally{isSubmittingStage3=false;if(btn)btn.classList.remove('btn-loading');void resumePendingOperationRecovery();toggleLoading(false);}
+        }
+
+        // --- UI & UTILITY HELPERS ---
+        function showPhase(phaseId) {
+            document.querySelectorAll('.form-phase').forEach(p => p.classList.remove('active'));
+            document.getElementById(`stage-${phaseId}`).classList.add('active');
+        }
+
+        function toggleLoading(isLoading) {
+            activeLoadingOperations = isLoading ? activeLoadingOperations + 1 : Math.max(0, activeLoadingOperations - 1);
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) overlay.style.display = activeLoadingOperations > 0 ? 'flex' : 'none';
+        }
+
+        function populateSelect(id, options, defaultValue = "") {
+            const select = document.getElementById(id);
+            if (!select) return;
+            select.replaceChildren();
+
+            const placeholder = document.createElement('option');
+            placeholder.value = "";
+            placeholder.textContent = "Selecciona...";
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+
+            (Array.isArray(options) ? options : []).forEach(value => {
+                const optionValue = String(value == null ? "" : value).trim();
+                if (!optionValue) return;
+                const option = document.createElement('option');
+                option.value = optionValue;
+                option.textContent = optionValue;
+                select.appendChild(option);
+            });
+
+            select.disabled = select.options.length <= 1;
+            if (defaultValue) select.value = String(defaultValue);
+        }
+
+        function setupImagePreview(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            if (!input || !preview) return;
+            input.addEventListener('change', () => {
+                const file = input.files && input.files[0];
+                if (!file) { preview.src = ''; return; }
+                preview.src = '';
+                if (file.size === 0) {
+                    diagnostics.warn('image.preview-empty-file', { stage: 'image-preview', errorCode: 'EmptyFile' });
+                    return;
+                }
+                if (Number.isFinite(file.size) && file.size > 10 * 1024 * 1024) {
+                    diagnostics.warn('image.preview-too-large', { stage: 'image-preview', errorCode: 'ImageTooLarge' });
+                    return;
+                }
+                fileToBase64(file).then(dataUrl => {
+                    if (typeof dataUrl === 'string' && dataUrl.startsWith('data:')) preview.src = dataUrl;
+                }).catch(error => {
+                    diagnostics.warn('image.preview-read-failed', { stage: 'image-preview', errorCode: error && error.name || 'FileReadError' });
+                });
+            });
+        }
+
+        function resetImagePreviews() {
+            document.querySelectorAll('.image-preview').forEach(img => img.src = '');
+        }
+
+        const imageFileReadCache = new WeakMap();
+        function fileToBase64(file) {
+            if (!file) return Promise.resolve(null);
+            if (imageFileReadCache.has(file)) return imageFileReadCache.get(file);
+            const readPromise = new Promise((resolve, reject) => {
+                if (!file) { resolve(null); return; }
+                if (typeof file.size === 'number' && file.size === 0) {
+                    const emptyFileError = new Error('FILE_EMPTY');
+                    emptyFileError.name = 'FileReadError';
+                    reject(emptyFileError);
+                    return;
+                }
+                if (Number.isFinite(file.size) && file.size > 10 * 1024 * 1024) {
+                    const sizeError = new Error('IMAGE_TOO_LARGE');
+                    sizeError.name = 'ImageSizeError';
+                    reject(sizeError);
+                    return;
+                }
+                const declaredMime = String(file.type || '').trim().toLowerCase();
+                const supportedMimeTypes = new Set([
+                    'image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/x-png',
+                    'image/gif', 'image/webp', 'image/svg+xml', 'image/bmp', 'image/x-ms-bmp',
+                    'image/tiff', 'image/heic', 'image/heif', 'image/avif', 'image/x-icon',
+                    'image/vnd.microsoft.icon'
+                ]);
+                if (!supportedMimeTypes.has(declaredMime)) {
+                    const mimeError = new Error('IMAGE_MIME_UNSUPPORTED');
+                    mimeError.name = 'ImageMimeError';
+                    reject(mimeError);
+                    return;
+                }
+                try {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const result = typeof reader.result === 'string' ? reader.result : '';
+                        const match = result.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/i);
+                        if (!match || match[1].toLowerCase() !== declaredMime) {
+                            const invalidResultError = new Error('FILE_READ_MIME_MISMATCH');
+                            invalidResultError.name = 'ImageMimeError';
+                            reject(invalidResultError);
+                            return;
+                        }
+                        resolve(result);
+                    };
+                    reader.onerror = () => {
+                        const readError = new Error('FILE_READ_FAILED');
+                        readError.name = 'FileReadError';
+                        reject(readError);
+                    };
+                    reader.onabort = () => {
+                        const abortError = new Error('FILE_READ_ABORTED');
+                        abortError.name = 'FileReadError';
+                        reject(abortError);
+                    };
+                    reader.readAsDataURL(file);
+                } catch (_) {
+                    const startError = new Error('FILE_READ_START_FAILED');
+                    startError.name = 'FileReadError';
+                    reject(startError);
+                }
+            });
+            imageFileReadCache.set(file, readPromise);
+            readPromise.catch(() => {
+                if (imageFileReadCache.get(file) === readPromise) imageFileReadCache.delete(file);
+            });
+            return readPromise;
+        }
+
+        // Ayudas contextuales: se abren al pulsar y pueden cerrarse con Escape o fuera del control.
+        const closeContextHelp = (restoreFocus = false) => {
+            document.querySelectorAll('.gp-help-trigger[aria-expanded="true"]').forEach(button => {
+                const panel = document.getElementById(button.getAttribute('aria-controls'));
+                button.setAttribute('aria-expanded', 'false');
+                if (panel) panel.hidden = true;
+                button.removeAttribute('aria-describedby');
+                if (restoreFocus) button.focus();
+            });
+        };
+        document.addEventListener('click', event => {
+            const button = event.target instanceof Element ? event.target.closest('.gp-help-trigger') : null;
+            if (!button) { if (!(event.target instanceof Element) || !event.target.closest('.gp-help-popover')) closeContextHelp(); return; }
+            const panel = document.getElementById(button.getAttribute('aria-controls'));
+            if (!panel) return;
+            const shouldOpen = button.getAttribute('aria-expanded') !== 'true';
+            closeContextHelp();
+            if (shouldOpen) { button.setAttribute('aria-expanded', 'true'); button.setAttribute('aria-describedby', panel.id); panel.hidden = false; }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && document.querySelector('.gp-help-trigger[aria-expanded="true"]')) closeContextHelp(true);
+        });
+
+        // El lightbox habilita temporalmente el zoom y restaura el viewport restringido al cerrarse.
+
+        // --- LÓGICA DE NAVEGACIÓN (BOTÓN ATRÁS / GESTOS) ---
+        window.addEventListener('popstate', (event) => {
+            // El lightbox se abrió después del overlay y debe cerrarse primero.
+            const lightbox = document.getElementById('lightbox');
+            if (lightbox && lightbox.classList.contains('visible')) {
+                window.cerrarLightbox(true); // Pasar true para evitar bucle de back()
+                return;
+            }
+
+            // Después del lightbox, cerrar solo el overlay superior administrado.
+            const state = event.state || {};
+            if (overlayHistory.getStack().length > 0 ||
+                Object.prototype.hasOwnProperty.call(state, overlayHistoryStateKey)) {
+                overlayHistory.handlePopState(state);
+                return;
+            }
+        });).test(ids[0]) ? ids[0] : null;
+                }
+                match = parsed.pathname.match(new RegExp('^/(?:embed|shorts|live)/(' + pattern + ')/?
+            const visible = String(value || '')
+                .replace(/<img\b[^>]*>/gi, ' imagen ')
+                .replace(/<br\s*\/?\s*>/gi, ' ')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+                .replace(/[\u200B-\u200D\uFEFF]/g, ' ')
+                .trim();
+            return visible !== '';
+        }
+
+        function hasSupplementaryPayloadContent_(payload) {
+            const data = payload && typeof payload === 'object' ? payload : {};
+            return ['apertura', 'cableAlimen', 'cableAlimen2', 'cableAlimen3', 'notaImportante']
+                .some(field => hasSupplementaryEditorContent_(data[field])) ||
+                ['imgApertura', 'imgCableAlimen', 'imgCableAlimen2', 'imgCableAlimen3']
+                    .some(field => hasSupplementaryEditorContent_(data[field]));
+        }
+
+        async function finishWithoutSupplementaryInfo_() {
+            // Limpia solo una operación suplementaria vacía de este mismo usuario/vehículo.
+            // Nunca elimina una operación principal de corte ni un aporte con contenido.
+            try {
+                const pendingResult = await getAddCutOperationPendingOperation(state.userId);
+                const pending = pendingResult && pendingResult.available === true ? pendingResult.operation : null;
+                if (pending && pending.operationType === 'addSupplementaryInfo' &&
+                    pending.ownerId === state.userId &&
+                    String(pending.vehicleId || '') === String(state.selectedVehicleId || '') &&
+                    !hasSupplementaryPayloadContent_(pending.requestData)) {
+                    const removed = await removeAddCutOperationPendingOperation(
+                        pending.ownerId, pending.id, pending.operationHash
+                    );
+                    if (!removed || removed.removed !== true) {
+                        diagnostics.warn('supplementary.empty-snapshot-cleanup-unconfirmed', {
+                            stage: 'supplementary', errorCode: 'CLEANUP_UNCONFIRMED'
+                        });
+                    }
+                }
+            } catch (cleanupError) {
+                diagnostics.warn('supplementary.empty-snapshot-cleanup-failed', {
+                    stage: 'supplementary', errorCode: cleanupError && cleanupError.name || 'CleanupError'
+                });
+            }
+            // La escritura del corte ya fue confirmada en el paso 2; no hay nada más que guardar.
+            window.location.href = '../index.html';
+        }
+
+        async function handleStage3Submit(e){
+            e.preventDefault();if(isSubmittingStage3)return;if(pendingOperationRecoveryPromise){console.warn('[add-cortes] Reconciliación en curso; submit suplementario bloqueado.');return;}
+            isSubmittingStage3=true;const btn=e.target.querySelector('button[type="submit"]');toggleLoading(true);if(btn)btn.classList.add('btn-loading');
+            try{
+                const cable=document.getElementById('cableAlimen').value,apertura=document.getElementById('apertura').value;
+                const nota=document.getElementById('notaImportante').value,cf=document.getElementById('imgCableAlimen'),of=document.getElementById('imgApertura');
+                const slot=state.cableSlotToRegister||1;
+                const hasOpening=hasSupplementaryEditorContent_(apertura)||Boolean(of&&of.files&&of.files.length);
+                const hasFeed=hasSupplementaryEditorContent_(cable)||Boolean(cf&&cf.files&&cf.files.length);
+                if(!hasOpening&&!hasFeed&&!hasSupplementaryEditorContent_(nota)){
+                    await finishWithoutSupplementaryInfo_();
+                    return;
+                }
+                const [imgCable,imgOpening]=await Promise.all([
+                    fileToBase64(cf&&cf.files?cf.files[0]:null),
+                    fileToBase64(of&&of.files?of.files[0]:null)
+                ]);
+                const payload={vehicleId:state.selectedVehicleId,apertura,notaImportante:nota,imgApertura:imgOpening,timestamp:state.timestamp};
+                if(slot===1){payload.cableAlimen=cable;payload.imgCableAlimen=imgCable;}else if(slot===2){payload.cableAlimen2=cable;payload.imgCableAlimen2=imgCable;}else if(slot===3){payload.cableAlimen3=cable;payload.imgCableAlimen3=imgCable;}
+                const pending=await getOrCreateSupplementaryOperation_(payload),session=getCurrentSessionForOwner(state.userId),request=Object.assign({},pending.requestData,{userId:session.userId,sessionToken:session.sessionToken});
+                const result=await routeAction('addSupplementaryInfo',request);if(!result||result.status!=='success'||String(result.vehicleId||'').trim()!==String(state.selectedVehicleId).trim())throw Error(result&&result.message||'WRITE no confirmó el guardado para el vehículo seleccionado.');
+                const expected=pending.requestData.contributionOpIds||{},events=Array.isArray(result.contributionEvents)?result.contributionEvents:[];
+                const eventsConfirmed=['opening','feed'].every(kind=>{const id=String(expected[kind]||'');return !id||events.some(e=>e&&e.kind===kind&&e.opId===id&&e.eventId);});
+                if(!eventsConfirmed)diagnostics.error('supplementary.write-event-unconfirmed',{stage:'supplementary',opId:pending.id});
+                else{try{const removed=await removeAddCutOperationPendingOperation(pending.ownerId,pending.id,pending.operationHash);if(!removed||removed.removed!==true)diagnostics.warn('supplementary.pending-cleanup-unconfirmed',{stage:'supplementary',opId:pending.id});}catch(cleanupError){diagnostics.warn('supplementary.pending-cleanup-failed',{stage:'supplementary',opId:pending.id,errorCode:cleanupError&&cleanupError.name||'CleanupError'});}}
+                // WRITE confirma la materialización física y los eventos; se evita una lectura HTTP duplicada a CATALOG.
+                window.location.href='../index.html';
+            }catch(error){diagnostics.error('supplementary.submit-failed',{stage:'supplementary',errorCode:error&&error.name||'SupplementaryError'});showConciseAlert_("No se pudo agregar el corte, intenta más tarde");
+            }finally{isSubmittingStage3=false;if(btn)btn.classList.remove('btn-loading');void resumePendingOperationRecovery();toggleLoading(false);}
+        }
+
+        // --- UI & UTILITY HELPERS ---
+        function showPhase(phaseId) {
+            document.querySelectorAll('.form-phase').forEach(p => p.classList.remove('active'));
+            document.getElementById(`stage-${phaseId}`).classList.add('active');
+        }
+
+        function toggleLoading(isLoading) {
+            activeLoadingOperations = isLoading ? activeLoadingOperations + 1 : Math.max(0, activeLoadingOperations - 1);
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) overlay.style.display = activeLoadingOperations > 0 ? 'flex' : 'none';
+        }
+
+        function populateSelect(id, options, defaultValue = "") {
+            const select = document.getElementById(id);
+            if (!select) return;
+            select.replaceChildren();
+
+            const placeholder = document.createElement('option');
+            placeholder.value = "";
+            placeholder.textContent = "Selecciona...";
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+
+            (Array.isArray(options) ? options : []).forEach(value => {
+                const optionValue = String(value == null ? "" : value).trim();
+                if (!optionValue) return;
+                const option = document.createElement('option');
+                option.value = optionValue;
+                option.textContent = optionValue;
+                select.appendChild(option);
+            });
+
+            select.disabled = select.options.length <= 1;
+            if (defaultValue) select.value = String(defaultValue);
+        }
+
+        function setupImagePreview(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            if (!input || !preview) return;
+            input.addEventListener('change', () => {
+                const file = input.files && input.files[0];
+                if (!file) { preview.src = ''; return; }
+                preview.src = '';
+                if (file.size === 0) {
+                    diagnostics.warn('image.preview-empty-file', { stage: 'image-preview', errorCode: 'EmptyFile' });
+                    return;
+                }
+                if (Number.isFinite(file.size) && file.size > 10 * 1024 * 1024) {
+                    diagnostics.warn('image.preview-too-large', { stage: 'image-preview', errorCode: 'ImageTooLarge' });
+                    return;
+                }
+                fileToBase64(file).then(dataUrl => {
+                    if (typeof dataUrl === 'string' && dataUrl.startsWith('data:')) preview.src = dataUrl;
+                }).catch(error => {
+                    diagnostics.warn('image.preview-read-failed', { stage: 'image-preview', errorCode: error && error.name || 'FileReadError' });
+                });
+            });
+        }
+
+        function resetImagePreviews() {
+            document.querySelectorAll('.image-preview').forEach(img => img.src = '');
+        }
+
+        const imageFileReadCache = new WeakMap();
+        function fileToBase64(file) {
+            if (!file) return Promise.resolve(null);
+            if (imageFileReadCache.has(file)) return imageFileReadCache.get(file);
+            const readPromise = new Promise((resolve, reject) => {
+                if (!file) { resolve(null); return; }
+                if (typeof file.size === 'number' && file.size === 0) {
+                    const emptyFileError = new Error('FILE_EMPTY');
+                    emptyFileError.name = 'FileReadError';
+                    reject(emptyFileError);
+                    return;
+                }
+                if (Number.isFinite(file.size) && file.size > 10 * 1024 * 1024) {
+                    const sizeError = new Error('IMAGE_TOO_LARGE');
+                    sizeError.name = 'ImageSizeError';
+                    reject(sizeError);
+                    return;
+                }
+                const declaredMime = String(file.type || '').trim().toLowerCase();
+                const supportedMimeTypes = new Set([
+                    'image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/x-png',
+                    'image/gif', 'image/webp', 'image/svg+xml', 'image/bmp', 'image/x-ms-bmp',
+                    'image/tiff', 'image/heic', 'image/heif', 'image/avif', 'image/x-icon',
+                    'image/vnd.microsoft.icon'
+                ]);
+                if (!supportedMimeTypes.has(declaredMime)) {
+                    const mimeError = new Error('IMAGE_MIME_UNSUPPORTED');
+                    mimeError.name = 'ImageMimeError';
+                    reject(mimeError);
+                    return;
+                }
+                try {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const result = typeof reader.result === 'string' ? reader.result : '';
+                        const match = result.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/i);
+                        if (!match || match[1].toLowerCase() !== declaredMime) {
+                            const invalidResultError = new Error('FILE_READ_MIME_MISMATCH');
+                            invalidResultError.name = 'ImageMimeError';
+                            reject(invalidResultError);
+                            return;
+                        }
+                        resolve(result);
+                    };
+                    reader.onerror = () => {
+                        const readError = new Error('FILE_READ_FAILED');
+                        readError.name = 'FileReadError';
+                        reject(readError);
+                    };
+                    reader.onabort = () => {
+                        const abortError = new Error('FILE_READ_ABORTED');
+                        abortError.name = 'FileReadError';
+                        reject(abortError);
+                    };
+                    reader.readAsDataURL(file);
+                } catch (_) {
+                    const startError = new Error('FILE_READ_START_FAILED');
+                    startError.name = 'FileReadError';
+                    reject(startError);
+                }
+            });
+            imageFileReadCache.set(file, readPromise);
+            readPromise.catch(() => {
+                if (imageFileReadCache.get(file) === readPromise) imageFileReadCache.delete(file);
+            });
+            return readPromise;
+        }
+
+        // Ayudas contextuales: se abren al pulsar y pueden cerrarse con Escape o fuera del control.
+        const closeContextHelp = (restoreFocus = false) => {
+            document.querySelectorAll('.gp-help-trigger[aria-expanded="true"]').forEach(button => {
+                const panel = document.getElementById(button.getAttribute('aria-controls'));
+                button.setAttribute('aria-expanded', 'false');
+                if (panel) panel.hidden = true;
+                button.removeAttribute('aria-describedby');
+                if (restoreFocus) button.focus();
+            });
+        };
+        document.addEventListener('click', event => {
+            const button = event.target instanceof Element ? event.target.closest('.gp-help-trigger') : null;
+            if (!button) { if (!(event.target instanceof Element) || !event.target.closest('.gp-help-popover')) closeContextHelp(); return; }
+            const panel = document.getElementById(button.getAttribute('aria-controls'));
+            if (!panel) return;
+            const shouldOpen = button.getAttribute('aria-expanded') !== 'true';
+            closeContextHelp();
+            if (shouldOpen) { button.setAttribute('aria-expanded', 'true'); button.setAttribute('aria-describedby', panel.id); panel.hidden = false; }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && document.querySelector('.gp-help-trigger[aria-expanded="true"]')) closeContextHelp(true);
+        });
+
+        // El lightbox habilita temporalmente el zoom y restaura el viewport restringido al cerrarse.
+
+        // --- LÓGICA DE NAVEGACIÓN (BOTÓN ATRÁS / GESTOS) ---
+        window.addEventListener('popstate', (event) => {
+            // El lightbox se abrió después del overlay y debe cerrarse primero.
+            const lightbox = document.getElementById('lightbox');
+            if (lightbox && lightbox.classList.contains('visible')) {
+                window.cerrarLightbox(true); // Pasar true para evitar bucle de back()
+                return;
+            }
+
+            // Después del lightbox, cerrar solo el overlay superior administrado.
+            const state = event.state || {};
+            if (overlayHistory.getStack().length > 0 ||
+                Object.prototype.hasOwnProperty.call(state, overlayHistoryStateKey)) {
+                overlayHistory.handlePopState(state);
+                return;
+            }
+        });));
+            } else {
+                return null;
+            }
+            return match ? match[1] : null;
+        }
+
+        async function submitStage3YouTubeLinkForApproval_() {
+            const input = document.getElementById('videoGuiaUrl');
+            const rawUrl = String(input && input.value || '').trim();
+            if (!rawUrl) return false;
+            const uploadButton = document.getElementById('btn-addcorte-upload-video');
+            if (uploadButton && uploadButton.dataset.approvalSubmitted === 'true') {
+                throw new Error('Ya se envió una solicitud mediante la subida de archivo. No combines ambas opciones.');
+            }
+            const videoId = getStage3YouTubeVideoId_(rawUrl);
+            if (!videoId) throw new Error('Introduce un enlace válido de YouTube.');
+            if (input.dataset.approvalSubmittedVideoId === videoId) return true;
+
+            const vehicleId = String(state.selectedVehicleId == null ? '' : state.selectedVehicleId).trim();
+            if (!vehicleId) throw new Error('No se pudo identificar el vehículo al que se asociará el vídeo.');
+            const session = getCurrentSessionForOwner(state.userId);
+            const videoUrl = 'https://www.youtube.com/watch?v=' + videoId;
+            const vehicle = state.vehicleInfo || {};
+            const marca = String(vehicle.marca || '').trim();
+            const modelo = String(vehicle.modelo || '').trim();
+            const anoDesde = String(vehicle.anoDesde || '').trim();
+            const anoHasta = String(vehicle.anoHasta || '').trim();
+            const rangoAnos = anoHasta && anoHasta !== anoDesde ? anoDesde + ' - ' + anoHasta : anoDesde;
+            const versions = String(vehicle.versionesAplicables || '').split(/[\\/,]/).map(value => value.trim()).filter(Boolean);
+            const singleVersion = versions.length === 1 ? versions[0] : '';
+            const title = [marca, '-', modelo, singleVersion, rangoAnos].filter(Boolean).join(' ').replace(/\\s+-\\s+/, ' - ');
+            let description;
+            if (singleVersion) {
+                description = ('En este video veremos cómo se trabaja ' + modelo + ' ' + singleVersion + ' ' + rangoAnos).trim();
+            } else {
+                description = ('En este video veremos cómo se trabaja ' + modelo + ' ' + String(vehicle.tipoEncendido || '') + ' ' + rangoAnos).replace(/\\s+/g, ' ').trim();
+                if (versions.length > 1) description += '\\nVersiones aplicables: ' + versions.join(' / ');
+            }
+
+            const storageKey = 'gpsepedia_addcut_video_approval_' + encodeURIComponent(vehicleId) + '_' + videoId;
+            let opVideoId = '';
+            try {
+                opVideoId = String(sessionStorage.getItem(storageKey) || '');
+                if (!/^[A-Za-z0-9_-]{20,80}$/.test(opVideoId)) {
+                    if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('SECURE_RANDOM_UNAVAILABLE');
+                    const bytes = new Uint8Array(16);
+                    window.crypto.getRandomValues(bytes);
+                    opVideoId = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+                    sessionStorage.setItem(storageKey, opVideoId);
+                }
+            } catch (error) {
+                throw new Error('No se pudo conservar el identificador de aprobación. No se envió el enlace para evitar solicitudes duplicadas.');
+            }
+
+            const approval = await routeAction('submitVideoForApproval', {
+                opVideoId,
+                title,
+                description,
+                contentType: 'corte',
+                referenceId: vehicleId,
+                metadata: {
+                    marca, modelo,
+                    versionesAplicables: vehicle.versionesAplicables || '',
+                    anoDesde, anoHasta,
+                    tipoEncendido: vehicle.tipoEncendido || ''
+                },
+                videoId,
+                videoUrl,
+                userId: session.userId,
+                sessionToken: session.sessionToken
+            });
+            if (!approval || approval.status !== 'success' ||
+                approval.videoUrl !== videoUrl || approval.opVideoId !== opVideoId) {
+                throw new Error('El servidor no confirmó la solicitud de aprobación del enlace.');
+            }
+
+            input.dataset.approvalSubmittedVideoId = videoId;
+            input.disabled = true;
+            try { sessionStorage.removeItem(storageKey); } catch (_) {}
+            const badge = document.getElementById('video-upload-status-badge');
+            if (badge) {
+                badge.style.display = 'block';
+                badge.innerHTML = '<i class="fa-solid fa-clock"></i> Solicitud enviada a aprobación. El vídeo solo será visible después de su aprobación.';
+            }
+            return true;
         }
 
         function hasSupplementaryEditorContent_(value) {
