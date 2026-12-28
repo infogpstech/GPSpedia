@@ -15079,10 +15079,24 @@ export function openAddVideoModal(item) {
         <button type="button" class="info-close-btn" aria-label="Cerrar ventana">&times;</button>
         <h2><i class="fa-brands fa-youtube" style="color:#ff0000;"></i> Vídeo Guía de Desarme</h2>
         <p id="vehicle-video-context" style="font-size:0.85em; color:var(--text-disabled); margin-bottom:15px;"></p>
-        <p style="font-size:0.9em; margin-bottom:14px;">El vídeo se subirá como no listado y se agregará directamente a esta ficha, sin aprobación.</p>
-        <button type="button" id="btn-open-yt-upload" class="btn btn-primary" style="width:100%; background-color:#ff0000; border-color:#ff0000;">
-            <i class="fa-solid fa-cloud-arrow-up"></i> Subir vídeo a YouTube
+        <p style="font-size:0.9em; margin-bottom:14px;">Puedes pegar un enlace de YouTube ya publicado o subir un archivo. En ambos casos, el vídeo se agregará directamente a esta ficha, sin aprobación.</p>
+        <div class="form-group" style="margin-bottom:12px;">
+            <label for="vehicle-video-url">Enlace de YouTube</label>
+            <input type="url" id="vehicle-video-url" inputmode="url" autocomplete="url"
+                placeholder="https://www.youtube.com/watch?v=..." maxlength="500"
+                style="width:100%; box-sizing:border-box;">
+            <small style="display:block; color:var(--text-disabled); margin-top:5px;">
+                También se admiten enlaces cortos, Shorts y vídeos insertados.
+            </small>
+        </div>
+        <button type="button" id="btn-add-vehicle-video-url" class="btn btn-primary" style="width:100%; margin-bottom:10px;">
+            <i class="fa-brands fa-youtube"></i> Agregar enlace
         </button>
+        <button type="button" id="btn-open-yt-upload" class="btn btn-secondary" style="width:100%;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Subir archivo a YouTube
+        </button>
+        <p id="vehicle-video-url-status" role="status" aria-live="polite"
+            style="display:none; margin-top:10px; font-size:0.85em;"></p>
     `;
 
     modal.appendChild(content);
@@ -15091,12 +15105,131 @@ export function openAddVideoModal(item) {
     content.querySelector(".info-close-btn").onclick = () => modal.remove();
 
     const uploadButton = content.querySelector("#btn-open-yt-upload");
+    const linkButton = content.querySelector("#btn-add-vehicle-video-url");
+    const videoUrlInput = content.querySelector("#vehicle-video-url");
+    const status = content.querySelector("#vehicle-video-url-status");
     const existingVideo = String(item.videoGuiaDesarmeUrl || item.Video || "").trim();
+    let isSubmittingLink = false;
+    let pendingOperationId = "";
+    const metadata = {
+        marca: item.marca,
+        modelo: item.modelo,
+        versionesAplicables: item.versionesAplicables,
+        anoDesde: item.anoDesde,
+        anoHasta: item.anoHasta,
+        tipoEncendido: item.tipoEncendido
+    };
+
     if (existingVideo) {
         uploadButton.disabled = true;
+        linkButton.disabled = true;
+        videoUrlInput.disabled = true;
         uploadButton.textContent = "Este contenido ya tiene un vídeo asociado";
+        linkButton.textContent = "Vídeo ya asociado";
     }
+
+    linkButton.onclick = async () => {
+        if (isSubmittingLink || existingVideo) return;
+        const rawUrl = String(videoUrlInput.value || "").trim();
+        const videoId = getValidatedYouTubeVideoId(rawUrl);
+        if (!videoId) {
+            showGlobalError("Introduce un enlace válido de YouTube.");
+            videoUrlInput.focus();
+            return;
+        }
+        if (!String(item.id || "").trim()) {
+            showGlobalError("No se pudo identificar el vehículo al que se asociará el vídeo.");
+            return;
+        }
+
+        isSubmittingLink = true;
+        linkButton.disabled = true;
+        uploadButton.disabled = true;
+        videoUrlInput.disabled = true;
+        linkButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Agregando enlace...';
+        if (status) {
+            status.style.display = "block";
+            status.style.color = "var(--text-disabled)";
+            status.textContent = "Registrando el enlace en la ficha del vehículo...";
+        }
+
+        try {
+            const session = getSessionPayload_();
+            const canonicalVideoUrl = "https://www.youtube.com/watch?v=" + videoId;
+            const operationStorageKey = "gpsepedia_detail_video_direct_" +
+                encodeURIComponent(String(item.id)) + "_" + encodeURIComponent(videoId);
+            if (!pendingOperationId) {
+                try {
+                    pendingOperationId = String(sessionStorage.getItem(operationStorageKey) || "");
+                    if (!/^[A-Za-z0-9_-]{20,80}$/.test(pendingOperationId)) {
+                        if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+                            throw new Error("Este navegador no permite generar un identificador seguro.");
+                        }
+                        const bytes = new Uint8Array(16);
+                        window.crypto.getRandomValues(bytes);
+                        pendingOperationId = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+                        sessionStorage.setItem(operationStorageKey, pendingOperationId);
+                    }
+                } catch (storageError) {
+                    pendingOperationId = "";
+                    throw new Error("No se pudo conservar el identificador de operación. No se envió el enlace para evitar duplicados.");
+                }
+            }
+
+            const meta = buildVehicleVideoMetadata(item);
+            const result = await routeAction("submitVideoDirectly", {
+                opVideoId: pendingOperationId,
+                title: meta.title,
+                description: meta.description,
+                contentType: "corte",
+                referenceId: String(item.id),
+                metadata,
+                videoId,
+                videoUrl: canonicalVideoUrl,
+                ...session
+            });
+            if (!result || result.status !== "success" || result.videoUrl !== canonicalVideoUrl ||
+                result.opVideoId !== pendingOperationId || result.approvalStatus !== "not_required") {
+                throw new Error("El servidor no confirmó la incorporación directa del enlace.");
+            }
+
+            item.videoGuiaDesarmeUrl = canonicalVideoUrl;
+            try { sessionStorage.removeItem(operationStorageKey); } catch (storageError) {}
+            if (status) {
+                status.style.color = "var(--success-color, #28a745)";
+                status.textContent = "Enlace agregado correctamente a la ficha.";
+            }
+
+            const authApi = typeof window !== "undefined" && window ? window.auth : null;
+            if (authApi && typeof authApi.loadInitialData === "function") {
+                try { await authApi.loadInitialData(true, { silent: true }); }
+                catch (refreshError) {
+                    console.warn("El enlace se agregó, pero no se pudo actualizar el catálogo en pantalla:", refreshError);
+                }
+            }
+            modal.remove();
+            mostrarNotificacion("Vídeo guía agregado correctamente a la ficha.", "success");
+        } catch (error) {
+            console.error("No se pudo agregar el enlace del vídeo guía:", error);
+            isSubmittingLink = false;
+            linkButton.disabled = false;
+            uploadButton.disabled = false;
+            videoUrlInput.disabled = false;
+            linkButton.innerHTML = '<i class="fa-brands fa-youtube"></i> Reintentar agregar enlace';
+            if (status) {
+                status.style.display = "block";
+                status.style.color = "var(--danger-color, #dc3545)";
+                status.textContent = "No se pudo agregar el enlace: " + String(error && error.message || error);
+            }
+        }
+    };
+
     uploadButton.onclick = () => {
+        if (String(videoUrlInput.value || "").trim()) {
+            showGlobalError("Usa el enlace de YouTube o la subida directa del archivo, no ambas opciones.");
+            videoUrlInput.focus();
+            return;
+        }
         const meta = buildVehicleVideoMetadata(item);
         modal.remove();
         openYouTubeUploadModal({
@@ -15105,14 +15238,7 @@ export function openAddVideoModal(item) {
             contentType: "corte",
             requireApproval: false,
             referenceId: item.id,
-            metadata: {
-                marca: item.marca,
-                modelo: item.modelo,
-                versionesAplicables: item.versionesAplicables,
-                anoDesde: item.anoDesde,
-                anoHasta: item.anoHasta,
-                tipoEncendido: item.tipoEncendido
-            },
+            metadata
         });
     };
 }
