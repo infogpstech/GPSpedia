@@ -1742,3 +1742,11 @@ Se conservan las validaciones de imagen, nombre/ruta de archivo, duplicidad de m
 Fuera de alcance: no se modifica la estructura de LogosMarca ni se crea, exige o consulta una hoja auxiliar.
 Prueba añadida: tests/admin-logo-id-regression.mjs (formato M-###, siguiente consecutivo, hoja vacía, IDs duplicados y ausencia de dependencias externas).
 Límite de evidencia: el código está en GPSpedia2.6_work; la prueba automatizada y la publicación del servicio ADMIN deben confirmarse antes de considerar validado el flujo en producción.
+
+
+## 2026-12-30 — Consolidación de reglas del logo del encabezado móvil del modal de detalle
+- Alcance: frontend; `style.css` y prueba `tests/detail-header-title-spacing-regression.mjs`.
+- Hallazgo: existían reglas de tamaño para `.brand-logo-modal` en el bloque global, en el bloque compartido `.detail-modal-title` y en sus ajustes responsive; el modal de corte las sobreescribía después mediante el bloque T-033.
+- Corrección: se eliminaron las declaraciones anteriores de dimensiones del logo. T-033 permanece como única fuente de dimensiones/alineación del logo del modal de corte e incluye el ajuste móvil de 60 px. Escritorio conserva 80 px y ancho automático.
+- Se preservan las reglas de botones/acciones, el comportamiento `below-logo` y la estructura DOM. No se modificó `JS/Frontend/ui.js` ni el backend.
+- Verificación: se añadió una aserción para detectar bloques anteriores de tamaño del logo. La ejecución de GitHub Actions queda pendiente de resultado.
