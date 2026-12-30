@@ -174,3 +174,5 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 
 
 - T-031: alta de logotipos simplificada para utilizar exclusivamente la hoja LogosMarca. Retirada la dependencia de LogoIdReservations; IDs M-### calculados bajo bloqueo del script y validación de marca duplicada dentro del mismo bloqueo. Prueba de regresión añadida. Pendiente confirmar CI y desplegar ADMIN mediante el procedimiento autorizado; no se declara validación productiva.
+
+- **T-036: IMPLEMENTADA EN CÓDIGO; CI pendiente.** Consolidación del logo del encabezado del modal de detalle de corte: retirar reglas globales y compartidas duplicadas de tamaño, dejar el bloque T-033 como única fuente de geometría y mantener dentro de él el ajuste móvil (60 px). Escritorio conserva 80 px, ancho automático y alineación derecha. Se amplió la prueba `tests/detail-header-title-spacing-regression.mjs`. Sin cambios en botones, DOM, JavaScript o backend.
