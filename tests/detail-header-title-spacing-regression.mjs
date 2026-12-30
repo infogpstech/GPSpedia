@@ -26,14 +26,14 @@ test("no quedan bloques anteriores que redefinan el tamaño del logo", () => {
     assert.doesNotMatch(previousRules, /(?:^|\n)\s*\.detail-modal-title \.brand-logo-modal\s*\{/);
 });
 
-test("el logo móvil mide 60px y conserva ancho automático", () => {
+test("el logo móvil queda arriba a la izquierda, con máximo de 60px de alto y 60% de ancho", () => {
     const mobile = block.slice(block.indexOf("@media (max-width: 560px)"));
-    assert.match(mobile, /grid-template-columns:\s*max-content minmax\(0, 1fr\)/);
-    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?height:\s*60px !important;/);
+    assert.match(mobile, /grid-template-columns:\s*minmax\(0, max-content\) minmax\(0, 1fr\)/);
+    assert.match(mobile, /\.detail-modal-title[\s\S]*?max-width:\s*60%;/);
     assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?max-height:\s*60px !important;/);
-    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?object-position:\s*right bottom/);
+    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?object-position:\s*left bottom/);\n    assert.match(mobile, /justify-content:\s*flex-start/);\n    assert.match(mobile, /padding-left:\s*8px !important/);
     assert.match(mobile, /column-gap:\s*5px;/);
-    assert.doesNotMatch(mobile, /max-width:\s*\d+px\s*!important/);
+    assert.match(mobile, /column-gap:\s*5px/);\n    assert.match(mobile, /align-self:\s*end/);
 });
 
 test("el título y el campo de edición no usan desplazamientos compensatorios", () => {
