@@ -21,6 +21,11 @@ test("el logo de escritorio mide 80px y conserva ancho automático sin límites 
     assert.match(block, /object-position:\s*right bottom;/);
 });
 
+test("no quedan bloques anteriores que redefinan el tamaño del logo", () => {
+    assert.doesNotMatch(previousRules, /(?:^|\\n)\\.brand-logo-modal\\s*\\{/);
+    assert.doesNotMatch(previousRules, /\\.detail-modal-title \\.brand-logo-modal\\s*\\{/);
+});
+
 test("el logo móvil mide 60px y conserva ancho automático", () => {
     const mobile = block.slice(block.indexOf("@media (max-width: 560px)"));
     assert.match(mobile, /grid-template-columns:\s*max-content minmax\(0, 1fr\)/);
