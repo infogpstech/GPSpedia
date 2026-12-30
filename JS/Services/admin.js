@@ -7537,8 +7537,8 @@ function handleAddLogo(payload, logMessage) {
         SpreadsheetApp.flush();
         const generatedId = sheet.getRange(newRow, 1).getValue();
         const generatedFormula = sheet.getRange(newRow, 1).getFormula();
-        if (Number(generatedId) !== newId || generatedFormula) {
-            throw new Error("No se pudo confirmar el ID numérico permanente del logotipo.");
+        if (String(generatedId === null || generatedId === undefined ? "" : generatedId).trim() !== newId || generatedFormula) {
+            throw new Error("No se pudo confirmar el ID permanente del logotipo en formato M-###.");
         }
         response = {
             status: "success", logoId: generatedId, logoUrl,
@@ -7558,8 +7558,8 @@ function handleAddLogo(payload, logMessage) {
         }
         if (!operationError && matches.length === 1) {
             const row = matches[0].row;
-            const recoveredId = Number(row[0]);
-            if (Number.isSafeInteger(recoveredId) && recoveredId > 0 &&
+            const recoveredId = String(row[0] === null || row[0] === undefined ? "" : row[0]).trim();
+            if (/^M-[0-9]{3,}$/.test(recoveredId) &&
                 String(row[1] || "").trim() === String(nombreMarca).trim() &&
                 String(row[3] || "").trim() === String(nombreMarca).trim()) {
                 response = {
