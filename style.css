@@ -8211,11 +8211,15 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 /* T-033 — REGLAS DEL ENCABEZADO DEL MODAL DE DETALLE
    LOGO DE MARCA:
    - Escritorio: altura fija/máxima de 80px; ancho automático y proporcional.
-   - Móvil: altura máxima de 60px; ancho preferido entre 72px y 96px según
-     el viewport, conservando siempre la proporción original (object-fit:contain).
-   - En móvil, el contenedor del logo NO puede superar el 60% del ancho
-     disponible del encabezado. Este límite del 60% es prioritario: el ancho
-     preferido del logo debe reducirse si no cabe dentro de ese máximo.
+   - Móvil: altura mínima de 40px y máxima de 60px; el tamaño debe
+     conservar la proporción original de cada imagen (object-fit:contain).
+   - Móvil: el ancho de la imagen es automático cuando su tamaño natural cabe
+     dentro del 60% del espacio horizontal disponible. Si lo supera, debe
+     reducirse proporcionalmente hasta ese límite, sin deformar ni comprimir
+     la imagen. Nunca se fuerza un ancho fijo que haga pequeñas las marcas
+     horizontales.
+   - El límite del 60% es prioritario y se aplica al ancho real visible del
+     logo, no solo a un espacio interno que pueda dejar la imagen reducida.
    NOMBRE DEL MODELO:
    - Alineado a la izquierda, inmediatamente a la derecha del logo cuando
      ambos caben; separación de 6px en escritorio y 5px en móvil.
@@ -8380,13 +8384,14 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         justify-content: flex-start;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-        /* Ancho preferido mínimo visual; max-width:100% lo limita al contenedor,
-           cuyo max-width es 60% del encabezado. El 60% siempre prevalece. */
-        width: clamp(72px, 20vw, 96px) !important;
+        /* Usar el ancho intrínseco de cada logo cuando no supere el 60%.
+           Si lo supera, max-width lo reduce proporcionalmente al límite.
+           No fijar un ancho pequeño: perjudica especialmente a logos horizontales. */
+        width: auto !important;
         min-width: 0 !important;
         max-width: 100% !important;
         height: auto !important;
-        min-height: 0 !important;
+        min-height: 40px !important;
         max-height: 60px !important;
         object-fit: contain;
         object-position: left bottom;
