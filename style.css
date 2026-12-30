@@ -8252,6 +8252,10 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     transform: none !important;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
+    justify-self: start;
+    width: max-content;
+    max-width: 100%;
+    text-align: left !important;
     padding: 0 !important;
     line-height: 32px;
     text-align: left;
