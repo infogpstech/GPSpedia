@@ -8289,7 +8289,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
         grid-template-rows: 20px 46px auto auto;
         column-gap: 5px;
-        padding-left: 8px !important;
+        padding-left: 6px !important;
         margin-bottom: 4px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title {
