@@ -8211,16 +8211,19 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 /* T-033 — REGLAS DEL ENCABEZADO DEL MODAL DE DETALLE
    LOGO DE MARCA:
    - Escritorio: altura fija/máxima de 80px; ancho automático y proporcional.
-   - Móvil: altura visible controlada entre 40px (mínimo) y 60px (máximo),
-     manteniendo siempre la relación de aspecto original (object-fit:contain).
-   - Móvil: ancho automático según la proporción natural del logo; puede usar
-     su tamaño natural si cabe y nunca superar el 60% del ancho disponible.
-     Si excede ese límite, se reduce proporcionalmente. No imponer un ancho
-     fijo mínimo que deforme o haga pequeñas las marcas horizontales.
+   - Móvil: todos los logos parten de una altura uniforme de 60px, sin
+     establecer un mínimo inferior que haga pequeños los logos cuadrados.
+     El ancho es automático y mantiene la relación de aspecto original.
+   - Móvil: el contenedor del logo no supera el 60% del ancho del encabezado.
+     Si el ancho natural excede ese límite, la imagen se ajusta proporcionalmente
+     para caber; nunca se estira ni se deforma.
+   - El logo ocupa las dos filas de la cuadrícula (primera fila de 0px y
+     segunda de 60px); el nombre del modelo permanece en la segunda fila.
+     No debe quedar una franja vacía sobre el logo.
    - Reducir al mínimo los espacios exteriores: 3px desde los bordes izquierdo
      y superior del encabezado; separación de 3px entre logo y modelo.
-   - Los límites de tamaño no deben eliminar la capacidad responsiva ni
-     deformar la imagen en pantallas estrechas.
+   - Las acciones están superpuestas en la esquina superior derecha y no deben
+     reservar una fila vacía que desplace el logo hacia abajo.
    NOMBRE DEL MODELO:
    - Alineado a la izquierda, inmediatamente a la derecha del logo cuando
      ambos caben; separación reducida a 3px en escritorio y móvil.
@@ -8328,8 +8331,10 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 @media (max-width: 560px) {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
         grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-        /* 40px reservados para las cuatro acciones; el resto mantiene el logo y título alineados abajo. */
-        grid-template-rows: 40px 26px auto auto;
+        /* Sin fila superior vacía: el logo ocupa las dos filas (0 + 60px)
+           y el nombre del modelo permanece en la segunda fila. Las acciones
+           están posicionadas de forma absoluta y no necesitan reservar altura. */
+        grid-template-rows: 0px 60px auto auto;
         column-gap: 3px;
         padding: 1px 0 0 3px !important;
         margin-bottom: 4px;
@@ -8378,24 +8383,31 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #modalDetalle[data-modal-type="corte"] .detail-modal-title {
         width: fit-content;
         max-width: 60%;
-        height: 66px;
-        min-height: 66px;
-        max-height: 66px;
+        height: 60px;
+        min-height: 60px;
+        max-height: 60px;
         align-items: flex-end;
         justify-content: flex-start;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-        /* Usar el ancho intrínseco de cada logo cuando no supere el 60%.
-           Si lo supera, max-width lo reduce proporcionalmente al límite.
-           No fijar un ancho pequeño: perjudica especialmente a logos horizontales. */
+        /* Altura común para todos los formatos: 60px. El ancho es automático
+           y conserva la proporción original; el límite del contenedor (60% del
+           encabezado) solo reduce el logo cuando realmente no cabe.
+           No usar min-height/auto-height: provocaban tamaños distintos entre
+           logos cuadrados y horizontales. */
+        display: block;
+        box-sizing: border-box;
         width: auto !important;
         min-width: 0 !important;
         max-width: 100% !important;
-        height: auto !important;
-        min-height: 40px !important;
+        height: 60px !important;
+        min-height: 60px !important;
         max-height: 60px !important;
+        margin: 0 !important;
+        padding: 0 !important;
         object-fit: contain;
         object-position: left bottom;
+        flex: 0 1 auto;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-text,
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
