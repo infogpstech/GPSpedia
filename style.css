@@ -8345,6 +8345,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
         width: auto !important;
+        min-width: clamp(72px, 20vw, 96px) !important;
         max-width: 100% !important;
         height: auto !important;
         min-height: 0 !important;
