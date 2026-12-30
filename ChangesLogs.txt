@@ -534,3 +534,8 @@ Prueba: tests/admin-logo-id-regression.mjs.
 - El bloque T-033 queda como única fuente de geometría del logo para el modal de corte e incluye escritorio (80 px) y móvil (60 px), ancho automático y alineación derecha.
 - Se conserva la estructura del encabezado, el cambio condicional `below-logo` y las reglas de acciones/botones. Sin cambios de backend ni de JavaScript.
 - Se amplió `tests/detail-header-title-spacing-regression.mjs` para detectar redefiniciones anteriores del tamaño del logo.
+
+[2026-12-30] — Ajuste exclusivo del encabezado del modal de corte en móvil
+- En `style.css`, dentro del media query móvil del bloque T-033: logo alineado arriba a la izquierda con margen interior de 8 px; altura máxima 60 px y ancho máximo del contenedor de logo del 60% del encabezado.
+- El nombre del modelo permanece a la derecha con separación de 5 px y alineación inferior compartida; la lógica existente lo pasa a la fila inferior únicamente cuando no cabe en el espacio restante.
+- No se modificaron las reglas de escritorio ni la lógica JavaScript.
