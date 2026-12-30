@@ -1730,3 +1730,15 @@ Diseño de corrección:
 5. Probar ejemplos Corolla_btn_2020_2025_ignicion1/2, Corolla_btn_2020_2025_bomba3 y fallback Corolla_llave_2020_2025_ignicion1; verificar que versiones múltiples no bloqueen ni cambien la posición.
 
 Alcance: JS/Services/admin.js y una prueba de regresión Node aislada. No se modifican las reglas de ocupación/compare-and-set, el orden de escritura Drive/Sheets, los contratos ni el despliegue Apps Script. No se modifica GPSpedia2.2.5.
+
+
+ENTRADA — Alta de logotipos sin hoja auxiliar de reservas
+Fecha: 2026-12-30
+Estado: corrección implementada; prueba de regresión añadida; despliegue ADMIN y validación real pendientes.
+Archivo: JS/Services/admin.js
+Hallazgo: handleAddLogo dependía de una hoja adicional llamada LogoIdReservations para reservar IDs. Esa dependencia detenía el registro aunque la hoja operativa LogosMarca estuviera disponible y contradice el contrato funcional acordado.
+Cambio: se retiró el ledger, su baseline y sus validaciones. El ID siguiente se calcula leyendo exclusivamente los IDs M-### existentes en LogosMarca. La lectura y asignación se realizan dentro de LockService.getScriptLock() para evitar que dos altas simultáneas asignen el mismo consecutivo. La comprobación de marca duplicada también se ejecuta dentro del bloqueo.
+Se conservan las validaciones de imagen, nombre/ruta de archivo, duplicidad de marca y confirmación de la fila registrada.
+Fuera de alcance: no se modifica la estructura de LogosMarca ni se crea, exige o consulta una hoja auxiliar.
+Prueba añadida: tests/admin-logo-id-regression.mjs (formato M-###, siguiente consecutivo, hoja vacía, IDs duplicados y ausencia de dependencias externas).
+Límite de evidencia: el código está en GPSpedia2.6_work; la prueba automatizada y la publicación del servicio ADMIN deben confirmarse antes de considerar validado el flujo en producción.
