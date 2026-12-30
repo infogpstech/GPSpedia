@@ -1750,3 +1750,11 @@ Límite de evidencia: el código está en GPSpedia2.6_work; la prueba automatiza
 - Corrección: se eliminaron las declaraciones anteriores de dimensiones del logo. T-033 permanece como única fuente de dimensiones/alineación del logo del modal de corte e incluye el ajuste móvil de 60 px. Escritorio conserva 80 px y ancho automático.
 - Se preservan las reglas de botones/acciones, el comportamiento `below-logo` y la estructura DOM. No se modificó `JS/Frontend/ui.js` ni el backend.
 - Verificación: se añadió una aserción para detectar bloques anteriores de tamaño del logo. La ejecución de GitHub Actions queda pendiente de resultado.
+
+
+## 2026-12-30 — Ajuste móvil del logo del encabezado de detalle
+- Se limita el cambio al media query `max-width: 560px` dentro del bloque T-033 de `style.css`.
+- Logo: alineación izquierda, margen interior de 8 px, altura máxima 60 px y ancho máximo del contenedor 60% del encabezado.
+- Nombre del modelo: a la derecha del logo con gap de 5 px y alineación inferior; se conserva el cálculo JavaScript existente que pasa el título a una fila inferior cuando no cabe horizontalmente.
+- Escritorio, JavaScript y controles de acción permanecen sin cambios.
+- Prueba ampliada para verificar alineación, límites y espacio móvil.
