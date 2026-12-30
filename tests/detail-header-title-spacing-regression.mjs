@@ -22,8 +22,8 @@ test("el logo de escritorio mide 80px y conserva ancho automático sin límites 
 });
 
 test("no quedan bloques anteriores que redefinan el tamaño del logo", () => {
-    assert.doesNotMatch(previousRules, /(?:^|\\n)\\.brand-logo-modal\\s*\\{/);
-    assert.doesNotMatch(previousRules, /\\.detail-modal-title \\.brand-logo-modal\\s*\\{/);
+    assert.doesNotMatch(previousRules, /\.brand-logo-modal\s*\{/);
+    assert.doesNotMatch(previousRules, /\.detail-modal-title \.brand-logo-modal\s*\{/);
 });
 
 test("el logo móvil mide 60px y conserva ancho automático", () => {
