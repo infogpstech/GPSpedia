@@ -8194,8 +8194,26 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 /* Acciones de navegación en avisos de VIN duplicado. */
 .vin-duplicate-model-link { padding: 2px 8px; margin-left: 5px; font-size: 0.85em; }
 
-/* T-033 — altura uniforme de la imagen del logo y ancho proporcional automático.
-   El contenedor no reserva espacio interno ni limita el ancho intrínseco de la imagen. */
+/* T-033 — REGLAS DEL ENCABEZADO DEL MODAL DE DETALLE
+   LOGO DE MARCA:
+   - Escritorio: altura fija/máxima de 80px; ancho automático y proporcional.
+   - Móvil: altura máxima de 60px; ancho preferido entre 72px y 96px según
+     el viewport, conservando siempre la proporción original (object-fit:contain).
+   - En móvil, el contenedor del logo NO puede superar el 60% del ancho
+     disponible del encabezado. Este límite del 60% es prioritario: el ancho
+     preferido del logo debe reducirse si no cabe dentro de ese máximo.
+   NOMBRE DEL MODELO:
+   - Alineado a la izquierda, inmediatamente a la derecha del logo cuando
+     ambos caben; separación de 6px en escritorio y 5px en móvil.
+   - Solo pasa debajo del logo cuando la medición de espacio disponible
+     determina que logo y nombre no caben juntos en la misma línea.
+   - Debajo del logo ocupa el ancho disponible sin exceder el encabezado.
+   BOTONES (compartir, editar, imprimir y cerrar):
+   - Una sola fila horizontal, anclada a la esquina superior derecha.
+   - Separación de 4px; margen superior y derecho de 6px en móvil.
+   - En móvil, cada botón mide 36x36px; en escritorio, 40x40px.
+   - El grupo se alinea arriba y no se centra verticalmente.
+   El contenedor no debe añadir espacios internos que alteren estas reglas. */
 #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
     box-sizing: border-box;
     width: 100%;
@@ -8348,8 +8366,10 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         justify-content: flex-start;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-        width: auto !important;
-        min-width: clamp(72px, 20vw, 96px) !important;
+        /* Ancho preferido mínimo visual; max-width:100% lo limita al contenedor,
+           cuyo max-width es 60% del encabezado. El 60% siempre prevalece. */
+        width: clamp(72px, 20vw, 96px) !important;
+        min-width: 0 !important;
         max-width: 100% !important;
         height: auto !important;
         min-height: 0 !important;
