@@ -1078,3 +1078,11 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 - Auditoría A-060 y ChangeLog entrada 019 registradas. Respaldos temporales creados para cada archivo editado; eliminar tras comparación limpia.
 - Commits funcionales: CSS `3c794c326d4feca237872a07848cd497a0553f6f`; test final `871ec8a8c4a59bde47550afaf2de8f1c7ffc771d`.
 - CI del HEAD funcional 6c7cb335: GitHub Actions run 49971346110 SUCCESS, 100/100 PASS, 0 FAIL.
+
+
+## 2026-12-30 — Logo del encabezado del modal de detalle (frontend)
+- Rama de trabajo: `GPSpedia2.6_work`.
+- Se consolidó el tamaño y alineación del logo en el bloque T-033 de `style.css`; se retiraron las reglas globales y compartidas duplicadas que redefinían sus dimensiones.
+- Única definición de geometría del logo de corte: 80 px escritorio y 60 px móvil, ancho automático, sin max-width restrictivo y alineación derecha.
+- Se mantiene el DOM y la lógica JS existentes, incluido `below-logo`; botones y acciones quedan fuera del alcance.
+- Prueba ampliada: `tests/detail-header-title-spacing-regression.mjs`. Estado CI pendiente.
