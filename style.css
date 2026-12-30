@@ -1036,23 +1036,7 @@ body.search-active .container {
     margin: 0; /* Alineación a la izquierda en el header del modal */
 }
 
-/* Comentario: Ajustes de tamaño según la nueva solicitud de diseño. */
-.brand-logo-modal {
-    height: 120px !important;
-    max-height: 120px !important;
-    width: auto !important;
-    max-width: 180px;
-    object-fit: contain;
-}
-
-@media (max-width: 600px) {
-    .brand-logo-modal {
-        height: 104px !important;
-        max-height: 104px !important;
-        max-width: 36vw;
-    }
-}
-
+/* El tamaño y la geometría del logo de corte se definen en el bloque T-033. */
 .image-with-container {
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -5047,16 +5031,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     border: 0;
 }
 .detail-modal-title:empty { display: none; }
-.detail-modal-title .brand-logo-modal {
-    display: block;
-    flex: 0 0 auto;
-    width: auto !important;
-    height: 120px !important;
-    max-height: 120px !important;
-    min-width: 0;
-    max-width: 180px;
-    object-fit: contain;
-}
 .detail-modal-title-text {
     grid-column: 2;
     grid-row: 2;
@@ -5174,11 +5148,6 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         height: 118px;
         max-width: 36vw;
         padding: 6px;
-    }
-    .detail-modal-title .brand-logo-modal {
-        height: 104px !important;
-        max-height: 104px !important;
-        max-width: 36vw;
     }
     .detail-modal-title-text {
         font-size: clamp(1rem, 4vw, 1.35rem);
