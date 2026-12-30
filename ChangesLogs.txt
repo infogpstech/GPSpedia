@@ -528,3 +528,9 @@ Fecha: 2026-12-30
 Archivo: JS/Services/admin.js
 Cambio: el alta de logos deja de depender de LogoIdReservations y calcula el siguiente M-### exclusivamente desde los registros existentes en LogosMarca. La comprobación de duplicados y la asignación del consecutivo se realizan bajo el bloqueo del script. Se eliminó el baseline, el ledger y el contador auxiliar.
 Prueba: tests/admin-logo-id-regression.mjs.
+
+[2026-12-30] — Consolidación del CSS del logo en el encabezado móvil del modal de detalle
+- `style.css`: se retiraron las reglas globales duplicadas de dimensiones de `.brand-logo-modal` y las reglas redundantes del bloque compartido `.detail-modal-title`.
+- El bloque T-033 queda como única fuente de geometría del logo para el modal de corte e incluye escritorio (80 px) y móvil (60 px), ancho automático y alineación derecha.
+- Se conserva la estructura del encabezado, el cambio condicional `below-logo` y las reglas de acciones/botones. Sin cambios de backend ni de JavaScript.
+- Se amplió `tests/detail-header-title-spacing-regression.mjs` para detectar redefiniciones anteriores del tamaño del logo.
