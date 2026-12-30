@@ -8294,19 +8294,27 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         margin-bottom: 4px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
-        grid-column: 2;
-        grid-row: 1;
-        display: flex;
-        align-items: center !important;
-        justify-content: flex-end;
-        align-self: start;
-        flex-wrap: nowrap;
-        gap: 4px;
-        width: 100%;
+        /* Mantener la posición original: esquina superior derecha del panel,
+           con el mismo margen exterior de 6px que el logo en el lado opuesto. */
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: auto !important;
+        left: auto !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        align-content: flex-start !important;
+        justify-content: flex-end !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        width: max-content !important;
+        max-width: calc(100% - 12px) !important;
         min-width: 0;
-        height: 40px;
-        padding: 0 !important;
+        height: auto !important;
+        padding: 6px 6px 0 0 !important;
         margin: 0 !important;
+        transform: none !important;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions .share-modal-btn,
     #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions > .info-close-btn {
@@ -8319,7 +8327,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         max-height: 36px !important;
         margin: 0 !important;
         padding: 0 !important;
-        align-self: center !important;
+        align-self: flex-start !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
