@@ -7193,19 +7193,27 @@ function inspectLogoIdHighWater_(sheet) {
     const lastRow = sheet.getLastRow();
     const rows = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, Math.max(sheet.getLastColumn(), 4)).getValues() : [];
     const seen = new Set();
-    let maxId = 0;
+    let maxId = 0, legacyRows = 0;
     rows.forEach((row, index) => {
-        const idText = String(row[0] === null || row[0] === undefined ? "" : row[0]).trim();
+        const idValue = row[0];
+        const idText = String(idValue === null || idValue === undefined ? "" : idValue).trim();
         const hasData = row.slice(1).some(value => value !== "" && value !== null && value !== undefined);
         if (!hasData && !idText) return;
-        if (!idText) throw new Error("La fila " + (index + 2) + " de LogosMarca contiene datos pero no tiene ID.");
-        const id = Number(idText);
-        if (!Number.isSafeInteger(id) || id < 1) throw new Error("El ID de LogosMarca en la fila " + (index + 2) + " no es un entero positivo.");
-        if (seen.has(id)) throw new Error("Se detectó un ID duplicado en LogosMarca; no se asignó otro identificador.");
+
+        // LogosMarca puede contener filas históricas creadas antes de la adopción
+        // de IDs numéricos. Se conservan intactas y no participan en el high-water.
+        // Solo los IDs numéricos positivos son candidatos a reservarse; nunca se
+        // reescribe ni se elimina un identificador legado durante un alta.
+        const id = idText === "" ? NaN : Number(idText);
+        if (!Number.isSafeInteger(id) || id < 1) {
+            legacyRows++;
+            return;
+        }
+        if (seen.has(id)) throw new Error("Se detectó un ID numérico duplicado en LogosMarca; no se asignó otro identificador.");
         seen.add(id);
         maxId = Math.max(maxId, id);
     });
-    return { maxId, count: seen.size, lastRow, rows };
+    return { maxId, count: seen.size, legacyRows, lastRow, rows };
 }
 
 function getLogoIdReservationsSheet_(spreadsheet) {
