@@ -28,24 +28,24 @@ test("no quedan bloques anteriores que redefinan el tamaño del logo", () => {
 
 test("el logo móvil queda arriba a la izquierda, con máximo de 60px de alto y 60% de ancho", () => {
     const mobile = block.slice(block.indexOf("@media (max-width: 560px)"));
-    assert.match(mobile, /grid-template-columns:\\s*minmax\\(0, max-content\\) minmax\\(0, 1fr\\)/);
-    assert.match(mobile, /grid-template-rows:\\s*40px 26px auto auto/);
-    assert.match(mobile, /\\.detail-modal-title[\\s\\S]*?max-width:\\s*60%;/);
-    assert.match(mobile, /\\.detail-modal-title \\.brand-logo-modal[\\s\\S]*?max-height:\\s*60px !important;/);
-    assert.match(mobile, /\\.detail-modal-title \\.brand-logo-modal[\\s\\S]*?object-position:\\s*left bottom/);
-    assert.match(mobile, /padding-left:\\s*6px !important/);
-    assert.match(mobile, /column-gap:\\s*5px;/);
-    assert.match(mobile, /align-self:\\s*end/);
+    assert.match(mobile, /grid-template-columns:\s*minmax\(0, max-content\) minmax\(0, 1fr\)/);
+    assert.match(mobile, /grid-template-rows:\s*40px 26px auto auto/);
+    assert.match(mobile, /\.detail-modal-title[\s\S]*?max-width:\s*60%;/);
+    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?max-height:\s*60px !important;/);
+    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?object-position:\s*left bottom/);
+    assert.match(mobile, /padding-left:\s*6px !important/);
+    assert.match(mobile, /column-gap:\s*5px;/);
+    assert.match(mobile, /align-self:\s*end/);
 });
 
 test("editar, imprimir, compartir y cerrar permanecen arriba a la derecha y con la misma altura en móvil", () => {
     const mobile = block.slice(block.indexOf("@media (max-width: 560px)"));
-    assert.match(mobile, /\\.detail-modal-header-actions[\\s\\S]*?grid-column:\\s*2;[\\s\\S]*?grid-row:\\s*1;/);
-    assert.match(mobile, /\\.detail-modal-header-actions[\\s\\S]*?justify-content:\\s*flex-end/);
-    assert.match(mobile, /\\.detail-modal-header-actions[\\s\\S]*?align-items:\\s*center !important/);
-    assert.match(mobile, /\\.detail-modal-header-actions \\.share-modal-btn,[\\s\\S]*?\\.detail-modal-header-actions > \\.info-close-btn[\\s\\S]*?height:\\s*36px !important/);
-    assert.match(mobile, /flex-wrap:\\s*nowrap/);
-    assert.match(mobile, /gap:\\s*4px/);
+    assert.match(mobile, /\.detail-modal-header-actions[\s\S]*?grid-column:\s*2;[\s\S]*?grid-row:\s*1;/);
+    assert.match(mobile, /\.detail-modal-header-actions[\s\S]*?justify-content:\s*flex-end/);
+    assert.match(mobile, /\.detail-modal-header-actions[\s\S]*?align-items:\s*center !important/);
+    assert.match(mobile, /\.detail-modal-header-actions \.share-modal-btn,[\s\S]*?\.detail-modal-header-actions > \.info-close-btn[\s\S]*?height:\s*36px !important/);
+    assert.match(mobile, /flex-wrap:\s*nowrap/);
+    assert.match(mobile, /gap:\s*4px/);
 });
 
 test("el título y el campo de edición no usan desplazamientos compensatorios", () => {
