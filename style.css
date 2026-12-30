@@ -8211,15 +8211,16 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 /* T-033 — REGLAS DEL ENCABEZADO DEL MODAL DE DETALLE
    LOGO DE MARCA:
    - Escritorio: altura fija/máxima de 80px; ancho automático y proporcional.
-   - Móvil: altura mínima de 40px y máxima de 60px; el tamaño debe
-     conservar la proporción original de cada imagen (object-fit:contain).
-   - Móvil: el ancho de la imagen es automático cuando su tamaño natural cabe
-     dentro del 60% del espacio horizontal disponible. Si lo supera, debe
-     reducirse proporcionalmente hasta ese límite, sin deformar ni comprimir
-     la imagen. Nunca se fuerza un ancho fijo que haga pequeñas las marcas
-     horizontales.
-   - El límite del 60% es prioritario y se aplica al ancho real visible del
-     logo, no solo a un espacio interno que pueda dejar la imagen reducida.
+   - Móvil: altura visible controlada entre 40px (mínimo) y 60px (máximo),
+     manteniendo siempre la relación de aspecto original (object-fit:contain).
+   - Móvil: ancho automático según la proporción natural del logo; puede usar
+     su tamaño natural si cabe y nunca superar el 60% del ancho disponible.
+     Si excede ese límite, se reduce proporcionalmente. No imponer un ancho
+     fijo mínimo que deforme o haga pequeñas las marcas horizontales.
+   - Reducir al mínimo los espacios exteriores: 3px desde los bordes izquierdo
+     y superior del encabezado; separación de 3px entre logo y modelo.
+   - Los límites de tamaño no deben eliminar la capacidad responsiva ni
+     deformar la imagen en pantallas estrechas.
    NOMBRE DEL MODELO:
    - Alineado a la izquierda, inmediatamente a la derecha del logo cuando
      ambos caben; separación de 6px en escritorio y 5px en móvil.
@@ -8237,10 +8238,10 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    padding: 3px 0 0 6px !important;
+    padding: 1px 0 0 3px !important;
     grid-template-columns: max-content minmax(0, 1fr);
     grid-template-rows: 20px 60px auto auto;
-    column-gap: 6px;
+    column-gap: 3px;
     row-gap: 0;
     margin-bottom: 4px;
 }
@@ -8329,8 +8330,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
         /* 40px reservados para las cuatro acciones; el resto mantiene el logo y título alineados abajo. */
         grid-template-rows: 40px 26px auto auto;
-        column-gap: 5px;
-        padding-left: 6px !important;
+        column-gap: 3px;
+        padding: 1px 0 0 3px !important;
         margin-bottom: 4px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
