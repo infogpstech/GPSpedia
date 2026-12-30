@@ -1,4 +1,18 @@
 /* GPSpedia Styles | Version: 2.1.6 */
+/* REGLA GENERAL DE ORGANIZACIÓN Y MANTENIMIENTO DEL CSS
+   - No duplicar bloques ni crear nuevas definiciones de selectores como parches
+     al principio o al final de la hoja de estilos.
+   - Antes de agregar o modificar una regla, localizar su bloque existente y
+     actualizarlo o consolidarlo en ese lugar.
+   - Mantener una única definición principal por componente o funcionalidad;
+     integrar allí sus ajustes responsivos y evitar reglas contradictorias
+     dispersas que dependan del orden de la cascada.
+   - Organizar los estilos por secciones funcionales y conservar comentarios
+     que identifiquen el propósito de cada bloque.
+   - Crear una nueva regla solo cuando sea realmente necesaria y no exista
+     una definición que pueda ampliarse. Evitar así la acumulación de código
+     duplicado, la cascada impredecible y el "código espagueti".
+*/
 /* Estilos Globales */
 *, *::before, *::after {
     box-sizing: border-box;
