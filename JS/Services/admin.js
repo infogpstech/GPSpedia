@@ -6821,7 +6821,7 @@ const IDENTIFIER_MIGRATION_ENTITIES_ = Object.freeze({
     vehicle: { sheet: "Cortes", idColumn: 1, headers: ["id"], kind: "vehicle", numeric: true },
     tutorial: { sheet: "Tutorial", idColumn: 1, headers: ["id"], kind: "tutorial", numeric: false },
     problem: { sheet: "pys", idColumn: 1, headers: ["id_problem"], kind: "problem", numeric: false },
-    logo: { sheet: "LogosMarca", idColumn: 1, headers: ["id"], kind: "logo", numeric: true },
+    logo: { sheet: "LogosMarca", idColumn: 1, headers: ["id"], kind: "logo", numeric: false },
     relay: { sheet: "Relay", idColumn: 1, headers: ["id"], kind: "relay", numeric: false }
 });
 
@@ -6850,9 +6850,13 @@ function identifierMigrationDigest_(value) {
 function identifierMigrationNormalizeId_(kind, value) {
     const raw = String(value === null || value === undefined ? "" : value).trim();
     if (!raw) return "";
-    if (kind === "vehicle" || kind === "logo") {
+    if (kind === "vehicle") {
         const number = Number(raw);
         return Number.isSafeInteger(number) && number > 0 ? String(number) : "!invalid:" + raw;
+    }
+    if (kind === "logo") {
+        const match = raw.match(/^M-([0-9]{3,})$/i);
+        return match ? "M-" + String(Number(match[1])).padStart(3, "0") : "!invalid:" + raw.toUpperCase();
     }
     return raw.toLowerCase();
 }
@@ -6860,7 +6864,8 @@ function identifierMigrationNormalizeId_(kind, value) {
 function identifierMigrationValidId_(kind, value) {
     const raw = String(value === null || value === undefined ? "" : value).trim();
     if (kind === "user") return /^USR-[0-9]{4,}$/i.test(raw);
-    if (kind === "vehicle" || kind === "logo") return /^[1-9][0-9]*$/.test(raw) && Number.isSafeInteger(Number(raw));
+    if (kind === "vehicle") return /^[1-9][0-9]*$/.test(raw) && Number.isSafeInteger(Number(raw));
+    if (kind === "logo") return /^M-[0-9]{3,}$/i.test(raw);
     if (kind === "tutorial") return /^tut-[a-z0-9][a-z0-9_-]*$/i.test(raw);
     if (kind === "problem") return /^isue-[0-9]+$/i.test(raw) && Number(raw.slice(5)) > 0;
     if (kind === "relay") return raw.length > 0 && raw.length <= 128 && !Array.from(raw).some(character => character.charCodeAt(0) < 32);
@@ -7185,6 +7190,16 @@ function handleRollbackIdentifiers_(payload) {
 }
 
 
+function parseLogoIdSequence_(value) {
+    const match = String(value === null || value === undefined ? "" : value).trim().match(/^M-([0-9]{3,})$/i);
+    return match ? Number(match[1]) : NaN;
+}
+
+function formatLogoId_(sequence) {
+    if (!Number.isSafeInteger(sequence) || sequence < 1) throw new Error("La secuencia del ID de logotipo no es válida.");
+    return "M-" + String(sequence).padStart(3, "0");
+}
+
 function inspectLogoIdHighWater_(sheet) {
     if (!sheet) throw new Error("No se encontró la hoja LogosMarca.");
     if (String(sheet.getRange(1, 1).getValue() || "").trim().toLowerCase() !== "id") {
@@ -7195,23 +7210,17 @@ function inspectLogoIdHighWater_(sheet) {
     const seen = new Set();
     let maxId = 0, legacyRows = 0;
     rows.forEach((row, index) => {
-        const idValue = row[0];
-        const idText = String(idValue === null || idValue === undefined ? "" : idValue).trim();
+        const idText = String(row[0] === null || row[0] === undefined ? "" : row[0]).trim();
         const hasData = row.slice(1).some(value => value !== "" && value !== null && value !== undefined);
         if (!hasData && !idText) return;
-
-        // LogosMarca puede contener filas históricas creadas antes de la adopción
-        // de IDs numéricos. Se conservan intactas y no participan en el high-water.
-        // Solo los IDs numéricos positivos son candidatos a reservarse; nunca se
-        // reescribe ni se elimina un identificador legado durante un alta.
-        const id = idText === "" ? NaN : Number(idText);
-        if (!Number.isSafeInteger(id) || id < 1) {
+        const sequence = parseLogoIdSequence_(idText);
+        if (!Number.isSafeInteger(sequence) || sequence < 1) {
             legacyRows++;
             return;
         }
-        if (seen.has(id)) throw new Error("Se detectó un ID numérico duplicado en LogosMarca; no se asignó otro identificador.");
-        seen.add(id);
-        maxId = Math.max(maxId, id);
+        if (seen.has(sequence)) throw new Error("Se detectó un ID M-### duplicado en LogosMarca (fila " + (index + 2) + "); no se asignó otro identificador.");
+        seen.add(sequence);
+        maxId = Math.max(maxId, sequence);
     });
     return { maxId, count: seen.size, legacyRows, lastRow, rows };
 }
@@ -7328,13 +7337,14 @@ function getNextLogoIdLocked_(sheet, observedLogoState) {
     if (ledgerState.count && baseline.highWater > ledgerState.maxId) {
         throw new Error("El high-water de LogoIdReservations supera la última reserva; se requiere revisión.");
     }
-    const nextId = Math.max(logoState.maxId, baseline.highWater, ledgerState.maxId) + 1;
-    if (!Number.isSafeInteger(nextId) || nextId < 1) throw new Error("Se alcanzó el límite seguro de IDs de LogosMarca.");
+    const nextSequence = Math.max(logoState.maxId, baseline.highWater, ledgerState.maxId) + 1;
+    if (!Number.isSafeInteger(nextSequence) || nextSequence < 1) throw new Error("Se alcanzó el límite seguro de IDs de LogosMarca.");
+    const nextId = formatLogoId_(nextSequence);
 
     const reservationId = Utilities.getUuid();
     const createdAt = Date.now();
     const row = ledgerSheet.getLastRow() + 1;
-    const reservation = ["RESERVATION", reservationId, nextId, createdAt, LOGO_ID_RESERVATION_SCHEMA_VERSION_];
+    const reservation = ["RESERVATION", reservationId, nextSequence, createdAt, LOGO_ID_RESERVATION_SCHEMA_VERSION_];
     let writeError = null;
     try { ledgerSheet.getRange(row, 1, 1, reservation.length).setValues([reservation]); }
     catch (error) { writeError = error; }
@@ -7342,14 +7352,14 @@ function getNextLogoIdLocked_(sheet, observedLogoState) {
 
     const persisted = ledgerSheet.getRange(row, 1, 1, LOGO_ID_RESERVATIONS_HEADERS_.length).getValues()[0];
     if (String(persisted[0] || "") !== "RESERVATION" || String(persisted[1] || "") !== reservationId ||
-        Number(persisted[2]) !== nextId || Number(persisted[4]) !== LOGO_ID_RESERVATION_SCHEMA_VERSION_) {
+        Number(persisted[2]) !== nextSequence || Number(persisted[4]) !== LOGO_ID_RESERVATION_SCHEMA_VERSION_) {
         throw new Error("No se pudo confirmar la reserva del ID de logotipo." + (writeError ? " " + writeError.message : ""));
     }
 
     const metaRange = ledgerSheet.getRange(2, 3);
     let metaWriteError = null;
-    try { metaRange.setValue(nextId); SpreadsheetApp.flush(); } catch (error) { metaWriteError = error; }
-    if (Number(metaRange.getValue()) !== nextId) {
+    try { metaRange.setValue(nextSequence); SpreadsheetApp.flush(); } catch (error) { metaWriteError = error; }
+    if (Number(metaRange.getValue()) !== nextSequence) {
         throw new Error("La reserva quedó registrada, pero no se confirmó el high-water del ledger." +
             (metaWriteError ? " " + metaWriteError.message : ""));
     }
