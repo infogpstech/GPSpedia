@@ -31,7 +31,7 @@ test("el logo móvil queda arriba a la izquierda, con máximo de 60px de alto y 
     assert.match(mobile, /grid-template-columns:\s*minmax\(0, max-content\) minmax\(0, 1fr\)/);
     assert.match(mobile, /grid-template-rows:\s*40px 26px auto auto/);
     assert.match(mobile, /\.detail-modal-title[\s\S]*?max-width:\s*60%;/);
-    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?max-height:\s*60px !important;/);
+    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?min-width:\s*clamp\(72px, 20vw, 96px\) !important;/);\n    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?max-height:\s*60px !important;/);
     assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?object-position:\s*left bottom/);
     assert.match(mobile, /padding-left:\s*6px !important/);
     assert.match(mobile, /column-gap:\s*5px;/);
@@ -40,9 +40,9 @@ test("el logo móvil queda arriba a la izquierda, con máximo de 60px de alto y 
 
 test("editar, imprimir, compartir y cerrar permanecen arriba a la derecha y con la misma altura en móvil", () => {
     const mobile = block.slice(block.indexOf("@media (max-width: 560px)"));
-    assert.match(mobile, /\.detail-modal-header-actions[\s\S]*?grid-column:\s*2;[\s\S]*?grid-row:\s*1;/);
+    assert.match(mobile, /\.detail-modal-header-actions[\s\S]*?position:\s*absolute !important;[\s\S]*?top:\s*0 !important;[\s\S]*?right:\s*0 !important;/);
     assert.match(mobile, /\.detail-modal-header-actions[\s\S]*?justify-content:\s*flex-end/);
-    assert.match(mobile, /\.detail-modal-header-actions[\s\S]*?align-items:\s*center !important/);
+    assert.match(mobile, /\.detail-modal-header-actions[\s\S]*?align-items:\s*flex-start !important/);
     assert.match(mobile, /\.detail-modal-header-actions \.share-modal-btn,[\s\S]*?\.detail-modal-header-actions > \.info-close-btn[\s\S]*?height:\s*36px !important/);
     assert.match(mobile, /flex-wrap:\s*nowrap/);
     assert.match(mobile, /gap:\s*4px/);
