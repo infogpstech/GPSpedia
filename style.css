@@ -8223,7 +8223,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
      deformar la imagen en pantallas estrechas.
    NOMBRE DEL MODELO:
    - Alineado a la izquierda, inmediatamente a la derecha del logo cuando
-     ambos caben; separación de 6px en escritorio y 5px en móvil.
+     ambos caben; separación reducida a 3px en escritorio y móvil.
    - Solo pasa debajo del logo cuando la medición de espacio disponible
      determina que logo y nombre no caben juntos en la misma línea.
    - Debajo del logo ocupa el ancho disponible sin exceder el encabezado.
