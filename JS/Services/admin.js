@@ -7382,34 +7382,27 @@ function getLogoCategoryCandidatesFromCortesRows_(cortesValues, brandName) {
     return Array.from(categories);
 }
 
-function buildCanonicalLogoDestination_(brandName, categoryCandidates) {
+function buildCanonicalLogoDestination_(brandName) {
     const brand = normalizeOrganizerSegment_(brandName);
-    const categories = Array.from(new Set((Array.isArray(categoryCandidates) ? categoryCandidates : [])
-        .map(value => normalizeOrganizerSegment_(value)).filter(Boolean)));
     const targetBaseName = normalizeOrganizerFilePart_(brandName).toLowerCase();
     const reasons = [];
     if (!brand) reasons.push("missing_logo_brand");
-    if (!categories.length) reasons.push("brand_has_no_category_in_cortes");
-    if (categories.length > 1) reasons.push("brand_has_multiple_categories");
     if (!targetBaseName) reasons.push("invalid_logo_filename");
-    const category = categories.length === 1 ? categories[0] : "";
     return {
-        brand, category, categories,
-        targetFolderPath: category && brand ? "Cortes/" + category + "/" + brand : "",
+        brand,
+        category: "",
+        categories: [],
+        // Los logotipos tienen un destino propio y no dependen de categorías de Cortes.
+        targetFolderPath: brand ? "Cortes/LogosMarca/" + brand : "",
         targetBaseName: targetBaseName ? targetBaseName + "_logo" : "",
         reasons: Array.from(new Set(reasons))
     };
 }
 
 function resolveLogoCategoryFromCortesRows_(cortesValues, brandName) {
-    const destination = buildCanonicalLogoDestination_(
-        brandName, getLogoCategoryCandidatesFromCortesRows_(cortesValues, brandName)
-    );
+    const destination = buildCanonicalLogoDestination_(brandName);
     if (!destination.brand) throw new Error("La marca del logotipo no es válida.");
-    if (destination.categories.length !== 1) throw new Error(destination.categories.length
-        ? "La marca aparece en varias categorías; no se puede asignar una carpeta única."
-        : "La marca no tiene una categoría única registrada en Cortes.");
-    return destination.category;
+    return "";
 }
 
 function validateLogoImagePayload_(fileData, mimeType) {
@@ -7454,25 +7447,15 @@ function handleAddLogo(payload, logMessage) {
     if (!nombreMarca || !fileData || !filename || !mimeType) throw new Error("Datos de logotipo incompletos.");
     const sheet = getSpreadsheet().getSheetByName(SHEET_NAMES.LOGOS_MARCA);
     if (!sheet) throw new Error("No se encontró la hoja LogosMarca.");
-    const cortesSheet = getSpreadsheet().getSheetByName(SHEET_NAMES.CORTES);
-    if (!cortesSheet) throw new Error("No se encontró la hoja Cortes para resolver la categoría de la marca.");
     const brandKey = normalizeOrganizerSegment_(nombreMarca).toLowerCase();
     // Una sola lectura obtiene duplicados y high-water antes del lock; se reconcilia si la hoja cambia.
     const logoIdSnapshot = inspectLogoIdHighWater_(sheet);
     if (logoIdSnapshot.rows.some(row => normalizeOrganizerSegment_(row && row[1]).toLowerCase() === brandKey)) {
         throw new Error("La marca ya tiene un registro de logotipo; no se creó una fila duplicada.");
     }
-    const cortesLastRow = cortesSheet.getLastRow();
-    const cortesValues = cortesLastRow > 0
-        ? cortesSheet.getRange(1, 1, cortesLastRow, COLS_CORTES.marca).getValues()
-        : [];
-    const logoDestination = buildCanonicalLogoDestination_(
-        nombreMarca, getLogoCategoryCandidatesFromCortesRows_(cortesValues, nombreMarca)
-    );
+    const logoDestination = buildCanonicalLogoDestination_(nombreMarca);
     if (logoDestination.reasons.length) {
         if (!logoDestination.brand) throw new Error("La marca del logotipo no es válida.");
-        if (logoDestination.categories.length > 1) throw new Error("La marca aparece en varias categorías; no se puede asignar una carpeta única.");
-        if (!logoDestination.categories.length) throw new Error("La marca no tiene una categoría única registrada en Cortes.");
         throw new Error("No se pudo construir el destino canónico del logotipo.");
     }
     const extension = getCanonicalImageExtension({ getName: () => filename, getMimeType: () => mimeType });
@@ -7486,8 +7469,8 @@ function handleAddLogo(payload, logMessage) {
     logMessage("Registro Logo", "Iniciando registro de logotipo para la marca: " + nombreMarca);
     const rootFolder = getCortesRootFolder();
     const destinationSegments = logoDestination.targetFolderPath.split("/");
-    const categoryFolder = findOrCreateSubFolder(rootFolder, destinationSegments[1]);
-    const brandFolder = findOrCreateSubFolder(categoryFolder, destinationSegments[2]);
+    const logoRootFolder = findOrCreateSubFolder(rootFolder, destinationSegments[1]);
+    const brandFolder = findOrCreateSubFolder(logoRootFolder, destinationSegments[2]);
     if (hasDriveFilenameConflictInFolder(brandFolder, canonicalFilename)) {
         throw new Error("Ya existe un archivo con el nombre canónico del logotipo; no se sobrescribió.");
     }
