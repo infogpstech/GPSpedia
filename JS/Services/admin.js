@@ -17,12 +17,7 @@ var currentRecurso = "Ninguno";
 let spreadsheet = null;
 
 
-const LOGOS_MARCA_ID_COUNTER_PROPERTY = "LOGOS_MARCA_ID_COUNTER";
-const LOGO_ID_RESERVATIONS_SHEET_NAME_ = "LogoIdReservations";
-const LOGO_ID_RESERVATIONS_HEADERS_ = Object.freeze(["recordType", "reservationId", "logoId", "createdAt", "schemaVersion"]);
-const LOGO_ID_RESERVATION_BASELINE_PENDING_ = "pending";
-const LOGO_ID_RESERVATION_BASELINE_VERSION_ = "logo_id_counter_baseline_v1";
-const LOGO_ID_RESERVATION_SCHEMA_VERSION_ = 1;
+
 
 function getSpreadsheet() {
   if (spreadsheet === null) {
@@ -7225,145 +7220,16 @@ function inspectLogoIdHighWater_(sheet) {
     return { maxId, count: seen.size, legacyRows, lastRow, rows };
 }
 
-function getLogoIdReservationsSheet_(spreadsheet) {
-    if (!spreadsheet || typeof spreadsheet.getSheetByName !== "function") throw new Error("No se pudo acceder a la Spreadsheet ADMIN.");
-    const sheet = spreadsheet.getSheetByName(LOGO_ID_RESERVATIONS_SHEET_NAME_);
-    if (!sheet) throw new Error("Falta la hoja operativa LogoIdReservations. Debe prepararse en Beta antes del despliegue.");
-    const headers = sheet.getRange(1, 1, 1, LOGO_ID_RESERVATIONS_HEADERS_.length).getValues()[0];
-    if (!LOGO_ID_RESERVATIONS_HEADERS_.every((header, index) => String(headers[index] || "").trim() === header)) {
-        throw new Error("Los encabezados de LogoIdReservations no coinciden con el esquema requerido.");
-    }
-    return sheet;
-}
-
-function readLogoIdReservationLedger_(sheet) {
-    const lastRow = sheet.getLastRow();
-    if (lastRow <= 2) return { maxId: 0, count: 0, reservations: [] };
-    const rows = sheet.getRange(3, 1, lastRow - 2, LOGO_ID_RESERVATIONS_HEADERS_.length).getValues();
-    const ids = new Set(), reservationIds = new Set(), reservations = [];
-    let maxId = 0;
-    rows.forEach((row, index) => {
-        if (row.every(value => value === "" || value === null || value === undefined)) return;
-        const recordType = String(row[0] || "");
-        const reservationId = String(row[1] || "").trim();
-        const id = Number(row[2]);
-        const createdAt = Number(row[3]);
-        const schemaVersion = Number(row[4]);
-        if (recordType !== "RESERVATION" || !reservationId || !Number.isSafeInteger(id) || id < 1 ||
-            !Number.isFinite(createdAt) || createdAt < 0 || schemaVersion !== LOGO_ID_RESERVATION_SCHEMA_VERSION_) {
-            throw new Error("La reserva de ID de logotipo en la fila " + (index + 3) + " está dañada.");
-        }
-        if (ids.has(id) || reservationIds.has(reservationId)) {
-            throw new Error("LogoIdReservations contiene IDs o identificadores de reserva duplicados.");
-        }
-        ids.add(id);
-        reservationIds.add(reservationId);
-        maxId = Math.max(maxId, id);
-        reservations.push({ reservationId, id, createdAt });
-    });
-    return { maxId, count: reservations.length, reservations };
-}
-
-function readLatestLogoIdReservation_(sheet) {
-    const lastRow = sheet.getLastRow();
-    if (lastRow <= 2) return { maxId: 0, count: 0 };
-    const row = sheet.getRange(lastRow, 1, 1, LOGO_ID_RESERVATIONS_HEADERS_.length).getValues()[0];
-    const recordType = String(row[0] || "");
-    const reservationId = String(row[1] || "").trim();
-    const id = Number(row[2]);
-    const createdAt = Number(row[3]);
-    const schemaVersion = Number(row[4]);
-    if (recordType !== "RESERVATION" || !reservationId || !Number.isSafeInteger(id) || id < 1 ||
-        !Number.isFinite(createdAt) || createdAt < 0 || schemaVersion !== LOGO_ID_RESERVATION_SCHEMA_VERSION_) {
-        throw new Error("La última reserva de LogoIdReservations está dañada.");
-    }
-    return { maxId: id, count: 1, reservationId };
-}
-
-function ensureLogoIdReservationBaselineUnderLock_(spreadsheet, logoSheet, ledgerSheet) {
-    const metaRange = ledgerSheet.getRange(2, 1, 1, LOGO_ID_RESERVATIONS_HEADERS_.length);
-    let meta = metaRange.getValues()[0];
-    const blank = meta.every(value => value === "" || value === null || value === undefined);
-    if (blank) {
-        metaRange.setValues([["META", LOGO_ID_RESERVATION_BASELINE_PENDING_, 0, Date.now(), LOGO_ID_RESERVATION_SCHEMA_VERSION_]]);
-        SpreadsheetApp.flush();
-        meta = metaRange.getValues()[0];
-        if (String(meta[0]) !== "META" || String(meta[1]) !== LOGO_ID_RESERVATION_BASELINE_PENDING_) {
-            throw new Error("No se pudo confirmar el inicio del baseline de IDs de LogosMarca.");
-        }
-    }
-    if (String(meta[0] || "") !== "META") throw new Error("La fila META de LogoIdReservations está dañada.");
-    if (String(meta[1] || "") === LOGO_ID_RESERVATION_BASELINE_VERSION_) {
-        const highWater = Number(meta[2]);
-        if (!Number.isSafeInteger(highWater) || highWater < 0 ||
-            Number(meta[4]) !== LOGO_ID_RESERVATION_SCHEMA_VERSION_) {
-            throw new Error("El baseline de IDs de LogosMarca contiene un high-water inválido.");
-        }
-        return { highWater, alreadyComplete: true };
-    }
-    if (String(meta[1] || "") !== LOGO_ID_RESERVATION_BASELINE_PENDING_) {
-        throw new Error("El marcador de baseline de LogoIdReservations no es válido.");
-    }
-    if (readLogoIdReservationLedger_(ledgerSheet).count) {
-        throw new Error("LogoIdReservations contiene reservas antes de completar el baseline; se requiere revisión.");
-    }
-
-    // La propiedad antigua solo se lee durante el baseline; nunca se modifica ni elimina.
-    const legacyValue = PropertiesService.getScriptProperties().getProperty(LOGOS_MARCA_ID_COUNTER_PROPERTY);
-    const legacyHighWater = legacyValue === null ? 0 : Number(legacyValue);
-    if (!Number.isSafeInteger(legacyHighWater) || legacyHighWater < 0) {
-        throw new Error("El contador legacy de LogosMarca contiene un valor inválido.");
-    }
-    const sheetState = inspectLogoIdHighWater_(logoSheet);
-    const highWater = Math.max(legacyHighWater, sheetState.maxId);
-    metaRange.setValues([["META", LOGO_ID_RESERVATION_BASELINE_VERSION_, highWater, Date.now(), LOGO_ID_RESERVATION_SCHEMA_VERSION_]]);
-    SpreadsheetApp.flush();
-    const confirmed = metaRange.getValues()[0];
-    if (String(confirmed[0]) !== "META" || String(confirmed[1]) !== LOGO_ID_RESERVATION_BASELINE_VERSION_ ||
-        Number(confirmed[2]) !== highWater || Number(confirmed[4]) !== LOGO_ID_RESERVATION_SCHEMA_VERSION_) {
-        throw new Error("No se pudo confirmar el baseline de IDs de LogosMarca.");
-    }
-    return { highWater, alreadyComplete: false };
-}
-
-function getNextLogoIdLocked_(sheet, observedLogoState) {
+function getNextLogoIdLocked_(sheet) {
     if (!sheet) throw new Error("No se encontró la hoja LogosMarca.");
-    const spreadsheet = getSpreadsheet();
-    const ledgerSheet = getLogoIdReservationsSheet_(spreadsheet);
-    const baseline = ensureLogoIdReservationBaselineUnderLock_(spreadsheet, sheet, ledgerSheet);
-    const logoState = observedLogoState && observedLogoState.lastRow === sheet.getLastRow()
-        ? observedLogoState : inspectLogoIdHighWater_(sheet);
-    const ledgerState = readLatestLogoIdReservation_(ledgerSheet);
-    if (ledgerState.count && baseline.highWater > ledgerState.maxId) {
-        throw new Error("El high-water de LogoIdReservations supera la última reserva; se requiere revisión.");
+    // El bloqueo del script protege la lectura y la asignación. El consecutivo
+    // se obtiene exclusivamente de los IDs que ya existen en LogosMarca.
+    const logoState = inspectLogoIdHighWater_(sheet);
+    const nextSequence = logoState.maxId + 1;
+    if (!Number.isSafeInteger(nextSequence) || nextSequence < 1) {
+        throw new Error("Se alcanzó el límite seguro de IDs de LogosMarca.");
     }
-    const nextSequence = Math.max(logoState.maxId, baseline.highWater, ledgerState.maxId) + 1;
-    if (!Number.isSafeInteger(nextSequence) || nextSequence < 1) throw new Error("Se alcanzó el límite seguro de IDs de LogosMarca.");
-    const nextId = formatLogoId_(nextSequence);
-
-    const reservationId = Utilities.getUuid();
-    const createdAt = Date.now();
-    const row = ledgerSheet.getLastRow() + 1;
-    const reservation = ["RESERVATION", reservationId, nextSequence, createdAt, LOGO_ID_RESERVATION_SCHEMA_VERSION_];
-    let writeError = null;
-    try { ledgerSheet.getRange(row, 1, 1, reservation.length).setValues([reservation]); }
-    catch (error) { writeError = error; }
-    try { SpreadsheetApp.flush(); } catch (error) { writeError = writeError || error; }
-
-    const persisted = ledgerSheet.getRange(row, 1, 1, LOGO_ID_RESERVATIONS_HEADERS_.length).getValues()[0];
-    if (String(persisted[0] || "") !== "RESERVATION" || String(persisted[1] || "") !== reservationId ||
-        Number(persisted[2]) !== nextSequence || Number(persisted[4]) !== LOGO_ID_RESERVATION_SCHEMA_VERSION_) {
-        throw new Error("No se pudo confirmar la reserva del ID de logotipo." + (writeError ? " " + writeError.message : ""));
-    }
-
-    const metaRange = ledgerSheet.getRange(2, 3);
-    let metaWriteError = null;
-    try { metaRange.setValue(nextSequence); SpreadsheetApp.flush(); } catch (error) { metaWriteError = error; }
-    if (Number(metaRange.getValue()) !== nextSequence) {
-        throw new Error("La reserva quedó registrada, pero no se confirmó el high-water del ledger." +
-            (metaWriteError ? " " + metaWriteError.message : ""));
-    }
-    return nextId;
+    return formatLogoId_(nextSequence);
 }
 
 /**
@@ -7448,11 +7314,6 @@ function handleAddLogo(payload, logMessage) {
     const sheet = getSpreadsheet().getSheetByName(SHEET_NAMES.LOGOS_MARCA);
     if (!sheet) throw new Error("No se encontró la hoja LogosMarca.");
     const brandKey = normalizeOrganizerSegment_(nombreMarca).toLowerCase();
-    // Una sola lectura obtiene duplicados y high-water antes del lock; se reconcilia si la hoja cambia.
-    const logoIdSnapshot = inspectLogoIdHighWater_(sheet);
-    if (logoIdSnapshot.rows.some(row => normalizeOrganizerSegment_(row && row[1]).toLowerCase() === brandKey)) {
-        throw new Error("La marca ya tiene un registro de logotipo; no se creó una fila duplicada.");
-    }
     const logoDestination = buildCanonicalLogoDestination_(nombreMarca);
     if (logoDestination.reasons.length) {
         if (!logoDestination.brand) throw new Error("La marca del logotipo no es válida.");
@@ -7507,7 +7368,11 @@ function handleAddLogo(payload, logMessage) {
         const lastRow = sheet.getLastRow();
         newRow = lastRow + 1;
         lastColumn = Math.max(sheet.getLastColumn(), 4);
-        newId = getNextLogoIdLocked_(sheet, logoIdSnapshot);
+        const currentRows = inspectLogoIdHighWater_(sheet).rows;
+        if (currentRows.some(row => normalizeOrganizerSegment_(row && row[1]).toLowerCase() === brandKey)) {
+            throw new Error("La marca ya tiene un registro de logotipo; no se creó una fila duplicada.");
+        }
+        newId = getNextLogoIdLocked_(sheet);
         rowPrepared = true;
         if (lastRow > 1) {
             copyAdminRowPresentationOnly_(sheet, lastRow, newRow, lastColumn);
