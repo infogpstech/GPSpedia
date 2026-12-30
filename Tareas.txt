@@ -171,3 +171,6 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 
 
 - T-036: IMPLEMENTACIÓN DE NOMENCLATURA COMPLETADA EN CÓDIGO. ADMIN construye el nombre como Modelo_Versión-o-Encendido_AñoDesde_AñoHasta_TipoCorteNúmero. Prefiere versionesAplicables con contenido y recurre a tipoEncendido si está vacío; tolera opciones separadas por coma, diagonal, punto y coma o barra vertical; numera por posición física imgCorte1/2/3. Prueba dedicada tests/admin-image-nomenclature-regression.mjs y node --check de admin.js. CI GitHub Actions run 51642550349: 106/106 PASS, 0 FAIL, 0 skipped; node --check de admin.js PASS; Code Review estático aprobado. Pendiente validación integrada en Apps Script/Sheets/Drive de prueba; no desplegado.
+
+
+- T-031: alta de logotipos simplificada para utilizar exclusivamente la hoja LogosMarca. Retirada la dependencia de LogoIdReservations; IDs M-### calculados bajo bloqueo del script y validación de marca duplicada dentro del mismo bloqueo. Prueba de regresión añadida. Pendiente confirmar CI y desplegar ADMIN mediante el procedimiento autorizado; no se declara validación productiva.
