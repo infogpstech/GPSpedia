@@ -1086,3 +1086,10 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 - Única definición de geometría del logo de corte: 80 px escritorio y 60 px móvil, ancho automático, sin max-width restrictivo y alineación derecha.
 - Se mantiene el DOM y la lógica JS existentes, incluido `below-logo`; botones y acciones quedan fuera del alcance.
 - Prueba ampliada: `tests/detail-header-title-spacing-regression.mjs`. Estado CI pendiente.
+
+
+## 2026-12-30 — Ajuste móvil del logo del encabezado
+- Rama: `GPSpedia2.6_work`.
+- En el media query móvil del bloque T-033: logo alineado a la izquierda, margen 8 px, altura máxima 60 px y ancho máximo del 60% del encabezado.
+- Nombre del modelo a la derecha con separación de 5 px; ambos alineados por la parte inferior. Se conserva la detección JS de falta de espacio para ubicar el nombre en la fila siguiente.
+- Sin cambios en escritorio ni JavaScript. Prueba de regresión ampliada; CI pendiente.
