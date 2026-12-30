@@ -31,7 +31,7 @@ test("el logo móvil queda arriba a la izquierda, con máximo de 60px de alto y 
     assert.match(mobile, /grid-template-columns:\s*minmax\(0, max-content\) minmax\(0, 1fr\)/);
     assert.match(mobile, /\.detail-modal-title[\s\S]*?max-width:\s*60%;/);
     assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?max-height:\s*60px !important;/);
-    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?object-position:\s*left bottom/);\n    assert.match(mobile, /justify-content:\s*flex-start/);\n    assert.match(mobile, /padding-left:\s*8px !important/);
+    assert.match(mobile, /\.detail-modal-title \.brand-logo-modal[\s\S]*?object-position:\s*left bottom/);\n    assert.match(mobile, /justify-content:\s*flex-start/);\n    assert.match(mobile, /padding-left:\s*6px !important/);
     assert.match(mobile, /column-gap:\s*5px;/);
     assert.match(mobile, /column-gap:\s*5px/);\n    assert.match(mobile, /align-self:\s*end/);
 });
