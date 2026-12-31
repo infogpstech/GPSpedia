@@ -3090,7 +3090,12 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
         const naturalTitleWidth = measure.getBoundingClientRect().width;
         measure.remove();
 
-        const logoRect = titleContainer.getBoundingClientRect();
+        // Usar el borde real del elemento de imagen, no el ancho potencial
+        // de su contenedor. Así el nombre queda junto al logo incluso cuando
+        // el modelo contiene únicamente números o el logo se limita al 60%.
+        const logoRect = logoImg && logoImg.isConnected
+            ? logoImg.getBoundingClientRect()
+            : titleContainer.getBoundingClientRect();
         const headerRect = headerDiv.getBoundingClientRect();
         const headerLayout = window.getComputedStyle(headerDiv);
         const columnGap = Number.parseFloat(headerLayout.columnGap) || 0;
@@ -3124,6 +3129,13 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
     }
     if (titleNode.tagName === "INPUT") {
         titleNode.addEventListener("input", updateCutModelTitleLayout);
+    }
+    // Recalcular también al terminar de cargar el recurso: sus dimensiones
+    // intrínsecas pueden cambiar el ancho real del logo después del primer
+    // cálculo del encabezado.
+    if (logoImg) {
+        logoImg.addEventListener("load", updateCutModelTitleLayout);
+        logoImg.addEventListener("error", updateCutModelTitleLayout);
     }
     updateCutModelTitleLayout();
 
