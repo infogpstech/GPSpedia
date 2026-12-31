@@ -240,11 +240,17 @@ function cerrarLightbox(isFromPopState = false) {
     currentLightboxContext = null;
     actualizarBotonesLightbox();
 
-    // 1. Restaurar la configuración original del viewport de esta página.
-    const restoreViewportContent = previousViewportContent || 'width=device-width, initial-scale=1.0';
+    // 1. Recuperar el bloqueo de zoom de la página y forzar al navegador
+    //    a recalcular la escala después del gesto realizado dentro del lightbox.
+    const restoreViewportContent = previousViewportContent || 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
     previousViewportContent = null;
     if (viewport) {
+        viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no');
+        // Forzar el recálculo del viewport; cambiar solo el atributo no siempre
+        // revierte el zoom visual que Chrome conserva tras un gesto multitáctil.
+        void document.documentElement.offsetHeight;
         viewport.setAttribute('content', restoreViewportContent);
+        void document.documentElement.offsetHeight;
     }
 
     // 2. Limpiar estilos agresivamente para evitar que el zoom persista en la imagen
