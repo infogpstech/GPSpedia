@@ -8300,6 +8300,12 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     transform: none !important;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
+    /* Mantener el texto pegado al borde inferior de su propia caja. */
+    display: flex;
+    align-items: flex-end;
+    align-self: end !important;
+    height: 100%;
+    box-sizing: border-box;
     justify-self: start;
     width: max-content;
     font-size: calc(2rem + 1px);
