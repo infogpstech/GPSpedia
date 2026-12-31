@@ -3090,16 +3090,34 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
         const naturalTitleWidth = measure.getBoundingClientRect().width;
         measure.remove();
 
-        // Usar el borde real del elemento de imagen, no el ancho potencial
-        // de su contenedor. Así el nombre queda junto al logo incluso cuando
-        // el modelo contiene únicamente números o el logo se limita al 60%.
+        const headerRect = headerDiv.getBoundingClientRect();
+        const headerLayout = window.getComputedStyle(headerDiv);
+        const paddingLeft = Number.parseFloat(headerLayout.paddingLeft) || 0;
+        const paddingRight = Number.parseFloat(headerLayout.paddingRight) || 0;
+        const columnGap = Number.parseFloat(headerLayout.columnGap) || 0;
+
+        // Dimensionar directamente la imagen, no reservar 65px en el
+        // contenedor. El ancho se limita al 60% del espacio útil y la altura
+        // se calcula con la relación intrínseca de la imagen para evitar
+        // espacio vacío dentro de la caja de una imagen horizontal.
+        if (logoImg && logoImg.isConnected && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+            const availableHeaderWidth = Math.max(0, headerRect.width - paddingLeft - paddingRight);
+            const maxLogoWidth = availableHeaderWidth * 0.60;
+            const aspectRatio = logoImg.naturalWidth / logoImg.naturalHeight;
+            const targetHeight = 65;
+            const renderedWidth = Math.min(targetHeight * aspectRatio, maxLogoWidth);
+            const renderedHeight = renderedWidth / aspectRatio;
+            const widthValue = `${renderedWidth.toFixed(2)}px`;
+            const heightValue = `${renderedHeight.toFixed(2)}px`;
+            if (logoImg.style.width !== widthValue) logoImg.style.width = widthValue;
+            if (logoImg.style.height !== heightValue) logoImg.style.height = heightValue;
+        }
+
+        // Medir el borde de la imagen ya dimensionada; no el espacio reservado
+        // por su contenedor. Esto también funciona con modelos numéricos.
         const logoRect = logoImg && logoImg.isConnected
             ? logoImg.getBoundingClientRect()
             : titleContainer.getBoundingClientRect();
-        const headerRect = headerDiv.getBoundingClientRect();
-        const headerLayout = window.getComputedStyle(headerDiv);
-        const columnGap = Number.parseFloat(headerLayout.columnGap) || 0;
-        const paddingRight = Number.parseFloat(headerLayout.paddingRight) || 0;
         // Se mide el espacio real de la segunda columna: el mismo gap que aplica
         // CSS y el padding interior del encabezado, sin márgenes supuestos.
         const titleStart = logoImg && logoImg.isConnected
