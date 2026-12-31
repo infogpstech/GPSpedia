@@ -8253,7 +8253,9 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     grid-row: 1 / span 2;
     display: flex;
     width: fit-content;
-    max-width: 60%;
+    /* El límite del 60% se calcula en JS contra todo el encabezado.
+       No limitar aquí por el ancho de la primera columna. */
+    max-width: none;
     min-width: 0;
     height: 65px;
     min-height: 65px;
@@ -8273,7 +8275,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     display: block;
     width: auto;
     min-width: 0;
-    max-width: 100%;
+    /* La primera columna no debe volver a reducir la imagen. */
+    max-width: none;
     height: auto;
     min-height: 0;
     max-height: none;
@@ -8387,7 +8390,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title {
         width: fit-content;
-        max-width: 60%;
+        /* El 60% corresponde al ancho total del encabezado, no a esta columna. */
+        max-width: none;
         height: 65px;
         min-height: 65px;
         max-height: 65px;
@@ -8407,7 +8411,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         box-sizing: content-box;
         width: auto;
         min-width: 0;
-        max-width: 100%;
+        /* Evitar una segunda restricción basada en la primera columna. */
+        max-width: none;
         height: auto;
         min-height: 0;
         max-height: none;
