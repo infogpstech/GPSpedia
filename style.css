@@ -7882,9 +7882,9 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         flex-basis: 72px;
         width: 72px;
         min-width: 72px;
-        height: 65px;
-        min-height: 65px;
-        max-height: 65px;
+        height: 60px;
+        min-height: 60px;
+        max-height: 60px;
     }
     #replaced-images-modal #replaced-images-list-container.view-list > .replaced-image-card-list .replaced-image-card-toolbar {
         flex-basis: 30px;
@@ -8332,7 +8332,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 @media (max-width: 560px) {
     #modalDetalle[data-modal-type="corte"] .detail-modal-toolbar {
         grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-        /* Sin fila superior vacía: el logo ocupa las dos filas (0 + 60px)
+        /* Sin fila superior vacía: el logo ocupa las dos filas (0 + 65px)
            y el nombre del modelo permanece en la segunda fila. Las acciones
            están posicionadas de forma absoluta y no necesitan reservar altura. */
         grid-template-rows: 0px 65px auto auto;
@@ -8384,9 +8384,9 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #modalDetalle[data-modal-type="corte"] .detail-modal-title {
         width: fit-content;
         max-width: 60%;
-        height: 60px;
-        min-height: 60px;
-        max-height: 60px;
+        height: 65px;
+        min-height: 65px;
+        max-height: 65px;
         align-items: flex-end;
         justify-content: flex-start;
     }
