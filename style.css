@@ -8244,7 +8244,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     padding: 0 !important;
     grid-template-columns: max-content minmax(0, 1fr);
     grid-template-rows: 20px 45px auto auto;
-    column-gap: 3px;
+    column-gap: 6px;
     row-gap: 0;
     margin-bottom: 4px;
 }
@@ -8343,7 +8343,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
            y el nombre del modelo permanece en la segunda fila. Las acciones
            están posicionadas de forma absoluta y no necesitan reservar altura. */
         grid-template-rows: 0px 65px auto auto;
-        column-gap: 3px;
+        column-gap: 6px;
         padding: 0 !important;
         margin-bottom: 4px;
     }
