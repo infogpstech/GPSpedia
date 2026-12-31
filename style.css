@@ -8221,12 +8221,11 @@ body.dark-mode #login-modal #login-error.login-session-ended {
      Ambos elementos comparten el mismo borde inferior.
    - El encabezado y los contenedores del logo y del nombre no tienen padding
      ni márgenes internos: 0px arriba, abajo, izquierda y derecha.
-   - La única separación horizontal entre logo y modelo es el column-gap de 3px.
+   - La separación horizontal entre logo y modelo es de 12px, aplicada al encabezado.
    - Las acciones están superpuestas en la esquina superior derecha y no deben
      reservar una fila vacía que desplace el logo hacia abajo.
    NOMBRE DEL MODELO:
-   - Alineado a la izquierda, inmediatamente a la derecha del logo cuando
-     ambos caben; separación reducida a 3px en escritorio y móvil.
+   - Alineado a la izquierda, a 12px del logo cuando ambos caben en una fila.
    - Solo pasa debajo del logo cuando la medición de espacio disponible
      determina que logo y nombre no caben juntos en la misma línea.
    - Debajo del logo ocupa el ancho disponible sin exceder el encabezado.
@@ -8244,7 +8243,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     padding: 0 !important;
     grid-template-columns: max-content minmax(0, 1fr);
     grid-template-rows: 20px 45px auto auto;
-    column-gap: 6px;
+    column-gap: 12px !important;
     row-gap: 0;
     margin-bottom: 4px;
 }
@@ -8302,7 +8301,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
     /* Ajuste vertical exclusivo del nombre: bajar hasta la base del logo. */
     position: relative;
-    top: 3px;
+    top: 6px !important;
     /* Mantener el texto pegado al borde inferior de su propia caja. */
     display: flex;
     align-items: flex-end;
@@ -8311,7 +8310,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     box-sizing: border-box;
     justify-self: start;
     width: max-content;
-    font-size: calc(2rem + 1px);
+    font-size: 34px !important;
     max-width: 100%;
     text-align: left !important;
     padding: 0 !important;
@@ -8353,7 +8352,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
            y el nombre del modelo permanece en la segunda fila. Las acciones
            están posicionadas de forma absoluta y no necesitan reservar altura. */
         grid-template-rows: 0px 65px auto auto;
-        column-gap: 6px;
+        column-gap: 12px !important;
         padding: 0 !important;
         margin-bottom: 4px;
     }
@@ -8444,7 +8443,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         margin: 0 !important;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
-        font-size: calc(clamp(1rem, 4vw, 1.35rem) + 3px);
+        font-size: calc(clamp(1rem, 4vw, 1.35rem) + 5px) !important;
         line-height: 32px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
