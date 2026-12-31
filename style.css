@@ -8216,12 +8216,12 @@ body.dark-mode #login-modal #login-error.login-session-ended {
      Si lo supera, se reducen conjuntamente ancho y altura para conservar
      exactamente la relación de aspecto, sin letterboxing ni recorte.
      Nunca se estira ni se recorta.
-   - El logo ocupa las dos filas de la cuadrícula (primera fila de 20px en
-     escritorio y 0px en móvil; segunda fila de 45px en escritorio y 65px
-     en móvil); el nombre permanece en la segunda fila.
-     No debe quedar una franja vacía sobre el logo.
-   - Reducir al mínimo los espacios exteriores: 3px desde los bordes izquierdo
-     y superior del encabezado; separación de 3px entre logo y modelo.
+   - El logo ocupa las dos filas de la cuadrícula (20px + 45px en escritorio;
+     0px + 65px en móvil) y queda alineado abajo con el nombre del modelo.
+     Ambos elementos comparten el mismo borde inferior.
+   - El encabezado y los contenedores del logo y del nombre no tienen padding
+     ni márgenes internos: 0px arriba, abajo, izquierda y derecha.
+   - La única separación horizontal entre logo y modelo es el column-gap de 3px.
    - Las acciones están superpuestas en la esquina superior derecha y no deben
      reservar una fila vacía que desplace el logo hacia abajo.
    NOMBRE DEL MODELO:
@@ -8241,7 +8241,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    padding: 1px 0 0 3px !important;
+    padding: 0 !important;
     grid-template-columns: max-content minmax(0, 1fr);
     grid-template-rows: 20px 45px auto auto;
     column-gap: 3px;
@@ -8255,14 +8255,16 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     width: fit-content;
     max-width: 60%;
     min-width: 0;
-    height: auto;
-    min-height: 0;
-    max-height: none;
+    height: 65px;
+    min-height: 65px;
+    max-height: 65px;
+    box-sizing: border-box;
     padding: 0 !important;
     margin: 0 !important;
-    align-self: start;
-    align-items: flex-start;
+    align-self: stretch;
+    align-items: flex-end;
     justify-content: flex-start;
+    gap: 0;
     overflow: visible !important;
     border: 0;
     transform: none !important;
@@ -8280,6 +8282,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     object-fit: fill;
     object-position: left top;
     flex: 0 0 auto;
+    align-self: flex-end;
+    vertical-align: bottom;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-text,
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
@@ -8289,6 +8293,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     max-width: 100%;
     align-self: end;
     margin: 0 !important;
+    padding: 0 !important;
     transform: none !important;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
@@ -8336,7 +8341,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
            están posicionadas de forma absoluta y no necesitan reservar altura. */
         grid-template-rows: 0px 65px auto auto;
         column-gap: 3px;
-        padding: 1px 0 0 3px !important;
+        padding: 0 !important;
         margin-bottom: 4px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-header-actions {
@@ -8383,12 +8388,16 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #modalDetalle[data-modal-type="corte"] .detail-modal-title {
         width: fit-content;
         max-width: 60%;
-        height: auto;
-        min-height: 0;
-        max-height: none;
-        align-self: start;
-        align-items: flex-start;
+        height: 65px;
+        min-height: 65px;
+        max-height: 65px;
+        box-sizing: border-box;
+        padding: 0 !important;
+        margin: 0 !important;
+        align-self: stretch;
+        align-items: flex-end;
         justify-content: flex-start;
+        gap: 0;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
         /* La dimensión se calcula sobre la imagen real a partir de sus
@@ -8407,6 +8416,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         object-fit: fill;
         object-position: left top;
         flex: 0 0 auto;
+        align-self: flex-end;
+        vertical-align: bottom;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-text,
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
@@ -8414,6 +8425,8 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         min-width: 0;
         max-width: 100%;
         text-align: left;
+        padding: 0 !important;
+        margin: 0 !important;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
         font-size: calc(clamp(1rem, 4vw, 1.35rem) + 2px);
