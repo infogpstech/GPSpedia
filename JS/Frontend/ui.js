@@ -3091,6 +3091,9 @@ export function mostrarDetalleModal(item, isNavigation = false, navOptions = {})
         measure.remove();
 
         const headerRect = headerDiv.getBoundingClientRect();
+        // Si el modal aún está oculto, esperar a que tenga ancho medible:
+        // no asignar dimensiones cero al logo ni decidir el salto del nombre.
+        if (headerRect.width <= 0) return;
         const headerLayout = window.getComputedStyle(headerDiv);
         const paddingLeft = Number.parseFloat(headerLayout.paddingLeft) || 0;
         const paddingRight = Number.parseFloat(headerLayout.paddingRight) || 0;
