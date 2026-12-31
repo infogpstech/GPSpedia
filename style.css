@@ -8300,6 +8300,9 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     transform: none !important;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
+    /* Ajuste vertical exclusivo del nombre: bajar hasta la base del logo. */
+    position: relative;
+    top: 3px;
     /* Mantener el texto pegado al borde inferior de su propia caja. */
     display: flex;
     align-items: flex-end;
