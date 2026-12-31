@@ -8302,6 +8302,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
     justify-self: start;
     width: max-content;
+    font-size: calc(2rem + 1px);
     max-width: 100%;
     text-align: left !important;
     padding: 0 !important;
@@ -8434,7 +8435,7 @@ body.dark-mode #login-modal #login-error.login-session-ended {
         margin: 0 !important;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-text {
-        font-size: calc(clamp(1rem, 4vw, 1.35rem) + 2px);
+        font-size: calc(clamp(1rem, 4vw, 1.35rem) + 3px);
         line-height: 32px;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
