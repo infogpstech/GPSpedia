@@ -8210,12 +8210,11 @@ body.dark-mode #login-modal #login-error.login-session-ended {
 
 /* T-033 — REGLAS DEL ENCABEZADO DEL MODAL DE DETALLE
    LOGO DE MARCA:
-   - Escritorio y móvil: altura objetivo fija de 65px; ancho automático y
-     proporcional para que logos cuadrados y horizontales tengan la misma
-     altura visual cuando caben.
-   - El contenedor del logo no supera el 60% del ancho disponible del encabezado.
-     Si el ancho natural excede ese límite, el logo reduce proporcionalmente
-     su tamaño visual (incluida la altura) para conservar su relación de aspecto.
+   - La imagen real, no su contenedor, recibe dimensiones calculadas: altura
+     objetivo de 65px y ancho proporcional a sus dimensiones intrínsecas.
+   - El ancho máximo de la imagen es el 60% del espacio horizontal disponible.
+     Si lo supera, se reducen conjuntamente ancho y altura para conservar
+     exactamente la relación de aspecto, sin letterboxing ni recorte.
      Nunca se estira ni se recorta.
    - El logo ocupa las dos filas de la cuadrícula (primera fila de 20px en
      escritorio y 0px en móvil; segunda fila de 45px en escritorio y 65px
@@ -8256,31 +8255,31 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     width: fit-content;
     max-width: 60%;
     min-width: 0;
-    height: 65px;
-    min-height: 65px;
-    max-height: 65px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
     padding: 0 !important;
     margin: 0 !important;
-    align-self: end;
-    align-items: flex-end;
-    justify-content: flex-end;
+    align-self: start;
+    align-items: flex-start;
+    justify-content: flex-start;
     overflow: visible !important;
     border: 0;
     transform: none !important;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
     display: block;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: 65px !important;
-    min-height: 65px !important;
-    max-height: 65px !important;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
     margin: 0 !important;
     padding: 0 !important;
-    object-fit: contain;
-    object-position: left bottom;
-    flex: 0 1 auto;
+    object-fit: fill;
+    object-position: left top;
+    flex: 0 0 auto;
 }
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-text,
 #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
@@ -8384,30 +8383,30 @@ body.dark-mode #login-modal #login-error.login-session-ended {
     #modalDetalle[data-modal-type="corte"] .detail-modal-title {
         width: fit-content;
         max-width: 60%;
-        height: 65px;
-        min-height: 65px;
-        max-height: 65px;
-        align-items: flex-end;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        align-self: start;
+        align-items: flex-start;
         justify-content: flex-start;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title .brand-logo-modal {
-        /* Altura visual objetivo común: 65px. El ancho es automático.
-           El límite del 60% se aplica al contenedor y permite que object-fit
-           reduzca proporcionalmente el logo (también su altura) solo cuando
-           su ancho natural supera el espacio disponible. */
+        /* La dimensión se calcula sobre la imagen real a partir de sus
+           dimensiones intrínsecas: 65px de alto como objetivo y reducción
+           proporcional solo si el ancho excede el 60% disponible. */
         display: block;
-        box-sizing: border-box;
-        width: auto !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
-        height: 65px !important;
-        min-height: 65px !important;
-        max-height: 65px !important;
+        box-sizing: content-box;
+        width: auto;
+        min-width: 0;
+        max-width: 100%;
+        height: auto;
+        min-height: 0;
+        max-height: none;
         margin: 0 !important;
         padding: 0 !important;
-        object-fit: contain;
-        object-position: left bottom;
-        flex: 0 1 auto;
+        object-fit: fill;
+        object-position: left top;
+        flex: 0 0 auto;
     }
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-text,
     #modalDetalle[data-modal-type="corte"] .detail-modal-title-input {
