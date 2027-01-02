@@ -157,7 +157,7 @@ export const ACTION_TO_SERVICE_MAP = {
     'getReplacedImages': 'ADMIN', 'resolveFeedbackImageCandidate': 'ADMIN', 'diagnoseReplacedImagesStorage': 'ADMIN', 'diagnoseDeveloperConsoleBackend': 'ADMIN',
     'getCortesImageTrash': 'ADMIN',
     'previewCortesImageReconciliation': 'ADMIN', 'previewCortesImageOrganizer': 'ADMIN', 'getCortesImageOrganizerOperations': 'ADMIN', 'applyCortesImageOrganizer': 'ADMIN', 'rollbackCortesImageOrganizer': 'ADMIN', 'applyCortesImageReconciliation': 'ADMIN', 'migrateReplacedImagesSchema': 'ADMIN', 'getDriveStorage': 'ADMIN', 'recoverReplacedImage': 'ADMIN', 'deleteReplacedImage': 'ADMIN', 'restoreReplacedImageFromTrash': 'ADMIN', 'permanentlyDeleteReplacedImage': 'ADMIN', 'markReplacedImageInUse': 'ADMIN', 'auditDriveImagesInCortes': 'ADMIN', 'saveUnusedImagesInventory': 'ADMIN',
-    'getCortesImageFolders': 'ADMIN', 'createCortesImageFolder': 'ADMIN', 'moveReplacedImage': 'ADMIN', 'getReplacedImageDownloadUrl': 'ADMIN',
+    'getCortesImageFolders': 'ADMIN', 'createCortesImageFolder': 'ADMIN', 'moveReplacedImage': 'ADMIN', 'imageLibraryBatchAction': 'ADMIN', 'getReplacedImageDownloadUrl': 'ADMIN',
 };
 
 const WRITE_CATALOG_RESET_ACTIONS_ = new Set([
