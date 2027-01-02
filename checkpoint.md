@@ -1128,3 +1128,37 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 2. Ejecutar la suite Node y revisar el diff de los dos archivos funcionales y la prueba; las 12 comprobaciones estáticas directas ya pasan.
 3. Corregir cualquier fallo de CI/Code Review siguiendo el procedimiento completo.
 4. Validar en un entorno ADMIN de prueba con operaciones concurrentes de inventario y papelera; después solicitar despliegue autorizado. No desplegar producción.
+
+
+
+# Checkpoint — T-039 auditoría e inventario de imágenes Drive (2027-01-02)
+
+## Estado de rama
+- Repositorio: infogpstech/GPSpedia.
+- Rama de trabajo: GPSpedia2.6_work.
+- Rama protegida GPSpedia2.2.5: no modificada.
+- HEAD de código/pruebas al crear este checkpoint: f9b2fa88d0106c926cc61fe011266b5b339189d0.
+- Alcance funcional: JS/Services/admin.js, JS/Frontend/imageLibrary.js, tests/image-library-trash-regression.mjs. Se corrigieron además dos pruebas preexistentes con marcadores/escape inválidos que impedían ejecutar la suite: tests/admin-logo-id-regression.mjs y tests/detail-header-title-spacing-regression.mjs.
+
+## Implementación
+- Auditoría por carpeta: solo Drive files image/* con trashed=false; cursor versionado drive-audit-images-only-v4.
+- Snapshot de referencias activas con allowlist positiva de cinco hojas: Cortes, LogosMarca, Tutoriales, Relay y PyS. Cada hoja es obligatoria. Una hoja ausente o cualquier enlace Drive no interpretable impide clasificar archivos como sin uso.
+- Imagenes_Reemplazadas solo mantiene historial/estado y no forma parte del conjunto de referencias activas.
+- Delete omite el escaneo de referencias únicamente si la fila está confirmada como sin_uso_detectado y conserva los metadatos de procedencia/auditoría/inventario. Registros de otro tipo o no confirmados conservan la comprobación activa.
+- Move, restore, delete y permanent delete leen esquema existente con getReplacedImagesReadSchema_() y no inicializan/migran encabezados por operación.
+- Enviar a papelera agrupa escrituras del estado y resultado con un flush; mantiene validación Drive y actualización del registro.
+- Lotes ADMIN reservan la guarda compartida una sola vez; cada elemento conserva resultado individual. Frontend procesa selecciones/movimientos en chunks de hasta 100.
+- Papelera oficial: filas del inventario se muestran solo cuando Drive confirma isTrashed=true; los archivos heredados se buscan por carpetas dentro de Cortes. Permanent delete conserva Drive Advanced Service y verificación de ausencia.
+- Vistas cuadrícula/lista, selección individual/total/limpiar, filtros y restauración siguen conservados.
+
+## Pruebas y límites
+- tests/image-library-trash-regression.mjs incluye pruebas para referencias obligatorias, fail-closed, eliminación sin relectura solo para filas confirmadas, esquema de mutaciones de solo lectura, guarda única por lote, flush único y chunks frontend de 100.
+- GitHub Actions run 337 (commit fd67954...) falló por dos pruebas preexistentes con marcador de comentario/escape inválido y por aserciones de límites de funciones en la nueva prueba. Se corrigieron los dos archivos de pruebas y los marcadores de la prueba T-039 en commits posteriores.
+- Run 342 para commit f9b2fa88... estaba queued al iniciar la revisión final; debe comprobarse su conclusión en el siguiente checkpoint. No declarar CI PASS hasta obtener éxito.
+- No se ha ejecutado Apps Script/Sheets/Drive reales ni pruebas integradas de concurrencia. No se desplegó ADMIN ni se modificaron datos productivos.
+
+## Siguiente paso
+1. Verificar el resultado CI del HEAD actual y corregir cualquier fallo.
+2. Revisar diff completo de código/pruebas y actualizar este checkpoint con HEAD final.
+3. Ejecutar prueba integrada en entorno ADMIN/Spreadsheet/Drive de prueba autorizado, con casos: referencia activa en cada una de las cinco hojas, hoja ausente, enlace no interpretable, imagen sin uso confirmada, lote parcial, papelera real y eliminación permanente.
+4. Solicitar autorización antes de desplegar ADMIN; no desplegar producción desde esta tarea.
