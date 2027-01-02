@@ -839,7 +839,7 @@ Code Review estático: APROBADO para el alcance de nomenclatura y pruebas aislad
 - Rama de trabajo: GPSpedia2.6_work.
 - Rama protegida indicada por el usuario: GPSpedia2.2.5; no se modificó. La búsqueda de ramas de GitHub no devolvió ese nombre exacto y sí encontró GPSpedia2.2.5_work; se conserva esta discrepancia sin modificar ninguna de las dos referencias.
 - Blob previo de JS/Frontend/imageLibrary.js: 5bf22ddaaecca2d42fa8366fe3fb992e30998886.
-- Blob previo de JS/Services/admin.js: 1e9c545154ff863a4e9fab4fe900a3c… (referencia recuperada antes de la edición; el objeto Git original permanece disponible para comparación).
+- Blob previo de JS/Services/admin.js: 1e9c545154ff863a4e9fab4fe900a3c0502dce9c.
 
 ## Alcance revisado
 - JS/Frontend/imageLibrary.js: acción de cambio a papelera, loadTrash() y loadAll().
