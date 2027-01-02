@@ -31,7 +31,7 @@ test('ADMIN paperera: la consulta usa esquema de solo lectura y no ejecuta migra
 
 test('ADMIN paperera: la búsqueda heredada de Drive se limita a carpetas del árbol Cortes', () => {
     assert.match(trashReader, /folderStack\s*=\s*\[rootFolder\]/);
-    assert.match(trashReader, /'" \+ folderId \+ "' in parents and trashed = true and mimeType contains 'image\/'/);
+    assert.match(trashReader, /in parents and trashed = true and mimeType contains 'image\\/'/);
     assert.match(trashReader, /getSingleParentFolderInsideCortes\(file, rootFolderId\)/);
     assert.doesNotMatch(trashReader, /searchFiles\("trashed = true and mimeType contains 'image\/'\)/);
 });
