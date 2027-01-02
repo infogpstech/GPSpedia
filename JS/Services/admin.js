@@ -12438,9 +12438,13 @@ function handleRestoreReplacedImageFromTrash_(payload, logMessage, developerCont
     let result = null, restoreStarted = false, originalParent = null, inventoryRow = null, inventorySheet = null, inventoryHeaders = null;
     try {
         const rootFolder = getCortesRootFolder();
-        inventorySheet = getOrCreateReplacedImagesSheet();
-        inventoryHeaders = ensureReplacedImagesInventoryColumns(inventorySheet);
-        inventoryRow = findReplacedImageRecordByDriveId_(inventorySheet, inventoryHeaders, fileId);
+        const schema = getReplacedImagesReadSchema_();
+        if (schema.sheet && schema.missingHeaders.length) {
+            throw new Error("El inventario de imágenes requiere completar su esquema antes de restaurar.");
+        }
+        inventorySheet = schema.sheet;
+        inventoryHeaders = schema.headers;
+        inventoryRow = inventorySheet ? findReplacedImageRecordByDriveId_(inventorySheet, inventoryHeaders, fileId) : null;
         if (inventoryRow) {
             const status = String(inventoryRow.values[10] || "").trim();
             if (!["en_papelera", "eliminacion_pendiente"].includes(status)) {
@@ -12536,9 +12540,13 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
     let result = null;
     try {
         const rootFolder = getCortesRootFolder();
-        const sheet = getOrCreateReplacedImagesSheet();
-        const headers = ensureReplacedImagesInventoryColumns(sheet);
-        const inventoryRow = findReplacedImageRecordByDriveId_(sheet, headers, fileId);
+        const schema = getReplacedImagesReadSchema_();
+        if (schema.sheet && schema.missingHeaders.length) {
+            throw new Error("El inventario de imágenes requiere completar su esquema antes de eliminar definitivamente.");
+        }
+        const sheet = schema.sheet;
+        const headers = schema.headers;
+        const inventoryRow = sheet ? findReplacedImageRecordByDriveId_(sheet, headers, fileId) : null;
         let inventoryType = "", inventoryStatus = "";
         if (inventoryRow) {
             inventoryType = getReplacedImageRecordType(inventoryRow.values, headers);
@@ -13429,8 +13437,12 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
     }
     let activity = null, driveId = "";
     try {
-        const sheet = getOrCreateReplacedImagesSheet();
-        const headers = ensureReplacedImagesInventoryColumns(sheet);
+        const schema = getReplacedImagesReadSchema_();
+        if (!schema.sheet || schema.missingHeaders.length) {
+            throw new Error("El inventario de imágenes no está disponible o requiere completar su esquema antes de eliminar.");
+        }
+        const sheet = schema.sheet;
+        const headers = schema.headers;
         const existing = findReplacedImageRecordById(sheet, id);
         if (!existing) throw new Error("Registro de imagen no encontrado.");
         const row = existing.values;
@@ -13490,7 +13502,11 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
             (driveResult) => {
                 const latest = findReplacedImageRecordById(sheet, id);
                 if (!latest) throw new Error("El registro desapareció durante la operación.");
-                const latestHeaders = ensureReplacedImagesInventoryColumns(sheet);
+                const latestSchema = getReplacedImagesReadSchema_();
+                if (latestSchema.sheet !== sheet || latestSchema.missingHeaders.length) {
+                    throw new Error("El esquema del inventario cambió durante la eliminación.");
+                }
+                const latestHeaders = latestSchema.headers;
                 if (getReplacedImageRecordType(latest.values, latestHeaders) !== type ||
                     String(latest.values[5] || "").trim() !== String(row[5] || "").trim()) {
                     throw new Error("La identidad del registro cambió durante el traslado a papelera.");
@@ -14000,8 +14016,12 @@ function handleMoveReplacedImage(payload, logMessage, developerContext) {
     let postCommitActivity = null;
     let result = null;
     try {
-        const sheet = getOrCreateReplacedImagesSheet();
-        const headers = ensureReplacedImagesInventoryColumns(sheet);
+        const schema = getReplacedImagesReadSchema_();
+        if (!schema.sheet || schema.missingHeaders.length) {
+            throw new Error("El inventario de imágenes no está disponible o requiere completar su esquema antes de mover.");
+        }
+        const sheet = schema.sheet;
+        const headers = schema.headers;
         const existing = findReplacedImageRecordById(sheet, String(idReemplazo).trim());
         if (!existing) throw new Error("Registro de imagen no encontrado.");
         let rowIndex = existing.rowIndex;
