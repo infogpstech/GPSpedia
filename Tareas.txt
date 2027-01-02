@@ -199,6 +199,19 @@ Alcance: JS/Services/admin.js, JS/Frontend/imageLibrary.js, JS/Frontend/api-conf
 - No mostrar como papelera oficial filas que Drive no confirme como trashed=true.
 - Cargar carpetas bajo demanda; evitar llamada ADMIN inicial no necesaria.
 - Agrupar movimiento, envío a papelera, restauración y eliminación permanente por lotes con resultado individual.
-- Optimizar el envío a papelera de imágenes confirmadas sin uso sin eliminar verificaciones de referencias, MIME, identidad y pertenencia a Cortes, y sin autorización adicional.
+- Para imágenes confirmadas sin uso, omitir el escaneo repetido de referencias al enviarlas a papelera; conservar validación de identidad, MIME y pertenencia a Cortes, sin autorización adicional.
 - Mantener vistas cuadrícula/lista, selección, restauración y borrado permanente real de Drive.
 - Pendiente: implementación, pruebas Node/CI, Code Review y validación integrada autorizada; no desplegar ADMIN.
+
+
+
+## T-039 — Actualización de implementación (2027-01-01)
+Estado: IMPLEMENTACIÓN EN CÓDIGO; VALIDACIÓN PENDIENTE.
+- Auditoría limitada a imágenes activas dentro de cada carpeta Cortes mediante búsqueda Drive por padre y MIME image/*; cursores antiguos se invalidan por cambio de versión.
+- Referencias activas limitadas a Cortes, LogosMarca, Tutoriales, Relay y PyS. Imagenes_Reemplazadas no es una hoja de referencias.
+- Los registros confirmados sin uso no vuelven a escanear las hojas al moverse o borrarse definitivamente. La exactitud debe quedar acreditada por auditoría; referencias no interpretables impiden confirmar el inventario.
+- Papelera muestra filas de inventario solo si Drive confirma isTrashed=true y sigue incorporando imágenes heredadas de la papelera real.
+- Carpetas cargadas bajo demanda al iniciar movimiento.
+- Acción ADMIN por lote para movimiento, papelera, restauración y eliminación definitiva; frontend envía una sola solicitud por lote y conserva resultados/fallos individuales.
+- Mantener selección individual/total/limpiar, vistas cuadrícula/lista, filtros y confirmación de borrado definitivo.
+- Pendiente: revisar suite Node/CI, Code Review del diff completo y validación integrada en entorno de prueba. No desplegar ADMIN.
