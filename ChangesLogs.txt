@@ -564,3 +564,10 @@ Rama: GPSpedia2.6_work.
 - imageLibraryBatchAction toma la guarda compartida una vez por solicitud. Frontend procesa selecciones de más de 100 imágenes en lotes de 100, conservando fallos individuales.
 - Se mantienen la papelera real de Drive, la eliminación permanente verificada, las vistas cuadrícula/lista y la selección individual/total/limpiar.
 - Pruebas de regresión ampliadas. CI y validación integrada pendientes al momento de esta entrada; no desplegar ADMIN.
+
+
+
+ACTUALIZACIÓN DE VALIDACIÓN — T-039 (2027-01-02)
+- HEAD revisado: f80d5a8c7d32d4cc28aa475cc64515afde804772.
+- Run 353 (commit 0eb3bf5): 126 PASS / 2 FAIL. Todas las pruebas específicas de T-039 pasan. Las dos fallas restantes pertenecen al test del encabezado del modal de corte y quedan fuera de esta tarea; no se alteró CSS ni se relajaron las aserciones.
+- Validación de integración real y despliegue ADMIN siguen pendientes.
