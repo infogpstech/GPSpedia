@@ -1410,7 +1410,7 @@ function doGetRequest_(e) {
 
 
 function isSharedMutationAction_(action) {
-    return ["backupDatabase","backupDrive","restoreDatabase","restoreDrive","reorganizeDatabase","normalizeImages","organizePrimaryVehicleImages","restoreAllTrashedImages","addLogo","updateVehicleField","uploadAdminImage","migrateCortesOperationIds","migrateIdentifiers","rollbackIdentifiers","freezeIdentifierFormulas","reconcilePendingImageUploads","createSheet","addColumn","driveCommand","recoverReplacedImage","deleteReplacedImage","restoreReplacedImageFromTrash","permanentlyDeleteReplacedImage","markReplacedImageInUse","saveUnusedImagesInventory","applyCortesImageReconciliation","createCortesImageFolder","moveReplacedImage","getReplacedImageDownloadUrl","migrateReplacedImagesSchema","migrateVehicleContributionsSchema","resolveVehicleContributionCandidate","resolveFeedbackImageCandidate","auditDriveImagesInCortes","applyCortesImageOrganizer","rollbackCortesImageOrganizer"].includes(action);
+    return ["backupDatabase","backupDrive","restoreDatabase","restoreDrive","reorganizeDatabase","normalizeImages","organizePrimaryVehicleImages","restoreAllTrashedImages","addLogo","updateVehicleField","uploadAdminImage","migrateCortesOperationIds","migrateIdentifiers","rollbackIdentifiers","freezeIdentifierFormulas","reconcilePendingImageUploads","createSheet","addColumn","driveCommand","recoverReplacedImage","deleteReplacedImage","restoreReplacedImageFromTrash","permanentlyDeleteReplacedImage","markReplacedImageInUse","saveUnusedImagesInventory","applyCortesImageReconciliation","createCortesImageFolder","moveReplacedImage","imageLibraryBatchAction","getReplacedImageDownloadUrl","migrateReplacedImagesSchema","migrateVehicleContributionsSchema","resolveVehicleContributionCandidate","resolveFeedbackImageCandidate","auditDriveImagesInCortes","applyCortesImageOrganizer","rollbackCortesImageOrganizer"].includes(action);
 }
 
 function doPostRequest_(e) {
@@ -2146,6 +2146,9 @@ function doPostInternal_(e) {
                 break;
             case 'moveReplacedImage':
                 response = withSharedReplacedImagesInventoryGuard_(() => handleMoveReplacedImage(payload, logMessage, developerContext));
+                break;
+            case 'imageLibraryBatchAction':
+                response = handleImageLibraryBatchAction_(payload, logMessage, developerContext);
                 break;
             case 'getReplacedImageDownloadUrl':
                 response = handleGetReplacedImageDownloadUrl(payload, logMessage, developerContext);
@@ -12270,6 +12273,49 @@ function findReplacedImageRecordByDriveId_(sheet, headers, fileId) {
     }
     if (matches.length > 1) throw new Error("El archivo Drive está vinculado a varias filas del inventario; requiere reconciliación.");
     return matches[0] || null;
+}
+
+function handleImageLibraryBatchAction_(payload, logMessage, developerContext) {
+    if (!developerContext || !developerContext.userId) throw new Error("La operación por lote requiere una sesión Desarrollador verificada.");
+    const operation = String(payload && payload.operation || "").trim();
+    const items = Array.isArray(payload && payload.items) ? payload.items : [];
+    if (!["trash", "restore", "permanent", "move"].includes(operation)) throw new Error("Operación de Biblioteca por lote no reconocida.");
+    if (!items.length || items.length > 100) throw new Error("El lote debe contener entre 1 y 100 imágenes.");
+    const targetFolderId = String(payload && payload.targetFolderId || "").trim();
+    if (operation === "move" && !/^[A-Za-z0-9_-]{20,}$/.test(targetFolderId)) throw new Error("La carpeta destino no tiene un ID válido.");
+    const seen = new Set(), results = [];
+    items.forEach((item, index) => {
+        const recordId = String(item && item.id_reemplazo || "").trim();
+        const fileId = String(item && item.fileId || "").trim();
+        const identity = operation === "restore" || operation === "permanent" ? fileId : recordId;
+        const validIdentity = /^[A-Za-z0-9_-]{20,}$/.test(identity);
+        if (!validIdentity || seen.has(identity)) {
+            results.push({ index, identity, status: "error", message: !validIdentity ? "ID de imagen no válido." : "ID duplicado dentro del lote." });
+            return;
+        }
+        seen.add(identity);
+        try {
+            let response;
+            if (operation === "trash") {
+                response = withSharedReplacedImagesInventoryGuard_(() => handleDeleteReplacedImage({ id_reemplazo: recordId }, logMessage, developerContext));
+                if (response.driveTrashed !== true || response.inventoryStatus !== "en_papelera") throw new Error("ADMIN no confirmó el traslado a papelera.");
+            } else if (operation === "restore") {
+                response = withSharedReplacedImagesInventoryGuard_(() => handleRestoreReplacedImageFromTrash_({ fileId }, logMessage, developerContext));
+                if (response.driveRestored !== true) throw new Error("ADMIN no confirmó la restauración.");
+            } else if (operation === "permanent") {
+                response = withSharedReplacedImagesInventoryGuard_(() => handlePermanentlyDeleteReplacedImageFromTrash_({ fileId }, logMessage, developerContext));
+                if (response.permanentlyDeleted !== true) throw new Error("ADMIN no confirmó la eliminación definitiva.");
+            } else {
+                response = withSharedReplacedImagesInventoryGuard_(() => handleMoveReplacedImage({ id_reemplazo: recordId, targetFolderId }, logMessage, developerContext));
+                if (!response || response.status !== "success") throw new Error("ADMIN no confirmó el movimiento.");
+            }
+            results.push({ index, identity, status: "success", response });
+        } catch (error) {
+            results.push({ index, identity, status: "error", message: String(error && error.message || error), code: String(error && error.code || "") });
+        }
+    });
+    const successCount = results.filter(item => item.status === "success").length;
+    return { status: "success", operation, results, successCount, errorCount: results.length - successCount };
 }
 
 function handleGetCortesImageTrash_(payload, logMessage) {
