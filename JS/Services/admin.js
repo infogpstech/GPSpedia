@@ -16458,7 +16458,7 @@ function handleAuditDriveImagesInCortesCore_(payload, logMessage, developerConte
         const current = stack[stack.length - 1], folder = getAuditFolderById(current.folderId);
         visitedFolderPaths.set(String(current.folderId), String(current.path || rootFolder.getName()));
         if (!current.filesDone) {
-            const files = current.fileToken ? DriveApp.continueFileIterator(current.fileToken) : folder.getFilesByType("image/");
+            const files = current.fileToken ? DriveApp.continueFileIterator(current.fileToken) : DriveApp.searchFiles("\\x27" + String(current.folderId) + "\\x27 in parents and trashed = false and mimeType contains \\x27image/\\x27");
             while (files.hasNext() && batchFiles < batchFilesLimit && batchFileEntries < batchFileEntriesLimit &&
                 Date.now() - batchStartedAt < batchBudgetMs) {
                 const file = files.next(); batchFileEntries++;
