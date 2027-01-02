@@ -12304,7 +12304,9 @@ function handleImageLibraryBatchAction_(payload, logMessage, developerContext) {
                 if (response.driveRestored !== true) throw new Error("ADMIN no confirmó la restauración.");
             } else if (operation === "permanent") {
                 response = withSharedReplacedImagesInventoryGuard_(() => handlePermanentlyDeleteReplacedImageFromTrash_({ fileId }, logMessage, developerContext));
-                if (response.permanentlyDeleted !== true) throw new Error("ADMIN no confirmó la eliminación definitiva.");
+                if (response.permanentlyDeleted !== true || (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
+                    throw new Error("ADMIN no confirmó la eliminación definitiva del archivo y su registro.");
+                }
             } else {
                 response = withSharedReplacedImagesInventoryGuard_(() => handleMoveReplacedImage({ id_reemplazo: recordId, targetFolderId }, logMessage, developerContext));
                 if (!response || response.status !== "success") throw new Error("ADMIN no confirmó el movimiento.");
