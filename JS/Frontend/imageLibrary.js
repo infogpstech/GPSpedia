@@ -717,9 +717,21 @@ export async function openImageLibraryModal({
         const cancel = makeButton_("Cancelar", "gpi-library-button", () => overlay.remove());
         const move = makeActionButton_("fa-folder-open", "Mover", () => runLockedAction_(move, "move", items.map(recordKey_).join(","), async () => {
             try {
-                for (const item of items) await moveItem_(item, select.value);
+                const response = await call_("imageLibraryBatchAction", {
+                    operation: "move", targetFolderId: select.value,
+                    items: items.map(item => ({ id_reemplazo: item.id_reemplazo }))
+                });
+                if (!response || response.status !== "success" || !Array.isArray(response.results) ||
+                    response.results.length !== items.length) {
+                    throw new Error(response && response.message || "ADMIN no confirmó todos los movimientos.");
+                }
+                const failures = response.results.filter(result => result.status !== "success");
+                if (failures.length) {
+                    throw new Error(failures.length + " de " + items.length + " movimientos requieren reintento: " +
+                        failures.map(result => result.message || result.identity).join(" | "));
+                }
                 overlay.remove();
-                setStatus_(items.length + " imagen(es) movidas.", "success");
+                setStatus_(items.length + " imagen(es) movidas en una sola solicitud ADMIN.", "success");
                 await loadAll();
             } catch (error) { logStage_("move.drive", error); }
         }), "is-primary");
@@ -808,73 +820,59 @@ export async function openImageLibraryModal({
         const chosen = (inTrash ? trashRecords : records).filter(item => selectedIds.has(recordKey_(item)));
         if (!chosen.length) return;
         if (action === "permanent" && !window.confirm("Se eliminarán definitivamente " + chosen.length + " archivo(s) de Drive y sus registros. ¿Continuar?")) return;
-
+        if (!["trash", "restore", "permanent"].includes(action)) {
+            logStage_("bulk.action.invalid", new Error("Acción por lote no reconocida: " + action));
+            return;
+        }
         bulkActionInProgress = true;
         const failedKeys = new Set();
         let succeeded = 0;
         try {
-            for (const item of chosen) {
-                const key = recordKey_(item);
-                const itemAction = action === "permanent" ? "delete-permanent" : action;
-                const completed = await runLockedAction_(null, itemAction, key, async () => {
-                    try {
-                        if (action === "trash") {
-                            const response = await call_("deleteReplacedImage", { id_reemplazo: item.id_reemplazo });
-                            if (!response || response.status !== "success" || response.driveTrashed !== true ||
-                                response.inventoryRowRetained !== true || response.inventoryStatus !== "en_papelera") {
-                                throw new Error(response && response.message || "ADMIN no confirmó el envío a papelera con fila conservada.");
-                            }
-                            records = records.filter(record => recordKey_(record) !== key);
-                            reviewRecords = reviewRecords.filter(record => recordKey_(record) !== key);
-                            trashRecords = uniqueRecords_([Object.assign({}, item, {
-                                estado: "en_papelera", estado_previo_papelera: item.estado || "historica",
-                                inventoryRecord: true, driveTrashVerified: true
-                            })].concat(trashRecords));
-                        } else if (action === "restore") {
-                            const id = fileId_(item);
-                            if (!id) throw new Error("No se encontró el ID de Drive para restaurar la imagen.");
-                            const response = await call_("restoreReplacedImageFromTrash", { fileId: id });
-                            if (!response || response.status !== "success" || response.driveRestored !== true) {
-                                throw new Error(response && response.message || "ADMIN no confirmó la restauración.");
-                            }
-                            trashRecords = trashRecords.filter(record => recordKey_(record) !== key);
-                        } else if (action === "permanent") {
-                            const id = fileId_(item);
-                            if (!id) throw new Error("No se encontró el ID de Drive para eliminar la imagen.");
-                            const response = await call_("permanentlyDeleteReplacedImage", { fileId: id });
-                            if (!response || response.status !== "success" || response.permanentlyDeleted !== true ||
-                                (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
-                                throw new Error(response && response.message || "ADMIN no confirmó la eliminación definitiva del archivo y su registro.");
-                            }
-                            trashRecords = trashRecords.filter(record => recordKey_(record) !== key);
-                            if (typeof offline.removeThumbnail === "function") await offline.removeThumbnail(id).catch(() => {});
-                        } else {
-                            throw new Error("Acción por lote no reconocida: " + action);
-                        }
-                        succeeded++;
-                    } catch (error) {
-                        failedKeys.add(key);
-                        logStage_("bulk." + action + ".item", error);
-                    }
-                });
-                if (completed === false) {
-                    failedKeys.add(key);
-                    logStage_("bulk." + action + ".already-running", new Error("La misma acción ya está en ejecución para este registro."), "warn");
-                }
+            const items = chosen.map(item => action === "trash"
+                ? { id_reemplazo: item.id_reemplazo }
+                : { fileId: fileId_(item) });
+            const response = await call_("imageLibraryBatchAction", { operation: action, items });
+            if (!response || response.status !== "success" || !Array.isArray(response.results) ||
+                response.results.length !== chosen.length) {
+                throw new Error(response && response.message || "ADMIN no devolvió un resultado individual para cada imagen del lote.");
             }
+            response.results.forEach((result, index) => {
+                const item = chosen[index];
+                const key = recordKey_(item);
+                if (!result || result.index !== index || result.status !== "success") {
+                    failedKeys.add(key);
+                    logStage_("bulk." + action + ".item", new Error(result && result.message || "ADMIN no confirmó la operación para " + key));
+                    return;
+                }
+                succeeded++;
+                if (action === "trash") {
+                    records = records.filter(record => recordKey_(record) !== key);
+                    reviewRecords = reviewRecords.filter(record => recordKey_(record) !== key);
+                    trashRecords = uniqueRecords_([Object.assign({}, item, {
+                        estado: "en_papelera", estado_previo_papelera: item.estado || "historica",
+                        inventoryRecord: true, driveTrashVerified: true
+                    })].concat(trashRecords));
+                } else {
+                    trashRecords = trashRecords.filter(record => recordKey_(record) !== key);
+                    if (action === "permanent" && typeof offline.removeThumbnail === "function") {
+                        const id = fileId_(item);
+                        offline.removeThumbnail(id).catch(() => {});
+                    }
+                }
+            });
+        } catch (error) {
+            chosen.forEach(item => failedKeys.add(recordKey_(item)));
+            logStage_("bulk." + action + ".batch", error);
         } finally {
             bulkActionInProgress = false;
         }
-
         selectedIds.clear();
         failedKeys.forEach(key => selectedIds.add(key));
         try {
             if (!inTrash) await loadData();
             else await loadTrash();
             await saveCache_();
-        } catch (error) {
-            logStage_("bulk.refresh", error);
-        }
+        } catch (error) { logStage_("bulk.refresh", error); }
         setStatus_(
             succeeded + " de " + chosen.length + " imágenes procesadas correctamente" +
             (failedKeys.size ? "; " + failedKeys.size + " requieren reintento." : "."),
