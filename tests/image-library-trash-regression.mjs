@@ -146,3 +146,21 @@ test('Lotes: la guarda compartida se reserva una vez para todo el lote', () => {
     assert.doesNotMatch(batchMutation, /response = withSharedReplacedImagesInventoryGuard_/);
     assert.match(batchMutation, /items\.forEach\(\(item, index\) =>/);
 });
+
+
+test('Mutaciones de Biblioteca: no crean ni migran el esquema durante cada operación', () => {
+    const deleteHandler = block(admin, 'function handleDeleteReplacedImage(', 'function handleRestoreReplacedImageFromTrash_(');
+    const moveHandler = block(admin, 'function handleMoveReplacedImage(', 'function handlePermanentlyDeleteReplacedImageFromTrash_(');
+    const restoreHandler = block(admin, 'function handleRestoreReplacedImageFromTrash_(', 'function handlePermanentlyDeleteReplacedImageFromTrash_(');
+    assert.match(deleteHandler, /getReplacedImagesReadSchema_\(\)/);
+    assert.match(moveHandler, /getReplacedImagesReadSchema_\(\)/);
+    assert.match(restoreHandler, /getReplacedImagesReadSchema_\(\)/);
+    for (const handler of [deleteHandler, moveHandler, restoreHandler]) {
+        assert.doesNotMatch(handler, /getOrCreateReplacedImagesSheet\s*\(/);
+        assert.doesNotMatch(handler, /ensureReplacedImagesInventoryColumns\s*\(/);
+    }
+    const permanent = block(admin, 'function handlePermanentlyDeleteReplacedImageFromTrash_(', 'function ');
+    assert.match(permanent, /getReplacedImagesReadSchema_\(\)/);
+    assert.doesNotMatch(permanent, /getOrCreateReplacedImagesSheet\s*\(/);
+    assert.doesNotMatch(permanent, /ensureReplacedImagesInventoryColumns\s*\(/);
+});
