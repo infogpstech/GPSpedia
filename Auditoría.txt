@@ -1820,7 +1820,7 @@ Criterio de implementación:
 - La papelera debe devolver solo archivos cuya propiedad real de Drive confirme trashed=true. Las filas desincronizadas se informan como advertencias, pero no se presentan como archivos de Drive Trash.
 - Cargar jerarquía de carpetas bajo demanda al iniciar movimiento/creación, no al abrir la Biblioteca.
 - Agrupar las operaciones masivas de movimiento, envío a papelera, restauración y eliminación permanente en una solicitud ADMIN por lote; conservar resultado individual por imagen y fallos parciales.
-- Para registros confirmados sin uso, eliminar la ruta redundante de inicialización/migración del esquema y conservar la validación de referencias y de Drive antes de enviarlos a la papelera. No añadir diálogos de aprobación ni llamadas de autorización adicionales.
+- Para registros confirmados sin uso, no repetir la comprobación de referencias activas al moverlos o eliminarlos. La auditoría debe confirmar previamente la ausencia de referencias en Cortes, LogosMarca, Tutoriales, Relay y PyS; si no puede verificar, no clasifica como sin uso.
 - No cambiar la vista de cuadrícula/lista, selección individual, selección total, limpiar selección, restauración ni confirmaciones de eliminación permanente.
 
 Riesgos/dependencias a vigilar:
@@ -1830,3 +1830,20 @@ Riesgos/dependencias a vigilar:
 - El cambio de versión de auditoría invalida cursores antiguos de forma controlada.
 
 No se modificó código durante esta auditoría. Implementación pendiente en T-039.
+
+
+
+ADENDA A-062 — Criterio confirmado por el usuario e implementación parcial (2027-01-01)
+
+Corrección de criterio: una imagen registrada como sin_uso_detectado por una auditoría completada y confirmada no debe volver a pasar por un escaneo de referencias activas al moverla o eliminarla definitivamente. La comprobación repetida en estas operaciones es innecesaria. La garantía de clasificación correcta recae en la auditoría, que debe comparar IDs contra las cinco hojas activas (Cortes, LogosMarca, Tutoriales, Relay y PyS). Si falta una hoja obligatoria, hay enlaces no interpretables o la lectura falla, la auditoría no debe marcar la imagen como sin uso.
+
+Cambios aplicados en GPSpedia2.6_work:
+- Auditoría Drive: consulta por carpeta con filtro mimeType image/* y trashed=false; el cursor se versionó como drive-audit-images-only-v4 para invalidar continuaciones del recorrido anterior.
+- Referencias: getReplacedImages, movimiento y eliminación permanente usan la allowlist positiva de cinco hojas; Imagenes_Reemplazadas solo se usa para estado/historial.
+- Movimiento de registros sin_uso_detectado y borrado definitivo de inventario confirmado: omiten la relectura de referencias activas.
+- Papelera: las filas de inventario cuyo archivo no confirma isTrashed=true se excluyen de resultados y se reportan como advertencias; se mantiene búsqueda de legado por carpeta.
+- Frontend: la jerarquía de carpetas se carga al iniciar movimiento, no al abrir la Biblioteca.
+- Lotes: nueva acción imageLibraryBatchAction con resultado individual, fallos parciales y guarda compartida para mover, enviar a papelera, restaurar y eliminar definitivamente. Frontend usa una solicitud ADMIN para acciones masivas.
+- Se conservan vistas, selección, filtros, restauración y eliminación permanente verificada mediante Drive Advanced Service.
+
+Pendiente: ejecutar Node/CI y revisar los contratos de lote; no se han ejecutado llamadas reales a Apps Script/Sheets/Drive ni se ha desplegado ADMIN.
