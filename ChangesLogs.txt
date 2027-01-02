@@ -551,3 +551,16 @@ Archivos: JS/Frontend/imageLibrary.js, JS/Services/admin.js y tests/image-librar
 - Prueba añadida: tests/image-library-trash-regression.mjs; verifica el contrato de solo lectura, el alcance de búsqueda por carpeta y la coordinación de solicitudes frontend.
 - Commits de implementación: 874681cfc14d27193cb954e6d0ebc799b43c2c30, 4d288d404adeb6908c914a226d1f1989aad4ea90 y 2ae8e6693f6ad6d5994255c3b303f08dea29c779. Pruebas: 5ea767ec22e57e174b25ce5d13aefe2f4f196e90, a086b8fa9432b6ef32720138902fa4371652f383, e8de0208683b64db4a7ac456aca0b3fd9fe9bcec, 78bc7c340fd6049b3a64921be94788617fcdb1a1 y cfa698b8c14b9bf0209a28981abd2a5e4349451b.
 - No se desplegó ADMIN ni se modificaron datos de Sheets/Drive.
+
+
+
+ENTRADA 021 — Optimización de auditoría, inventario y operaciones de Biblioteca de imágenes (2027-01-02)
+Rama: GPSpedia2.6_work.
+- La auditoría Drive busca solo archivos image/* activos dentro de cada carpeta del árbol Cortes. El cursor usa la versión drive-audit-images-only-v4.
+- La clasificación de uso consulta únicamente Cortes, LogosMarca, Tutoriales, Relay y PyS. Las cinco hojas son obligatorias: si falta una, la auditoría falla cerrada. Imagenes_Reemplazadas se conserva como historial/estado, no como referencia activa.
+- La eliminación a papelera omite la comprobación repetida de referencias solo para registros sin uso confirmados por auditoría. Para otros registros se mantiene la comprobación de referencias y de enlaces no interpretables.
+- Delete, move, restore y permanent delete usan esquema de inventario de solo lectura y no ejecutan inicialización/migración por operación.
+- El traslado a papelera agrupa las escrituras de estado y detalle con un único flush.
+- imageLibraryBatchAction toma la guarda compartida una vez por solicitud. Frontend procesa selecciones de más de 100 imágenes en lotes de 100, conservando fallos individuales.
+- Se mantienen la papelera real de Drive, la eliminación permanente verificada, las vistas cuadrícula/lista y la selección individual/total/limpiar.
+- Pruebas de regresión ampliadas. CI y validación integrada pendientes al momento de esta entrada; no desplegar ADMIN.
