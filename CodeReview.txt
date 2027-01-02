@@ -830,3 +830,34 @@ Code Review del ajuste de medición: pendiente de CI del HEAD final; revisar el 
 
 ### Dictamen
 Code Review estático: APROBADO para el alcance de nomenclatura y pruebas aisladas. La validación de integración en Apps Script/Sheets/Drive requiere entorno de prueba autorizado. GPSpedia2.2.5 permanece sin modificar.
+
+
+
+# CODE REVIEW — T-038 / Biblioteca de imágenes: lectura de papelera (2027-01-01)
+
+## Rama y respaldos de referencia
+- Rama de trabajo: GPSpedia2.6_work.
+- Rama protegida indicada por el usuario: GPSpedia2.2.5; no se modificó. La búsqueda de ramas de GitHub no devolvió ese nombre exacto y sí encontró GPSpedia2.2.5_work; se conserva esta discrepancia sin modificar ninguna de las dos referencias.
+- Blob previo de JS/Frontend/imageLibrary.js: 5bf22ddaaecca2d42fa8366fe3fb992e30998886.
+- Blob previo de JS/Services/admin.js: 1e9c545154ff863a4e9fab4fe900a3c… (referencia recuperada antes de la edición; el objeto Git original permanece disponible para comparación).
+
+## Alcance revisado
+- JS/Frontend/imageLibrary.js: acción de cambio a papelera, loadTrash() y loadAll().
+- JS/Services/admin.js: handleGetCortesImageTrash_(), getReplacedImagesReadSchema_() y validación de pertenencia de archivo al árbol Cortes.
+- tests/image-library-trash-regression.mjs.
+
+## Safety & Side Effects
+- La lectura de papelera ya no llama getOrCreateReplacedImagesSheet() ni ensureReplacedImagesInventoryColumns(); por tanto, no crea hojas, no agrega encabezados, no realiza backfill y no toma el bloqueo global de esquema.
+- La consulta falla de forma explícita si la hoja no existe o faltan encabezados del inventario; no intenta reparar el esquema desde una operación lectora.
+- La búsqueda de compatibilidad para imágenes antiguas queda acotada a carpetas descendientes de Cortes. Se incluyen subcarpetas eliminadas para conservar la cobertura histórica; cada archivo sigue pasando por getSingleParentFolderInsideCortes(), la validación MIME y la deduplicación por Drive ID.
+- Frontend: loadAll() y loadTrash() comparten promesas activas; el cambio a Papelera espera la carga general en curso. No se cambia el contrato de acciones, los estados persistidos ni la confirmación de restauración/eliminación.
+- El diff funcional queda limitado a los bloques de carga y consulta de papelera. No se modifican otras rutas de ADMIN, los esquemas, los datos, permisos, autenticación ni despliegues.
+
+## Verificación disponible
+- Comprobaciones estáticas directas sobre los archivos actuales: 12/12 PASS (lectura de esquema, ausencia de helpers de escritura/bloqueo, búsqueda por carpeta, validación de padre, subcarpetas eliminadas, ausencia de barrido global, single-flight y coordinación frontend).
+- Se añadió tests/image-library-trash-regression.mjs con cuatro pruebas Node para esos contratos.
+- GitHub Actions: el run 298 asociado al commit intermedio 1c205ec30762157c363d9e034b8bcb9b62f3bfbe terminó cancelado por un push posterior. No se obtuvo un run completado para el HEAD final 78bc7c340fd6049b3a64921be94788617fcdb1a1; no se declara CI PASS ni ejecución local de Node.
+- No se ejecutaron Apps Script, Spreadsheet, Drive ni pruebas de concurrencia reales. No se desplegó ADMIN.
+
+## Dictamen
+Revisión estática del diff: sin cambios ajenos al alcance y sin modificación de contratos persistidos. La aprobación de CI y la validación integrada quedan pendientes; no se considera acreditado el comportamiento del servicio desplegado hasta publicar ADMIN mediante el procedimiento autorizado y probarlo en un entorno controlado.
