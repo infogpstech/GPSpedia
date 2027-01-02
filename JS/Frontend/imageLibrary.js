@@ -439,7 +439,6 @@ export async function openImageLibraryModal({
         trashLoaded = false;
         const request = (async () => {
             try { await loadData(); } catch (error) { logStage_("library.inventory.read", error); }
-            try { await loadFolders(); } catch (error) { logStage_("library.folders.read", error, "warn"); }
             if (inTrash) {
                 try { await loadTrash(); } catch (error) { logStage_("library.trash.read", error); }
             }
@@ -701,8 +700,13 @@ export async function openImageLibraryModal({
         if (lightboxOverlay) { lightboxOverlay.querySelectorAll("img").forEach(image => thumbnailObjectUrls.release(image)); lightboxOverlay.remove(); }
         lightboxOverlay = null;
     }
-    function openMoveDialog_(items) {
-        if (!items.length || !folders.length) return;
+    async function openMoveDialog_(items) {
+        if (!items.length) return;
+        if (!folders.length) {
+            try { await loadFolders(); }
+            catch (error) { logStage_("library.folders.read.before-move", error); return; }
+        }
+        if (!folders.length) return;
         closeDetails();
         const overlay = document.createElement("div");
         overlay.className = "gpi-library-detail-overlay";
