@@ -5,9 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [admin, frontend] = await Promise.all([
+const [admin, frontend, api] = await Promise.all([
     readFile(resolve(root, 'JS/Services/admin.js'), 'utf8'),
-    readFile(resolve(root, 'JS/Frontend/imageLibrary.js'), 'utf8')
+    readFile(resolve(root, 'JS/Frontend/imageLibrary.js'), 'utf8'),
+    readFile(resolve(root, 'JS/Frontend/api-config.js'), 'utf8')
 ]);
 
 function block(source, startMarker, endMarker) {
@@ -115,5 +116,5 @@ test('Frontend: mover y gestionar selección usan una sola solicitud ADMIN por l
 test('ADMIN y API: la acción por lote está registrada como mutación ADMIN', () => {
     assert.match(admin, /"imageLibraryBatchAction"/);
     assert.match(admin, /case 'imageLibraryBatchAction':/);
-    const api = frontend; // El mapa de rutas se valida desde el archivo de configuración por la suite de integración.
+    assert.match(api, /'imageLibraryBatchAction': 'ADMIN'/);
 });
