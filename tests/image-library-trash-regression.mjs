@@ -24,6 +24,7 @@ const libraryLoader = block(frontend, 'let loadAllPromise = null;', 'function fi
 test('ADMIN paperera: la consulta usa esquema de solo lectura y no ejecuta migraciones', () => {
     assert.match(trashReader, /getReplacedImagesReadSchema_\(\)/);
     assert.match(trashReader, /schema\.missingHeaders\.length/);
+    assert.ok(trashReader.includes('if (!schema.sheet) throw new Error('));
     assert.doesNotMatch(trashReader, /getOrCreateReplacedImagesSheet\s*\(/);
     assert.doesNotMatch(trashReader, /ensureReplacedImagesInventoryColumns\s*\(/);
     assert.doesNotMatch(trashReader, /withReplacedImagesSchemaLock_\s*\(/);
