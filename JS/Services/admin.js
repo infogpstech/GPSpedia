@@ -1283,7 +1283,7 @@ function clearAdminState(action) {
 /* TAREA 1.1: RECUPERACIÓN DE LA COMUNICACIÓN CON EL MICROSERVICIO DE ADMINISTRACIÓN */
 const ADMIN_SERVICE_VERSION = "2.7.2";
 // Cambia cuando se modifica la captura/clasificación de referencias Drive; invalida cursores anteriores.
-const DRIVE_AUDIT_SCAN_VERSION_ = "drive-audit-reference-normalization-v3-thumbnail-urls";
+const DRIVE_AUDIT_SCAN_VERSION_ = "drive-audit-images-only-v4";
 
 
 function gpsepediaTransportJsonpGet_(e, output) {
@@ -12305,7 +12305,10 @@ function handleGetCortesImageTrash_(payload, logMessage) {
             const parent = getSingleParentFolderInsideCortes(file, rootFolderId);
             const folderPath = getFolderPathInsideCortes(parent, rootFolderId);
             const driveTrashed = file.isTrashed() === true;
-            if (!driveTrashed) warnings.push("La fila " + (index + 1) + " está marcada en_papelera, pero Drive indica que el archivo está activo.");
+            if (!driveTrashed) {
+                warnings.push("La fila " + (index + 1) + " está marcada en_papelera, pero Drive indica que el archivo está activo; se excluyó de la papelera oficial.");
+                continue;
+            }
             const record = {
                 id_reemplazo: String(row[0] || "").trim(),
                 fecha_reemplazo: row[1], tipo_contenido: row[2], registro_id: row[3], campo: row[4],
@@ -12512,14 +12515,25 @@ function handlePermanentlyDeleteReplacedImageFromTrash_(payload, logMessage, dev
             metadataParents[0] !== String(parent.getId())) {
             throw new Error("La metadata de Drive no confirma identidad, MIME de imagen, papelera y carpeta padre única.");
         }
-        const references = collectActiveDriveReferences(false);
-        if (Number(references.unverifiableReferenceCount || 0) > 0) {
-            throw new Error("El borrado permanente está bloqueado porque existen referencias de Drive que no pudieron verificarse.");
-        }
+        const scannerConfirmedUnused = inventoryRow &&
+            inventoryType === "sin_uso_detectado" &&
+            String(inventoryRow.values[headers.indexOf("origen_registro")] || "").trim() === "auditoria_drive" &&
+            String(inventoryRow.values[2] || "").trim() === "inventario_sin_uso" &&
+            String(inventoryRow.values[headers.indexOf("ultima_auditoria_id")] || "").trim() !== "" &&
+            String(inventoryRow.values[headers.indexOf("ultima_operacion_inventario_id")] || "").trim() !== "" &&
+            String(inventoryRow.values[headers.indexOf("resultado_inventario")] || "").trim() !== "";
         const rejectedCandidate = inventoryType === "candidata_aporte" &&
             String(inventoryRow.values[headers.indexOf("estado_previo_papelera")] || "").trim() === "cancelada";
-        if (references.references && references.references.has(fileId) && !rejectedCandidate) {
-            throw new Error("El borrado permanente está bloqueado: el archivo todavía tiene referencias activas en el Spreadsheet.");
+        // La auditoría ya confirmó que esta imagen no aparece en las cinco hojas
+        // activas. No repetir el escaneo de Spreadsheet durante su borrado definitivo.
+        if (!scannerConfirmedUnused) {
+            const references = collectCatalogImageReferences(false);
+            if (Number(references.unverifiableReferenceCount || 0) > 0) {
+                throw new Error("El borrado permanente está bloqueado porque existen referencias de imagen no verificables en las hojas activas.");
+            }
+            if (references.references && references.references.has(fileId) && !rejectedCandidate) {
+                throw new Error("El borrado permanente está bloqueado: el archivo todavía tiene referencias activas en Cortes, LogosMarca, Tutoriales, Relay o PyS.");
+            }
         }
         const deleteMethod = typeof Drive.Files.delete === "function" ? Drive.Files.delete : Drive.Files.remove;
         deleteMethod.call(Drive.Files, fileId, { supportsAllDrives: true });
@@ -12846,7 +12860,7 @@ function handleGetReplacedImages(payload, logMessage) {
     let referenceSnapshot = null, referenceCheckStatus = requiresReferenceScan ? "unavailable" : "not_required";
     if (requiresReferenceScan) {
         try {
-            referenceSnapshot = collectActiveDriveReferences(false);
+            referenceSnapshot = collectCatalogImageReferences(false);
             referenceCheckStatus = referenceSnapshot.unverifiableReferenceCount > 0 ? "unverifiable" : "verified";
         } catch (error) { referenceCheckStatus = "unavailable"; }
     }
@@ -13999,9 +14013,13 @@ function handleMoveReplacedImage(payload, logMessage, developerContext) {
                         throw new Error("La metadata del inventario cambió durante la verificación Drive; vuelve a intentar el movimiento.");
                     }
                 }
-                const references = collectActiveDriveReferences();
-                if (references.references.has(driveId)) throw new Error("Operación bloqueada: la imagen tiene referencias activas en una o más hojas del Spreadsheet.");
-                if (references.unverifiableReferenceCount > 0) throw new Error("Operación bloqueada: existen referencias de Drive que no pudieron interpretarse; no es posible confirmar que la imagen esté sin uso.");
+                // Los registros confirmados por la auditoría como sin uso no vuelven a
+                // escanear Spreadsheet al moverlos. La auditoría es la fuente de esa clasificación.
+                if (type !== "sin_uso_detectado") {
+                    const references = collectCatalogImageReferences(false);
+                    if (references.references.has(driveId)) throw new Error("Operación bloqueada: la imagen tiene referencias activas en Cortes, LogosMarca, Tutoriales, Relay o PyS.");
+                    if (references.unverifiableReferenceCount > 0) throw new Error("Operación bloqueada: existen referencias de imágenes no interpretables en las hojas activas.");
+                }
                 return {record:latest,...driveResult};
             }
         );
@@ -16440,7 +16458,7 @@ function handleAuditDriveImagesInCortesCore_(payload, logMessage, developerConte
         const current = stack[stack.length - 1], folder = getAuditFolderById(current.folderId);
         visitedFolderPaths.set(String(current.folderId), String(current.path || rootFolder.getName()));
         if (!current.filesDone) {
-            const files = current.fileToken ? DriveApp.continueFileIterator(current.fileToken) : folder.getFiles();
+            const files = current.fileToken ? DriveApp.continueFileIterator(current.fileToken) : folder.getFilesByType("image/");
             while (files.hasNext() && batchFiles < batchFilesLimit && batchFileEntries < batchFileEntriesLimit &&
                 Date.now() - batchStartedAt < batchBudgetMs) {
                 const file = files.next(); batchFileEntries++;
