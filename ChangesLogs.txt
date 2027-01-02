@@ -547,7 +547,7 @@ Estado: implementación en rama de trabajo; validación CI pendiente al registra
 Archivos: JS/Frontend/imageLibrary.js, JS/Services/admin.js y tests/image-library-trash-regression.mjs.
 - imageLibrary.js: loadAll() y loadTrash() comparten promesas activas para evitar solicitudes duplicadas. La acción Papelera espera a que termine una carga general activa y reutiliza el resultado de una lectura de papelera ya completada.
 - admin.js: handleGetCortesImageTrash_() consulta el esquema existente mediante getReplacedImagesReadSchema_(), sin crear la hoja ni ejecutar ensureReplacedImagesInventoryColumns() o adquirir el bloqueo de esquema.
-- admin.js: el recorrido de compatibilidad para imágenes antiguas de Drive Trash consulta las carpetas del árbol Cortes mediante búsquedas por padre, en lugar de ejecutar una búsqueda global de todas las imágenes eliminadas de Drive.
+- admin.js: el recorrido de compatibilidad para imágenes antiguas de Drive Trash consulta las carpetas del árbol Cortes mediante búsquedas por padre, incluye subcarpetas eliminadas y valida la pertenencia de cada archivo; no ejecuta una búsqueda global de todas las imágenes eliminadas de Drive.
 - Prueba añadida: tests/image-library-trash-regression.mjs; verifica el contrato de solo lectura, el alcance de búsqueda por carpeta y la coordinación de solicitudes frontend.
 - Commits de implementación: 874681cfc14d27193cb954e6d0ebc799b43c2c30 y 4d288d404adeb6908c914a226d1f1989aad4ea90. Prueba: 5ea767ec22e57e174b25ce5d13aefe2f4f196e90.
 - No se desplegó ADMIN ni se modificaron datos de Sheets/Drive.
