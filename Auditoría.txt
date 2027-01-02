@@ -1847,3 +1847,18 @@ Cambios aplicados en GPSpedia2.6_work:
 - Se conservan vistas, selección, filtros, restauración y eliminación permanente verificada mediante Drive Advanced Service.
 
 Pendiente: ejecutar Node/CI y revisar los contratos de lote; no se han ejecutado llamadas reales a Apps Script/Sheets/Drive ni se ha desplegado ADMIN.
+
+
+ADENDA A-062 — Implementación y revisión de rendimiento (2027-01-02)
+
+Se implementaron cambios adicionales tras la aclaración del usuario:
+- Las cinco hojas activas son obligatorias en collectCatalogImageReferences(). Si falta Cortes, LogosMarca, Tutoriales, Relay o PyS, la auditoría falla cerrada y no puede emitir una clasificación «Sin uso detectado». Se mantiene el conteo de enlaces Drive no interpretables como bloqueo global de clasificación.
+- handleDeleteReplacedImage() omite la lectura repetida de referencias únicamente cuando el registro es sin_uso_detectado, su estado sigue siendo sin_uso_detectado y contiene origen_registro=auditoria_drive, tipo_contenido=inventario_sin_uso, ultima_auditoria_id, ultima_operacion_inventario_id y resultado_inventario. Otros registros deben verificar referencias activas y no interpretables antes de enviarse a papelera.
+- Delete, move, restore y permanent delete consultan el esquema existente mediante getReplacedImagesReadSchema_(); ya no inicializan ni migran la hoja en cada operación. Si el esquema existente no está completo, la mutación falla explícitamente.
+- En delete, las actualizaciones de estado, estado previo, resultado y detalle se escriben con una sola confirmación SpreadsheetApp.flush() por imagen, en vez de invocar dos helpers que hacían flush y verificación por separado.
+- imageLibraryBatchAction reserva la guarda durable de Imagenes_Reemplazadas una vez por solicitud y procesa los elementos dentro de esa reserva, manteniendo transacciones individuales y resultado/fallo por índice.
+- Frontend: selección masiva y movimiento dividen selecciones mayores de 100 en lotes de 100, evitando que «Seleccionar todas» falle por el límite de la acción ADMIN. Los fallos por lote se conservan para reintento.
+
+Pruebas ampliadas en tests/image-library-trash-regression.mjs: hojas obligatorias, clasificación cerrada, omisión de relectura solo para inventario confirmado, esquema de mutaciones solo lectura, una guarda por lote, una confirmación de escritura al enviar a papelera y lotes de 100 en frontend.
+
+Pendiente: resultado CI del HEAD actual y validación integrada en entorno ADMIN de prueba. No se ha desplegado ADMIN ni se han ejecutado cambios sobre Spreadsheet/Drive productivos.
