@@ -861,3 +861,34 @@ Code Review estático: APROBADO para el alcance de nomenclatura y pruebas aislad
 
 ## Dictamen
 Revisión estática del diff: sin cambios ajenos al alcance y sin modificación de contratos persistidos. La aprobación de CI y la validación integrada quedan pendientes; no se considera acreditado el comportamiento del servicio desplegado hasta publicar ADMIN mediante el procedimiento autorizado y probarlo en un entorno controlado.
+
+
+# CODE REVIEW — T-039 / Auditoría, inventario y operaciones de Biblioteca de imágenes (2027-01-02)
+
+## Rama y alcance
+- Rama: GPSpedia2.6_work. Rama protegida GPSpedia2.2.5 no modificada.
+- Archivos funcionales: JS/Services/admin.js y JS/Frontend/imageLibrary.js.
+- Pruebas: tests/image-library-trash-regression.mjs.
+- Pruebas de suite corregidas para que puedan ejecutarse: tests/admin-logo-id-regression.mjs y tests/detail-header-title-spacing-regression.mjs (marcador con escape incorrecto y secuencia literal de nueva línea que causaba SyntaxError).
+
+## Safety & correctness
+- La auditoría Drive consulta por carpeta con trashed = false y mimeType contains image/; conserva validación de pertenencia al árbol Cortes, cursor, deduplicación y recorrido recursivo.
+- collectCatalogImageReferences() usa allowlist positiva y exclusiva: Cortes, LogosMarca, Tutoriales, Relay y PyS. Las cinco hojas son obligatorias. Si alguna falta, se lanza error y la auditoría no puede producir clasificación «Sin uso detectado» con cobertura parcial.
+- Se conserva el contador de enlaces Drive no interpretables; si es mayor que cero, la clasificación de imágenes no referenciadas permanece «No verificable».
+- Imagenes_Reemplazadas no se recorre como hoja de referencias activas; solo aporta historial y estado de inventario.
+- handleDeleteReplacedImage() omite el escaneo de referencias solo para filas confirmadas por auditoría: tipo/estado sin_uso_detectado, origen auditoria_drive, tipo_contenido inventario_sin_uso y metadatos de auditoría/operación/resultado presentes. Para cualquier otro registro, se verifica que no existan referencias activas ni enlaces no interpretables antes de enviarlo a papelera.
+- Movimiento y eliminación permanente ya omiten la comprobación repetida para filas confirmadas sin uso; se mantiene la validación de identidad, MIME, pertenencia a Cortes y estado de Drive.
+- Delete/move/restore/permanent delete utilizan getReplacedImagesReadSchema_() y fallan si el esquema requerido no está disponible. No crean hoja ni migran encabezados durante la acción.
+- El traslado a papelera agrupa las escrituras de estado, estado previo y detalle y realiza una sola llamada a SpreadsheetApp.flush() por imagen.
+- imageLibraryBatchAction() reserva la guarda compartida una vez por solicitud y conserva el aislamiento de cada operación/resultado.
+- Frontend: acciones masivas y movimiento se dividen en lotes de hasta 100; selección individual/total/limpiar, cuadrícula/lista, restauración y confirmación de eliminación definitiva se mantienen.
+- La papelera oficial solo muestra registros con isTrashed=true confirmado por Drive; los archivos antiguos se descubren por carpeta dentro de Cortes. La eliminación permanente sigue requiriendo Drive Advanced Service y confirmación de ausencia posterior.
+
+## Verificación
+- Se añadieron aserciones de regresión para hojas obligatorias, clasificación fail-closed, omisión selectiva de referencias al eliminar, lectura de esquema, guarda única por lote, una sola confirmación de escritura y chunks de 100.
+- GitHub Actions run 337 (commit fd67954...) detectó fallos en pruebas preexistentes (admin-logo-id-regression.mjs y detail-header-title-spacing-regression.mjs) y en marcadores de extracción de la nueva prueba. Los dos tests preexistentes se corrigieron y se ajustó la prueba T-039.
+- La ejecución posterior del run 342 y la CI del HEAD final deben consultarse antes de declarar PASS. No se declara CI PASS en esta revisión.
+- No hay pruebas integradas reales con Apps Script, Spreadsheet o Drive. No se desplegó ADMIN.
+
+## Dictamen provisional
+Revisión estática del código de T-039: sin ampliación de la fuente de referencias más allá de las cinco hojas indicadas; la eliminación rápida queda limitada a inventario confirmado. Los cambios reducen inicialización de esquema, lecturas repetidas y flushes, y mantienen la verificación de Drive. Aprobación final condicionada a CI PASS y validación integrada autorizada.
