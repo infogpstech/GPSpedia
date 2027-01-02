@@ -892,3 +892,11 @@ Revisión estática del diff: sin cambios ajenos al alcance y sin modificación 
 
 ## Dictamen provisional
 Revisión estática del código de T-039: sin ampliación de la fuente de referencias más allá de las cinco hojas indicadas; la eliminación rápida queda limitada a inventario confirmado. Los cambios reducen inicialización de esquema, lecturas repetidas y flushes, y mantienen la verificación de Drive. Aprobación final condicionada a CI PASS y validación integrada autorizada.
+
+
+
+## Adenda de validación — T-039 (2027-01-02, HEAD 0eb3bf502dd2a1fd9a92380219af1f49c602cd44)
+- GitHub Actions run 353: 126 pruebas PASS y 2 FAIL. Las pruebas específicas de T-039 en tests/image-library-trash-regression.mjs pasan; también pasa tests/admin-logo-id-regression.mjs tras corregir los escapes y regex de su harness.
+- Las dos fallas restantes están limitadas a tests/detail-header-title-spacing-regression.mjs: sus expectativas de altura/espaciado (80px escritorio y layout móvil) no coinciden con el CSS actual del bloque T-033 (65px y gap 12px). El CSS y su comportamiento visual quedan fuera de T-039, por lo que no se alteraron ni se relajaron las pruebas.
+- Resultado: revisión estática T-039 y pruebas específicas PASS; CI global FAIL por dos pruebas ajenas al alcance. No declarar CI PASS.
+- No se ejecutaron servicios reales ni se desplegó ADMIN.
