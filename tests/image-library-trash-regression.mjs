@@ -54,7 +54,9 @@ test('Frontend: inventario, carpetas y papelera no ejecutan dos loadAll simultá
 });
 
 
-const auditCore = block(admin, 'function handleAuditDriveImagesInCortesCore_(', '\nfunction ');
+const auditCoreStart = admin.indexOf('function handleAuditDriveImagesInCortesCore_(');
+assert.ok(auditCoreStart >= 0, 'No se encontró el inicio de la auditoría Drive');
+const auditCore = admin.slice(auditCoreStart);
 const moveHandler = block(admin, 'function handleMoveReplacedImage(', '\nfunction ');
 const permanentDelete = block(admin, 'function handlePermanentlyDeleteReplacedImageFromTrash_(', '\nfunction ');
 const catalogReferences = block(admin, 'function collectCatalogImageReferences(', 'function collectCortesImageReferences(');
