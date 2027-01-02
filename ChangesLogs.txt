@@ -549,5 +549,5 @@ Archivos: JS/Frontend/imageLibrary.js, JS/Services/admin.js y tests/image-librar
 - admin.js: handleGetCortesImageTrash_() consulta el esquema existente mediante getReplacedImagesReadSchema_(), sin crear la hoja ni ejecutar ensureReplacedImagesInventoryColumns() o adquirir el bloqueo de esquema.
 - admin.js: el recorrido de compatibilidad para imágenes antiguas de Drive Trash consulta las carpetas del árbol Cortes mediante búsquedas por padre, incluye subcarpetas eliminadas y valida la pertenencia de cada archivo; no ejecuta una búsqueda global de todas las imágenes eliminadas de Drive.
 - Prueba añadida: tests/image-library-trash-regression.mjs; verifica el contrato de solo lectura, el alcance de búsqueda por carpeta y la coordinación de solicitudes frontend.
-- Commits de implementación: 874681cfc14d27193cb954e6d0ebc799b43c2c30 y 4d288d404adeb6908c914a226d1f1989aad4ea90. Prueba: 5ea767ec22e57e174b25ce5d13aefe2f4f196e90.
+- Commits de implementación: 874681cfc14d27193cb954e6d0ebc799b43c2c30, 4d288d404adeb6908c914a226d1f1989aad4ea90 y 2ae8e6693f6ad6d5994255c3b303f08dea29c779. Pruebas: 5ea767ec22e57e174b25ce5d13aefe2f4f196e90, a086b8fa9432b6ef32720138902fa4371652f383, e8de0208683b64db4a7ac456aca0b3fd9fe9bcec, 78bc7c340fd6049b3a64921be94788617fcdb1a1 y cfa698b8c14b9bf0209a28981abd2a5e4349451b.
 - No se desplegó ADMIN ni se modificaron datos de Sheets/Drive.
