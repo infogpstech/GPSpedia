@@ -1101,7 +1101,8 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 ## Estado de rama y continuidad
 - Repositorio: infogpstech/GPSpedia.
 - Rama de trabajo: GPSpedia2.6_work.
-- Rama protegida: GPSpedia2.2.5; no modificar.
+- HEAD de código/pruebas: cfa698b8c14b9bf0209a28981abd2a5e4349451b. Último HEAD de documentación: 65d1fade42f2e0c8dc0bf3f36083da87b060f885.
+- Rama protegida indicada: GPSpedia2.2.5; no modificar. La búsqueda de ramas devolvió GPSpedia2.2.5_work, no el nombre exacto indicado. No se modificó ninguna de esas ramas.
 - Punto de control anterior documentado: 2026-12-30, ajustes del encabezado móvil del modal de detalle.
 - Tarea nueva prioritaria: T-038, corrección de errores/timeout al consultar la papelera de la Biblioteca de imágenes desde el panel de desarrollador.
 
