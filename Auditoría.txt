@@ -1758,3 +1758,26 @@ Límite de evidencia: el código está en GPSpedia2.6_work; la prueba automatiza
 - Nombre del modelo: a la derecha del logo con gap de 5 px y alineación inferior; se conserva el cálculo JavaScript existente que pasa el título a una fila inferior cuando no cabe horizontalmente.
 - Escritorio, JavaScript y controles de acción permanecen sin cambios.
 - Prueba ampliada para verificar alineación, límites y espacio móvil.
+
+
+
+ENTRADA A-061 — Lectura de papelera de la Biblioteca de imágenes y contención de ADMIN (2027-01-01)
+
+Archivos auditados: JS/Frontend/imageLibrary.js y JS/Services/admin.js. Se revisaron además los contratos de lectura/esquema del inventario Imagenes_Reemplazadas y el flujo de inicialización de la Biblioteca.
+
+Hallazgos:
+1. JS/Frontend/imageLibrary.js: loadAll() inicia la lectura de inventario y carpetas; la acción Papelera podía iniciar loadTrash() mientras loadData() seguía ejecutando getReplacedImages. La acción de Papelera y la actualización general usaban claves de bloqueo UI distintas, por lo que podían solaparse. loadTrash() tampoco compartía una promesa entre llamadas concurrentes.
+2. JS/Services/admin.js: handleGetCortesImageTrash_() llamaba getOrCreateReplacedImagesSheet() y ensureReplacedImagesInventoryColumns(). Ambas funciones entran en withReplacedImagesSchemaLock_(), que usa LockService.getScriptLock().tryLock(0). La consulta de papelera, pese a ser de lectura, podía competir por el bloqueo de esquema con getReplacedImages u otra operación ADMIN y devolver ADMIN_BUSY.
+3. La compatibilidad con elementos antiguos ejecutaba DriveApp.searchFiles() sobre todas las imágenes eliminadas de Drive y después descartaba las que no pertenecían a Cortes. El barrido global podía incrementar la latencia y el riesgo de timeout aunque la Biblioteca solo necesita imágenes dentro del árbol Cortes.
+4. La inicialización del inventario mediante getReplacedImages es una operación con sincronización y posibles escrituras; no debe ejecutarse en paralelo con una lectura de papelera ni repetirse para cada vista.
+
+Criterio de corrección:
+- Las consultas puramente lectoras no crean hojas, no agregan encabezados, no hacen backfill y no adquieren el bloqueo global de esquema. Deben resolver el esquema existente mediante getReplacedImagesReadSchema_() y fallar de forma explícita si el inventario no existe o está incompleto.
+- La inicialización/migración del esquema queda reservada a operaciones administrativas de escritura/inicialización que ya usan el bloqueo.
+- El frontend debe compartir una única carga de inventario y una única lectura de papelera; una acción de Papelera espera a que termine la carga general activa antes de iniciar una lectura adicional.
+- La búsqueda de elementos heredados de Drive Trash debe limitarse a cada carpeta del árbol Cortes y validar nuevamente que el archivo tiene un único padre dentro de ese árbol. No se debe buscar en todo Drive.
+- No se debe eliminar la validación de IDs, MIME, estado de papelera, unicidad de referencias ni las confirmaciones de restauración/eliminación.
+
+Implementación registrada: handleGetCortesImageTrash_() usa el resolver de esquema de solo lectura y recorre carpetas de Cortes para consultar elementos heredados; imageLibrary.js incorpora single-flight para loadAll/loadTrash y espera a la carga general activa al cambiar a Papelera.
+
+Límites de evidencia: el código se modificó en GPSpedia2.6_work. La verificación con Node/CI y la revisión del diff quedan registradas en el checkpoint cuando se disponga de sus resultados. No se ejecutaron Apps Script, Sheets ni Drive reales y no se realizó despliegue.
