@@ -856,7 +856,7 @@ Code Review estático: APROBADO para el alcance de nomenclatura y pruebas aislad
 ## Verificación disponible
 - Comprobaciones estáticas directas sobre los archivos actuales: 12/12 PASS (lectura de esquema, ausencia de helpers de escritura/bloqueo, búsqueda por carpeta, validación de padre, subcarpetas eliminadas, ausencia de barrido global, single-flight y coordinación frontend).
 - Se añadió tests/image-library-trash-regression.mjs con cuatro pruebas Node para esos contratos.
-- GitHub Actions: el run 298 asociado al commit intermedio 1c205ec30762157c363d9e034b8bcb9b62f3bfbe terminó cancelado por un push posterior. No se obtuvo un run completado para el HEAD final 78bc7c340fd6049b3a64921be94788617fcdb1a1; no se declara CI PASS ni ejecución local de Node.
+- GitHub Actions: el run 298 asociado al commit intermedio 1c205ec30762157c363d9e034b8bcb9b62f3bfbe terminó cancelado por un push posterior. No se obtuvo un run completado para el HEAD final cfa698b8c14b9bf0209a28981abd2a5e4349451b; no se declara CI PASS ni ejecución local de Node.
 - No se ejecutaron Apps Script, Spreadsheet, Drive ni pruebas de concurrencia reales. No se desplegó ADMIN.
 
 ## Dictamen
