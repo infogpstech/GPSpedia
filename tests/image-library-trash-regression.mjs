@@ -158,7 +158,7 @@ test('Lotes: la guarda compartida se reserva una vez para todo el lote', () => {
 
 test('Mutaciones de Biblioteca: no crean ni migran el esquema durante cada operación', () => {
     const deleteHandler = block(admin, 'function handleDeleteReplacedImage(', 'function handleResolveFeedbackImageCandidate_(');
-    const moveHandler = block(admin, 'function handleMoveReplacedImage(', 'function handlePermanentlyDeleteReplacedImageFromTrash_(');
+    const moveHandler = block(admin, 'function handleMoveReplacedImage(', 'function handleGetReplacedImageDownloadUrl(');
     const restoreHandler = block(admin, 'function handleRestoreReplacedImageFromTrash_(', 'function handlePermanentlyDeleteReplacedImageFromTrash_(');
     assert.match(deleteHandler, /getReplacedImagesReadSchema_\(\)/);
     assert.match(moveHandler, /getReplacedImagesReadSchema_\(\)/);
