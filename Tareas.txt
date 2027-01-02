@@ -188,3 +188,17 @@ Estado: IMPLEMENTADA EN CÓDIGO; Code Review estático registrado; CI final pend
 - Implementación: consulta de esquema estrictamente de solo lectura; búsqueda de Drive Trash acotada a carpetas dentro del árbol Cortes; single-flight para cargas generales y de papelera; espera de la carga general activa antes de leer papelera.
 - Archivos: JS/Frontend/imageLibrary.js, JS/Services/admin.js, tests/image-library-trash-regression.mjs.
 - Code Review estático registrado en CodeReview.txt. Pendiente: obtener CI completado para el HEAD final y realizar validación integrada de Apps Script/Sheets/Drive en un entorno de prueba autorizado. No desplegar ADMIN desde esta tarea.
+
+
+
+## T-039 — Optimizar auditoría e inventario de imágenes Drive, movimiento y eliminación (2027-01-01)
+Estado: AUDITORÍA COMPLETADA; IMPLEMENTACIÓN PENDIENTE.
+Alcance: JS/Services/admin.js, JS/Frontend/imageLibrary.js, JS/Frontend/api-config.js, tests de regresión.
+- Limitar el recorrido Drive de auditoría a archivos image/* dentro del árbol Cortes.
+- Usar exclusivamente referencias activas de Cortes, LogosMarca, Tutoriales, Relay y PyS en las comprobaciones de inventario/movimiento/eliminación; Imagenes_Reemplazadas solo conserva historial y estado.
+- No mostrar como papelera oficial filas que Drive no confirme como trashed=true.
+- Cargar carpetas bajo demanda; evitar llamada ADMIN inicial no necesaria.
+- Agrupar movimiento, envío a papelera, restauración y eliminación permanente por lotes con resultado individual.
+- Optimizar el envío a papelera de imágenes confirmadas sin uso sin eliminar verificaciones de referencias, MIME, identidad y pertenencia a Cortes, y sin autorización adicional.
+- Mantener vistas cuadrícula/lista, selección, restauración y borrado permanente real de Drive.
+- Pendiente: implementación, pruebas Node/CI, Code Review y validación integrada autorizada; no desplegar ADMIN.
