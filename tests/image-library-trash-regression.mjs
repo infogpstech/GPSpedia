@@ -118,3 +118,31 @@ test('ADMIN y API: la acción por lote está registrada como mutación ADMIN', (
     assert.match(admin, /case 'imageLibraryBatchAction':/);
     assert.match(api, /'imageLibraryBatchAction': 'ADMIN'/);
 });
+
+
+const trashMutation = block(admin, 'function handleDeleteReplacedImage(', 'function handleRestoreReplacedImageFromTrash_(');
+const batchMutation = block(admin, 'function handleImageLibraryBatchAction_(', 'function handleGetCortesImageTrash_(');
+
+test('Auditoría: las cinco hojas activas son obligatorias; una hoja ausente nunca permite falso «sin uso»', () => {
+    assert.match(catalogReferences, /throw new Error\("No se encontró la hoja obligatoria/);
+    assert.doesNotMatch(catalogReferences, /optional_sheet_missing/);
+    assert.match(catalogReferences, /SHEET_NAMES\.TUTORIALES/);
+    assert.match(catalogReferences, /SHEET_NAMES\.RELAY/);
+    assert.match(catalogReferences, /SHEET_NAMES\.PYS/);
+});
+
+test('Eliminación a papelera: solo omite referencias para registros confirmados por auditoría', () => {
+    assert.match(trashMutation, /scannerConfirmedUnused/);
+    assert.match(trashMutation, /type === "sin_uso_detectado"/);
+    assert.match(trashMutation, /status === "sin_uso_detectado"/);
+    assert.match(trashMutation, /if \(!scannerConfirmedUnused\)/);
+    assert.match(trashMutation, /collectCatalogImageReferences\(false\)/);
+    assert.match(trashMutation, /unverifiableReferenceCount/);
+    assert.match(trashMutation, /references\.has\(driveId\)/);
+});
+
+test('Lotes: la guarda compartida se reserva una vez para todo el lote', () => {
+    assert.match(batchMutation, /withSharedReplacedImagesInventoryGuard_\(\(\) => \{/);
+    assert.doesNotMatch(batchMutation, /response = withSharedReplacedImagesInventoryGuard_/);
+    assert.match(batchMutation, /items\.forEach\(\(item, index\) =>/);
+});
