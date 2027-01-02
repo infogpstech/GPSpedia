@@ -17,7 +17,7 @@ function between(start, end) {
 
 const helpers = [
     between('function parseLogoIdSequence_(', 'function inspectLogoIdHighWater_('),
-    between('function inspectLogoIdHighWater_(', '/**\\n * Registro de logotipos')
+    between('function inspectLogoIdHighWater_(', '/**\n * Registro de logotipos')
 ].join('\\n');
 const api = vm.runInNewContext(`${helpers}
 function getNextLogoIdLocked_(sheet) {
