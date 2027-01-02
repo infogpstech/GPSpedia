@@ -709,11 +709,11 @@ function collectCatalogImageReferences(includeLocations = true) {
     catalogSheets.forEach(spec => {
         const sheet = getSpreadsheet().getSheetByName(spec.name);
         if (!sheet) {
-            if (spec.kind === "cortes" || spec.kind === "logos") {
-                throw new Error("No se encontró la hoja obligatoria «" + spec.name + "» para verificar referencias de imágenes; no se clasificaron archivos.");
-            }
-            metrics.catalog[spec.name] = { skipped: true, reason: "optional_sheet_missing" };
-            return;
+            // Las cinco hojas son la fuente completa de referencias activas.
+            // Si falta cualquiera, la auditoría debe fallar cerrada: nunca
+            // clasificar como sin uso con una parte del catálogo sin consultar.
+            throw new Error("No se encontró la hoja obligatoria «" + spec.name +
+                "» para verificar referencias de imágenes; la auditoría no puede confirmar imágenes sin uso.");
         }
         let result;
         if (spec.kind === "cortes") {
@@ -12284,37 +12284,42 @@ function handleImageLibraryBatchAction_(payload, logMessage, developerContext) {
     const targetFolderId = String(payload && payload.targetFolderId || "").trim();
     if (operation === "move" && !/^[A-Za-z0-9_-]{20,}$/.test(targetFolderId)) throw new Error("La carpeta destino no tiene un ID válido.");
     const seen = new Set(), results = [];
-    items.forEach((item, index) => {
-        const recordId = String(item && item.id_reemplazo || "").trim();
-        const fileId = String(item && item.fileId || "").trim();
-        const identity = operation === "restore" || operation === "permanent" ? fileId : recordId;
-        const validIdentity = /^[A-Za-z0-9_-]{20,}$/.test(identity);
-        if (!validIdentity || seen.has(identity)) {
-            results.push({ index, identity, status: "error", message: !validIdentity ? "ID de imagen no válido." : "ID duplicado dentro del lote." });
-            return;
-        }
-        seen.add(identity);
-        try {
-            let response;
-            if (operation === "trash") {
-                response = withSharedReplacedImagesInventoryGuard_(() => handleDeleteReplacedImage({ id_reemplazo: recordId }, logMessage, developerContext));
-                if (response.driveTrashed !== true || response.inventoryStatus !== "en_papelera") throw new Error("ADMIN no confirmó el traslado a papelera.");
-            } else if (operation === "restore") {
-                response = withSharedReplacedImagesInventoryGuard_(() => handleRestoreReplacedImageFromTrash_({ fileId }, logMessage, developerContext));
-                if (response.driveRestored !== true) throw new Error("ADMIN no confirmó la restauración.");
-            } else if (operation === "permanent") {
-                response = withSharedReplacedImagesInventoryGuard_(() => handlePermanentlyDeleteReplacedImageFromTrash_({ fileId }, logMessage, developerContext));
-                if (response.permanentlyDeleted !== true || (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
-                    throw new Error("ADMIN no confirmó la eliminación definitiva del archivo y su registro.");
-                }
-            } else {
-                response = withSharedReplacedImagesInventoryGuard_(() => handleMoveReplacedImage({ id_reemplazo: recordId, targetFolderId }, logMessage, developerContext));
-                if (!response || response.status !== "success") throw new Error("ADMIN no confirmó el movimiento.");
+    // Una sola reserva durable por solicitud. Cada operación mantiene su propia
+    // transacción Drive/Sheets, pero evitamos reservar y liberar la guarda cuatro
+    // veces por cada archivo del mismo lote.
+    withSharedReplacedImagesInventoryGuard_(() => {
+        items.forEach((item, index) => {
+            const recordId = String(item && item.id_reemplazo || "").trim();
+            const fileId = String(item && item.fileId || "").trim();
+            const identity = operation === "restore" || operation === "permanent" ? fileId : recordId;
+            const validIdentity = /^[A-Za-z0-9_-]{20,}$/.test(identity);
+            if (!validIdentity || seen.has(identity)) {
+                results.push({ index, identity, status: "error", message: !validIdentity ? "ID de imagen no válido." : "ID duplicado dentro del lote." });
+                return;
             }
-            results.push({ index, identity, status: "success", response });
-        } catch (error) {
-            results.push({ index, identity, status: "error", message: String(error && error.message || error), code: String(error && error.code || "") });
-        }
+            seen.add(identity);
+            try {
+                let response;
+                if (operation === "trash") {
+                    response = handleDeleteReplacedImage({ id_reemplazo: recordId }, logMessage, developerContext);
+                    if (response.driveTrashed !== true || response.inventoryStatus !== "en_papelera") throw new Error("ADMIN no confirmó el traslado a papelera.");
+                } else if (operation === "restore") {
+                    response = handleRestoreReplacedImageFromTrash_({ fileId }, logMessage, developerContext);
+                    if (response.driveRestored !== true) throw new Error("ADMIN no confirmó la restauración.");
+                } else if (operation === "permanent") {
+                    response = handlePermanentlyDeleteReplacedImageFromTrash_({ fileId }, logMessage, developerContext);
+                    if (response.permanentlyDeleted !== true || (item.inventoryRecord === true && response.inventoryRowRemoved !== true)) {
+                        throw new Error("ADMIN no confirmó la eliminación definitiva del archivo y su registro.");
+                    }
+                } else {
+                    response = handleMoveReplacedImage({ id_reemplazo: recordId, targetFolderId }, logMessage, developerContext);
+                    if (!response || response.status !== "success") throw new Error("ADMIN no confirmó el movimiento.");
+                }
+                results.push({ index, identity, status: "success", response });
+            } catch (error) {
+                results.push({ index, identity, status: "error", message: String(error && error.message || error), code: String(error && error.code || "") });
+            }
+        });
     });
     const successCount = results.filter(item => item.status === "success").length;
     return { status: "success", operation, results, successCount, errorCount: results.length - successCount };
@@ -13443,6 +13448,25 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
             throw new Error("El estado del registro no permite enviarlo nuevamente a papelera.");
         }
         driveId = getReplacedImageRecordIdentity_(row, headers, true);
+        const scannerConfirmedUnused = type === "sin_uso_detectado" &&
+            status === "sin_uso_detectado" &&
+            String(row[headers.indexOf("origen_registro")] || "").trim() === "auditoria_drive" &&
+            String(row[2] || "").trim() === "inventario_sin_uso" &&
+            String(row[headers.indexOf("ultima_auditoria_id")] || "").trim() !== "" &&
+            String(row[headers.indexOf("ultima_operacion_inventario_id")] || "").trim() !== "" &&
+            String(row[headers.indexOf("resultado_inventario")] || "").trim() !== "";
+        // Solo una fila de inventario confirmada por auditoría omite el escaneo
+        // repetido. Los demás registros conservan la protección contra referencias
+        // activas o no interpretables en cualquiera de las cinco hojas de catálogo.
+        if (!scannerConfirmedUnused) {
+            const references = collectCatalogImageReferences(false);
+            if (Number(references.unverifiableReferenceCount || 0) > 0) {
+                throw new Error("El envío a papelera está bloqueado porque existen referencias de imagen no verificables en las hojas activas.");
+            }
+            if (references.references && references.references.has(driveId)) {
+                throw new Error("El envío a papelera está bloqueado: la imagen tiene referencias activas en Cortes, LogosMarca, Tutoriales, Relay o PyS.");
+            }
+        }
         const previousStatus = status === "eliminacion_pendiente"
             ? String(row[headers.indexOf("estado_previo_papelera")] || "requiere_revision").trim()
             : status;
