@@ -81,7 +81,11 @@ export async function openImageLibraryModal({
         inTrash = !inTrash;
         selectedIds.clear();
         if (inTrash) {
-            try { await loadTrash(); } catch (error) { logStage_("library.trash.read", error); }
+            try {
+                // La carga inicial del inventario y la papelera no deben competir entre sí.
+                if (loadAllPromise) await loadAllPromise;
+                if (!trashLoaded) await loadTrash();
+            } catch (error) { logStage_("library.trash.read", error); }
         }
         refreshCategoryOptions_();
         render();
@@ -395,15 +399,24 @@ export async function openImageLibraryModal({
             : "El esquema requiere revisión: " + schemaStatus,
             schemaStatus === "ready" ? "success" : "warning");
     }
+    let trashLoaded = false, trashLoadPromise = null;
     async function loadTrash() {
-        setStatus_("Consultando papelera de Drive...");
-        const response = await call_("getCortesImageTrash", {});
-        if (!response || response.status !== "success" || !Array.isArray(response.data)) {
-            throw new Error(response && response.message || "ADMIN no pudo consultar la papelera.");
-        }
-        trashRecords = uniqueRecords_(response.data);
-        refreshCategoryOptions_();
-        setStatus_(trashRecords.length + " imágenes en papelera.", "success");
+        if (trashLoaded) return;
+        if (trashLoadPromise) return trashLoadPromise;
+        const request = (async () => {
+            setStatus_("Consultando papelera de Drive...");
+            const response = await call_("getCortesImageTrash", {});
+            if (!response || response.status !== "success" || !Array.isArray(response.data)) {
+                throw new Error(response && response.message || "ADMIN no pudo consultar la papelera.");
+            }
+            trashRecords = uniqueRecords_(response.data);
+            refreshCategoryOptions_();
+            trashLoaded = true;
+            setStatus_(trashRecords.length + " imágenes en papelera.", "success");
+        })();
+        trashLoadPromise = request;
+        try { await request; }
+        finally { if (trashLoadPromise === request) trashLoadPromise = null; }
     }
     async function loadFolders() {
         const response = await call_("getCortesImageFolders", {});
@@ -419,14 +432,22 @@ export async function openImageLibraryModal({
         // se obtienen exclusivamente de la ruta registrada en cada imagen.
         refreshCategoryOptions_();
     }
+    let loadAllPromise = null;
     async function loadAll() {
         if (!ensureActive_()) return;
-        try { await loadData(); } catch (error) { logStage_("library.inventory.read", error); }
-        try { await loadFolders(); } catch (error) { logStage_("library.folders.read", error, "warn"); }
-        if (inTrash) {
-            try { await loadTrash(); } catch (error) { logStage_("library.trash.read", error); }
-        }
-        render();
+        if (loadAllPromise) return loadAllPromise;
+        trashLoaded = false;
+        const request = (async () => {
+            try { await loadData(); } catch (error) { logStage_("library.inventory.read", error); }
+            try { await loadFolders(); } catch (error) { logStage_("library.folders.read", error, "warn"); }
+            if (inTrash) {
+                try { await loadTrash(); } catch (error) { logStage_("library.trash.read", error); }
+            }
+            render();
+        })();
+        loadAllPromise = request;
+        try { await request; }
+        finally { if (loadAllPromise === request) loadAllPromise = null; }
     }
     function filteredRecords_() {
         let source = inTrash ? trashRecords : records;
