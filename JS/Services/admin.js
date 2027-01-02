@@ -13512,19 +13512,25 @@ function handleDeleteReplacedImage(payload, logMessage, developerContext) {
                     throw new Error("La identidad del registro cambió durante el traslado a papelera.");
                 }
                 const latestStatus = String(latest.values[10] || "").trim();
-                if (latestStatus !== "en_papelera") {
-                    setReplacedImageTrashPreviousStatusVerified_(sheet, latest.rowIndex, latestHeaders, previousStatus);
-                    setReplacedImageHistoryStatusVerified_(sheet, latest.rowIndex, "en_papelera");
-                }
                 const setInventoryValue = (name, value) => {
                     const column = latestHeaders.indexOf(name) + 1;
-                    if (column > 0) sheet.getRange(latest.rowIndex, column).setValue(value);
+                    if (column < 1) throw new Error("Falta la columna obligatoria «" + name + "» en el inventario.");
+                    sheet.getRange(latest.rowIndex, column).setValue(value);
                 };
+                if (latestStatus !== "en_papelera") {
+                    const previousStatusColumn = latestHeaders.indexOf("estado_previo_papelera") + 1;
+                    if (previousStatusColumn < 1) throw new Error("Falta la columna estado_previo_papelera.");
+                    sheet.getRange(latest.rowIndex, previousStatusColumn).setValue(previousStatus);
+                    sheet.getRange(latest.rowIndex, 11).setValue("en_papelera");
+                }
                 setInventoryValue("ultima_operacion_inventario_id", "TRASH-" + Utilities.getUuid());
                 setInventoryValue("resultado_inventario", "en_papelera");
                 setInventoryValue("detalle_resultado_inventario", "Archivo trasladado a la papelera de Google Drive; registro conservado en Imagenes_Reemplazadas.");
+                // Una sola confirmación de escritura para todas las columnas del registro.
                 SpreadsheetApp.flush();
-                if (String(sheet.getRange(latest.rowIndex, 11).getValue() || "").trim() !== "en_papelera") {
+                const confirmedRow = sheet.getRange(latest.rowIndex, 1, 1, latestHeaders.length).getValues()[0];
+                if (String(confirmedRow[10] || "").trim() !== "en_papelera" ||
+                    String(confirmedRow[latestHeaders.indexOf("resultado_inventario")] || "").trim() !== "en_papelera") {
                     throw new Error("Drive envió la imagen a papelera, pero Sheets no confirmó el estado en_papelera.");
                 }
                 return Object.assign({}, latest, {
