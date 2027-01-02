@@ -12364,8 +12364,9 @@ function handleGetCortesImageTrash_(payload, logMessage) {
         }
         const children = folder.getFolders();
         while (children.hasNext()) {
-            const child = children.next();
-            if (!child.isTrashed()) folderStack.push(child);
+            // También se recorren subcarpetas eliminadas: Drive conserva en ellas
+            // imágenes heredadas que deben seguir apareciendo en la papelera.
+            folderStack.push(children.next());
         }
     }
     results.sort((a, b) => String(b.fecha_modificacion_drive || "").localeCompare(String(a.fecha_modificacion_drive || "")));
