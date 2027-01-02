@@ -1166,7 +1166,7 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 
 
 ## Adenda de validación T-039 — HEAD 2027-01-02
-- HEAD actual de la rama de trabajo: 0eb3bf502dd2a1fd9a92380219af1f49c602cd44.
+- HEAD funcional de código/pruebas T-039: 0eb3bf502dd2a1fd9a92380219af1f49c602cd44. HEAD actual de rama (incluye documentación): 812ad7d95a488b3cad917e84f0824b4d292c5030.
 - GitHub Actions run 353, commit 0eb3bf5: 126 PASS y 2 FAIL. Las dos fallas corresponden exclusivamente a tests/detail-header-title-spacing-regression.mjs (reglas de tamaño/espaciado del encabezado de corte). No pertenecen a T-039; el CSS actual mantiene 65px y 12px mientras el test espera otras medidas. No se modificó style.css porque está fuera del alcance de esta tarea.
 - La prueba tests/image-library-trash-regression.mjs no registra fallos en run 353; los contratos de T-039 pasan. tests/admin-logo-id-regression.mjs también pasa tras corregir sus expresiones de extracción/regex.
 - CI global no puede declararse PASS debido a las dos fallas de encabezado. Se conserva el diagnóstico, sin ocultar ni desactivar esas pruebas.
