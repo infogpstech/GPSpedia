@@ -51,3 +51,43 @@ test('Frontend: inventario, carpetas y papelera no ejecutan dos loadAll simultá
     assert.match(libraryLoader, /if \(inTrash\)[\s\S]*?await loadTrash\(\)/);
     assert.match(frontend, /if \(loadAllPromise\) await loadAllPromise/);
 });
+
+
+const auditCore = block(admin, 'function handleAuditDriveImagesInCortesCore_(', '\nfunction ');
+const moveHandler = block(admin, 'function handleMoveReplacedImage(', '\nfunction ');
+const permanentDelete = block(admin, 'function handlePermanentlyDeleteReplacedImageFromTrash_(', '\nfunction ');
+const catalogReferences = block(admin, 'function collectCatalogImageReferences(', 'function collectCortesImageReferences(');
+const trashHandler = block(admin, 'function handleGetCortesImageTrash_(', 'function handleRestoreReplacedImageFromTrash_(');
+const openMove = block(frontend, 'async function openMoveDialog_(', 'async function moveItem_(');
+
+test('Auditoría Drive: recorre solo imágenes activas dentro de la carpeta actual y versiona los cursores', () => {
+    assert.match(auditCore, /DriveApp\.searchFiles\(["']\\?['"]\s*\+\s*String\(current\.folderId\)/);
+    assert.match(auditCore, /mimeType contains/);
+    assert.match(auditCore, /trashed = false/);
+    assert.match(admin, /DRIVE_AUDIT_SCAN_VERSION_ = "drive-audit-images-only-v4"/);
+});
+
+test('Referencias activas: solo se leen las cinco hojas de imágenes del catálogo', () => {
+    for (const sheetName of ['SHEET_NAMES.CORTES', 'SHEET_NAMES.LOGOS_MARCA', 'SHEET_NAMES.TUTORIALES', 'SHEET_NAMES.RELAY', 'SHEET_NAMES.PYS']) {
+        assert.ok(catalogReferences.includes(sheetName), 'Falta la hoja permitida ' + sheetName);
+    }
+    assert.doesNotMatch(catalogReferences, /getSheets\(\)/);
+});
+
+test('Movimiento y eliminación permanente: los registros confirmados sin uso no repiten el escaneo de referencias', () => {
+    assert.match(moveHandler, /if \(type !== "sin_uso_detectado"\)/);
+    assert.match(moveHandler, /collectCatalogImageReferences\(false\)/);
+    assert.match(permanentDelete, /scannerConfirmedUnused/);
+    assert.match(permanentDelete, /if \(!scannerConfirmedUnused\)/);
+    assert.doesNotMatch(moveHandler, /collectActiveDriveReferences/);
+    assert.doesNotMatch(permanentDelete, /collectActiveDriveReferences/);
+});
+
+test('Papelera: las filas desincronizadas con Drive no se muestran como papelera oficial', () => {
+    assert.match(trashHandler, /if \(!driveTrashed\)[\s\S]*?warnings\.push[\s\S]*?continue;/);
+});
+
+test('Frontend: las carpetas se consultan al iniciar el movimiento, no al abrir la Biblioteca', () => {
+    assert.match(openMove, /if \(!folders\.length\)[\s\S]*?await loadFolders\(\)/);
+    assert.doesNotMatch(libraryLoader, /await loadFolders\(\)/);
+});
