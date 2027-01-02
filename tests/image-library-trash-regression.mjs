@@ -35,6 +35,7 @@ test('ADMIN paperera: la búsqueda heredada de Drive se limita a Cortes e incluy
     assert.ok(trashReader.includes("in parents and trashed = true and mimeType contains 'image/'"));
     assert.match(trashReader, /getSingleParentFolderInsideCortes\(file, rootFolderId\)/);
     assert.match(trashReader, /folderStack\.push\(children\.next\(\)\)/);
+    assert.match(trashReader, /results\.length < 1000/);
     assert.doesNotMatch(trashReader, /if \(!child\.isTrashed\(\)\)/);
     assert.equal(trashReader.includes('DriveApp.searchFiles("trashed = true and mimeType contains'), false);
 });
