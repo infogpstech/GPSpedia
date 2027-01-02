@@ -717,21 +717,29 @@ export async function openImageLibraryModal({
         const cancel = makeButton_("Cancelar", "gpi-library-button", () => overlay.remove());
         const move = makeActionButton_("fa-folder-open", "Mover", () => runLockedAction_(move, "move", items.map(recordKey_).join(","), async () => {
             try {
-                const response = await call_("imageLibraryBatchAction", {
-                    operation: "move", targetFolderId: select.value,
-                    items: items.map(item => ({ id_reemplazo: item.id_reemplazo }))
-                });
-                if (!response || response.status !== "success" || !Array.isArray(response.results) ||
-                    response.results.length !== items.length) {
-                    throw new Error(response && response.message || "ADMIN no confirmó todos los movimientos.");
+                const batchSize = 100;
+                let movedCount = 0;
+                const failures = [];
+                for (let offset = 0; offset < items.length; offset += batchSize) {
+                    const batch = items.slice(offset, offset + batchSize);
+                    const response = await call_("imageLibraryBatchAction", {
+                        operation: "move", targetFolderId: select.value,
+                        items: batch.map(item => ({ id_reemplazo: item.id_reemplazo }))
+                    });
+                    if (!response || response.status !== "success" || !Array.isArray(response.results) ||
+                        response.results.length !== batch.length) {
+                        throw new Error(response && response.message || "ADMIN no confirmó todos los movimientos del lote.");
+                    }
+                    response.results.forEach(result => {
+                        if (result && result.status === "success") movedCount++;
+                        else failures.push(result && (result.message || result.identity) || "Movimiento no confirmado");
+                    });
                 }
-                const failures = response.results.filter(result => result.status !== "success");
                 if (failures.length) {
-                    throw new Error(failures.length + " de " + items.length + " movimientos requieren reintento: " +
-                        failures.map(result => result.message || result.identity).join(" | "));
+                    throw new Error(failures.length + " de " + items.length + " movimientos requieren reintento: " + failures.join(" | "));
                 }
                 overlay.remove();
-                setStatus_(items.length + " imagen(es) movidas en una sola solicitud ADMIN.", "success");
+                setStatus_(movedCount + " imagen(es) movidas mediante " + Math.ceil(items.length / 100) + " lote(s) ADMIN.", "success");
                 await loadAll();
             } catch (error) { logStage_("move.drive", error); }
         }), "is-primary");
@@ -828,38 +836,49 @@ export async function openImageLibraryModal({
         const failedKeys = new Set();
         let succeeded = 0;
         try {
-            const items = chosen.map(item => action === "trash"
-                ? { id_reemplazo: item.id_reemplazo }
-                : { fileId: fileId_(item) });
-            const response = await call_("imageLibraryBatchAction", { operation: action, items });
-            if (!response || response.status !== "success" || !Array.isArray(response.results) ||
-                response.results.length !== chosen.length) {
-                throw new Error(response && response.message || "ADMIN no devolvió un resultado individual para cada imagen del lote.");
-            }
-            response.results.forEach((result, index) => {
-                const item = chosen[index];
-                const key = recordKey_(item);
-                if (!result || result.index !== index || result.status !== "success") {
-                    failedKeys.add(key);
-                    logStage_("bulk." + action + ".item", new Error(result && result.message || "ADMIN no confirmó la operación para " + key));
-                    return;
-                }
-                succeeded++;
-                if (action === "trash") {
-                    records = records.filter(record => recordKey_(record) !== key);
-                    reviewRecords = reviewRecords.filter(record => recordKey_(record) !== key);
-                    trashRecords = uniqueRecords_([Object.assign({}, item, {
-                        estado: "en_papelera", estado_previo_papelera: item.estado || "historica",
-                        inventoryRecord: true, driveTrashVerified: true
-                    })].concat(trashRecords));
-                } else {
-                    trashRecords = trashRecords.filter(record => recordKey_(record) !== key);
-                    if (action === "permanent" && typeof offline.removeThumbnail === "function") {
-                        const id = fileId_(item);
-                        offline.removeThumbnail(id).catch(() => {});
+            const batchSize = 100;
+            for (let offset = 0; offset < chosen.length; offset += batchSize) {
+                const batch = chosen.slice(offset, offset + batchSize);
+                const items = batch.map(item => action === "trash"
+                    ? { id_reemplazo: item.id_reemplazo }
+                    : { fileId: fileId_(item) });
+                let response;
+                try {
+                    response = await call_("imageLibraryBatchAction", { operation: action, items });
+                    if (!response || response.status !== "success" || !Array.isArray(response.results) ||
+                        response.results.length !== batch.length) {
+                        throw new Error(response && response.message || "ADMIN no devolvió un resultado individual para cada imagen del lote.");
                     }
+                } catch (batchError) {
+                    batch.forEach(item => failedKeys.add(recordKey_(item)));
+                    logStage_("bulk." + action + ".batch", batchError);
+                    continue;
                 }
-            });
+                response.results.forEach((result, index) => {
+                    const item = batch[index];
+                    const key = recordKey_(item);
+                    if (!result || result.index !== index || result.status !== "success") {
+                        failedKeys.add(key);
+                        logStage_("bulk." + action + ".item", new Error(result && result.message || "ADMIN no confirmó la operación para " + key));
+                        return;
+                    }
+                    succeeded++;
+                    if (action === "trash") {
+                        records = records.filter(record => recordKey_(record) !== key);
+                        reviewRecords = reviewRecords.filter(record => recordKey_(record) !== key);
+                        trashRecords = uniqueRecords_([Object.assign({}, item, {
+                            estado: "en_papelera", estado_previo_papelera: item.estado || "historica",
+                            inventoryRecord: true, driveTrashVerified: true
+                        })].concat(trashRecords));
+                    } else {
+                        trashRecords = trashRecords.filter(record => recordKey_(record) !== key);
+                        if (action === "permanent" && typeof offline.removeThumbnail === "function") {
+                            const id = fileId_(item);
+                            offline.removeThumbnail(id).catch(() => {});
+                        }
+                    }
+                });
+            }
         } catch (error) {
             chosen.forEach(item => failedKeys.add(recordKey_(item)));
             logStage_("bulk." + action + ".batch", error);
