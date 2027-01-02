@@ -187,4 +187,4 @@ Estado: IMPLEMENTADA EN CÓDIGO; CI y Code Review pendientes.
 - Causa adicional de latencia: la búsqueda de imágenes heredadas de papelera recorría globalmente Drive y filtraba después por pertenencia a Cortes.
 - Implementación: consulta de esquema estrictamente de solo lectura; búsqueda de Drive Trash acotada a carpetas dentro del árbol Cortes; single-flight para cargas generales y de papelera; espera de la carga general activa antes de leer papelera.
 - Archivos: JS/Frontend/imageLibrary.js, JS/Services/admin.js, tests/image-library-trash-regression.mjs.
-- Pendiente: ejecutar CI, revisar el diff completo y realizar Code Review. La validación integrada de Apps Script/Sheets/Drive requiere un entorno de prueba autorizado. No desplegar ADMIN desde esta tarea.
+- Code Review estático registrado en CodeReview.txt. Pendiente: CI completado para el HEAD final y validación integrada de Apps Script/Sheets/Drive en un entorno de prueba autorizado. No desplegar ADMIN desde esta tarea.
