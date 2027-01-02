@@ -1162,3 +1162,12 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 2. Revisar diff completo de código/pruebas y actualizar este checkpoint con HEAD final.
 3. Ejecutar prueba integrada en entorno ADMIN/Spreadsheet/Drive de prueba autorizado, con casos: referencia activa en cada una de las cinco hojas, hoja ausente, enlace no interpretable, imagen sin uso confirmada, lote parcial, papelera real y eliminación permanente.
 4. Solicitar autorización antes de desplegar ADMIN; no desplegar producción desde esta tarea.
+
+
+
+## Adenda de validación T-039 — HEAD 2027-01-02
+- HEAD actual de la rama de trabajo: 0eb3bf502dd2a1fd9a92380219af1f49c602cd44.
+- GitHub Actions run 353, commit 0eb3bf5: 126 PASS y 2 FAIL. Las dos fallas corresponden exclusivamente a tests/detail-header-title-spacing-regression.mjs (reglas de tamaño/espaciado del encabezado de corte). No pertenecen a T-039; el CSS actual mantiene 65px y 12px mientras el test espera otras medidas. No se modificó style.css porque está fuera del alcance de esta tarea.
+- La prueba tests/image-library-trash-regression.mjs no registra fallos en run 353; los contratos de T-039 pasan. tests/admin-logo-id-regression.mjs también pasa tras corregir sus expresiones de extracción/regex.
+- CI global no puede declararse PASS debido a las dos fallas de encabezado. Se conserva el diagnóstico, sin ocultar ni desactivar esas pruebas.
+- Validación real de Apps Script/Sheets/Drive sigue pendiente; no se desplegó ADMIN.
