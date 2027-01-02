@@ -1119,12 +1119,12 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 - Commits de código: 874681cfc14d27193cb954e6d0ebc799b43c2c30, 4d288d404adeb6908c914a226d1f1989aad4ea90 y 2ae8e6693f6ad6d5994255c3b303f08dea29c779. Pruebas: 5ea767ec22e57e174b25ce5d13aefe2f4f196e90, a086b8fa9432b6ef32720138902fa4371652f383, e8de0208683b64db4a7ac456aca0b3fd9fe9bcec y cfa698b8c14b9bf0209a28981abd2a5e4349451b.
 
 ## Validación y límites
-- Comprobaciones estáticas directas del alcance: 12/12 PASS. El run CI 298 del commit intermedio 1c205ec fue cancelado por un push posterior; no hay ejecución completada registrada para el HEAD final 78bc7c340fd6049b3a64921be94788617fcdb1a1. No declarar CI PASS.
+- Comprobaciones estáticas directas del alcance: 12/12 PASS. Los runs CI 298 y 309 asociados a commits de esta tarea terminaron cancelados por pushes posteriores. No hay ejecución completada registrada para el HEAD de código/pruebas cfa698b8c14b9bf0209a28981abd2a5e4349451b. El intento de reejecutar el run 309 fue rechazado por GitHub (403). No declarar CI PASS.
 - No se ejecutaron Apps Script, Google Sheets ni Google Drive reales. No se ha desplegado ADMIN; la corrección del backend requiere publicación autorizada para llegar al servicio desplegado.
 - No se modificó la rama protegida GPSpedia2.2.5.
 
 ## Siguiente paso
-1. Confirmar CI del HEAD 78bc7c340fd6049b3a64921be94788617fcdb1a1; la ejecución intermedia fue cancelada.
+1. Ejecutar la suite Node en el HEAD de código/pruebas cfa698b8c14b9bf0209a28981abd2a5e4349451b mediante un run nuevo de GitHub Actions; los runs 298 y 309 fueron cancelados.
 2. Ejecutar la suite Node y revisar el diff de los dos archivos funcionales y la prueba; las 12 comprobaciones estáticas directas ya pasan.
 3. Corregir cualquier fallo de CI/Code Review siguiendo el procedimiento completo.
 4. Validar en un entorno ADMIN de prueba con operaciones concurrentes de inventario y papelera; después solicitar despliegue autorizado. No desplegar producción.
