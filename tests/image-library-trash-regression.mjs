@@ -31,11 +31,11 @@ test('ADMIN paperera: la consulta usa esquema de solo lectura y no ejecuta migra
 
 test('ADMIN paperera: la búsqueda heredada de Drive se limita a Cortes e incluye subcarpetas eliminadas', () => {
     assert.match(trashReader, /folderStack\s*=\s*\[rootFolder\]/);
-    assert.match(trashReader, /in parents and trashed = true and mimeType contains 'image\\/'/);
+    assert.ok(trashReader.includes("in parents and trashed = true and mimeType contains 'image/'"));
     assert.match(trashReader, /getSingleParentFolderInsideCortes\(file, rootFolderId\)/);
     assert.match(trashReader, /folderStack\.push\(children\.next\(\)\)/);
     assert.doesNotMatch(trashReader, /if \(!child\.isTrashed\(\)\)/);
-    assert.doesNotMatch(trashReader, /searchFiles\("trashed = true and mimeType contains 'image\/'\)/);
+    assert.equal(trashReader.includes('DriveApp.searchFiles("trashed = true and mimeType contains'), false);
 });
 
 test('Frontend: la lectura de papelera comparte una única solicitud concurrente', () => {
