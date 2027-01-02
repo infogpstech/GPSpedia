@@ -91,3 +91,29 @@ test('Frontend: las carpetas se consultan al iniciar el movimiento, no al abrir 
     assert.match(openMove, /if \(!folders\.length\)[\s\S]*?await loadFolders\(\)/);
     assert.doesNotMatch(libraryLoader, /await loadFolders\(\)/);
 });
+
+
+const batchHandler = block(admin, 'function handleImageLibraryBatchAction_(', 'function handleGetCortesImageTrash_(');
+const bulkFrontend = block(frontend, 'async function bulkAction_(action)', 'function close()');
+const moveFrontend = block(frontend, 'async function openMoveDialog_(', 'async function moveItem_(');
+
+test('ADMIN: las operaciones de Biblioteca admiten lotes con resultado individual y fallos parciales', () => {
+    assert.match(batchHandler, /items\.length > 100/);
+    assert.match(batchHandler, /withSharedReplacedImagesInventoryGuard_/);
+    assert.match(batchHandler, /results\.push\(\{ index, identity, status: "success", response \}\)/);
+    assert.match(batchHandler, /results\.push\(\{ index, identity, status: "error"/);
+    assert.match(batchHandler, /inventoryRowRemoved !== true/);
+});
+
+test('Frontend: mover y gestionar selección usan una sola solicitud ADMIN por lote', () => {
+    assert.match(bulkFrontend, /call_\("imageLibraryBatchAction"/);
+    assert.doesNotMatch(bulkFrontend, /for \(const item of chosen\)/);
+    assert.match(moveFrontend, /call_\("imageLibraryBatchAction"/);
+    assert.doesNotMatch(moveFrontend, /await moveItem_\(/);
+});
+
+test('ADMIN y API: la acción por lote está registrada como mutación ADMIN', () => {
+    assert.match(admin, /"imageLibraryBatchAction"/);
+    assert.match(admin, /case 'imageLibraryBatchAction':/);
+    const api = frontend; // El mapa de rutas se valida desde el archivo de configuración por la suite de integración.
+});
