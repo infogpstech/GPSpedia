@@ -539,3 +539,15 @@ Prueba: tests/admin-logo-id-regression.mjs.
 - En `style.css`, dentro del media query móvil del bloque T-033: logo alineado arriba a la izquierda con margen interior de 8 px; altura máxima 60 px y ancho máximo del contenedor de logo del 60% del encabezado.
 - El nombre del modelo permanece a la derecha con separación de 5 px y alineación inferior compartida; la lógica existente lo pasa a la fila inferior únicamente cuando no cabe en el espacio restante.
 - No se modificaron las reglas de escritorio ni la lógica JavaScript.
+
+
+
+ENTRADA 020 — Lectura de papelera de Biblioteca de imágenes (2027-01-01)
+Estado: implementación en rama de trabajo; validación CI pendiente al registrar esta entrada.
+Archivos: JS/Frontend/imageLibrary.js, JS/Services/admin.js y tests/image-library-trash-regression.mjs.
+- imageLibrary.js: loadAll() y loadTrash() comparten promesas activas para evitar solicitudes duplicadas. La acción Papelera espera a que termine una carga general activa y reutiliza el resultado de una lectura de papelera ya completada.
+- admin.js: handleGetCortesImageTrash_() consulta el esquema existente mediante getReplacedImagesReadSchema_(), sin crear la hoja ni ejecutar ensureReplacedImagesInventoryColumns() o adquirir el bloqueo de esquema.
+- admin.js: el recorrido de compatibilidad para imágenes antiguas de Drive Trash consulta las carpetas del árbol Cortes mediante búsquedas por padre, en lugar de ejecutar una búsqueda global de todas las imágenes eliminadas de Drive.
+- Prueba añadida: tests/image-library-trash-regression.mjs; verifica el contrato de solo lectura, el alcance de búsqueda por carpeta y la coordinación de solicitudes frontend.
+- Commits de implementación: 874681cfc14d27193cb954e6d0ebc799b43c2c30 y 4d288d404adeb6908c914a226d1f1989aad4ea90. Prueba: 5ea767ec22e57e174b25ce5d13aefe2f4f196e90.
+- No se desplegó ADMIN ni se modificaron datos de Sheets/Drive.
