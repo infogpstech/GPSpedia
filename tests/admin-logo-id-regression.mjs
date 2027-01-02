@@ -65,7 +65,7 @@ test('Alta de logos: no depende de LogoIdReservations ni de otra hoja para asign
     assert.doesNotMatch(source, /LogoIdReservations|LOGO_ID_RESERVATIONS|LOGOS_MARCA_ID_COUNTER/);
     const handler = between('function handleAddLogo(', '\nfunction ');
     assert.match(handler, /getSheetByName\(SHEET_NAMES\.LOGOS_MARCA\)/);
-    assert.match(handler, /getNextLogoIdLocked_\\(sheet\\)/);
+    assert.match(handler, /getNextLogoIdLocked_\(sheet\)/);
     assert.doesNotMatch(handler, /getSheetByName\(SHEET_NAMES\.CORTES\)/);
 });
 
