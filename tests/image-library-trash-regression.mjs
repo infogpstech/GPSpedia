@@ -113,6 +113,8 @@ test('Frontend: mover y gestionar selección usan una sola solicitud ADMIN por l
     assert.match(bulkFrontend, /call_\("imageLibraryBatchAction"/);
     assert.doesNotMatch(bulkFrontend, /for \(const item of chosen\)/);
     assert.match(moveFrontend, /call_\("imageLibraryBatchAction"/);
+    assert.match(moveFrontend, /const batchSize = 100/);
+    assert.match(bulkFrontend, /const batchSize = 100/);
     assert.doesNotMatch(moveFrontend, /await moveItem_\(/);
 });
 
@@ -142,6 +144,9 @@ test('Eliminación a papelera: solo omite referencias para registros confirmados
     assert.match(trashMutation, /collectCatalogImageReferences\(false\)/);
     assert.match(trashMutation, /unverifiableReferenceCount/);
     assert.match(trashMutation, /references\.has\(driveId\)/);
+    assert.doesNotMatch(trashMutation, /setReplacedImageTrashPreviousStatusVerified_\(/);
+    assert.doesNotMatch(trashMutation, /setReplacedImageHistoryStatusVerified_\(/);
+    assert.equal((trashMutation.match(/SpreadsheetApp\.flush\(\)/g) || []).length, 1);
 });
 
 test('Lotes: la guarda compartida se reserva una vez para todo el lote', () => {
