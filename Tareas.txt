@@ -178,3 +178,13 @@ ACLARACIÓN Y AJUSTE DE COMPORTAMIENTO — T-032 (2026-12-16)
 - **T-036: IMPLEMENTADA EN CÓDIGO; CI pendiente.** Consolidación del logo del encabezado del modal de detalle de corte: retirar reglas globales y compartidas duplicadas de tamaño, dejar el bloque T-033 como única fuente de geometría y mantener dentro de él el ajuste móvil (60 px). Escritorio conserva 80 px, ancho automático y alineación derecha. Se amplió la prueba `tests/detail-header-title-spacing-regression.mjs`. Sin cambios en botones, DOM, JavaScript o backend.
 
 - **T-037: IMPLEMENTADA EN CÓDIGO; CI pendiente.** Ajustar exclusivamente el encabezado móvil del modal de detalle: logo arriba a la izquierda con margen de 8 px, altura máxima 60 px y ancho máximo 60% del encabezado; nombre a la derecha con gap 5 px y alineación inferior; salto a la siguiente fila solo cuando no cabe. Escritorio y JS sin cambios.
+
+
+
+## T-038 — Corregir concurrencia y latencia de lectura de la papelera de imágenes (2027-01-01)
+Estado: IMPLEMENTADA EN CÓDIGO; CI y Code Review pendientes.
+- Causa identificada: la lectura de papelera invocaba helpers que crean/migran el inventario y requieren el bloqueo global de esquema; además, el frontend podía solapar loadTrash() con loadData()/getReplacedImages().
+- Causa adicional de latencia: la búsqueda de imágenes heredadas de papelera recorría globalmente Drive y filtraba después por pertenencia a Cortes.
+- Implementación: consulta de esquema estrictamente de solo lectura; búsqueda de Drive Trash acotada a carpetas dentro del árbol Cortes; single-flight para cargas generales y de papelera; espera de la carga general activa antes de leer papelera.
+- Archivos: JS/Frontend/imageLibrary.js, JS/Services/admin.js, tests/image-library-trash-regression.mjs.
+- Pendiente: ejecutar CI, revisar el diff completo y realizar Code Review. La validación integrada de Apps Script/Sheets/Drive requiere un entorno de prueba autorizado. No desplegar ADMIN desde esta tarea.
