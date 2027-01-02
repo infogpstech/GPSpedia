@@ -1788,3 +1788,45 @@ ADENDA A-061 — Conservación de imágenes dentro de subcarpetas eliminadas
 - Ajuste: el recorrido ahora incluye todas las subcarpetas descendientes del árbol Cortes, estén activas o eliminadas. Cada imagen encontrada sigue validándose con getSingleParentFolderInsideCortes(file, rootFolderId), y se conserva la deduplicación por fileId.
 - Se amplió tests/image-library-trash-regression.mjs para exigir el recorrido de subcarpetas sin filtrar por estado de papelera.
 - La observación se resuelve dentro del alcance de T-038. Validación CI y Code Review pendientes; no se ejecutó Drive real ni se desplegó ADMIN.
+
+
+
+ENTRADA A-062 — Auditoría de rendimiento del inventario, auditoría Drive, movimiento y papelera (2027-01-01)
+
+Estado previo verificado: rama GPSpedia2.6_work, HEAD 42434b19fda57276fe9a4f5766344d2e5d4b51e1. Se consultaron Proceso de desarollo.md, ChangesLogs.txt, Auditoría.txt, Tareas.txt, checkpoint.md y README.md. La implementación se audita antes de modificarla.
+
+Archivos y dependencias revisados:
+- JS/Services/admin.js: collectCatalogImageReferences(), collectCortesImageReferences(), collectLogoSheetImageReferences_(), collectCatalogSheetImageReferences_(), appendCatalogOverGridImageReferences_(), collectActiveDriveReferences(), handleAuditDriveImagesInCortesCore_(), handleGetReplacedImages(), handleDeleteReplacedImage(), handleMoveReplacedImage(), handleGetCortesImageTrash_(), handlePermanentlyDeleteReplacedImageFromTrash_(), handleOrganizeUnusedImagesBatch(), withSharedReplacedImagesInventoryGuard_() y runAdminDriveWorkOutsideScriptLock_().
+- JS/Frontend/imageLibrary.js: loadData(), loadTrash(), loadFolders(), loadAll(), renderItem_(), openMoveDialog_(), moveItem_(), trashItem_(), restoreItem_(), permanentlyDeleteItem_() y bulkAction_().
+- JS/Frontend/api-config.js: tabla de rutas ADMIN y políticas de mutación compartida.
+- JS/Frontend/ui.js: ciclo de auditoría Drive, reanudación por cursor y registro incremental del inventario.
+- index.html: controles existentes de auditoría, filtros, vista y Biblioteca.
+- tests/image-library-trash-regression.mjs y suite de regresión existente.
+
+Hallazgos confirmados:
+1. La auditoría principal ya usa collectCatalogImageReferences(true), cuya lista positiva contiene únicamente Cortes, LogosMarca, Tutoriales, Relay y PyS. La hoja Imagenes_Reemplazadas se consulta aparte para proteger historial y registros ambiguos; no forma parte de las referencias activas del catálogo. Esta separación debe conservarse.
+2. El recorrido Drive de la auditoría usa folder.getFiles() y obtiene todos los archivos de cada carpeta; luego clasifica los no-imágenes como «No verificable». La auditoría solicitada solo necesita imágenes, por lo que se realizan iteraciones y lecturas de metadatos innecesarias.
+3. handleGetReplacedImages() llama collectActiveDriveReferences(false) para registros históricos no confirmados como inventario sin uso. Esa función recorre todas las hojas de Spreadsheet excepto una lista de exclusión, a diferencia de la lista positiva de cinco hojas solicitada. Esto añade lecturas de hojas que no contienen referencias de imágenes de catálogo y puede marcar referencias de contenido ajeno.
+4. handleMoveReplacedImage() y handlePermanentlyDeleteReplacedImageFromTrash_() también llaman collectActiveDriveReferences(false/true), recorriendo hojas ajenas al catálogo. En movimiento, la comprobación se repite por cada imagen.
+5. La Biblioteca carga getCortesImageFolders() en cada apertura mediante loadAll(), aunque la jerarquía de carpetas solo es necesaria para mover o crear carpetas. Es una llamada ADMIN adicional antes de que el usuario realice esas acciones.
+6. El movimiento masivo y las acciones de papelera/eliminación permanente del frontend recorren los elementos y realizan una llamada ADMIN por imagen. Cada llamada repite transporte, guarda compartida y lecturas del inventario.
+7. handleGetCortesImageTrash_() incluye filas con estado en_papelera aunque DriveApp.getFileById(fileId).isTrashed() devuelva false; actualmente añade una advertencia, pero mantiene el registro en resultados. Esto permite mostrar elementos que no están en la papelera oficial. La consulta heredada Drive Trash sí está acotada por carpeta dentro de Cortes.
+8. handleDeleteReplacedImage() usa el flujo general de lock/schema/Drive/revalidación incluso para registros confirmados de tipo sin_uso_detectado. El dashboard ya hace una sola solicitud ADMIN para una eliminación individual y no pide aprobación adicional; la latencia proviene principalmente del flujo interno de protección, validación y persistencia. Se requiere una ruta rápida para el caso confirmado sin uso, manteniendo comprobación de referencias activas, pertenencia a Cortes, MIME, estado de Drive y registro de auditoría.
+9. La eliminación permanente hace verificaciones de identidad, MIME, trashed, padres y ausencia posterior. Estas protecciones no deben retirarse; solo debe limitarse la lectura de referencias a las cinco hojas de catálogo.
+
+Criterio de implementación:
+- Buscar solo archivos MIME image/* no eliminados en el escaneo de cada carpeta Cortes; conservar recorrido recursivo, cursor, deduplicación, validación de pertenencia, conteos y reanudación. Versionar el cursor de auditoría para impedir reanudar iteradores creados con el filtro anterior.
+- Mantener la allowlist positiva Cortes, LogosMarca, Tutoriales, Relay y PyS para toda comprobación de referencias activas en Biblioteca, movimiento y eliminación. Imagenes_Reemplazadas se usa exclusivamente para historial/estado del inventario, nunca como fuente de referencias activas.
+- La papelera debe devolver solo archivos cuya propiedad real de Drive confirme trashed=true. Las filas desincronizadas se informan como advertencias, pero no se presentan como archivos de Drive Trash.
+- Cargar jerarquía de carpetas bajo demanda al iniciar movimiento/creación, no al abrir la Biblioteca.
+- Agrupar las operaciones masivas de movimiento, envío a papelera, restauración y eliminación permanente en una solicitud ADMIN por lote; conservar resultado individual por imagen y fallos parciales.
+- Para registros confirmados sin uso, eliminar la ruta redundante de inicialización/migración del esquema y conservar la validación de referencias y de Drive antes de enviarlos a la papelera. No añadir diálogos de aprobación ni llamadas de autorización adicionales.
+- No cambiar la vista de cuadrícula/lista, selección individual, selección total, limpiar selección, restauración ni confirmaciones de eliminación permanente.
+
+Riesgos/dependencias a vigilar:
+- Las operaciones ADMIN de mutación comparten una guarda durable de Imagenes_Reemplazadas; los lotes deben entrar por esa misma guarda.
+- La eliminación permanente requiere Drive Advanced Service y confirmación real de ausencia (404); no se sustituirá por setTrashed(true).
+- Las referencias no interpretables bloquean acciones destructivas; no se relajará esta condición.
+- El cambio de versión de auditoría invalida cursores antiguos de forma controlada.
+
+No se modificó código durante esta auditoría. Implementación pendiente en T-039.
