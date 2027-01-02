@@ -215,3 +215,19 @@ Estado: IMPLEMENTACIÓN EN CÓDIGO; VALIDACIÓN PENDIENTE.
 - Acción ADMIN por lote para movimiento, papelera, restauración y eliminación definitiva; frontend envía una sola solicitud por lote y conserva resultados/fallos individuales.
 - Mantener selección individual/total/limpiar, vistas cuadrícula/lista, filtros y confirmación de borrado definitivo.
 - Pendiente: revisar suite Node/CI, Code Review del diff completo y validación integrada en entorno de prueba. No desplegar ADMIN.
+
+
+## T-039 — Optimización de auditoría e inventario de imágenes Drive, movimiento y eliminación (2027-01-02)
+Estado: IMPLEMENTADA EN CÓDIGO; VALIDACIÓN CI/INTEGRACIÓN PENDIENTE.
+- Auditoría Drive limitada a imágenes image/* activas en cada carpeta del árbol Cortes; cursores previos se invalidan con drive-audit-images-only-v4.
+- Referencias activas exclusivamente en Cortes, LogosMarca, Tutoriales, Relay y PyS. Las cinco hojas son obligatorias; ausencia o referencias no interpretables impiden clasificar una imagen como sin uso.
+- Imagenes_Reemplazadas se utiliza solo como historial/estado del inventario, no como hoja de referencias activas.
+- Enviar a papelera sin relectura de referencias solo para filas con procedencia y confirmación completa de auditoría sin uso. Otros registros mantienen comprobación de referencias activas.
+- Delete, move, restore y permanent delete leen esquema existente sin inicializar ni migrar encabezados en cada operación.
+- Traslado a papelera: una confirmación SpreadsheetApp.flush() para las escrituras de estado/detalle.
+- Acción ADMIN por lote reserva una vez la guarda compartida; conserva resultado individual y fallos parciales.
+- Frontend divide selección masiva y movimiento en lotes de hasta 100 para preservar «Seleccionar todas» en inventarios grandes.
+- Papelera consulta Drive Trash real; solo muestra filas confirmadas como trashed=true; eliminación permanente requiere Drive Advanced Service y ausencia posterior verificada.
+- Se mantienen cuadrícula/lista, selección individual, seleccionar todas, limpiar selección, restaurar y eliminar definitivamente.
+- Prueba: tests/image-library-trash-regression.mjs, ampliada para los contratos anteriores.
+- No se ha desplegado ADMIN ni se han ejecutado operaciones reales en Spreadsheet/Drive productivos.
