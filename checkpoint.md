@@ -1093,3 +1093,37 @@ Siguiente paso: revisar CI del HEAD que contiene ui.js + test y después validar
 - En el media query móvil del bloque T-033: logo alineado a la izquierda, margen 8 px, altura máxima 60 px y ancho máximo del 60% del encabezado.
 - Nombre del modelo a la derecha con separación de 5 px; ambos alineados por la parte inferior. Se conserva la detección JS de falta de espacio para ubicar el nombre en la fila siguiente.
 - Sin cambios en escritorio ni JavaScript. Prueba de regresión ampliada; CI pendiente.
+
+
+
+# Checkpoint — T-038 lectura de papelera de Biblioteca de imágenes (2027-01-01)
+
+## Estado de rama y continuidad
+- Repositorio: infogpstech/GPSpedia.
+- Rama de trabajo: GPSpedia2.6_work.
+- Rama protegida: GPSpedia2.2.5; no modificar.
+- Punto de control anterior documentado: 2026-12-30, ajustes del encabezado móvil del modal de detalle.
+- Tarea nueva prioritaria: T-038, corrección de errores/timeout al consultar la papelera de la Biblioteca de imágenes desde el panel de desarrollador.
+
+## Diagnóstico
+- imageLibrary.js podía iniciar loadTrash() mientras loadAll()/loadData() seguía ejecutando getReplacedImages(); las acciones no compartían una promesa global.
+- handleGetCortesImageTrash_() usaba getOrCreateReplacedImagesSheet() y ensureReplacedImagesInventoryColumns(), helpers que requieren LockService.getScriptLock().tryLock(0). La lectura competía por el bloqueo de esquema con la inicialización/sincronización del inventario y podía devolver ADMIN_BUSY.
+- La compatibilidad heredada ejecutaba una búsqueda global DriveApp.searchFiles("trashed = true and mimeType contains 'image/'") y filtraba después por pertenencia al árbol Cortes.
+
+## Cambios implementados en código
+- JS/Services/admin.js: la lectura de papelera utiliza getReplacedImagesReadSchema_() y no crea/migra esquema ni adquiere el bloqueo de esquema. Si la hoja o encabezados requeridos no existen, falla explícitamente sin escribir.
+- JS/Services/admin.js: el hallazgo de imágenes heredadas consulta Drive Trash por carpeta padre dentro del árbol Cortes y conserva la validación getSingleParentFolderInsideCortes().
+- JS/Frontend/imageLibrary.js: loadAll() y loadTrash() comparten promesas para evitar ejecuciones simultáneas duplicadas; el cambio a Papelera espera una carga general activa.
+- Prueba añadida: tests/image-library-trash-regression.mjs.
+- Commits de código: 874681cfc14d27193cb954e6d0ebc799b43c2c30 y 4d288d404adeb6908c914a226d1f1989aad4ea90. Test: 5ea767ec22e57e174b25ce5d13aefe2f4f196e90.
+
+## Validación y límites
+- CI pendiente de confirmación al momento de crear este checkpoint.
+- No se ejecutaron Apps Script, Google Sheets ni Google Drive reales. No se ha desplegado ADMIN; la corrección del backend requiere publicación autorizada para llegar al servicio desplegado.
+- No se modificó la rama protegida GPSpedia2.2.5.
+
+## Siguiente paso
+1. Verificar el HEAD real de GPSpedia2.6_work y el estado de GitHub Actions del commit de prueba.
+2. Ejecutar la suite Node y revisar el diff de los dos archivos funcionales y la prueba.
+3. Corregir cualquier fallo de CI/Code Review siguiendo el procedimiento completo.
+4. Validar en un entorno ADMIN de prueba con operaciones concurrentes de inventario y papelera; después solicitar despliegue autorizado. No desplegar producción.
