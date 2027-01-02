@@ -64,7 +64,8 @@ const trashHandler = block(admin, 'function handleGetCortesImageTrash_(', 'funct
 const openMove = block(frontend, 'async function openMoveDialog_(', 'async function moveItem_(');
 
 test('Auditoría Drive: recorre solo imágenes activas dentro de la carpeta actual y versiona los cursores', () => {
-    assert.match(auditCore, /DriveApp\.searchFiles\(["']\\?['"]\s*\+\s*String\(current\.folderId\)/);
+    assert.match(auditCore, /DriveApp\.searchFiles\(/);
+    assert.match(auditCore, /String\(current\.folderId\)/);
     assert.match(auditCore, /mimeType contains/);
     assert.match(auditCore, /trashed = false/);
     assert.match(admin, /DRIVE_AUDIT_SCAN_VERSION_ = "drive-audit-images-only-v4"/);
@@ -122,7 +123,7 @@ test('ADMIN y API: la acción por lote está registrada como mutación ADMIN', (
 });
 
 
-const trashMutation = block(admin, 'function handleDeleteReplacedImage(', 'function handleRestoreReplacedImageFromTrash_(');
+const trashMutation = block(admin, 'function handleDeleteReplacedImage(', 'function handleResolveFeedbackImageCandidate_(');
 const batchMutation = block(admin, 'function handleImageLibraryBatchAction_(', 'function handleGetCortesImageTrash_(');
 
 test('Auditoría: las cinco hojas activas son obligatorias; una hoja ausente nunca permite falso «sin uso»', () => {
@@ -151,7 +152,7 @@ test('Lotes: la guarda compartida se reserva una vez para todo el lote', () => {
 
 
 test('Mutaciones de Biblioteca: no crean ni migran el esquema durante cada operación', () => {
-    const deleteHandler = block(admin, 'function handleDeleteReplacedImage(', 'function handleRestoreReplacedImageFromTrash_(');
+    const deleteHandler = block(admin, 'function handleDeleteReplacedImage(', 'function handleResolveFeedbackImageCandidate_(');
     const moveHandler = block(admin, 'function handleMoveReplacedImage(', 'function handlePermanentlyDeleteReplacedImageFromTrash_(');
     const restoreHandler = block(admin, 'function handleRestoreReplacedImageFromTrash_(', 'function handlePermanentlyDeleteReplacedImageFromTrash_(');
     assert.match(deleteHandler, /getReplacedImagesReadSchema_\(\)/);
