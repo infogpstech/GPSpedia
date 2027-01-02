@@ -33,6 +33,8 @@ test('ADMIN paperera: la búsqueda heredada de Drive se limita a carpetas del á
     assert.match(trashReader, /folderStack\s*=\s*\[rootFolder\]/);
     assert.match(trashReader, /in parents and trashed = true and mimeType contains 'image\\/'/);
     assert.match(trashReader, /getSingleParentFolderInsideCortes\(file, rootFolderId\)/);
+    assert.match(trashReader, /folderStack\.push\(children\.next\(\)\)/);
+    assert.doesNotMatch(trashReader, /if \(!child\.isTrashed\(\)\)/);
     assert.doesNotMatch(trashReader, /searchFiles\("trashed = true and mimeType contains 'image\/'\)/);
 });
 
