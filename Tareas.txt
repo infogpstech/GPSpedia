@@ -231,3 +231,10 @@ Estado: IMPLEMENTADA EN CÓDIGO; VALIDACIÓN CI/INTEGRACIÓN PENDIENTE.
 - Se mantienen cuadrícula/lista, selección individual, seleccionar todas, limpiar selección, restaurar y eliminar definitivamente.
 - Prueba: tests/image-library-trash-regression.mjs, ampliada para los contratos anteriores.
 - No se ha desplegado ADMIN ni se han ejecutado operaciones reales en Spreadsheet/Drive productivos.
+
+
+
+### T-039 — Estado de validación actualizado (2027-01-02)
+- GitHub Actions run 353 (HEAD 0eb3bf502dd2a1fd9a92380219af1f49c602cd44): 126 PASS, 2 FAIL. La prueba de Biblioteca de imágenes T-039 no presenta fallos; las dos fallas son de tests/detail-header-title-spacing-regression.mjs por diferencias entre medidas esperadas y CSS actual del encabezado de corte, ajenas a esta tarea.
+- No se declara CI PASS global. No se desactivaron ni ocultaron las pruebas fallidas y no se modificó style.css.
+- La suite aislada no acredita integración real con Apps Script/Sheets/Drive. Despliegue ADMIN pendiente de autorización.
