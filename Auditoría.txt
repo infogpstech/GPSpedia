@@ -1781,3 +1781,10 @@ Criterio de corrección:
 Implementación registrada: handleGetCortesImageTrash_() usa el resolver de esquema de solo lectura y recorre carpetas de Cortes para consultar elementos heredados; imageLibrary.js incorpora single-flight para loadAll/loadTrash y espera a la carga general activa al cambiar a Papelera.
 
 Límites de evidencia: el código se modificó en GPSpedia2.6_work. La verificación con Node/CI y la revisión del diff quedan registradas en el checkpoint cuando se disponga de sus resultados. No se ejecutaron Apps Script, Sheets ni Drive reales y no se realizó despliegue.
+
+
+ADENDA A-061 — Conservación de imágenes dentro de subcarpetas eliminadas
+- Durante la revisión del recorrido acotado de Drive se detectó que omitir subcarpetas con isTrashed() === true podía excluir imágenes heredadas cuyo padre también estuviera en Drive Trash. La búsqueda global anterior sí podía encontrarlas.
+- Ajuste: el recorrido ahora incluye todas las subcarpetas descendientes del árbol Cortes, estén activas o eliminadas. Cada imagen encontrada sigue validándose con getSingleParentFolderInsideCortes(file, rootFolderId), y se conserva la deduplicación por fileId.
+- Se amplió tests/image-library-trash-regression.mjs para exigir el recorrido de subcarpetas sin filtrar por estado de papelera.
+- La observación se resuelve dentro del alcance de T-038. Validación CI y Code Review pendientes; no se ejecutó Drive real ni se desplegó ADMIN.
