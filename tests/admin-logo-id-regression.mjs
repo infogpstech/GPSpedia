@@ -18,7 +18,7 @@ function between(start, end) {
 const helpers = [
     between('function parseLogoIdSequence_(', 'function inspectLogoIdHighWater_('),
     between('function inspectLogoIdHighWater_(', '/**\n * Registro de logotipos')
-].join('\\n');
+].join('\n');
 const api = vm.runInNewContext(`${helpers}
 function getNextLogoIdLocked_(sheet) {
     if (!sheet) throw new Error("No se encontró la hoja LogosMarca.");
