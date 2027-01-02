@@ -12275,8 +12275,15 @@ function findReplacedImageRecordByDriveId_(sheet, headers, fileId) {
 function handleGetCortesImageTrash_(payload, logMessage) {
     const rootFolder = getCortesRootFolder();
     const rootFolderId = String(rootFolder.getId());
-    const sheet = getOrCreateReplacedImagesSheet();
-    const headers = ensureReplacedImagesInventoryColumns(sheet);
+    // Esta ruta es estrictamente de lectura: no crea hojas, no migra encabezados
+    // y no compite por el bloqueo global de esquema con las operaciones de inventario.
+    const schema = getReplacedImagesReadSchema_();
+    if (!schema.sheet) throw new Error("El inventario Imagenes_Reemplazadas no existe; debe inicializarse desde una operación de administración.");
+    if (schema.missingHeaders.length) {
+        throw new Error("El inventario Imagenes_Reemplazadas requiere completar su esquema antes de consultar la papelera.");
+    }
+    const sheet = schema.sheet;
+    const headers = schema.headers;
     const rows = sheet.getDataRange().getValues();
     const results = [], seenDriveIds = new Set();
     const warnings = [];
@@ -12321,30 +12328,44 @@ function handleGetCortesImageTrash_(payload, logMessage) {
             warnings.push("Fila " + (index + 1) + ": " + String(error && error.message || error));
         }
     }
-    // Compatibilidad con archivos enviados a Drive Trash antes de que la Biblioteca
-    // conservara su fila persistente. Se muestran como elementos heredados sin registro.
-    const files = DriveApp.searchFiles("trashed = true and mimeType contains 'image/'");
-    while (files.hasNext() && results.length < 1000) {
-        const file = files.next();
-        try {
-            const fileId = String(file.getId() || "").trim();
-            if (!fileId || seenDriveIds.has(fileId)) continue;
-            const parent = getSingleParentFolderInsideCortes(file, rootFolderId);
-            const mimeType = String(file.getMimeType() || "").toLowerCase();
-            if (!mimeType.startsWith("image/")) continue;
-            seenDriveIds.add(fileId);
-            results.push({
-                id_reemplazo: "TRASH:" + fileId, archivo_drive_id: fileId,
-                nombre_archivo: String(file.getName() || "Imagen sin nombre"),
-                tipo_mime: mimeType, tamano_bytes: Number(file.getSize() || 0),
-                fecha_modificacion_drive: file.getLastUpdated() ? file.getLastUpdated().toISOString() : "",
-                fecha_deteccion: file.getDateCreated() ? file.getDateCreated().toISOString() : "",
-                estado: "en_papelera", tipo_registro: "papelera_drive", origen_registro: "drive_trash",
-                drive_folder_id: String(parent.getId()), ubicacion_actual: getFolderPathInsideCortes(parent, rootFolderId),
-                url_visualizacion: fileId, driveTrashVerified: true, inventoryRecord: false
-            });
-        } catch (error) {
-            warnings.push(String(error && error.message || error));
+    // Compatibilidad con imágenes antiguas enviadas a Drive Trash sin fila de inventario.
+    // La búsqueda queda limitada a cada carpeta del árbol Cortes; nunca barre todo Drive.
+    const folderStack = [rootFolder];
+    const visitedFolders = new Set();
+    while (folderStack.length && results.length < 1000) {
+        const folder = folderStack.pop();
+        const folderId = String(folder.getId() || "").trim();
+        if (!folderId || visitedFolders.has(folderId)) continue;
+        visitedFolders.add(folderId);
+        const query = "'" + folderId + "' in parents and trashed = true and mimeType contains 'image/'";
+        const files = DriveApp.searchFiles(query);
+        while (files.hasNext() && results.length < 1000) {
+            const file = files.next();
+            try {
+                const fileId = String(file.getId() || "").trim();
+                if (!fileId || seenDriveIds.has(fileId)) continue;
+                const parent = getSingleParentFolderInsideCortes(file, rootFolderId);
+                const mimeType = String(file.getMimeType() || "").toLowerCase();
+                if (!mimeType.startsWith("image/")) continue;
+                seenDriveIds.add(fileId);
+                results.push({
+                    id_reemplazo: "TRASH:" + fileId, archivo_drive_id: fileId,
+                    nombre_archivo: String(file.getName() || "Imagen sin nombre"),
+                    tipo_mime: mimeType, tamano_bytes: Number(file.getSize() || 0),
+                    fecha_modificacion_drive: file.getLastUpdated() ? file.getLastUpdated().toISOString() : "",
+                    fecha_deteccion: file.getDateCreated() ? file.getDateCreated().toISOString() : "",
+                    estado: "en_papelera", tipo_registro: "papelera_drive", origen_registro: "drive_trash",
+                    drive_folder_id: String(parent.getId()), ubicacion_actual: getFolderPathInsideCortes(parent, rootFolderId),
+                    url_visualizacion: fileId, driveTrashVerified: true, inventoryRecord: false
+                });
+            } catch (error) {
+                warnings.push(String(error && error.message || error));
+            }
+        }
+        const children = folder.getFolders();
+        while (children.hasNext()) {
+            const child = children.next();
+            if (!child.isTrashed()) folderStack.push(child);
         }
     }
     results.sort((a, b) => String(b.fecha_modificacion_drive || "").localeCompare(String(a.fecha_modificacion_drive || "")));
